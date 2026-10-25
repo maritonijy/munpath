@@ -6,10 +6,15 @@ using System.Security.Claims;
 using System.Threading.Tasks;
 using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Authentication.Cookies;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Identity.Data;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging;
+using MunPath.Data;
 using MunPath.DTOs.Auth;
+using Microsoft.AspNetCore.Identity;
+using MunPath.Models.User;
 
 namespace MunPathProject.Controllers
 {
@@ -18,9 +23,15 @@ namespace MunPathProject.Controllers
     {
         private readonly ILogger<LoginController> _logger;
 
-        public LoginController(ILogger<LoginController> logger)
+        private readonly ApplicationDbContext DbContext;
+
+        private readonly PasswordHasher<UserModel> _passwordHasher;
+
+        public LoginController(ILogger<LoginController> logger, ApplicationDbContext dbContext)
         {
             _logger = logger;
+            DbContext = dbContext;
+            _passwordHasher = new PasswordHasher<UserModel>();
         }
 
         [HttpGet("")]
@@ -36,46 +47,59 @@ namespace MunPathProject.Controllers
             return View();
         }
 
-        [HttpPost]
-        [ValidateAntiForgeryToken] // Protects against CSRF attacks
-        public async Task<IActionResult> Login(string username, string password)
+        [HttpPost("/Login/Index")]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> Login(LoginRequestDto model)
         {
-            // 1. Check user credentials against your custom database table here
-            // Example stub:
-            bool isValidUser = (username == "admin" && password == "password123");
+            if (!ModelState.IsValid)
+                return View("Index", model);
 
-            if (isValidUser)
+            var user = await DbContext.Users
+                .FirstOrDefaultAsync(u => u.Email == model.Email);
+
+            if (user == null)
             {
-                // 2. Create claims for the logged-in user
-                var claims = new List<Claim>
-                {
-                    new Claim(ClaimTypes.Name, username),
-                    new Claim(ClaimTypes.Role, "Admin") // Optional: Assign roles
-                };
-
-                var claimsIdentity = new ClaimsIdentity(
-                    claims, CookieAuthenticationDefaults.AuthenticationScheme);
-
-                var authProperties = new AuthenticationProperties
-                {
-                    IsPersistent = true // Keeps cookie saved across browser restarts
-                };
-
-                // 3. Issue the encrypted auth cookie to the browser
-                await HttpContext.SignInAsync(
-                    CookieAuthenticationDefaults.AuthenticationScheme,
-                    new ClaimsPrincipal(claimsIdentity),
-                    authProperties);
-
-                return RedirectToAction("Index", "Home");
+                ModelState.AddModelError("", "Invalid email or password.");
+                return View("Index", model);
             }
 
-            ModelState.AddModelError(string.Empty, "Invalid login credentials.");
-            return View();
+            // TODO: Verify password here
+            var passwordResult = _passwordHasher.VerifyHashedPassword(
+            user,
+            user.PasswordHash,
+            model.Password);
+
+        if (passwordResult == PasswordVerificationResult.Failed)
+        {
+            ModelState.AddModelError("", "Invalid email or password.");
+            return View("Index", model);
         }
 
+        if (!user.EmailVerified)
+        {
+            ModelState.AddModelError("", "Please verify your email before logging in.");
+            return View("Index", model);
+        }
 
-        [HttpPost]
+            var claims = new List<Claim>
+            {
+                new Claim(ClaimTypes.NameIdentifier, user.Id.ToString()),
+                new Claim(ClaimTypes.Name, $"{user.FirstName} {user.LastName}"),
+                new Claim(ClaimTypes.Email, user.Email)
+            };
+
+            var claimsIdentity = new ClaimsIdentity(
+                claims,
+                CookieAuthenticationDefaults.AuthenticationScheme);
+
+            await HttpContext.SignInAsync(
+                CookieAuthenticationDefaults.AuthenticationScheme,
+                new ClaimsPrincipal(claimsIdentity));
+
+            return RedirectToAction("Index", "Home");
+        }
+
+        [HttpPost("/Logout")]
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> Logout()
         {
@@ -84,7 +108,7 @@ namespace MunPathProject.Controllers
             return RedirectToAction("Login", "Account");
         }
 
-        [HttpGet]
+        [HttpGet("/AccessDenied")]
         public IActionResult AccessDenied()
         {
             return View();

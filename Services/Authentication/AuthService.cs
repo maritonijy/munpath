@@ -7,9 +7,9 @@ using MunPath.Models.User;
 using System.Security.Cryptography;
 using System.Text;
 using MunPath.Models.EmailVerification;
-using MimeKit;
-using MailKit.Security;
 using Org.BouncyCastle.Asn1.Ocsp;
+using MunPathProject.DTOs.Auth;
+using MunPath.Services.Email;
 
 
 namespace MunPath.Services.Auth
@@ -20,37 +20,49 @@ namespace MunPath.Services.Auth
     private readonly PasswordHasher<UserModel> _passwordHasher;
     private readonly IConfiguration _configuration;
 
-    public AuthService(ApplicationDbContext context, PasswordHasher<UserModel> passwordHasher, IConfiguration configuration)
+    private readonly HttpClient _httpClient;
+    private readonly IEmailQueue _emailQueue;
+
+    public AuthService(ApplicationDbContext context, PasswordHasher<UserModel> passwordHasher, IConfiguration configuration, HttpClient httpClient, IEmailQueue emailQueue)
     {
       _context = context;
       _passwordHasher = passwordHasher;
       _configuration = configuration;
+      _httpClient = httpClient;
+      _emailQueue = emailQueue;
     }
 
 
-    public async Task<bool> LoginAsync(LoginRequestDto requestDto)
+    public async Task<AuthResponseDto> LoginAsync(LoginRequestDto requestDto)
     {
       try
       {
-
-        if (string.IsNullOrWhiteSpace(requestDto.Email))
+          if (string.IsNullOrWhiteSpace(requestDto.Email))
         {
            throw new InvalidOperationException("A valid email is required");
            
         }
 
-        var user = await _context.Users.FirstOrDefaultAsync(u => u.Email == requestDto.Email);
+        var response = await _httpClient.PostAsJsonAsync("auth/login", requestDto);
 
-        if(user == null)
+          if(!response.IsSuccessStatusCode)
         {
-          return false;
+          throw new InvalidOperationException("Invalid email or password");
         }
+       
+       var authResponse = await response.Content.ReadFromJsonAsync<AuthResponseDto>();
 
-        return true;
+      if(authResponse == null)
+      {
+        throw new InvalidOperationException("Unable to process login response.");
+      }
+      
+      return authResponse;
+
       }
       catch (Exception ex)
       {
-          Console.WriteLine($"VerifyEmailAsync failed: {ex}");
+          Console.WriteLine($"LoginAsync failed: {ex}");
           throw;
       }
     }
@@ -118,43 +130,10 @@ namespace MunPath.Services.Auth
       _context.EmailVerifications.Add(verification);
       await _context.SaveChangesAsync();
 
-      //Email sender
-
-
-      var email = _configuration["EmailSettings:Email"]
-          ?? throw new InvalidOperationException(
-              "EmailSettings:Email is missing from configuration.");
-
-      var password = _configuration["EmailSettings:AppPassword"]
-          ?? throw new InvalidOperationException(
-              "EmailSettings:AppPassword is missing from configuration.");
-
-      var message = new MimeMessage();
-
-      message.From.Add(
-          new MailboxAddress("MunPath", email));
-
-      message.To.Add(
-          MailboxAddress.Parse(request.Email));
-
-      message.Subject = "Your MunPath verification code";
-
-      message.Body = new TextPart("plain")
-      {
-        Text = $"Your verification code is {otp}. " +
-                "It expires in 10 minutes."
-      };
-
-      using var smtp = new MailKit.Net.Smtp.SmtpClient();
-
-      await smtp.ConnectAsync(
-          "smtp.gmail.com",
-          587,
-          SecureSocketOptions.StartTls);
-
-      await smtp.AuthenticateAsync(email, password);
-      await smtp.SendAsync(message);
-      await smtp.DisconnectAsync(true);
+       _emailQueue.QueueEmail(
+          request.Email,
+          "Your MunPath verification code",
+          $"Your verification code is {otp}. It expires in 10 minutes.");
 
       // Return the response
       return new SignUpResponseDto

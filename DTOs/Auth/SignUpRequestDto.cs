@@ -32,6 +32,10 @@ namespace MunPath.DTOs.Auth
             ErrorMessage = "Passwords do not match.")]
         [DataType(DataType.Password)]
         public string ConfirmPassword { get; set; } = string.Empty;
+
+        [Range(typeof(bool), "true", "true",
+            ErrorMessage = "You must acknowledge the Privacy Policy to create an account.")]
+        public bool AcceptPrivacyPolicy { get; set; }
     }
 
 }
