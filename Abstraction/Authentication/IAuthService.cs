@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
 using MunPath.DTOs.Auth;
+using MunPathProject.DTOs.Auth;
 
 namespace MunPath.Services.Auth
 {
@@ -12,7 +13,9 @@ namespace MunPath.Services.Auth
 
         Task<bool> VerifyEmailAsync(VerifyEmailRequestDto request);
 
-        Task<bool> LoginAsync(LoginRequestDto requestDto);
+        Task<AuthResponseDto> LoginAsync(LoginRequestDto requestDto);
+
+     
 
         
     }

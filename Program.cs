@@ -34,6 +34,8 @@ builder.Services
 
 builder.Services.AddAuthorization();
 builder.Services.AddOptions();
+builder.Services.AddHttpClient();
+
 
 var app = builder.Build();
 
