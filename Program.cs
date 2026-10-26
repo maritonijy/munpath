@@ -1,3 +1,8 @@
+using System.Threading.RateLimiting;
+using System.Security.Claims;
+using Microsoft.AspNetCore.Authentication;
+using Microsoft.AspNetCore.Authentication.Facebook;
+using Microsoft.AspNetCore.Authentication.Google;
 using Microsoft.AspNetCore.Authentication.Cookies;
 using Microsoft.AspNetCore.Identity;
 using MunPath.Extensions;
@@ -30,12 +35,84 @@ builder.Services
         options.Cookie.HttpOnly = true; // Protects against XSS
         options.Cookie.SecurePolicy = CookieSecurePolicy.Always; // HTTPS only
         options.Cookie.SameSite = SameSiteMode.Lax; // Basic CSRF protection
+    })
+    .AddCookie("MunPath.External", options =>
+    {
+        options.Cookie.Name = "MunPath.External";
+        options.Cookie.HttpOnly = true;
+        options.Cookie.SecurePolicy = CookieSecurePolicy.Always;
+        options.Cookie.SameSite = SameSiteMode.Lax;
+        options.ExpireTimeSpan = TimeSpan.FromMinutes(5);
     });
+
+var googleClientId = builder.Configuration["Authentication:Google:ClientId"];
+var googleClientSecret = builder.Configuration["Authentication:Google:ClientSecret"];
+if (!string.IsNullOrWhiteSpace(googleClientId) &&
+    !string.IsNullOrWhiteSpace(googleClientSecret))
+{
+    builder.Services.AddAuthentication()
+        .AddGoogle("Google", options =>
+        {
+            options.ClientId = googleClientId;
+            options.ClientSecret = googleClientSecret;
+            options.SignInScheme = "MunPath.External";
+            options.Scope.Add("email");
+            options.Scope.Add("profile");
+            options.ClaimActions.MapJsonKey("email_verified", "verified_email");
+            options.Events.OnCreatingTicket = context =>
+            {
+                if (context.Identity is not null &&
+                    !context.Identity.HasClaim(claim => claim.Type == ClaimTypes.Email) &&
+                    context.User.TryGetProperty("email", out var emailClaim) &&
+                    emailClaim.ValueKind == System.Text.Json.JsonValueKind.String &&
+                    !string.IsNullOrWhiteSpace(emailClaim.GetString()))
+                {
+                    context.Identity.AddClaim(new Claim(ClaimTypes.Email, emailClaim.GetString()!));
+                }
+
+                var verifiedEmail = TryGetGoogleEmailVerification(context.User);
+                if (context.Identity is not null &&
+                    verifiedEmail is not null &&
+                    !context.Identity.HasClaim(claim => claim.Type == "email_verified"))
+                {
+                    context.Identity.AddClaim(new Claim("email_verified", verifiedEmail));
+                }
+
+                return Task.CompletedTask;
+            };
+            options.Events.OnRemoteFailure = context =>
+            {
+                context.HandleResponse();
+                context.Response.Redirect("/Login?externalLoginFailed=true");
+                return Task.CompletedTask;
+            };
+        });
+}
+
+var facebookAppId = builder.Configuration["Authentication:Facebook:AppId"];
+var facebookAppSecret = builder.Configuration["Authentication:Facebook:AppSecret"];
+if (!string.IsNullOrWhiteSpace(facebookAppId) &&
+    !string.IsNullOrWhiteSpace(facebookAppSecret))
+{
+    builder.Services.AddAuthentication()
+        .AddFacebook("Facebook", options =>
+        {
+            options.AppId = facebookAppId;
+            options.AppSecret = facebookAppSecret;
+            options.SignInScheme = "MunPath.External";
+            options.Events.OnRemoteFailure = context =>
+            {
+                context.HandleResponse();
+                context.Response.Redirect("/Login?externalLoginFailed=true");
+                return Task.CompletedTask;
+            };
+        });
+}
 
 builder.Services.AddAuthorization();
 builder.Services.AddOptions();
 builder.Services.AddHttpClient();
-
+builder.Services.AddGlobalRateLimiting(builder.Environment);
 
 var app = builder.Build();
 
@@ -51,6 +128,7 @@ app.UseHttpsRedirection();
 // Static files should generally come before routing if serving standard assets, 
 // but right after routing is also fine. Let's place it cleanly.
 app.UseRouting();
+app.UseRateLimiter();
 
 app.UseStaticFiles();
 
@@ -109,4 +187,19 @@ static void LoadDotEnv(string path)
             Environment.SetEnvironmentVariable(key, value);
         }
     }
+
+}
+
+static string? TryGetGoogleEmailVerification(System.Text.Json.JsonElement user)
+{
+    foreach (var claimName in new[] { "email_verified", "verified_email" })
+    {
+        if (user.TryGetProperty(claimName, out var claim) &&
+            claim.ValueKind is System.Text.Json.JsonValueKind.True or System.Text.Json.JsonValueKind.False)
+        {
+            return claim.ToString();
+        }
+    }
+
+    return null;
 }

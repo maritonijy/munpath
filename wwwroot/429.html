@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="robots" content="noindex">
+    <title>Slow down a little | MunPath</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;700;800&family=Figtree:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            color-scheme: light;
+            --navy: #1B2F7A;
+            --navy-dark: #0F1B4F;
+            --gold: #F4B63F;
+            --crimson: #9E1B25;
+            --cream: #FAF7F2;
+            --ink: #1D2433;
+            --muted: #5B6478;
+            --line: #E7E1D5;
+        }
+
+        * { box-sizing: border-box; }
+
+        body {
+            min-height: 100vh;
+            margin: 0;
+            display: grid;
+            place-items: center;
+            padding: 2rem 1.25rem;
+            background:
+                radial-gradient(ellipse at 82% 18%, rgba(244, 182, 63, .18), transparent 30rem),
+                var(--cream);
+            color: var(--ink);
+            font-family: "Figtree", system-ui, sans-serif;
+            line-height: 1.6;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        main {
+            width: min(100%, 48rem);
+            overflow: hidden;
+            border: 1px solid var(--line);
+            border-radius: 1.5rem;
+            background: #fff;
+            box-shadow: 0 24px 64px -36px rgba(15, 27, 79, .38);
+        }
+
+        .topline {
+            height: .55rem;
+            background: linear-gradient(90deg, var(--navy) 0 55%, var(--gold) 55% 78%, var(--crimson) 78%);
+        }
+
+        .content { padding: clamp(2rem, 7vw, 4.25rem); }
+
+        .brand {
+            color: var(--navy);
+            font-family: "Bricolage Grotesque", system-ui, sans-serif;
+            font-size: 1.25rem;
+            font-weight: 800;
+            letter-spacing: -.04em;
+        }
+
+        .brand span { color: var(--crimson); }
+
+        .code {
+            display: inline-block;
+            margin: 2.5rem 0 .5rem;
+            color: var(--gold);
+            font-family: "Bricolage Grotesque", system-ui, sans-serif;
+            font-size: clamp(5rem, 17vw, 9rem);
+            font-weight: 800;
+            letter-spacing: -.09em;
+            line-height: .9;
+            text-shadow: 5px 6px 0 rgba(27, 47, 122, .08);
+        }
+
+        h1 {
+            max-width: 12em;
+            margin: 1.25rem 0 .75rem;
+            color: var(--navy-dark);
+            font-family: "Bricolage Grotesque", system-ui, sans-serif;
+            font-size: clamp(2rem, 6vw, 3.25rem);
+            font-weight: 800;
+            letter-spacing: -.045em;
+            line-height: 1.05;
+        }
+
+        p { max-width: 34rem; margin: 0; color: var(--muted); font-size: 1.1rem; }
+
+        .note {
+            display: flex;
+            gap: .8rem;
+            align-items: flex-start;
+            margin-top: 1.75rem;
+            padding: 1rem 1.1rem;
+            border: 1px solid #F2DDAF;
+            border-radius: .85rem;
+            background: #FFF6E0;
+            color: var(--ink);
+        }
+
+        .note-mark {
+            display: grid;
+            width: 1.8rem;
+            height: 1.8rem;
+            flex: none;
+            place-items: center;
+            border-radius: 50%;
+            background: var(--gold);
+            color: var(--navy-dark);
+            font-weight: 800;
+        }
+
+        .actions { display: flex; flex-wrap: wrap; gap: .75rem; margin-top: 2rem; }
+
+        a {
+            display: inline-flex;
+            min-height: 2.9rem;
+            align-items: center;
+            justify-content: center;
+            border-radius: .7rem;
+            padding: .7rem 1.15rem;
+            font-weight: 700;
+            text-decoration: none;
+            transition: transform .16s ease, background .16s ease;
+        }
+
+        a:hover { transform: translateY(-2px); }
+        a:focus-visible { outline: 3px solid var(--gold); outline-offset: 3px; }
+
+        .home {
+            background: var(--navy);
+            color: #fff;
+            box-shadow: 0 8px 18px -10px var(--navy);
+        }
+
+        .home:hover { background: var(--navy-dark); }
+
+        @media (prefers-reduced-motion: reduce) {
+            *, *::before, *::after { scroll-behavior: auto !important; transition: none !important; }
+        }
+    </style>
+</head>
+<body>
+    <main>
+        <div class="topline" aria-hidden="true"></div>
+        <div class="content">
+            <div class="brand" aria-label="MunPath">Mun<span>Path</span></div>
+            <div class="code" aria-hidden="true">429</div>
+            <h1>Whoa there, let's take a short pause.</h1>
+            <p>There have been a lot of requests from your connection in a short time. Your MunPath page is still here; please wait a little before trying again.</p>
+            <div class="note" role="status">
+                <span class="note-mark" aria-hidden="true">i</span>
+                <span>Give it about a minute, then try again. This helps keep MunPath available for everyone.</span>
+            </div>
+            <nav class="actions" aria-label="Error page actions">
+                <a class="home" href="/">Back to MunPath home</a>
+            </nav>
+        </div>
+    </main>
+</body>
+</html>

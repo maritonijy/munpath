@@ -17,6 +17,7 @@ namespace MunPath.Data
 
         public DbSet<RoleModel> Roles { get; set; }
         public DbSet<UserModel> Users { get; set; }
+        public DbSet<ExternalLoginModel> ExternalLogins { get; set; }
         public DbSet<EmailVerificationModel> EmailVerifications { get; set; }
         public DbSet<StudentAcademicRecord> studentAcademicRecords { get; set; }
 
@@ -36,6 +37,17 @@ namespace MunPath.Data
             modelBuilder.Entity<UserModel>()
                 .HasIndex(user => user.Email)
                 .IsUnique();
+
+            modelBuilder.Entity<ExternalLoginModel>(entity =>
+            {
+                entity.HasIndex(login => new { login.Provider, login.ProviderKey })
+                    .IsUnique();
+
+                entity.HasOne(login => login.User)
+                    .WithMany()
+                    .HasForeignKey(login => login.UserId)
+                    .OnDelete(DeleteBehavior.Cascade);
+            });
 
             // User - StudentAcademicRecord one-to-one relationship
             modelBuilder.Entity<StudentAcademicRecord>()

@@ -91,6 +91,14 @@
                             <form asp-controller="Login" asp-action="Login" method="post">
                                 @Html.AntiForgeryToken()
                                 <div asp-validation-summary="ModelOnly" class="mp-error mb-3" role="alert"></div>
+                                @if (TempData["ExternalLoginError"] is string externalLoginError)
+                                {
+                                    <div class="mp-error mb-3" role="alert">@externalLoginError</div>
+                                }
+                                else if (ViewBag.ExternalLoginFailed == true)
+                                {
+                                    <div class="mp-error mb-3" role="alert">Sign-in with the provider was cancelled or could not be completed. Please try again.</div>
+                                }
 
                                 <div class="mb-3">
                                     <label asp-for="Email" class="form-label">Email address</label>
@@ -99,7 +107,7 @@
                                         <input asp-for="Email" type="email" class="form-control" autocomplete="email"
                                                placeholder="name@example.com" />
                                     </div>
-                                   <span asp-validation-for="Email" class="text-danger"></span>
+                                   
                                 </div>
             
                                 <div class="mb-2">
@@ -109,7 +117,7 @@
                                         <input asp-for="Password" type="password" class="form-control"
                                                autocomplete="current-password" />
                                     </div>
-                                   <span asp-validation-for="Password" class="text-danger"></span>
+                          
                                 </div>
 
                                 <div class="d-flex justify-content-end mb-4">
@@ -120,6 +128,30 @@
                                     Log in <i class="bi bi-arrow-right ms-1" aria-hidden="true"></i>
                                 </button>
                             </form>
+
+                            <div class="mp-login-card__divider"><span>OR CONTINUE WITH</span></div>
+                            <div class="d-grid gap-2">
+                                <form asp-controller="Login" asp-action="ExternalLogin" method="post">
+                                    @Html.AntiForgeryToken()
+                                    <input type="hidden" name="provider" value="Google" />
+                                    <button type="submit" class="mp-oauth-btn" disabled="@(ViewBag.GoogleEnabled != true)">
+                                        <i class="bi bi-google" aria-hidden="true"></i>
+                                        Continue with Google
+                                    </button>
+                                </form>
+                                <form asp-controller="Login" asp-action="ExternalLogin" method="post">
+                                    @Html.AntiForgeryToken()
+                                    <input type="hidden" name="provider" value="Facebook" />
+                                    <button type="submit" class="mp-oauth-btn" disabled="@(ViewBag.FacebookEnabled != true)">
+                                        <i class="bi bi-facebook" aria-hidden="true"></i>
+                                        Continue with Facebook
+                                    </button>
+                                </form>
+                                @if (ViewBag.GoogleEnabled != true || ViewBag.FacebookEnabled != true)
+                                {
+                                    <p class="mp-oauth-note">A provider button is disabled until its OAuth credentials are configured.</p>
+                                }
+                            </div>
 
                             <div class="mp-login-card__divider"><span>NEW TO MUNPATH?</span></div>
                             <a class="mp-login-create" asp-controller="SignUp" asp-action="Index">
