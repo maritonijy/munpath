@@ -45,5 +45,31 @@ dotnet run
 
 Configure the database connection before running the application. Keep credentials and other secrets out of source control.
 
+### Google and Facebook sign-in
+
+The login page enables each provider when its credentials are configured. Create OAuth apps in Google Cloud Console and Meta for Developers, then add these callback URLs to each provider:
+
+- Google: `https://localhost:<your-https-port>/signin-google`
+- Facebook: `https://localhost:<your-https-port>/signin-facebook`
+
+Use the same callback paths with your deployed HTTPS domain in production. Google OAuth consent settings and Facebook Login permissions must allow the app and the `email` permission.
+
+Store credentials in .NET User Secrets for local development:
+
+```powershell
+dotnet user-secrets set "Authentication:Google:ClientId" "<google-client-id>"
+dotnet user-secrets set "Authentication:Google:ClientSecret" "<google-client-secret>"
+dotnet user-secrets set "Authentication:Facebook:AppId" "<facebook-app-id>"
+dotnet user-secrets set "Authentication:Facebook:AppSecret" "<facebook-app-secret>"
+```
+
+For production, provide the equivalent `Authentication__Google__ClientId`, `Authentication__Google__ClientSecret`, `Authentication__Facebook__AppId`, and `Authentication__Facebook__AppSecret` environment variables. After deploying the code, apply the external-login table migration to the configured Neon/PostgreSQL database:
+
+```powershell
+dotnet ef database update
+```
+
+OAuth users are matched to accounts by provider identity and email; matching existing email accounts are linked. Google sign-in requires Google's verified-email claim.
+
 ## Project Status
 MunPath is under development. Features, requirements, and implementation details may evolve as development continues.
