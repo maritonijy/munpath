@@ -40,22 +40,22 @@
                         <h1>Verify Your Email</h1>
 
                         <p>
-                            You're almost there! Enter the six-digit verification
-                            code we sent to your email address to activate your
-                            MunPath account.
+                            You're almost there! We'll send a six-digit
+                            verification code to your email address. Enter it
+                            here to activate your MunPath account.
                         </p>
                     </div>
 
                     <!-- Information Message -->
-                    <div class="mp-callout mb-4">
+                    <div id="otpSendStatus"
+                         class="mp-callout mb-4"
+                         role="status"
+                         aria-live="polite"
+                         data-send-code-url="@Url.Action("SendCode", "VerifyEmail")">
                         <i class="bi bi-info-circle" aria-hidden="true"></i>
                         <div>
-                            <strong>Check your inbox</strong>
-                            <div>
-                                Your verification code expires in
-                                <strong>10 minutes</strong>. Check your spam
-                                folder if you can't find the email.
-                            </div>
+                            <strong>Preparing your verification code</strong>
+                            <div id="otpSendMessage">We'll send the code as soon as this page opens.</div>
                         </div>
                     </div>
 
@@ -138,4 +138,46 @@
 
 @section Scripts {
     <partial name="_ValidationScriptsPartial" />
+    <script>
+        (() => {
+            const status = document.getElementById("otpSendStatus");
+            const form = document.querySelector("form");
+            const message = document.getElementById("otpSendMessage");
+
+            if (!status || !form || !message) return;
+
+            const email = form.querySelector('[name="Email"]')?.value;
+            const token = form.querySelector('[name="__RequestVerificationToken"]')?.value;
+            const sendUrl = status.dataset.sendCodeUrl;
+
+            if (!email || !token || !sendUrl) {
+                message.textContent = "Unable to start email verification. Please return to sign-up and try again.";
+                return;
+            }
+
+            const payload = new URLSearchParams({
+                email,
+                __RequestVerificationToken: token
+            });
+
+            fetch(sendUrl, {
+                method: "POST",
+                headers: { "Content-Type": "application/x-www-form-urlencoded" },
+                body: payload
+            })
+                .then(async response => {
+                    const result = await response.json().catch(() => null);
+                    if (!response.ok) {
+                        throw new Error(result?.message || "Unable to send the verification code.");
+                    }
+                    if (!result?.message) {
+                        throw new Error("Unable to confirm that the verification code was queued.");
+                    }
+                    message.textContent = `${result.message} The code expires in 10 minutes. Check your spam folder if needed.`;
+                })
+                .catch(() => {
+                    message.textContent = "We couldn't queue your verification code. Please reload this page to try again.";
+                });
+        })();
+    </script>
 }

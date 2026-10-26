@@ -102,6 +102,38 @@ namespace MunPath.Services.Auth
       _context.Users.Add(user);
       await _context.SaveChangesAsync();
 
+      return new SignUpResponseDto
+      {
+        Message = "Registration successful. Continue to email verification."
+      };
+    }
+
+    public async Task<bool> SendVerificationCodeAsync(string email)
+    {
+      if (string.IsNullOrWhiteSpace(email) || !email.Contains("@"))
+      {
+        throw new InvalidOperationException("A valid email address is required.");
+      }
+
+      var user = await _context.Users
+        .FirstOrDefaultAsync(u => u.Email == email);
+
+      if (user == null || user.EmailVerified)
+      {
+        throw new InvalidOperationException("The account cannot be verified.");
+      }
+
+      var now = DateTime.UtcNow;
+      var activeVerification = await _context.EmailVerifications
+        .Where(v => v.UserId == user.Id && !v.IsUsed && v.ExpiresAtUtc > now)
+        .OrderByDescending(v => v.CreatedAtUtc)
+        .FirstOrDefaultAsync();
+
+      if (activeVerification != null)
+      {
+        return false;
+      }
+
       string otp = RandomNumberGenerator
          .GetInt32(0, 1_000_000)
          .ToString("D6");
@@ -116,13 +148,12 @@ namespace MunPath.Services.Auth
               Encoding.UTF8.GetBytes(otp)));
 
 
-      // 4. Save the verification record HERE
       var verification = new EmailVerificationModel
       {
         UserId = user.Id,
         OtpHash = otpHash,
-        ExpiresAtUtc = DateTime.UtcNow.AddMinutes(10),
-        CreatedAtUtc = DateTime.UtcNow,
+        ExpiresAtUtc = now.AddMinutes(10),
+        CreatedAtUtc = now,
         IsUsed = false,
         Attempts = 0
       };
@@ -130,17 +161,12 @@ namespace MunPath.Services.Auth
       _context.EmailVerifications.Add(verification);
       await _context.SaveChangesAsync();
 
-       _emailQueue.QueueEmail(
-          request.Email,
-          "Your MunPath verification code",
-          $"Your verification code is {otp}. It expires in 10 minutes.");
+      _emailQueue.QueueEmail(
+        email,
+        "Your MunPath verification code",
+        $"Your verification code is {otp}. It expires in 10 minutes.");
 
-      // Return the response
-      return new SignUpResponseDto
-      {
-        Message = "Registration successful. Please check your email for the verification code."
-      };
-
+      return true;
     }
 
     public async Task<bool> VerifyEmailAsync(VerifyEmailRequestDto request)

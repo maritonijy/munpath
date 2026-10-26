@@ -26,6 +26,19 @@ namespace MunPath.Controllers
             return View("~/Views/VerifyEmail/Index.cshtml", model);
         }
 
+        [HttpPost("SendCode")]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> SendCode([FromForm] string email)
+        {
+            var queued = await _authService.SendVerificationCodeAsync(email);
+            return Ok(new
+            {
+                message = queued
+                    ? "Your verification code has been queued. Check your inbox."
+                    : "A verification code is already active. Check your inbox."
+            });
+        }
+
         // POST: /VerifyEmail
         [HttpPost("")]
         [ValidateAntiForgeryToken]
