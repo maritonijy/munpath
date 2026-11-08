@@ -1,5 +1,6 @@
 
 using Microsoft.EntityFrameworkCore;
+using munpath.Models;
 using MunPath.Models.EmailVerification;
 using MunPath.Models.Roles;
 using MunPath.Models.User;
@@ -20,6 +21,7 @@ namespace MunPath.Data
         public DbSet<ExternalLoginModel> ExternalLogins { get; set; }
         public DbSet<EmailVerificationModel> EmailVerifications { get; set; }
         public DbSet<StudentAcademicRecord> studentAcademicRecords { get; set; }
+        public DbSet<MunPathToken> MunPathTokens { get; set; }
 
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {
@@ -104,7 +106,10 @@ namespace MunPath.Data
                     .IsRequired();
 
                 // Index for looking up verifications by user
-                entity.HasIndex(e => e.UserId);
+                entity.HasIndex(e => e.UserId)
+                    .IsUnique()
+                    .HasFilter("\"is_used\" = false")
+                    .HasDatabaseName("IX_email_verifications_user_id_unused");
 
                 // User - EmailVerification relationship
                 entity.HasOne(e => e.users)
@@ -112,6 +117,43 @@ namespace MunPath.Data
                     .HasForeignKey(e => e.UserId)
                     .OnDelete(DeleteBehavior.Cascade);
             });
+
+            modelBuilder.Entity<MunPathToken>(entity =>
+            {
+                entity.ToTable("munpath_tokens");
+                entity.HasKey(token => token.Id);
+
+                entity.Property(token => token.Id)
+                    .HasColumnName("id")
+                    .ValueGeneratedOnAdd();
+
+                entity.Property(token => token.TokenHash)
+                    .HasColumnName("token_hash")
+                    .HasMaxLength(64)
+                    .IsRequired();
+
+                entity.Property(token => token.Expiration)
+                    .HasColumnName("expiration")
+                    .IsRequired();
+
+                entity.Property(token => token.IsUsed)
+                    .HasColumnName("is_used")
+                    .HasDefaultValue(false)
+                    .IsRequired();
+
+                entity.Property(token => token.UserId)
+                    .HasColumnName("user_id")
+                    .IsRequired();
+
+                entity.HasIndex(token => token.TokenHash)
+                    .IsUnique();
+
+                entity.HasOne<UserModel>()
+                    .WithMany()
+                    .HasForeignKey(token => token.UserId)
+                    .OnDelete(DeleteBehavior.Cascade);
+            });
         }
+
     }
 }

@@ -121,7 +121,7 @@
                                 </div>
 
                                 <div class="d-flex justify-content-end mb-4">
-                                    <a class="mp-login-forgot" href="#">Forgot password?</a>
+                                    <a class="mp-login-forgot" asp-controller="PasswordReset" asp-action="Index">Forgot password?</a>
                                 </div>
 
                                 <button type="submit" class="btn btn-primary btn-lg w-100 mp-login-submit">
@@ -142,10 +142,10 @@
                                 <form asp-controller="Login" asp-action="ExternalLogin" method="post">
                                     @Html.AntiForgeryToken()
                                     <input type="hidden" name="provider" value="Facebook" />
-                                    <button type="submit" class="mp-oauth-btn" disabled="@(ViewBag.FacebookEnabled != true)">
+                                    <!--<button type="submit" class="mp-oauth-btn" disabled="@(ViewBag.FacebookEnabled != true)">
                                         <i class="bi bi-facebook" aria-hidden="true"></i>
                                         Continue with Facebook
-                                    </button>
+                                    </button>-->
                                 </form>
                                 @if (ViewBag.GoogleEnabled != true || ViewBag.FacebookEnabled != true)
                                 {

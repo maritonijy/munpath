@@ -6,10 +6,13 @@ using MunPath.Mappers.SignUp;
 using MunPath.Models.User;
 using System.Security.Cryptography;
 using System.Text;
+using Microsoft.AspNetCore.WebUtilities;
 using MunPath.Models.EmailVerification;
 using Org.BouncyCastle.Asn1.Ocsp;
 using MunPathProject.DTOs.Auth;
 using MunPath.Services.Email;
+using munpath.DTOs.Auth;
+using munpath.Models;
 
 
 namespace MunPath.Services.Auth
@@ -37,33 +40,33 @@ namespace MunPath.Services.Auth
     {
       try
       {
-          if (string.IsNullOrWhiteSpace(requestDto.Email))
+        if (string.IsNullOrWhiteSpace(requestDto.Email))
         {
-           throw new InvalidOperationException("A valid email is required");
-           
+          throw new InvalidOperationException("A valid email is required");
+
         }
 
         var response = await _httpClient.PostAsJsonAsync("auth/login", requestDto);
 
-          if(!response.IsSuccessStatusCode)
+        if (!response.IsSuccessStatusCode)
         {
           throw new InvalidOperationException("Invalid email or password");
         }
-       
-       var authResponse = await response.Content.ReadFromJsonAsync<AuthResponseDto>();
 
-      if(authResponse == null)
-      {
-        throw new InvalidOperationException("Unable to process login response.");
-      }
-      
-      return authResponse;
+        var authResponse = await response.Content.ReadFromJsonAsync<AuthResponseDto>();
+
+        if (authResponse == null)
+        {
+          throw new InvalidOperationException("Unable to process login response.");
+        }
+
+        return authResponse;
 
       }
       catch (Exception ex)
       {
-          Console.WriteLine($"LoginAsync failed: {ex}");
-          throw;
+        Console.WriteLine($"LoginAsync failed: {ex}");
+        throw;
       }
     }
 
@@ -79,7 +82,7 @@ namespace MunPath.Services.Auth
         throw new InvalidOperationException("This email is already registered");
       }
 
-      if(string.IsNullOrWhiteSpace(request.Email) || !request.Email.Contains("@"))
+      if (string.IsNullOrWhiteSpace(request.Email) || !request.Email.Contains("@"))
       {
         throw new InvalidOperationException("A valid email address is required");
       }
@@ -124,9 +127,14 @@ namespace MunPath.Services.Auth
       }
 
       var now = DateTime.UtcNow;
+
+      await _context.EmailVerifications
+        .Where(v => v.UserId == user.Id && !v.IsUsed && v.ExpiresAtUtc <= now)
+        .ExecuteUpdateAsync(update => update
+          .SetProperty(v => v.IsUsed, true));
+
       var activeVerification = await _context.EmailVerifications
         .Where(v => v.UserId == user.Id && !v.IsUsed && v.ExpiresAtUtc > now)
-        .OrderByDescending(v => v.CreatedAtUtc)
         .FirstOrDefaultAsync();
 
       if (activeVerification != null)
@@ -159,12 +167,34 @@ namespace MunPath.Services.Auth
       };
 
       _context.EmailVerifications.Add(verification);
-      await _context.SaveChangesAsync();
+      try
+      {
+        await _context.SaveChangesAsync();
+      }
+      catch (DbUpdateException ex) when (
+        ex.InnerException is Npgsql.PostgresException
+        {
+          SqlState: Npgsql.PostgresErrorCodes.UniqueViolation,
+          ConstraintName: "IX_email_verifications_user_id_unused"
+        })
+      {
+        _context.Entry(verification).State = EntityState.Detached;
+        return false;
+      }
 
-      _emailQueue.QueueEmail(
-        email,
-        "Your MunPath verification code",
-        $"Your verification code is {otp}. It expires in 10 minutes.");
+      try
+      {
+        _emailQueue.QueueEmail(
+          email,
+          "Your MunPath verification code",
+          $"Your verification code is {otp}. It expires in 10 minutes.");
+      }
+      catch
+      {
+        verification.IsUsed = true;
+        await _context.SaveChangesAsync();
+        throw;
+      }
 
       return true;
     }
@@ -172,95 +202,198 @@ namespace MunPath.Services.Auth
     public async Task<bool> VerifyEmailAsync(VerifyEmailRequestDto request)
     {
 
-      try {
-
-       if(string.IsNullOrWhiteSpace(request.Otp) || request.Otp.Length != 6 || !request.Otp.All(char.IsDigit))
+      try
       {
+
+        if (string.IsNullOrWhiteSpace(request.Otp) || request.Otp.Length != 6 || !request.Otp.All(char.IsDigit))
+        {
           return false;
-      }
+        }
 
-      var user = await _context.Users
-          .FirstOrDefaultAsync(u => u.Email == request.Email);
+        var user = await _context.Users
+            .FirstOrDefaultAsync(u => u.Email == request.Email);
 
-      if(user == null || user.EmailVerified)
-      {
-        return false;
-      }
-
-      //find the latest unused otp
-      var verification = await  _context.EmailVerifications
-          .Where(v => v.UserId == user.Id && !v.IsUsed)
-          .OrderByDescending(v => v.CreatedAtUtc)
-          .FirstOrDefaultAsync();
-
-    
-        if(verification == null)
-      {
+        if (user == null || user.EmailVerified)
+        {
           return false;
-      }
+        }
+
+        //find the latest unused otp
+        var verification = await _context.EmailVerifications
+            .Where(v => v.UserId == user.Id && !v.IsUsed)
+            .OrderByDescending(v => v.CreatedAtUtc)
+            .FirstOrDefaultAsync();
+
+
+        if (verification == null)
+        {
+          return false;
+        }
 
         if (verification.ExpiresAtUtc <= DateTime.UtcNow)
-      {
+        {
           verification.IsUsed = true;
           await _context.SaveChangesAsync();
           return false;
-      }
-
-      if(verification.Attempts >= 5)
-      {
-        verification.IsUsed = true;
-        await _context.SaveChangesAsync();
-        return false;
-      }
-
-          // 6. Generate the submitted OTP's hash
-    var hashKey = _configuration["Otp:HashKey"]
-        ?? throw new InvalidOperationException(
-            "Otp:HashKey is missing from configuration.");
-
-    string submittedHash = Convert.ToHexString(
-        HMACSHA256.HashData(
-            Encoding.UTF8.GetBytes(hashKey),
-            Encoding.UTF8.GetBytes(request.Otp)));
-
-    // 7. Compare hashes safely
-    bool isValid = CryptographicOperations.FixedTimeEquals(
-        Convert.FromHexString(verification.OtpHash),
-        Convert.FromHexString(submittedHash));
-
-      if(!isValid)
-      {
-        verification.Attempts++;
-
-        if(verification.Attempts >= 5)
-        {
-          verification.IsUsed = true;
         }
 
+        if (verification.Attempts >= 5)
+        {
+          verification.IsUsed = true;
+          await _context.SaveChangesAsync();
+          return false;
+        }
+
+        // 6. Generate the submitted OTP's hash
+        var hashKey = _configuration["Otp:HashKey"]
+            ?? throw new InvalidOperationException(
+                "Otp:HashKey is missing from configuration.");
+
+        string submittedHash = Convert.ToHexString(
+            HMACSHA256.HashData(
+                Encoding.UTF8.GetBytes(hashKey),
+                Encoding.UTF8.GetBytes(request.Otp)));
+
+        // 7. Compare hashes safely
+        bool isValid = CryptographicOperations.FixedTimeEquals(
+            Convert.FromHexString(verification.OtpHash),
+            Convert.FromHexString(submittedHash));
+
+        if (!isValid)
+        {
+          verification.Attempts++;
+
+          if (verification.Attempts >= 5)
+          {
+            verification.IsUsed = true;
+          }
+
+          await _context.SaveChangesAsync();
+          return false;
+
+        }
+
+
+        // 8. Mark the OTP as used and verify the user's email
+
+        verification.IsUsed = true;
+
+        user.EmailVerified = true;
+
+
+
         await _context.SaveChangesAsync();
-        return false;
-
-      }
-      
-
-      // 8. Mark the OTP as used and verify the user's email
-
-    verification.IsUsed = true;
-  
-    user.EmailVerified = true;
-  
-
-
-    await _context.SaveChangesAsync();
-    return true;
+        return true;
 
       }
       catch (Exception ex)
       {
-          Console.WriteLine($"VerifyEmailAsync failed: {ex}");
-          throw;
+        Console.WriteLine($"VerifyEmailAsync failed: {ex}");
+        throw;
       }
-       
+
+    }
+
+    public async Task<bool> ForgotPasswordAsync(ForgotPasswordRequestDto request, string resetUrl)
+    {
+      if (string.IsNullOrWhiteSpace(request.Email) || !request.Email.Contains("@"))
+      {
+        throw new InvalidOperationException("A valid email address is required.");
+      }
+
+      var user = await _context.Users
+        .FirstOrDefaultAsync(u => u.Email == request.Email);
+
+      if (user == null)
+      {
+        return false;
+      }
+
+      var now = DateTime.UtcNow;
+
+      var existingToken = await _context.MunPathTokens
+        .Where(t => t.UserId == user.Id && !t.IsUsed && t.Expiration > now)
+        .OrderByDescending(t => t.Expiration)
+        .FirstOrDefaultAsync();
+
+      if (existingToken != null)
+      {
+        return false;
+      }
+
+      string token = Convert.ToHexString(RandomNumberGenerator.GetBytes(32));
+      string tokenHash = Convert.ToHexString(
+        SHA256.HashData(Encoding.UTF8.GetBytes(token)));
+
+      var munPathToken = new MunPathToken(tokenHash, now.AddHours(1), user.Id);
+
+      _context.MunPathTokens.Add(munPathToken);
+      await _context.SaveChangesAsync();
+
+      var resetLink = QueryHelpers.AddQueryString(resetUrl, "token", token);
+      _emailQueue.QueueEmail(
+        request.Email,
+        "MunPath Password Reset",
+        $"Open this link to choose a new password for your MunPath account:\n\n{resetLink}\n\n" +
+        $"If the link does not open, enter this reset token on the reset page: {token}\n" +
+        "The link and token expire in 1 hour.");
+
+      return true;
+    }
+
+    public async Task<bool> ResetPasswordAsync(ResetPasswordRequestDto request)
+    {
+      if (string.IsNullOrWhiteSpace(request.Token) || string.IsNullOrWhiteSpace(request.NewPassword) || string.IsNullOrWhiteSpace(request.ConfirmPassword))
+      {
+        throw new InvalidOperationException("Token and passwords are required.");
+      }
+
+      if (request.NewPassword != request.ConfirmPassword)
+      {
+        throw new InvalidOperationException("Passwords do not match.");
+      }
+
+      var tokenHash = Convert.ToHexString(
+        SHA256.HashData(Encoding.UTF8.GetBytes(request.Token)));
+
+      await using var transaction = await _context.Database.BeginTransactionAsync();
+
+      var userId = await _context.MunPathTokens
+        .Where(t => t.TokenHash == tokenHash)
+        .Select(t => (int?)t.UserId)
+        .SingleOrDefaultAsync();
+
+      if (userId is null)
+      {
+        return false;
+      }
+
+      var consumed = await _context.MunPathTokens
+        .Where(t =>
+          t.TokenHash == tokenHash &&
+          !t.IsUsed &&
+          t.Expiration > DateTimeOffset.UtcNow)
+        .ExecuteUpdateAsync(update => update
+          .SetProperty(t => t.IsUsed, true));
+
+      if (consumed != 1)
+      {
+        return false;
+      }
+
+      var user = await _context.Users.FirstOrDefaultAsync(u => u.Id == userId.Value);
+
+      if (user == null)
+      {
+        return false;
+      }
+
+      user.PasswordHash = _passwordHasher.HashPassword(user, request.NewPassword);
+
+      await _context.SaveChangesAsync();
+      await transaction.CommitAsync();
+
+      return true;
     }
   }
 }
