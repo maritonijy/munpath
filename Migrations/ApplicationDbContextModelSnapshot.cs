@@ -62,7 +62,10 @@ namespace MunPath.Migrations
 
                     b.HasKey("Id");
 
-                    b.HasIndex("UserId");
+                    b.HasIndex("UserId")
+                        .IsUnique()
+                        .HasDatabaseName("IX_email_verifications_user_id_unused")
+                        .HasFilter("\"is_used\" = false");
 
                     b.ToTable("email_verifications", null, t =>
                         {
@@ -194,6 +197,45 @@ namespace MunPath.Migrations
                     b.ToTable("student_academic_record");
                 });
 
+            modelBuilder.Entity("munpath.Models.MunPathToken", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer")
+                        .HasColumnName("id");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+
+                    b.Property<DateTimeOffset>("Expiration")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("expiration");
+
+                    b.Property<bool>("IsUsed")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("boolean")
+                        .HasDefaultValue(false)
+                        .HasColumnName("is_used");
+
+                    b.Property<string>("TokenHash")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)")
+                        .HasColumnName("token_hash");
+
+                    b.Property<int>("UserId")
+                        .HasColumnType("integer")
+                        .HasColumnName("user_id");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("TokenHash")
+                        .IsUnique();
+
+                    b.HasIndex("UserId");
+
+                    b.ToTable("munpath_tokens", (string)null);
+                });
+
             modelBuilder.Entity("MunPath.Models.EmailVerification.EmailVerificationModel", b =>
                 {
                     b.HasOne("MunPath.Models.User.UserModel", "users")
@@ -236,6 +278,15 @@ namespace MunPath.Migrations
                         .IsRequired();
 
                     b.Navigation("User");
+                });
+
+            modelBuilder.Entity("munpath.Models.MunPathToken", b =>
+                {
+                    b.HasOne("MunPath.Models.User.UserModel", null)
+                        .WithMany()
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
                 });
 #pragma warning restore 612, 618
         }
