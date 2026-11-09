@@ -1,0 +1,313 @@
+@model MunPath.DTOs.Recommendation.RecommendationRequestDto
+@{
+    ViewData["Title"] = "Program Recommendation";
+    Layout = null;
+
+    var strands = new[] { "ABM", "GAS", "HUMSS", "STEM", "TVL" };
+
+    var quizQuestions = new (string Field, string Subject, string Prompt, string[] Options, int CorrectOption)[]
+    {
+        ("MathQ1", "Math", "Solve for x: 2x + 5 = 17.", new[] { "x = 5", "x = 6", "x = 7", "x = 11" }, 1),
+        ("MathQ2", "Math", "A school bag costs ₱1,200 and is discounted by 25%. What is the sale price?", new[] { "₱900", "₱925", "₱1,000", "₱1,175" }, 0),
+        ("ScienceQ1", "Science", "Which cell structure carries out most photosynthesis in a plant cell?", new[] { "Nucleus", "Chloroplast", "Cell membrane", "Mitochondrion" }, 1),
+        ("ScienceQ2", "Science", "A 2 kg object accelerates at 3 m/s². What is the net force on it?", new[] { "1.5 N", "5 N", "6 N", "9 N" }, 2),
+        ("EnglishQ1", "English", "Choose the grammatically correct sentence.", new[] { "The students was ready for the presentation.", "The students were ready for the presentation.", "The students is ready for the presentation.", "The students be ready for the presentation." }, 1),
+        ("EnglishQ2", "English", "Read: “Mara reviewed her notes each evening and asked questions in class. Her test scores improved.” What most likely helped Mara improve?", new[] { "She stopped attending class.", "She studied regularly and participated.", "The tests became shorter.", "She changed subjects." }, 1),
+        ("FilipinoQ1", "Filipino", "Ano ang pangunahing layunin ng tekstong impormatibo?", new[] { "Magpatawa ng mambabasa", "Magbigay ng malinaw na impormasyon", "Maglahad ng kathang-isip na tauhan", "Manghikayat bumili ng produkto" }, 1),
+        ("FilipinoQ2", "Filipino", "Alin ang pinakamalapit na kahulugan ng salitang “masigasig”?", new[] { "Masipag at pursigido", "Tahimik at mahiyain", "Mabilis magalit", "Madalas malito" }, 0),
+        ("SocialSciQ1", "Social Science", "In the Philippine government, which branch interprets laws?", new[] { "Executive", "Legislative", "Judicial", "Local government" }, 2),
+        ("SocialSciQ2", "Social Science", "When prices rise faster than income, what usually happens to a consumer's purchasing power?", new[] { "The same income can buy more goods.", "The same income can buy fewer goods.", "The value of money does not change.", "More goods are available in every store." }, 1),
+        ("HardwareQ1", "Hardware / electronics", "Which computer component primarily executes program instructions?", new[] { "CPU", "Keyboard", "Monitor", "Power cable" }, 0),
+        ("HardwareQ2", "Hardware / electronics", "What is the main purpose of RAM while a computer is running?", new[] { "To permanently store files without power", "To temporarily hold data currently in use", "To display images on the monitor", "To connect the computer to the internet" }, 1),
+        ("SoftwareQ1", "Software / programming", "In programming, when is an if/else statement commonly used?", new[] { "To choose an action based on a condition", "To add physical memory to a computer", "To charge a computer", "To replace a keyboard" }, 0),
+        ("SoftwareQ2", "Software / programming", "What does this code display: x = 4; if x > 2, print('Yes'), otherwise print('No')?", new[] { "No", "Yes", "4", "Nothing" }, 1)
+    };
+
+    var interests = new (string Field, string Label, string Prompt)[]
+    {
+        ("IntHandsOn", "Hands-on work", "How much do you enjoy building, repairing, or working with physical materials?"),
+        ("IntResearch", "Research and investigation", "How interested are you in asking questions and finding evidence-based answers?"),
+        ("IntCreative", "Creative work", "How much do you enjoy creating original ideas, designs, stories, or media?"),
+        ("IntHelping", "Helping people", "How interested are you in supporting people with their needs or challenges?"),
+        ("IntBusiness", "Business and money", "How interested are you in business, selling, budgeting, or managing money?"),
+        ("IntOrganized", "Organizing and planning", "How much do you enjoy planning tasks, schedules, or events?"),
+        ("IntLaw", "Law and rules", "How interested are you in laws, rights, and how rules are applied?"),
+        ("IntCivic", "Community and civic issues", "How interested are you in local issues and improving your community?"),
+        ("IntTech", "Technology", "How interested are you in learning about and using new technology?"),
+        ("IntMind", "Understanding people", "How interested are you in understanding people's thoughts, feelings, and behavior?")
+    };
+
+    var skills = new (string Field, string Label, string Prompt)[]
+    {
+        ("SkillProblemSolving", "Problem solving", "How confident are you when breaking a difficult problem into smaller steps?"),
+        ("SkillCommunication", "Communication", "How confident are you when explaining your ideas clearly to others?"),
+        ("SkillCreativity", "Creativity", "How confident are you when coming up with original ideas or solutions?"),
+        ("SkillLeadership", "Leadership", "How confident are you when helping a group stay focused on a shared goal?"),
+        ("SkillNumeracy", "Working with numbers", "How confident are you when interpreting numbers, graphs, or basic calculations?"),
+        ("SkillCaring", "Caring for others", "How confident are you when listening to someone and responding with care?")
+    };
+
+    var totalSteps = 1 + quizQuestions.Length + interests.Length + skills.Length;
+    var step = 0;
+}
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>@ViewData["Title"] | MunPath</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;700;800&family=Figtree:wght@400;500;600;700&display=swap" rel="stylesheet" />
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" />
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet" />
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+</head>
+<body>
+    <a class="mp-skip visually-hidden-focusable" href="#main">Skip to main content</a>
+    <div class="mp-stripe" aria-hidden="true"><span></span><span></span><span></span></div>
+    <nav class="navbar navbar-expand-lg mp-navbar" aria-label="Main">
+        <div class="container">
+            <a class="navbar-brand" href="/" aria-label="MunPath home">
+                <span class="mp-logo">
+                    <span class="mp-logo__word"><span class="mp-logo__mun">Mun</span><span class="mp-logo__path">Path</span></span>
+                </span>
+            </a>
+            <form asp-controller="Login" asp-action="Logout" method="post">
+                <button class="btn btn-outline-primary" type="submit">Log out</button>
+            </form>
+        </div>
+    </nav>
+
+    <main id="main">
+      <section class="mp-hero">
+        <div class="container">
+            <div class="mp-section__head text-center mb-4">
+                <span class="mp-chip mp-chip--sample"><i class="bi bi-compass"></i> YOUR MUNPATH ASSESSMENT</span>
+                <h1 class="mp-hero__title mx-auto mt-3">Find a college path that fits you.</h1>
+                <p class="mp-hero__lead mx-auto">
+                    Answer one question at a time. Your responses help us suggest college programs that may fit your strengths and interests.
+                </p>
+            </div>
+        </div>
+      </section>
+
+      <section class="mp-section mp-section--tint">
+       <div class="container" style="max-width: 760px;">
+        <div class="mp-preview">
+          <div asp-validation-summary="ModelOnly" class="text-danger mb-3"></div>
+
+          <div class="mb-4" aria-live="polite">
+        <div class="d-flex justify-content-between small text-muted mb-1">
+            <span id="question-count">Question 1 of @totalSteps</span>
+            <span id="question-percent">0%</span>
+        </div>
+        <div class="progress" role="progressbar" aria-label="Questionnaire progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+            <div id="question-progress" class="progress-bar" style="width: 0%"></div>
+        </div>
+          </div>
+
+    <form asp-controller="Recommendation" asp-action="Index" method="post" id="recommendation-form">
+        <input type="hidden" name="ScoreMath" value="@Model.ScoreMath" />
+        <input type="hidden" name="ScoreScience" value="@Model.ScoreScience" />
+        <input type="hidden" name="ScoreEnglish" value="@Model.ScoreEnglish" />
+        <input type="hidden" name="ScoreFilipino" value="@Model.ScoreFilipino" />
+        <input type="hidden" name="ScoreSocialSci" value="@Model.ScoreSocialSci" />
+        <input type="hidden" name="ScoreHardware" value="@Model.ScoreHardware" />
+        <input type="hidden" name="ScoreSoftware" value="@Model.ScoreSoftware" />
+
+        <section class="question-step mp-card" data-step="@step">
+            <div class="card-body p-4">
+                <span class="badge text-bg-primary mb-3">About you</span>
+                <fieldset>
+                    <legend class="h4">Which senior high school strand are you taking?</legend>
+                    <div class="d-grid gap-2 mt-3">
+                        @foreach (var strand in strands)
+                        {
+                            <label class="mp-card mp-answer-option">
+                                <input class="form-check-input" type="radio" name="SHSStrand" value="@strand" />
+                                <span>@strand</span>
+                            </label>
+                        }
+                    </div>
+                </fieldset>
+            </div>
+        </section>
+  
+
+        @foreach (var question in quizQuestions)
+        {
+            <section class="question-step mp-card d-none" data-step="@step">
+                <div class="card-body p-4">
+                    <span class="badge text-bg-primary mb-3">@question.Subject</span>
+                    <fieldset>
+                        <legend class="h4">@question.Prompt</legend>
+                        <div class="d-grid gap-2 mt-3">
+                            @for (var optionIndex = 0; optionIndex < question.Options.Length; optionIndex++)
+                            {
+                                <label class="mp-card mp-answer-option">
+                                    <input class="form-check-input quiz-answer"
+                                           type="radio"
+                                           name="@question.Field"
+                                           value="@optionIndex"
+                                           data-subject="@question.Subject"
+                                           data-correct="@(optionIndex == question.CorrectOption ? "true" : "false")" />
+                                    <span>@question.Options[optionIndex]</span>
+                                </label>
+                            }
+                        </div>
+                    </fieldset>
+                </div>
+            </section>
+            step++;
+        }
+
+        @foreach (var interest in interests)
+        {
+            <section class="question-step mp-card d-none" data-step="@step">
+                <div class="card-body p-4">
+                    <span class="badge text-bg-primary mb-3">Interest · @interest.Label</span>
+                    <fieldset>
+                        <legend class="h4">@interest.Prompt</legend>
+                        <p class="text-muted">Choose from 1 (not interested) to 5 (very interested).</p>
+                        <div class="d-flex flex-wrap gap-3 mt-3">
+                            @for (var rating = 1; rating <= 5; rating++)
+                            {
+                                <label class="mp-card mp-answer-option mp-answer-option--rating">
+                                    <input class="form-check-input" type="radio" name="@interest.Field" value="@rating" />
+                                    <span>@rating</span>
+                                </label>
+                            }
+                        </div>
+                    </fieldset>
+                </div>
+            </section>
+            step++;
+        }
+
+        @foreach (var skill in skills)
+        {
+            <section class="question-step mp-card d-none" data-step="@step">
+                <div class="card-body p-4">
+                    <span class="badge text-bg-primary mb-3">Skill · @skill.Label</span>
+                    <fieldset>
+                        <legend class="h4">@skill.Prompt</legend>
+                        <p class="text-muted">Choose from 1 (not confident yet) to 5 (very confident).</p>
+                        <div class="d-flex flex-wrap gap-3 mt-3">
+                            @for (var rating = 1; rating <= 5; rating++)
+                            {
+                                <label class="mp-card mp-answer-option mp-answer-option--rating">
+                                    <input class="form-check-input" type="radio" name="@skill.Field" value="@rating" />
+                                    <span>@rating</span>
+                                </label>
+                            }
+                        </div>
+                    </fieldset>
+                </div>
+            </section>
+            step++;
+        }
+
+        <p id="answer-error" class="mp-error mt-3" role="alert" hidden>Please choose an answer before continuing.</p>
+        <div class="d-flex justify-content-between mt-3">
+            <button type="button" class="btn btn-outline-secondary" id="previous-question" disabled>Previous</button>
+            <button type="button" class="btn btn-primary" id="next-question">Next</button>
+            <button type="submit" class="btn btn-primary d-none" id="submit-answers">See my recommendations</button>
+        </div>
+    </form>
+       </div>
+      </section>
+    </main>
+    <footer class="border-top py-4">
+        <div class="container d-flex flex-wrap justify-content-between gap-2 small text-muted">
+            <span>&copy; 2026 MunPath · Guidance for your journey, not guarantees.</span>
+            <a asp-controller="Home" asp-action="Privacy">Privacy</a>
+        </div>
+    </footer>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        (() => {
+            const form = document.getElementById("recommendation-form");
+            const steps = Array.from(form.querySelectorAll(".question-step"));
+            const previousButton = document.getElementById("previous-question");
+            const nextButton = document.getElementById("next-question");
+            const submitButton = document.getElementById("submit-answers");
+            const errorMessage = document.getElementById("answer-error");
+            const countLabel = document.getElementById("question-count");
+            const percentLabel = document.getElementById("question-percent");
+            const progress = document.getElementById("question-progress");
+            const progressBar = progress.parentElement;
+            const scoreFields = {
+                "Math": "ScoreMath",
+                "Science": "ScoreScience",
+                "English": "ScoreEnglish",
+                "Filipino": "ScoreFilipino",
+                "Social Science": "ScoreSocialSci",
+                "Hardware / electronics": "ScoreHardware",
+                "Software / programming": "ScoreSoftware"
+            };
+            let currentStep = 0;
+
+            function selectedAnswer(stepIndex) {
+                return steps[stepIndex].querySelector('input[type="radio"]:checked');
+            }
+
+            function showStep(stepIndex) {
+                currentStep = stepIndex;
+                steps.forEach((card, index) => card.classList.toggle("d-none", index !== currentStep));
+                previousButton.disabled = currentStep === 0;
+                nextButton.classList.toggle("d-none", currentStep === steps.length - 1);
+                submitButton.classList.toggle("d-none", currentStep !== steps.length - 1);
+                countLabel.textContent = `Question ${currentStep + 1} of ${steps.length}`;
+
+                const percent = Math.round((currentStep / steps.length) * 100);
+                percentLabel.textContent = `${percent}%`;
+                progress.style.width = `${percent}%`;
+                progressBar.setAttribute("aria-valuenow", percent);
+                errorMessage.hidden = true;
+            }
+
+            function allAnswersSelected() {
+                const firstMissingStep = steps.findIndex((_, index) => !selectedAnswer(index));
+                if (firstMissingStep >= 0) {
+                    showStep(firstMissingStep);
+                    errorMessage.hidden = false;
+                    return false;
+                }
+                return true;
+            }
+
+            nextButton.addEventListener("click", () => {
+                if (!selectedAnswer(currentStep)) {
+                    errorMessage.hidden = false;
+                    return;
+                }
+                showStep(currentStep + 1);
+            });
+
+            previousButton.addEventListener("click", () => showStep(currentStep - 1));
+
+            form.addEventListener("change", () => {
+                errorMessage.hidden = true;
+            });
+
+            form.addEventListener("submit", event => {
+                if (!allAnswersSelected()) {
+                    event.preventDefault();
+                    return;
+                }
+
+                Object.entries(scoreFields).forEach(([subject, fieldName]) => {
+                    const correctAnswers = form.querySelectorAll(
+                        `.quiz-answer[data-subject="${subject}"]:checked[data-correct="true"]`
+                    ).length;
+                    form.querySelector(`[name="${fieldName}"]`).value = correctAnswers;
+                });
+            });
+
+            showStep(0);
+        })();
+    </script>
+</body>
+</html>

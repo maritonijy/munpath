@@ -44,10 +44,10 @@ namespace MunPathProject.Controllers
         [HttpGet("Index")]
         public IActionResult Index(LoginRequestDto response, bool externalLoginFailed = false)
         {
-             // If user is already authenticated, redirect to home page
+            // If user is already authenticated, continue to the questionnaire.
             if (User.Identity != null && User.Identity.IsAuthenticated)
             {
-                return RedirectToAction("Index", "Home");
+                return RedirectToAction("Index", "Recommendation");
             }
 
             SetExternalProviderAvailability();
@@ -247,9 +247,7 @@ namespace MunPathProject.Controllers
             await HttpContext.SignOutAsync("MunPath.External");
             await SignInUserAsync(user);
 
-            return Url.IsLocalUrl(returnUrl)
-                ? LocalRedirect(returnUrl!)
-                : RedirectToAction("Index", "Home");
+            return RedirectToAction("Index", "Recommendation");
         }
 
         [HttpPost("/Login/Index")]
@@ -294,7 +292,7 @@ namespace MunPathProject.Controllers
 
             await SignInUserAsync(user);
 
-            return RedirectToAction("Index", "Home");
+            return RedirectToAction("Index", "Recommendation");
         }
 
         private void SetExternalProviderAvailability()
@@ -353,7 +351,7 @@ namespace MunPathProject.Controllers
         {
             // Deletes the authentication cookie
             await HttpContext.SignOutAsync(CookieAuthenticationDefaults.AuthenticationScheme);
-            return RedirectToAction("Login", "Account");
+            return RedirectToAction("Index", "Login");
         }
 
         [HttpGet("/AccessDenied")]
