@@ -250,6 +250,34 @@ a {
   box-shadow: var(--mp-shadow);
 }
 
+.mp-answer-option {
+  display: flex;
+  align-items: center;
+  gap: .75rem;
+  padding: .8rem 1rem;
+  margin: 0;
+  cursor: pointer;
+  transition: border-color .15s ease, background-color .15s ease, transform .15s ease;
+}
+
+.mp-answer-option:hover {
+  border-color: var(--mp-navy);
+  background-color: var(--mp-cream);
+  transform: translateY(-1px);
+}
+
+.mp-answer-option .form-check-input {
+  float: none;
+  flex: 0 0 auto;
+  margin: 0;
+}
+
+.mp-answer-option--rating {
+  justify-content: center;
+  min-width: 3.5rem;
+  padding: .8rem 1rem;
+}
+
 .mp-card--dashed {
   background: transparent;
   border-style: dashed;

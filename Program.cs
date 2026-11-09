@@ -7,6 +7,12 @@ using Microsoft.AspNetCore.Authentication.Cookies;
 using Microsoft.AspNetCore.Identity;
 using MunPath.Extensions;
 
+if (args.Contains("--train"))
+{
+    MunPath.Services.Recommendation.ModelTrainer.Run(Directory.GetCurrentDirectory());
+    return;
+}
+ 
 // Read local secrets before the default configuration providers load. Existing
 // machine or launch-profile variables take precedence over .env values.
 LoadDotEnv(Path.Combine(Directory.GetCurrentDirectory(), ".env"));
@@ -23,7 +29,7 @@ builder.Services
     .AddCookie(options =>
     {
         // Path to redirect unauthenticated users
-        options.LoginPath = "/Account/Login";
+        options.LoginPath = "/Login";
         options.AccessDeniedPath = "/Account/AccessDenied";
 
         // Cookie lifetime options

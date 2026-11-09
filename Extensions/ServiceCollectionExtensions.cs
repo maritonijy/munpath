@@ -23,6 +23,7 @@ namespace MunPath.Extensions
                  serviceProvider.GetRequiredService<EmailQueueService>());
              services.AddSingleton<IEmailSender, SmtpEmailSender>();
              services.AddHostedService<EmailBackgroundService>();
+             services.AddSingleton<MunPath.Services.Recommendation.RecommendationService>();
 
             return services;
         }
