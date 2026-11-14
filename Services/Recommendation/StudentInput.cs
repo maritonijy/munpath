@@ -41,6 +41,9 @@ public class StudentInput
     // Strand: ABM, GAS, HUMSS, STEM, TVL
     [LoadColumn(24)] public string SHSStrand { get; set; } = "";
 
+    // Correct answers to the BSA-focused accounting questions (0-2).
+    [LoadColumn(25)] public float ScoreAccounting { get; set; }
+
     // Label (training only). Leave empty when predicting.
-    [LoadColumn(25)] public string Program { get; set; } = "";
+    [LoadColumn(26)] public string Program { get; set; } = "";
 }

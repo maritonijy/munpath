@@ -93,55 +93,55 @@
                     <div class="col-lg-7">
                         <div class="mp-authcard mp-signup-card">
                             <div class="mp-signup-card__eyebrow"><i class="bi bi-person-plus" aria-hidden="true"></i> CREATE YOUR ACCOUNT</div>
-                            <h2>Create your account</h2>
+                            <h2 id="signup-form-title">Create your account</h2>
                             <p class="mp-muted">A few details to get started.</p>
 
-                            <form id="signupForm" asp-controller="SignUp" asp-action="Index" method="post">
-                                <div asp-validation-summary="ModelOnly" class="mp-error mb-3"></div>
+                            <form id="signupForm" asp-controller="SignUp" asp-action="Index" method="post" aria-labelledby="signup-form-title">
+                                <div asp-validation-summary="ModelOnly" class="mp-error mb-3" role="alert" aria-live="assertive"></div>
 
                                 <div class="row g-3">
                                     <div class="col-sm-6">
                                         <label asp-for="FirstName" class="form-label">First name</label>
-                                        <input asp-for="FirstName" class="form-control" autocomplete="given-name" />
-                                        <span asp-validation-for="FirstName" class="mp-error"></span>
+                                        <input asp-for="FirstName" class="form-control" autocomplete="given-name" aria-describedby="FirstName-error" />
+                                        <span asp-validation-for="FirstName" class="mp-error" id="FirstName-error" role="alert"></span>
                                     </div>
 
                                     <div class="col-sm-6">
                                         <label asp-for="LastName" class="form-label">Last name</label>
-                                        <input asp-for="LastName" class="form-control" autocomplete="family-name" />
-                                        <span asp-validation-for="LastName" class="mp-error"></span>
+                                        <input asp-for="LastName" class="form-control" autocomplete="family-name" aria-describedby="LastName-error" />
+                                        <span asp-validation-for="LastName" class="mp-error" id="LastName-error" role="alert"></span>
                                     </div>
 
                                     <div class="col-12">
                                         <label asp-for="Email" class="form-label">Email address</label>
                                         <input asp-for="Email" type="email" class="form-control" autocomplete="email"
-                                               placeholder="name@example.com" />
-                                        <span asp-validation-for="Email" class="mp-error"></span>
+                                               placeholder="name@example.com" aria-describedby="Email-error" />
+                                        <span asp-validation-for="Email" class="mp-error" id="Email-error" role="alert"></span>
                                     </div>
 
                                     <div class="col-sm-6">
                                         <label asp-for="Password" class="form-label">Password</label>
                                         <input asp-for="Password" type="password" class="form-control"
-                                               autocomplete="new-password" aria-describedby="pwHelp" />
+                                               autocomplete="new-password" aria-describedby="pwHelp Password-error" />
                                         <div id="pwHelp" class="form-text">At least 8 characters.</div>
-                                        <span asp-validation-for="Password" class="mp-error"></span>
+                                        <span asp-validation-for="Password" class="mp-error" id="Password-error" role="alert"></span>
                                     </div>
 
                                     <div class="col-sm-6">
                                         <label asp-for="ConfirmPassword" class="form-label">Confirm password</label>
                                         <input asp-for="ConfirmPassword" type="password" class="form-control"
-                                               autocomplete="new-password" />
-                                        <span asp-validation-for="ConfirmPassword" class="mp-error"></span>
+                                               autocomplete="new-password" aria-describedby="ConfirmPassword-error" />
+                                        <span asp-validation-for="ConfirmPassword" class="mp-error" id="ConfirmPassword-error" role="alert"></span>
                                     </div>
                                 </div>
 
                                 <div class="form-check mt-3">
-                                    <input asp-for="AcceptPrivacyPolicy" class="form-check-input" required />
+                                    <input asp-for="AcceptPrivacyPolicy" class="form-check-input" required aria-describedby="AcceptPrivacyPolicy-error" />
                                     <label asp-for="AcceptPrivacyPolicy" class="form-check-label">
                                         I have read and acknowledge the
-                                        <a asp-controller="Home" asp-action="Privacy" target="_blank" rel="noopener">Privacy Policy</a>.
+                                        <a asp-controller="Home" asp-action="Privacy" target="_blank" rel="noopener">Privacy Policy<span class="visually-hidden"> (opens in a new tab)</span></a>.
                                     </label>
-                                    <span asp-validation-for="AcceptPrivacyPolicy" class="mp-error d-block"></span>
+                                    <span asp-validation-for="AcceptPrivacyPolicy" class="mp-error d-block" id="AcceptPrivacyPolicy-error" role="alert"></span>
                                 </div>
 
                                 <button type="submit" class="btn btn-primary btn-lg w-100 mt-4" id="signupButton">
@@ -208,5 +208,6 @@
         </div>
     </footer>
 
+    <script src="~/js/site.js" asp-append-version="true"></script>
 </body>
 </html>
