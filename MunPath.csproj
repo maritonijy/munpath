@@ -5,7 +5,10 @@
     <Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>
     <UserSecretsId>c28dcb93-fb97-4697-92ae-9824bf0bb6d1</UserSecretsId>
+    <UseAppHost>false</UseAppHost>
   </PropertyGroup>
+
+  
 
   <ItemGroup>
     <PackageReference Include="Microsoft.AspNetCore.Authentication.Facebook" Version="9.0.22" />
