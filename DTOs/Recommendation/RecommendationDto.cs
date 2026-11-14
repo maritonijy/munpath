@@ -74,4 +74,16 @@ public class RecommendationRequestDto
         SHSStrand = SHSStrand,
         Program = ""
     };
+
+    public IReadOnlyDictionary<string, int> ToInterestProfile() => new Dictionary<string, int>
+    {
+        ["Realistic"] = ToPercent((IntHandsOn + IntTech) / 2.0),
+        ["Investigative"] = ToPercent((IntResearch + IntMind) / 2.0),
+        ["Artistic"] = ToPercent(IntCreative),
+        ["Social"] = ToPercent((IntHelping + IntCivic) / 2.0),
+        ["Enterprising"] = ToPercent(IntBusiness),
+        ["Conventional"] = ToPercent((IntOrganized + IntLaw) / 2.0)
+    };
+
+    private static int ToPercent(double rating) => (int)Math.Round((rating - 1) * 25);
 }

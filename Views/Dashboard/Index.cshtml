@@ -1,5 +1,6 @@
 @model IReadOnlyList<MunPath.Services.Recommendation.ProgramScore>
 @using MunPath.Services.Recommendation
+@using System.Text.Json
 @{
     ViewData["Title"] = "Your dashboard";
     Layout = null;
@@ -110,6 +111,23 @@
                     Start assessment <i class="bi bi-arrow-right ms-1" aria-hidden="true"></i>
                 </a>
             </section>
+
+            @if (ViewBag.InterestProfile is IReadOnlyDictionary<string, int> interestProfile)
+            {
+                <section class="mp-dash-section mp-dash-interest" aria-labelledby="interest-title">
+                    <div class="mp-dash-section__heading">
+                        <div>
+                            <span class="mp-dash-eyebrow">YOUR ASSESSMENT RESPONSES</span>
+                            <h2 id="interest-title">Your interest profile</h2>
+                            <p class="mp-dash-interest__note">Scores summarize your 1–5 interest ratings. Each area is based on the questions shown below.</p>
+                        </div>
+                    </div>
+                    <div class="mp-dash-interest__chart">
+                        <canvas id="interestRadar" role="img" aria-label="Radar chart of your interest profile"></canvas>
+                    </div>
+                    <p class="mp-dash-interest__key">Realistic: hands-on and technology · Investigative: research and understanding people · Artistic: creative work · Social: helping people and community · Enterprising: business and money · Conventional: organization and rules</p>
+                </section>
+            }
 
             <section class="mp-dash-matches" aria-labelledby="matches-title">
                 <div class="mp-dash-matches__heading">
@@ -264,6 +282,31 @@
             <a asp-controller="Home" asp-action="Privacy">Privacy</a>
         </footer>
     </div>
+    @if (ViewBag.InterestProfile is IReadOnlyDictionary<string, int> chartProfile)
+    {
+        <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
+        <script>
+            (function () {
+                var canvas = document.getElementById('interestRadar');
+                if (!canvas || !window.Chart) return;
+                var profile = @Html.Raw(JsonSerializer.Serialize(chartProfile));
+                var labels = ['Realistic', 'Investigative', 'Artistic', 'Social', 'Enterprising', 'Conventional'];
+                new Chart(canvas, {
+                    type: 'radar',
+                    data: { labels: labels, datasets: [{
+                        data: labels.map(function (label) { return profile[label]; }),
+                        backgroundColor: 'rgba(27, 47, 122, .16)', borderColor: '#1B2F7A', borderWidth: 2,
+                        pointBackgroundColor: '#F4B63F', pointBorderColor: '#1B2F7A', pointRadius: 4
+                    }] },
+                    options: {
+                        responsive: true, maintainAspectRatio: false,
+                        scales: { r: { min: 0, max: 100, ticks: { stepSize: 25, backdropColor: 'transparent' }, grid: { color: '#E1DACB' }, angleLines: { color: '#E1DACB' }, pointLabels: { font: { family: 'Figtree', size: 12, weight: '600' } } } },
+                        plugins: { legend: { display: false }, tooltip: { callbacks: { label: function (context) { return context.label + ': ' + context.formattedValue + '%'; } } } }
+                    }
+                });
+            })();
+        </script>
+    }
     <script src="~/js/site.js" asp-append-version="true"></script>
 </body>
 </html>

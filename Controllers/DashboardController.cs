@@ -1,4 +1,5 @@
 using System.Security.Claims;
+using System.Text.Json;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
@@ -31,6 +32,14 @@ public class DashboardController : Controller
             .ThenBy(match => match.ProgramCode)
             .Select(match => new ProgramScore(match.ProgramCode, match.Score))
             .ToListAsync();
+
+        var profileJson = await _dbContext.studentAcademicRecords
+            .Where(record => record.UserId == userId)
+            .Select(record => record.InterestProfile)
+            .SingleOrDefaultAsync();
+        ViewBag.InterestProfile = profileJson == null
+            ? null
+            : JsonSerializer.Deserialize<Dictionary<string, int>>(profileJson);
 
         return View(matches);
     }
