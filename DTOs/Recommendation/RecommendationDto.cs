@@ -16,6 +16,7 @@ public class RecommendationRequestDto
     [Range(0, 2)] public int ScoreSocialSci { get; set; } = 1;
     [Range(0, 2)] public int ScoreHardware { get; set; } = 1;
     [Range(0, 2)] public int ScoreSoftware { get; set; } = 1;
+    [Range(0, 2)] public int ScoreAccounting { get; set; } = 1;
 
     // Interests: rating 1-5
     [Range(1, 5)] public int IntHandsOn { get; set; } = 3;
@@ -50,6 +51,7 @@ public class RecommendationRequestDto
         ScoreSocialSci = ScoreSocialSci,
         ScoreHardware = ScoreHardware,
         ScoreSoftware = ScoreSoftware,
+        ScoreAccounting = ScoreAccounting,
 
         IntHandsOn = IntHandsOn,
         IntResearch = IntResearch,

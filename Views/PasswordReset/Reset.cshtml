@@ -45,13 +45,13 @@
                             <div class="mp-login-card__eyebrow">
                                 <i class="bi bi-key" aria-hidden="true"></i> SECURE YOUR ACCOUNT
                             </div>
-                            <h1>Choose a new password</h1>
+                            <h1 id="reset-password-title">Choose a new password</h1>
                             <p class="mp-muted mb-4">
                                 Open the secure link in your email to fill in the reset token, then choose a new password.
                                 If you opened this page manually, enter the token from your email.
                             </p>
 
-                            <form asp-controller="PasswordReset" asp-action="Reset" method="post">
+                            <form asp-controller="PasswordReset" asp-action="Reset" method="post" aria-labelledby="reset-password-title">
                                 @Html.AntiForgeryToken()
                                 <div asp-validation-summary="ModelOnly" class="mp-error mb-3" role="alert"></div>
 
@@ -64,9 +64,10 @@
                                                autocomplete="one-time-code"
                                                autocapitalize="characters"
                                                spellcheck="false"
+                                               aria-describedby="Token-error"
                                                required />
                                     </div>
-                                    <span asp-validation-for="Token" class="mp-error"></span>
+                                    <span asp-validation-for="Token" class="mp-error" id="Token-error" role="alert"></span>
                                 </div>
 
                                 <div class="mb-3">
@@ -77,10 +78,11 @@
                                                type="password"
                                                class="form-control"
                                                autocomplete="new-password"
+                                               aria-describedby="NewPassword-help NewPassword-error"
                                                required />
                                     </div>
-                                    <span asp-validation-for="NewPassword" class="mp-error"></span>
-                                    <div class="form-text">Use at least 8 characters.</div>
+                                    <span asp-validation-for="NewPassword" class="mp-error" id="NewPassword-error" role="alert"></span>
+                                    <div class="form-text" id="NewPassword-help">Use at least 8 characters.</div>
                                 </div>
 
                                 <div class="mb-4">
@@ -91,9 +93,10 @@
                                                type="password"
                                                class="form-control"
                                                autocomplete="new-password"
+                                               aria-describedby="ConfirmPassword-error"
                                                required />
                                     </div>
-                                    <span asp-validation-for="ConfirmPassword" class="mp-error"></span>
+                                    <span asp-validation-for="ConfirmPassword" class="mp-error" id="ConfirmPassword-error" role="alert"></span>
                                 </div>
 
                                 <button type="submit" class="btn btn-primary btn-lg w-100 mp-login-submit">
@@ -127,5 +130,6 @@
     </footer>
 
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="~/js/site.js" asp-append-version="true"></script>
 </body>
 </html>

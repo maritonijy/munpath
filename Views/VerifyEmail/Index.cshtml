@@ -12,7 +12,7 @@
     <span></span>
 </div>
 
-<main class="mp-auth">
+<section class="mp-auth" aria-labelledby="verify-email-title">
     <div class="container">
         <div class="row justify-content-center align-items-center">
             <div class="col-12 col-sm-10 col-md-8 col-lg-6 col-xl-5">
@@ -24,7 +24,7 @@
                         <a asp-controller="VerifyEmail"
                            asp-action="Index"
                            class="mp-logo text-decoration-none"
-                           aria-label="MunPath VerifyEmail">
+                           aria-label="MunPath home">
                             <span class="mp-logo__word">
                                 <span class="mp-logo__mun">Mun</span><span class="mp-logo__path">Path</span>
                             </span>
@@ -37,7 +37,7 @@
                             <i class="bi bi-envelope-check"></i>
                         </div>
 
-                        <h1>Verify Your Email</h1>
+                        <h1 id="verify-email-title">Verify Your Email</h1>
 
                         <p>
                             You're almost there! We'll send a six-digit
@@ -86,11 +86,13 @@
                                    inputmode="numeric"
                                    autocomplete="one-time-code"
                                    pattern="[0-9]{6}"
-                                   aria-describedby="otp-help"
+                                   aria-describedby="otp-help Otp-error"
                                    required />
 
                             <span asp-validation-for="Otp"
-                                  class="mp-error"></span>
+                                  class="mp-error"
+                                  id="Otp-error"
+                                  role="alert"></span>
 
                             <div id="otp-help" class="form-text">
                                 Enter the six-digit code from your email.
@@ -134,7 +136,7 @@
     </div>
 
  
-</main>
+</section>
 
 @section Scripts {
     <partial name="_ValidationScriptsPartial" />

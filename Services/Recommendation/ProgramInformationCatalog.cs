@@ -1,0 +1,33 @@
+namespace MunPath.Services.Recommendation;
+
+public sealed record ProgramInformation(
+    string TypicalDuration,
+    string MainFocus,
+    IReadOnlyList<string> CareerPaths);
+
+public static class ProgramInformationCatalog
+{
+    private static readonly IReadOnlyDictionary<string, ProgramInformation> Programs =
+        new Dictionary<string, ProgramInformation>(StringComparer.OrdinalIgnoreCase)
+        {
+            ["BSA"] = new("Typically 4 years", "Financial reporting, auditing, taxation, and business decision-making.", ["Accountant", "Auditor", "Tax associate", "Financial analyst"]),
+            ["ACT"] = new("Typically 2 years", "Applied computing, programming fundamentals, and computer systems.", ["Computer support specialist", "Junior programmer", "IT support technician", "Web support associate"]),
+            ["BEED"] = new("Typically 4 years", "Teaching methods and child development for elementary education.", ["Elementary school teacher", "Learning support assistant", "Education program staff"]),
+            ["BSBA"] = new("Typically 4 years", "Business operations, management, marketing, and organizational planning.", ["Management trainee", "Marketing associate", "Operations assistant", "Small business owner"]),
+            ["BSED"] = new("Typically 4 years", "Teaching methods and subject knowledge for secondary education.", ["Secondary school teacher", "Subject tutor", "Education program staff"]),
+            ["COMM"] = new("Typically 4 years", "Media, communication strategy, writing, and public communication.", ["Writer", "Public relations associate", "Broadcast or media production staff", "Communications officer"]),
+            ["CRIM"] = new("Typically 4 years", "Criminal justice, law enforcement, investigation, and public safety.", ["Law enforcement officer", "Correctional services officer", "Crime research assistant", "Security officer"]),
+            ["CS"] = new("Typically 4 years", "Algorithms, software development, computing theory, and data.", ["Software developer", "Systems analyst", "Quality assurance tester", "Data analyst"]),
+            ["IT"] = new("Typically 4 years", "Building and managing information systems, networks, and technology services.", ["IT support specialist", "Network administrator", "Systems administrator", "Web developer"]),
+            ["POLSCI"] = new("Typically 4 years", "Government, political systems, public policy, and international relations.", ["Policy research assistant", "Government staff", "Legislative aide", "Advocacy or community program staff"]),
+            ["PSYCH"] = new("Typically 4 years", "Human behavior, mental processes, research, and psychological assessment foundations.", ["Human resources associate", "Research assistant", "Community program staff", "Guidance office assistant"])
+        };
+
+    public static ProgramInformation Get(string programCode) =>
+        Programs.TryGetValue(programCode, out var information)
+            ? information
+            : new ProgramInformation(
+                "Varies by institution",
+                "Program details depend on the college and its curriculum.",
+                ["Check with the college for related career options"]);
+}

@@ -17,7 +17,7 @@ namespace MunPath.Migrations
         {
 #pragma warning disable 612, 618
             modelBuilder
-                .HasAnnotation("ProductVersion", "8.0.33")
+                .HasAnnotation("ProductVersion", "8.0.34")
                 .HasAnnotation("Relational:MaxIdentifierLength", 63);
 
             NpgsqlModelBuilderExtensions.UseIdentityByDefaultColumns(modelBuilder);
@@ -70,6 +70,39 @@ namespace MunPath.Migrations
                     b.ToTable("email_verifications", null, t =>
                         {
                             t.HasCheckConstraint("CK_email_verifications_attempts", "attempts >= 0");
+                        });
+                });
+
+            modelBuilder.Entity("MunPath.Models.Recommendation.StudentProgramMatchModel", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("ProgramCode")
+                        .IsRequired()
+                        .HasMaxLength(32)
+                        .HasColumnType("character varying(32)")
+                        .HasColumnName("program_code");
+
+                    b.Property<float>("Score")
+                        .HasColumnType("real")
+                        .HasColumnName("score");
+
+                    b.Property<int>("UserId")
+                        .HasColumnType("integer")
+                        .HasColumnName("user_id");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("UserId", "ProgramCode")
+                        .IsUnique();
+
+                    b.ToTable("student_program_matches", null, t =>
+                        {
+                            t.HasCheckConstraint("CK_student_program_matches_score", "score >= 0 AND score <= 1");
                         });
                 });
 
@@ -245,6 +278,15 @@ namespace MunPath.Migrations
                         .IsRequired();
 
                     b.Navigation("users");
+                });
+
+            modelBuilder.Entity("MunPath.Models.Recommendation.StudentProgramMatchModel", b =>
+                {
+                    b.HasOne("MunPath.Models.User.UserModel", null)
+                        .WithMany()
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
                 });
 
             modelBuilder.Entity("MunPath.Models.User.ExternalLoginModel", b =>

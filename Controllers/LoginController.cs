@@ -47,7 +47,7 @@ namespace MunPathProject.Controllers
             // If user is already authenticated, continue to the questionnaire.
             if (User.Identity != null && User.Identity.IsAuthenticated)
             {
-                return RedirectToAction("Index", "Recommendation");
+                return RedirectToAction("Index", "Dashboard");
             }
 
             SetExternalProviderAvailability();
@@ -247,7 +247,7 @@ namespace MunPathProject.Controllers
             await HttpContext.SignOutAsync("MunPath.External");
             await SignInUserAsync(user);
 
-            return RedirectToAction("Index", "Recommendation");
+            return RedirectToAction("Index", "Dashboard");
         }
 
         [HttpPost("/Login/Index")]
@@ -292,7 +292,7 @@ namespace MunPathProject.Controllers
 
             await SignInUserAsync(user);
 
-            return RedirectToAction("Index", "Recommendation");
+            return RedirectToAction("Index", "Dashboard");
         }
 
         private void SetExternalProviderAvailability()
