@@ -3914,6 +3914,24 @@ button.mp-qchip:hover {
   font-size: 1.3rem;
 }
 
+.mp-dash-interest {
+  margin: 1.5rem 0;
+  padding: 1.25rem;
+  border: 1px solid var(--mp-line);
+  border-radius: 18px;
+  background: #fff;
+}
+
+.mp-dash-interest__note,
+.mp-dash-interest__key {
+  color: var(--mp-muted);
+  font-size: .9rem;
+}
+
+.mp-dash-interest__note { margin: .35rem 0 0; }
+.mp-dash-interest__key { margin: 1rem 0 0; line-height: 1.65; }
+.mp-dash-interest__chart { height: 340px; max-width: 600px; margin: 0 auto; }
+
 .mp-dash-heading-icon {
   display: grid;
   width: 2.8rem;

@@ -215,6 +215,10 @@ namespace MunPath.Migrations
                         .HasColumnType("numeric")
                         .HasColumnName("gwa");
 
+                    b.Property<string>("InterestProfile")
+                        .HasColumnType("text")
+                        .HasColumnName("interest_profile");
+
                     b.Property<string>("Strand")
                         .HasColumnType("text")
                         .HasColumnName("strand");

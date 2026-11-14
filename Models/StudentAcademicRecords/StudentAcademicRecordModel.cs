@@ -26,6 +26,9 @@ namespace MunPathProject.Models
         [Range(typeof(decimal),"1.0", "5.0")]
         public decimal? GWA {get; set;}
 
+        [Column("interest_profile")]
+        public string? InterestProfile { get; set; }
+
         public UserModel? User {get; set;}    
     }
 }
