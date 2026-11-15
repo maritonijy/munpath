@@ -42,7 +42,7 @@ namespace MunPathProject.Controllers
 
         [HttpGet("")]
         [HttpGet("Index")]
-        public IActionResult Index(LoginRequestDto response, bool externalLoginFailed = false)
+        public IActionResult Index(bool externalLoginFailed = false)
         {
             // If user is already authenticated, continue to the questionnaire.
             if (User.Identity != null && User.Identity.IsAuthenticated)
@@ -53,7 +53,7 @@ namespace MunPathProject.Controllers
             SetExternalProviderAvailability();
             ViewBag.ExternalLoginFailed = externalLoginFailed;
 
-            return View();
+            return View(new LoginRequestDto());
         }
 
         [HttpPost("ExternalLogin")]
