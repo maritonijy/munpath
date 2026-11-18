@@ -106,6 +106,48 @@ namespace MunPath.Migrations
                         });
                 });
 
+            modelBuilder.Entity("MunPath.Models.Recommendation.StudentRoadmapProgressModel", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+
+                    b.Property<DateTimeOffset>("CompletedAtUtc")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("completed_at_utc");
+
+                    b.Property<int>("ExperiencePoints")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer")
+                        .HasDefaultValue(0)
+                        .HasColumnName("experience_points");
+
+                    b.Property<string>("LessonId")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)")
+                        .HasColumnName("lesson_id");
+
+                    b.Property<string>("ProgramCode")
+                        .IsRequired()
+                        .HasMaxLength(32)
+                        .HasColumnType("character varying(32)")
+                        .HasColumnName("program_code");
+
+                    b.Property<int>("UserId")
+                        .HasColumnType("integer")
+                        .HasColumnName("user_id");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("UserId", "ProgramCode", "LessonId")
+                        .IsUnique();
+
+                    b.ToTable("student_roadmap_progress", (string)null);
+                });
+
             modelBuilder.Entity("MunPath.Models.Recommendation.AssessmentHistoryModel", b =>
                 {
                     b.Property<int>("Id")
@@ -329,6 +371,15 @@ namespace MunPath.Migrations
                 });
 
             modelBuilder.Entity("MunPath.Models.Recommendation.StudentProgramMatchModel", b =>
+                {
+                    b.HasOne("MunPath.Models.User.UserModel", null)
+                        .WithMany()
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("MunPath.Models.Recommendation.StudentRoadmapProgressModel", b =>
                 {
                     b.HasOne("MunPath.Models.User.UserModel", null)
                         .WithMany()

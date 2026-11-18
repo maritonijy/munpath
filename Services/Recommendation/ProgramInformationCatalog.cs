@@ -10,6 +10,7 @@ public static class ProgramInformationCatalog
     private static readonly IReadOnlyDictionary<string, ProgramInformation> Programs =
         new Dictionary<string, ProgramInformation>(StringComparer.OrdinalIgnoreCase)
         {
+            ["ACCT"] = new("Varies by institution", "Foundational accounting, bookkeeping, business transactions, and business mathematics; program title needs confirmation.", ["Check with the college for career pathways after the program title is confirmed"]),
             ["BSA"] = new("Typically 4 years", "Financial reporting, auditing, taxation, and business decision-making.", ["Accountant", "Auditor", "Tax associate", "Financial analyst"]),
             ["ACT"] = new("Typically 2 years", "Applied computing, programming fundamentals, and computer systems.", ["Computer support specialist", "Junior programmer", "IT support technician", "Web support associate"]),
             ["BEED"] = new("Typically 4 years", "Teaching methods and child development for elementary education.", ["Elementary school teacher", "Learning support assistant", "Education program staff"]),

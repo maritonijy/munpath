@@ -8,6 +8,7 @@
     var studentName = User.Identity?.Name?.Split(' ', StringSplitOptions.RemoveEmptyEntries).FirstOrDefault() ?? "there";
     var programNames = new Dictionary<string, string>
     {
+        ["ACCT"] = "Accounting / Accounting Technology (title to confirm)",
         ["BSA"] = "Bachelor of Science in Accountancy (BSA)",
         ["ACT"] = "Associate in Computer Technology",
         ["BEED"] = "Bachelor of Elementary Education",
@@ -104,7 +105,7 @@
                 </div>
             </section>
 
-            <section class="mp-dash-assessment mp-preview" aria-labelledby="assessment-title">
+            @* <section class="mp-dash-assessment mp-preview" aria-labelledby="assessment-title">
                 <div class="mp-dash-assessment__icon" aria-hidden="true"><i class="bi bi-ui-checks"></i></div>
                 <div class="mp-dash-assessment__copy">
                     <span class="mp-dash-eyebrow">A GOOD PLACE TO BEGIN</span>
@@ -114,7 +115,31 @@
                 <a class="btn btn-primary" asp-controller="Recommendation" asp-action="Index">
                     Start assessment <i class="bi bi-arrow-right ms-1" aria-hidden="true"></i>
                 </a>
-            </section>
+            </section> *@
+
+            @if ((int)(ViewBag.RoadmapTotalLessons ?? 0) > 0)
+            {
+                var completedLessons = (int)ViewBag.RoadmapCompletedLessons;
+                var totalLessons = (int)ViewBag.RoadmapTotalLessons;
+                var progressPercent = totalLessons == 0 ? 0 : (int)Math.Round(completedLessons * 100.0 / totalLessons);
+                <section class="mp-dash-section mt-4" aria-labelledby="learning-progress-title">
+                    <div class="mp-dash-section__heading">
+                        <div>
+                            <span class="mp-dash-eyebrow">YOUR TOP THREE ROADMAPS</span>
+                            <h2 id="learning-progress-title">Study progress</h2>
+                            <p>@completedLessons of @totalLessons lessons completed across your top three programs.</p>
+                        </div>
+                        <span class="mp-chip mp-chip--sample"><i class="bi bi-lightning-charge-fill" aria-hidden="true"></i> @ViewBag.RoadmapExperiencePoints XP</span>
+                    </div>
+                    <div class="progress" role="progressbar" aria-label="Roadmap lesson progress" aria-valuenow="@progressPercent" aria-valuemin="0" aria-valuemax="100" style="height: 12px">
+                        <div class="progress-bar" style="width: @progressPercent%"></div>
+                    </div>
+                    <div class="d-flex justify-content-between align-items-center mt-2 small">
+                        <span>@progressPercent% complete</span>
+                        <a asp-controller="Dashboard" asp-action="Roadmaps">Open your roadmaps <i class="bi bi-arrow-right" aria-hidden="true"></i></a>
+                    </div>
+                </section>
+            }
 
             @if (ViewBag.InterestProfile is IReadOnlyDictionary<string, int> interestProfile)
             {
@@ -287,7 +312,7 @@
                 </aside>
             </div>
 
-            <section class="mp-dash-cta" aria-label="Start exploring">
+            @* <section class="mp-dash-cta" aria-label="Start exploring">
                 <span class="mp-dash-cta__icon" aria-hidden="true"><i class="bi bi-lightbulb"></i></span>
                 <div>
                     <h2>Not sure where to start?</h2>
@@ -296,7 +321,7 @@
                 <a class="btn btn-primary" asp-controller="Recommendation" asp-action="Index">
                     Explore programs <i class="bi bi-arrow-up-right ms-1" aria-hidden="true"></i>
                 </a>
-            </section>
+            </section> *@
         </main>
         <footer class="mp-dash-footer">
             <span>&copy; 2026 MunPath · Guidance for your journey, not guarantees.</span>

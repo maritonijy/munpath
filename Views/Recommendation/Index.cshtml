@@ -148,7 +148,7 @@
         </div>
           </div>
 
-    <form asp-controller="Recommendation" asp-action="Index" method="post" id="recommendation-form" aria-label="Program recommendation assessment">
+    <form asp-controller="Recommendation" asp-action="Index" method="post" id="recommendation-form" aria-label="Program recommendation assessment" data-page-loading>
         <input type="hidden" id="selected-strand" name="SHSStrand" value="" />
         <input type="hidden" name="ScoreMath" value="@Model.ScoreMath" />
         <input type="hidden" name="ScoreScience" value="@Model.ScoreScience" />

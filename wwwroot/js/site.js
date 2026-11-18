@@ -30,18 +30,11 @@
   if (window.__mpPageLoadingInitialized) return;
   window.__mpPageLoadingInitialized = true;
 
-  let pageLoadingAlreadyShown = false;
-  try {
-    pageLoadingAlreadyShown = localStorage.getItem('mp-page-loading-shown') === 'true';
-  } catch { }
-  if (pageLoadingAlreadyShown) {
-    try { sessionStorage.removeItem('mp-page-loading-started'); } catch { }
-    return;
-  }
-
   let pendingNavigationStart = 0;
   try {
-    pendingNavigationStart = Number(sessionStorage.getItem('mp-page-loading-started')) || 0;
+    const pendingLoading = sessionStorage.getItem('mp-page-loading-started') || '';
+    const pendingMatch = pendingLoading.match(/^flow:(\d+)$/);
+    pendingNavigationStart = pendingMatch ? Number(pendingMatch[1]) : 0;
     sessionStorage.removeItem('mp-page-loading-started');
   } catch { }
 
@@ -100,7 +93,6 @@
   const beginLoading = (startTime = Date.now()) => {
     if (navigating) return;
     navigating = true;
-    try { localStorage.setItem('mp-page-loading-shown', 'true'); } catch { }
     startedAt = startTime;
     message.textContent = elapsedMessage();
     clearLoadingTimers();
@@ -117,23 +109,11 @@
   const show = () => {
     if (navigating) return;
     navigating = true;
-    try { sessionStorage.setItem('mp-page-loading-started', String(Date.now())); } catch { }
+    try { sessionStorage.setItem('mp-page-loading-started', `flow:${Date.now()}`); } catch { }
   };
 
-  document.addEventListener('click', event => {
-    const link = event.target.closest('a[href]');
-    if (!link || event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
-    if (link.target && link.target !== '_self' || link.hasAttribute('download')) return;
-
-    const destination = new URL(link.href, window.location.href);
-    if (destination.origin !== window.location.origin) return;
-    if (destination.pathname === window.location.pathname && destination.search === window.location.search && destination.hash) return;
-    if (destination.href === window.location.href) return;
-    show();
-  });
-
   document.addEventListener('submit', event => {
-    if (event.defaultPrevented || event.target.matches('[data-no-page-loading]')) return;
+    if (event.defaultPrevented || !event.target.matches('form[data-page-loading]')) return;
     show();
   });
 
@@ -144,11 +124,14 @@
     if (navigating) setMessage(elapsedMessage());
   });
 
-  if (pendingNavigationStart && Date.now() - pendingNavigationStart >= 120 && Date.now() - pendingNavigationStart < 120000) {
+  const navigationEntry = performance.getEntriesByType('navigation')[0];
+  const destinationWasCached = navigationEntry?.transferSize === 0;
+  if (pendingNavigationStart && !destinationWasCached && Date.now() - pendingNavigationStart >= 120 && Date.now() - pendingNavigationStart < 120000) {
     beginLoading(pendingNavigationStart);
   }
 
   window.addEventListener('pageshow', () => {
+    try { sessionStorage.removeItem('mp-page-loading-started'); } catch { }
     if (!themeLocked) {
       try {
         const savedTheme = sessionStorage.getItem('munpath-dashboard-theme');

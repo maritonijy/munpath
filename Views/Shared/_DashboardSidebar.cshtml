@@ -13,6 +13,12 @@
         <a class="mp-dash-nav__link @(activeDashboardNav == "history" ? "is-active" : "")" asp-controller="AssessmentHistory" asp-action="Index" aria-current="@(activeDashboardNav == "history" ? "page" : null)">
             <i class="bi bi-clock-history" aria-hidden="true"></i> Assessment History
         </a>
+        <a class="mp-dash-nav__link @(activeDashboardNav == "roadmaps" ? "is-active" : "")" asp-controller="Dashboard" asp-action="Roadmaps" aria-current="@(activeDashboardNav == "roadmaps" ? "page" : null)">
+            <i class="bi bi-signpost-2" aria-hidden="true"></i> Roadmaps
+        </a>
+        <a class="mp-dash-nav__link @(activeDashboardNav == "study" ? "is-active" : "")" asp-controller="Dashboard" asp-action="Study" aria-current="@(activeDashboardNav == "study" ? "page" : null)">
+            <i class="bi bi-journal-check" aria-hidden="true"></i> Study &amp; Practice
+        </a>
         <a class="mp-dash-nav__link @(activeDashboardNav == "settings" ? "is-active" : "")" asp-controller="Dashboard" asp-action="Settings" aria-current="@(activeDashboardNav == "settings" ? "page" : null)">
             <i class="bi bi-gear-fill" aria-hidden="true"></i> Settings
         </a>

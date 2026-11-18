@@ -1,0 +1,83 @@
+@model MunPath.Models.Recommendation.RoadmapsPageViewModel
+@{
+    ViewData["Title"] = "Program Roadmaps";
+    ViewData["ActiveDashboardNav"] = "roadmaps";
+    Layout = "_DashboardLearningLayout";
+}
+
+<section class="mp-dash-welcome" aria-labelledby="roadmaps-title">
+    <div>
+        <span class="mp-chip mp-chip--sample"><i class="bi bi-signpost-2" aria-hidden="true"></i> YOUR TOP PROGRAM MATCHES</span>
+        <h1 id="roadmaps-title">Program roadmaps</h1>
+        <p>Explore the major subjects and a general progression for your top three program matches.</p>
+    </div>
+</section>
+
+<div class="alert mp-theme-note mt-4" role="note">
+    These roadmaps are starting guides based on the curriculum outline provided for MunPath. The supplied outline gives first-semester major subjects and a general year-level framework; years 2–4 below are broad stages, not confirmed course lists. Confirm the exact curriculum and subject sequence with your chosen school.
+</div>
+
+@if (Model.Programs.Count == 0)
+{
+    <section class="mp-dash-section mt-4">
+        <h2>Your roadmaps will appear after your assessment</h2>
+        <p>Complete the assessment to see roadmaps for your top program matches.</p>
+        <a class="btn btn-primary" asp-controller="Recommendation" asp-action="Index">Start assessment</a>
+    </section>
+}
+else
+{
+    @foreach (var item in Model.Programs)
+    {
+        <section class="mp-dash-section mt-4" aria-labelledby="roadmap-@item.Roadmap.Code">
+            <div class="mp-dash-section__heading">
+                <div>
+                    <span class="mp-dash-eyebrow">@item.MatchPercent% MATCH · @item.Roadmap.Code</span>
+                    <h2 id="roadmap-@item.Roadmap.Code">@item.Roadmap.Title</h2>
+                </div>
+                <a class="btn btn-primary" asp-controller="Dashboard" asp-action="Study" asp-route-programCode="@item.Roadmap.Code">
+                    Study &amp; Practice <i class="bi bi-arrow-right ms-1" aria-hidden="true"></i>
+                </a>
+            </div>
+            <p>@item.Roadmap.LearningFocus</p>
+            @if (item.Roadmap.ScopeNote is not null)
+            {
+                <p class="alert alert-warning">@item.Roadmap.ScopeNote</p>
+            }
+            <div class="mp-preview mp-roadmap-card mb-3">
+                <h3 class="h5">Curriculum references</h3>
+                @if (item.Roadmap.References.Count > 0)
+                {
+                    <ul class="mb-0">
+                        @foreach (var reference in item.Roadmap.References)
+                        {
+                            <li><a href="@reference.Url" target="_blank" rel="noopener noreferrer">@reference.Title <i class="bi bi-box-arrow-up-right" aria-hidden="true"></i></a></li>
+                        }
+                    </ul>
+                }
+                else
+                {
+                    <p class="mb-0">The supplied curriculum outline does not identify a specific CHED program standard for this course title. Confirm the official curriculum with the school.</p>
+                }
+            </div>
+            <div class="row g-3">
+                @foreach (var year in item.Roadmap.Years)
+                {
+                    <div class="col-12 col-md-6">
+                        <article class="mp-preview mp-roadmap-card h-100">
+                            <span class="mp-dash-eyebrow">YEAR @year.Year</span>
+                            <h3 class="h5">@year.Stage</h3>
+                            <ul class="mb-0">
+                                @foreach (var subject in year.Subjects)
+                                {
+                                    <li>@subject</li>
+                                }
+                            </ul>
+                        </article>
+                    </div>
+                }
+            </div>
+            <p class="small text-muted mt-3 mb-0">Year 1 subjects are major subjects only from the supplied first-semester outline. General education, PE, and NSTP subjects are omitted from the study modules.</p>
+        </section>
+    }
+}
