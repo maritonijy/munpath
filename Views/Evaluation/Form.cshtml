@@ -1,0 +1,137 @@
+@model MunPath.Models.Evaluation.EvaluationFormViewModel
+@{
+    var instrument = MunPath.Models.Evaluation.EvaluationInstrument.Find(Model.RespondentType)!;
+    ViewData["Title"] = instrument.Title;
+    ViewData["ActiveDashboardNav"] = "evaluate";
+    Layout = "_DashboardLearningLayout";
+    var scale = new[] { (Value: 5, Short: "5", Label: "Excellent"), (Value: 4, Short: "4", Label: "Very Good"), (Value: 3, Short: "3", Label: "Good"), (Value: 2, Short: "2", Label: "Fair"), (Value: 1, Short: "1", Label: "Poor"), (Value: 6, Short: "N/A", Label: "Not Applicable") };
+    var recommendationOptions = new[] { "Acceptable", "Acceptable with revisions", "Requires major improvement" };
+}
+
+<nav aria-label="Breadcrumb" class="small mb-3">
+    <a asp-action="Index">System evaluation</a> <span aria-hidden="true">/</span> <span aria-current="page">@instrument.Type.Replace('-', ' ')</span>
+</nav>
+
+<section class="mp-dash-welcome" aria-labelledby="evaluation-form-title">
+    <div>
+        <span class="mp-chip mp-chip--sample"><i class="bi bi-clipboard2-check" aria-hidden="true"></i> EVALUATION FORM</span>
+        <h1 id="evaluation-form-title">@instrument.Title</h1>
+        <p>Rate each statement based on your experience or professional assessment. Select N/A when an item does not apply or cannot reasonably be assessed.</p>
+    </div>
+</section>
+
+<div class="mp-theme-note mt-4" role="note">
+    <strong>Rating scale:</strong> 5 Excellent · 4 Very Good · 3 Good · 2 Fair · 1 Poor · N/A Not Applicable. Every indicator needs a selection. N/A is excluded from the mean calculation.
+</div>
+
+<form asp-action="Submit" method="post" class="mp-evaluation-form mt-4">
+    @Html.AntiForgeryToken()
+    <input asp-for="RespondentType" type="hidden" />
+    <div asp-validation-summary="All" class="alert alert-danger" role="alert"></div>
+
+    <section class="mp-dash-section mb-4" aria-labelledby="respondent-details-title">
+        <h2 id="respondent-details-title">Respondent details</h2>
+        <div class="row g-3 mt-1">
+            <div class="col-12 col-md-5">
+                <label asp-for="Name" class="form-label">Name</label>
+                <input asp-for="Name" class="form-control" autocomplete="name" required />
+                <span asp-validation-for="Name" class="text-danger small"></span>
+            </div>
+            <div class="col-12 col-md-5">
+                <label asp-for="Position" class="form-label">@instrument.PositionLabel</label>
+                <input asp-for="Position" class="form-control" required />
+                <span asp-validation-for="Position" class="text-danger small"></span>
+            </div>
+            <div class="col-12 col-md-2">
+                <label asp-for="EvaluationDate" class="form-label">Date</label>
+                <input asp-for="EvaluationDate" type="date" class="form-control" required />
+                <span asp-validation-for="EvaluationDate" class="text-danger small"></span>
+            </div>
+        </div>
+    </section>
+
+    @foreach (var area in instrument.Sections)
+    {
+        <section class="mp-dash-section mb-4" aria-labelledby="area-@area.Questions[0].Index">
+            <div class="mp-eval-area-heading">
+                <h2 id="area-@area.Questions[0].Index">@area.Name</h2>
+                <span>@area.Questions.Count indicators</span>
+            </div>
+            <div class="table-responsive mp-eval-table-wrap">
+                <table class="table align-middle mp-eval-table">
+                    <thead>
+                        <tr>
+                            <th scope="col">Evaluation indicator</th>
+                            @foreach (var item in scale)
+                            {
+                                <th scope="col" class="text-center" title="@item.Label">@item.Short</th>
+                            }
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var question in area.Questions)
+                        {
+                            <tr>
+                                <th scope="row" class="mp-eval-question">
+                                    <span>@(question.Index + 1). @question.Text</span>
+                                    <span class="d-block">@Html.ValidationMessage($"Ratings[{question.Index}]", "", new { @class = "text-danger small" })</span>
+                                </th>
+                                @foreach (var item in scale)
+                                {
+                                    var inputId = $"rating-{question.Index}-{item.Value}";
+                                    <td class="text-center">
+                                        <input class="form-check-input mp-eval-radio" type="radio" name="Ratings[@question.Index]" id="@inputId" value="@item.Value" aria-label="@item.Label" title="@item.Label" checked="@(Model.Ratings.ElementAtOrDefault(question.Index) == item.Value ? "checked" : null)" required />
+                                    </td>
+                                }
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </section>
+    }
+
+    @if (instrument.Type == "it-professional")
+    {
+        <section class="mp-dash-section mb-4" aria-labelledby="professional-comments-title">
+            <h2 id="professional-comments-title">Comments and recommendation</h2>
+            <div class="mt-3">
+                <label asp-for="Comments" class="form-label">Technical comments and recommendations</label>
+                <textarea asp-for="Comments" class="form-control" rows="5" placeholder="Add technical observations, limitations, or recommendations."></textarea>
+                <span asp-validation-for="Comments" class="text-danger small"></span>
+            </div>
+            <fieldset class="mt-4">
+                <legend class="form-label">Overall assessment / recommendation</legend>
+                @foreach (var option in recommendationOptions)
+                {
+                    <div class="form-check">
+                        <input class="form-check-input" type="radio" asp-for="OverallRecommendation" value="@option" id="recommendation-@recommendationOptions.ToList().IndexOf(option)" required />
+                        <label class="form-check-label" for="recommendation-@recommendationOptions.ToList().IndexOf(option)">@option</label>
+                    </div>
+                }
+                <span asp-validation-for="OverallRecommendation" class="text-danger small"></span>
+            </fieldset>
+        </section>
+    }
+    else
+    {
+        <section class="mp-dash-section mb-4" aria-labelledby="user-comments-title">
+            <h2 id="user-comments-title">Comments and suggestions</h2>
+            <div class="mt-3">
+                <label asp-for="Comments" class="form-label">Comments and suggestions</label>
+                <textarea asp-for="Comments" class="form-control" rows="4" placeholder="Share anything else about your experience."></textarea>
+                <span asp-validation-for="Comments" class="text-danger small"></span>
+            </div>
+            <div class="mt-3">
+                <label asp-for="ActionTaken" class="form-label">Action taken (for researchers)</label>
+                <textarea asp-for="ActionTaken" class="form-control" rows="3"></textarea>
+                <span asp-validation-for="ActionTaken" class="text-danger small"></span>
+            </div>
+        </section>
+    }
+
+    <div class="d-flex flex-wrap gap-2 justify-content-between align-items-center mb-5">
+        <a asp-action="Index" class="btn btn-outline-primary"><i class="bi bi-arrow-left me-1" aria-hidden="true"></i> Change respondent type</a>
+        <button type="submit" class="btn btn-primary"><i class="bi bi-cloud-arrow-up me-1" aria-hidden="true"></i> Save evaluation</button>
+    </div>
+</form>

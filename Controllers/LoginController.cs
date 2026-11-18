@@ -10,12 +10,14 @@ using Microsoft.AspNetCore.Authentication.Cookies;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Identity.Data;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.RateLimiting;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging;
 using MunPath.Data;
 using MunPath.DTOs.Auth;
 using Microsoft.AspNetCore.Identity;
 using MunPath.Models.User;
+using MunPath.Services.Security;
 
 namespace MunPathProject.Controllers
 {
@@ -28,16 +30,19 @@ namespace MunPathProject.Controllers
 
         private readonly PasswordHasher<UserModel> _passwordHasher;
         private readonly IConfiguration _configuration;
+        private readonly SecurityAttackCounterService _attackCounter;
 
         public LoginController(
             ILogger<LoginController> logger,
             ApplicationDbContext dbContext,
-            IConfiguration configuration)
+            IConfiguration configuration,
+            SecurityAttackCounterService attackCounter)
         {
             _logger = logger;
             DbContext = dbContext;
             _passwordHasher = new PasswordHasher<UserModel>();
             _configuration = configuration;
+            _attackCounter = attackCounter;
         }
 
         [HttpGet("")]
@@ -251,6 +256,7 @@ namespace MunPathProject.Controllers
         }
 
         [HttpPost("/Login/Index")]
+        [EnableRateLimiting("auth-sensitive")]
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> Login(LoginRequestDto model)
         {
@@ -265,6 +271,7 @@ namespace MunPathProject.Controllers
 
             if (user == null)
             {
+                await _attackCounter.RecordAsync("Authentication", "Failed login");
                 ModelState.AddModelError("", "Invalid email or password.");
                 SetExternalProviderAvailability();
                 return View("Index", model);
@@ -278,6 +285,7 @@ namespace MunPathProject.Controllers
 
         if (passwordResult == PasswordVerificationResult.Failed)
         {
+            await _attackCounter.RecordAsync("Authentication", "Failed login");
             ModelState.AddModelError("", "Invalid email or password.");
             SetExternalProviderAvailability();
             return View("Index", model);
@@ -357,7 +365,11 @@ namespace MunPathProject.Controllers
         [HttpGet("/AccessDenied")]
         public IActionResult AccessDenied()
         {
-            return View();
+            Response.StatusCode = StatusCodes.Status403Forbidden;
+            ViewData["StatusCode"] = StatusCodes.Status403Forbidden;
+            ViewData["StatusTitle"] = "This page is off your path";
+            ViewData["StatusMessage"] = "You don’t have permission to access this page.";
+            return View("~/Views/Home/StatusCode.cshtml");
         }
 
 

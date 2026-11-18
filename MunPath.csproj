@@ -24,5 +24,6 @@
 
    <ItemGroup>
   <Content Include="MLModels/**/*" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
+  <Content Include="Templates/Evaluation/**/*" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
 </ItemGroup>
 </Project>

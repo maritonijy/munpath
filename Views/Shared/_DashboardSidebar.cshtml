@@ -19,6 +19,18 @@
         <a class="mp-dash-nav__link @(activeDashboardNav == "study" ? "is-active" : "")" asp-controller="Dashboard" asp-action="Study" aria-current="@(activeDashboardNav == "study" ? "page" : null)">
             <i class="bi bi-journal-check" aria-hidden="true"></i> Study &amp; Practice
         </a>
+        <a class="mp-dash-nav__link @(activeDashboardNav == "evaluate" ? "is-active" : "")" asp-controller="Evaluation" asp-action="Index" aria-current="@(activeDashboardNav == "evaluate" ? "page" : null)">
+            <i class="bi bi-clipboard2-check" aria-hidden="true"></i> Evaluate
+        </a>
+        @if (User.IsInRole("Admin"))
+        {
+            <a class="mp-dash-nav__link @(activeDashboardNav == "admin-evaluations" ? "is-active" : "")" asp-controller="AdminEvaluations" asp-action="Index" aria-current="@(activeDashboardNav == "admin-evaluations" ? "page" : null)">
+                <i class="bi bi-clipboard-data" aria-hidden="true"></i> Evaluations
+            </a>
+            <a class="mp-dash-nav__link @(activeDashboardNav == "security-counters" ? "is-active" : "")" asp-controller="AdminSecurity" asp-action="Index" aria-current="@(activeDashboardNav == "security-counters" ? "page" : null)">
+                <i class="bi bi-shield-check" aria-hidden="true"></i> Security counters
+            </a>
+        }
         <a class="mp-dash-nav__link @(activeDashboardNav == "settings" ? "is-active" : "")" asp-controller="Dashboard" asp-action="Settings" aria-current="@(activeDashboardNav == "settings" ? "page" : null)">
             <i class="bi bi-gear-fill" aria-hidden="true"></i> Settings
         </a>

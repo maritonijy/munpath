@@ -1,0 +1,51 @@
+@{
+    Layout = null;
+    var code = ViewData["StatusCode"] as int? ?? 500;
+    var title = ViewData["StatusTitle"] as string ?? "We couldn’t complete that request";
+    var message = ViewData["StatusMessage"] as string ?? "Please check the address and try again.";
+    ViewData["Title"] = $"{code} · {title}";
+}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <link rel="icon" type="image/svg+xml" href="~/Images/munpath-logo.svg" asp-append-version="true" />
+    <title>@ViewData["Title"] | MunPath</title>
+    <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootswatch.min.css" />
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+    <script>(() => { try { if (sessionStorage.getItem('munpath-dashboard-theme') === 'dark') document.documentElement.dataset.dashboardTheme = 'dark'; } catch { } })();</script>
+</head>
+<body class="mp-status-page">
+    <div class="mp-stripe" aria-hidden="true"><span></span><span></span><span></span></div>
+    <header class="mp-status-header">
+        <a class="mp-logo" href="/" aria-label="MunPath home">
+            <img class="mp-logo__mark" src="@Url.Content("~/Images/munpath-logo.svg")" alt="" />
+            <span class="mp-logo__word"><span class="mp-logo__mun">Mun</span><span class="mp-logo__path">Path</span></span>
+        </a>
+    </header>
+    <main class="mp-status-main" id="main">
+        <section class="mp-status-card" aria-labelledby="status-title">
+            <span class="mp-status-eyebrow">YOUR JOURNEY CONTINUES</span>
+            <div class="mp-status-code" aria-label="HTTP status @code">@code</div>
+            <h1 id="status-title">@title</h1>
+            <p>@message</p>
+            @if (ViewData["RequestId"] is string requestId)
+            {
+                <p class="mp-status-request">Reference ID: <code>@requestId</code></p>
+            }
+            <div class="mp-status-actions">
+                <a class="mp-status-primary" href="/">Go to MunPath home</a>
+                @if (User.Identity?.IsAuthenticated != true)
+                {
+                    <a class="mp-status-secondary" href="/Login">Sign in</a>
+                }
+                else
+                {
+                    <a class="mp-status-secondary" href="/Dashboard">Back to dashboard</a>
+                }
+            </div>
+        </section>
+    </main>
+</body>
+</html>
