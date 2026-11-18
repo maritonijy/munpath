@@ -34,18 +34,18 @@
         <div class="row g-3 mt-1">
             <div class="col-12 col-md-5">
                 <label asp-for="Name" class="form-label">Name</label>
-                <input asp-for="Name" class="form-control" autocomplete="name" required />
-                <span asp-validation-for="Name" class="text-danger small"></span>
+                <input asp-for="Name" class="form-control" autocomplete="name" aria-describedby="Name-error" required />
+                <span asp-validation-for="Name" class="text-danger small" id="Name-error" role="alert"></span>
             </div>
             <div class="col-12 col-md-5">
                 <label asp-for="Position" class="form-label">@instrument.PositionLabel</label>
-                <input asp-for="Position" class="form-control" required />
-                <span asp-validation-for="Position" class="text-danger small"></span>
+                <input asp-for="Position" class="form-control" aria-describedby="Position-error" required />
+                <span asp-validation-for="Position" class="text-danger small" id="Position-error" role="alert"></span>
             </div>
             <div class="col-12 col-md-2">
                 <label asp-for="EvaluationDate" class="form-label">Date</label>
-                <input asp-for="EvaluationDate" type="date" class="form-control" required />
-                <span asp-validation-for="EvaluationDate" class="text-danger small"></span>
+                <input asp-for="EvaluationDate" type="date" class="form-control" aria-describedby="EvaluationDate-error" required />
+                <span asp-validation-for="EvaluationDate" class="text-danger small" id="EvaluationDate-error" role="alert"></span>
             </div>
         </div>
     </section>
@@ -57,14 +57,15 @@
                 <h2 id="area-@area.Questions[0].Index">@area.Name</h2>
                 <span>@area.Questions.Count indicators</span>
             </div>
-            <div class="table-responsive mp-eval-table-wrap">
+            <div class="table-responsive mp-eval-table-wrap" role="region" aria-label="@area.Name evaluation ratings" tabindex="0">
                 <table class="table align-middle mp-eval-table">
+                    <caption class="visually-hidden">@instrument.Title — @area.Name rating scale</caption>
                     <thead>
                         <tr>
-                            <th scope="col">Evaluation indicator</th>
+                            <th scope="col" id="rating-question-heading-@area.Questions[0].Index">Evaluation indicator</th>
                             @foreach (var item in scale)
                             {
-                                <th scope="col" class="text-center" title="@item.Label">@item.Short</th>
+                                <th scope="col" id="rating-option-@area.Questions[0].Index-@item.Value" class="text-center" title="@item.Label">@item.Short<span class="visually-hidden"> @item.Label</span></th>
                             }
                         </tr>
                     </thead>
@@ -72,15 +73,15 @@
                         @foreach (var question in area.Questions)
                         {
                             <tr>
-                                <th scope="row" class="mp-eval-question">
+                                <th scope="row" id="rating-question-@question.Index" class="mp-eval-question">
                                     <span>@(question.Index + 1). @question.Text</span>
-                                    <span class="d-block">@Html.ValidationMessage($"Ratings[{question.Index}]", "", new { @class = "text-danger small" })</span>
+                                    <span id="rating-validation-@question.Index" class="d-block" role="alert">@Html.ValidationMessage($"Ratings[{question.Index}]", "", new { @class = "text-danger small" })</span>
                                 </th>
                                 @foreach (var item in scale)
                                 {
                                     var inputId = $"rating-{question.Index}-{item.Value}";
                                     <td class="text-center">
-                                        <input class="form-check-input mp-eval-radio" type="radio" name="Ratings[@question.Index]" id="@inputId" value="@item.Value" aria-label="@item.Label" title="@item.Label" checked="@(Model.Ratings.ElementAtOrDefault(question.Index) == item.Value ? "checked" : null)" required />
+                                        <input class="form-check-input mp-eval-radio" type="radio" name="Ratings[@question.Index]" id="@inputId" value="@item.Value" aria-labelledby="rating-question-@question.Index rating-option-@area.Questions[0].Index-@item.Value" aria-describedby="rating-validation-@question.Index" checked="@(Model.Ratings.ElementAtOrDefault(question.Index) == item.Value ? "checked" : null)" required />
                                     </td>
                                 }
                             </tr>
@@ -97,19 +98,19 @@
             <h2 id="professional-comments-title">Comments and recommendation</h2>
             <div class="mt-3">
                 <label asp-for="Comments" class="form-label">Technical comments and recommendations</label>
-                <textarea asp-for="Comments" class="form-control" rows="5" placeholder="Add technical observations, limitations, or recommendations."></textarea>
-                <span asp-validation-for="Comments" class="text-danger small"></span>
+                <textarea asp-for="Comments" class="form-control" rows="5" placeholder="Add technical observations, limitations, or recommendations." aria-describedby="Comments-error"></textarea>
+                <span asp-validation-for="Comments" class="text-danger small" id="Comments-error" role="alert"></span>
             </div>
             <fieldset class="mt-4">
                 <legend class="form-label">Overall assessment / recommendation</legend>
                 @foreach (var option in recommendationOptions)
                 {
                     <div class="form-check">
-                        <input class="form-check-input" type="radio" asp-for="OverallRecommendation" value="@option" id="recommendation-@recommendationOptions.ToList().IndexOf(option)" required />
+                        <input class="form-check-input" type="radio" asp-for="OverallRecommendation" value="@option" id="recommendation-@recommendationOptions.ToList().IndexOf(option)" aria-describedby="OverallRecommendation-error" required />
                         <label class="form-check-label" for="recommendation-@recommendationOptions.ToList().IndexOf(option)">@option</label>
                     </div>
                 }
-                <span asp-validation-for="OverallRecommendation" class="text-danger small"></span>
+                <span asp-validation-for="OverallRecommendation" class="text-danger small" id="OverallRecommendation-error" role="alert"></span>
             </fieldset>
         </section>
     }
@@ -119,13 +120,13 @@
             <h2 id="user-comments-title">Comments and suggestions</h2>
             <div class="mt-3">
                 <label asp-for="Comments" class="form-label">Comments and suggestions</label>
-                <textarea asp-for="Comments" class="form-control" rows="4" placeholder="Share anything else about your experience."></textarea>
-                <span asp-validation-for="Comments" class="text-danger small"></span>
+                <textarea asp-for="Comments" class="form-control" rows="4" placeholder="Share anything else about your experience." aria-describedby="Comments-error"></textarea>
+                <span asp-validation-for="Comments" class="text-danger small" id="Comments-error" role="alert"></span>
             </div>
             <div class="mt-3">
                 <label asp-for="ActionTaken" class="form-label">Action taken (for researchers)</label>
-                <textarea asp-for="ActionTaken" class="form-control" rows="3"></textarea>
-                <span asp-validation-for="ActionTaken" class="text-danger small"></span>
+                <textarea asp-for="ActionTaken" class="form-control" rows="3" aria-describedby="ActionTaken-error"></textarea>
+                <span asp-validation-for="ActionTaken" class="text-danger small" id="ActionTaken-error" role="alert"></span>
             </div>
         </section>
     }

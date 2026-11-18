@@ -38,7 +38,7 @@
             @if (Model.Assessments.Count == 0)
             {
                 @if (Model.TotalAssessments == 0)
-                {<div class="text-center py-5"><span class="mp-dash-heading-icon mx-auto mb-3" aria-hidden="true"><i class="bi bi-compass"></i></span><h3>You haven't completed any assessments yet</h3><p class="mx-auto" style="max-width:540px">Start exploring your interests and discover college programs that may suit you.</p><a class="btn btn-primary mt-2" asp-controller="Recommendation" asp-action="Index">Start Assessment</a></div>}
+                {<div class="text-center py-5"><span class="mp-dash-heading-icon mx-auto mb-3" aria-hidden="true"><i class="bi bi-compass" aria-hidden="true"></i></span><h3>You haven't completed any assessments yet</h3><p class="mx-auto" style="max-width:540px">Start exploring your interests and discover college programs that may suit you.</p><a class="btn btn-primary mt-2" asp-controller="Recommendation" asp-action="Index">Start Assessment</a></div>}
                 else {<p class="text-center py-4">No assessments match those filters. Try a different search or date range.</p>}
             }
             else
