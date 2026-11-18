@@ -38,8 +38,8 @@ public class RecommendationRequestDto
     [Range(1, 5)] public int SkillNumeracy { get; set; } = 3;
     [Range(1, 5)] public int SkillCaring { get; set; } = 3;
 
-    [Required, RegularExpression("^(ABM|GAS|HUMSS|STEM|TVL)$")]
-    public string SHSStrand { get; set; } = "STEM";
+    [Required, RegularExpression("^(ABM|GAS|HUMSS|STEM|TVL|UNSPECIFIED)$")]
+    public string SHSStrand { get; set; } = "UNSPECIFIED";
 
     /// <summary>Copies the answers into the ML.NET input. Program (the label) stays empty.</summary>
     public StudentInput ToStudentInput() => new()

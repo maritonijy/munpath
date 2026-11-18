@@ -1,5 +1,7 @@
 using System.Security.Claims;
 using System.Text.Json;
+using Microsoft.AspNetCore.Authentication;
+using Microsoft.AspNetCore.Authentication.Cookies;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
@@ -42,5 +44,46 @@ public class DashboardController : Controller
             : JsonSerializer.Deserialize<Dictionary<string, int>>(profileJson);
 
         return View(matches);
+    }
+
+    [HttpGet]
+    public IActionResult Settings()
+    {
+        return View();
+    }
+
+    [HttpGet]
+    public IActionResult ConfirmDeleteProfile()
+    {
+        return View();
+    }
+
+    [HttpPost]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> DeleteProfile(bool confirmDeletion)
+    {
+        if (!confirmDeletion)
+        {
+            ViewBag.ConfirmationError = "Please confirm that you want to permanently delete your profile.";
+            return View("ConfirmDeleteProfile");
+        }
+
+        var userIdValue = User.FindFirstValue(ClaimTypes.NameIdentifier);
+        if (!int.TryParse(userIdValue, out var userId))
+        {
+            return Forbid();
+        }
+
+        var deletedCount = await _dbContext.Users
+            .Where(user => user.Id == userId)
+            .ExecuteDeleteAsync();
+
+        if (deletedCount == 0)
+        {
+            return NotFound();
+        }
+
+        await HttpContext.SignOutAsync(CookieAuthenticationDefaults.AuthenticationScheme);
+        return RedirectToAction("Index", "Home");
     }
 }

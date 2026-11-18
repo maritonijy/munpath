@@ -18,6 +18,7 @@
     <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet" />
     <script src="~/js/signup.js" asp-append-version="true"></script>
     <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+    <script>(() => { try { if (sessionStorage.getItem('munpath-dashboard-theme') === 'dark') document.documentElement.dataset.dashboardTheme = 'dark'; } catch { } })();</script>
 </head>
 <body>
     <a class="mp-skip visually-hidden-focusable" href="#main">Skip to main content</a>
@@ -25,10 +26,11 @@
     <!-- Logo mark, drawn once and reused -->
     <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
         <symbol id="mp-mark" viewBox="2 9 60 66">
-            <path fill="#14295A" d="M20.3 24.6 L20.2 30.6 C20.2 32.4 23.6 34.6 29.4 34.7 C35.2 34.8 39.8 33.2 41.3 30.8 L42.1 25.4 Z" />
+            <path fill="#14295A" stroke="#FFFFFF" stroke-width="1.4" stroke-linejoin="round" d="M20.3 24.6 L20.2 30.6 C20.2 32.4 23.6 34.6 29.4 34.7 C35.2 34.8 39.8 33.2 41.3 30.8 L42.1 25.4 Z" />
             <path fill="#1B3377" d="M11.4 20.3 C11.4 19.4 12.3 19 13.2 18.7 L31.2 12.1 C31.9 11.9 32.4 11.9 33.1 12.1 L51.1 18.5 C52 18.8 52.6 19.3 52.6 20 C52.6 20.8 52 21.2 51.1 21.5 L33.3 27.6 C32.6 27.8 32 27.8 31.3 27.6 L13.2 21.6 C12.3 21.3 11.4 21 11.4 20.3 Z" />
             <path fill="#14295A" d="M33.3 27.6 L51.1 21.5 C52 21.2 52.6 20.8 52.6 20 L52.6 21.6 C52.6 22.3 52 22.7 51.1 23 L33.3 29.2 C32.6 29.4 32 29.4 31.3 29.2 L31.3 27.6 C32 27.8 32.6 27.8 33.3 27.6 Z" />
             <path fill="#10224D" d="M33 12.2 L51.1 18.5 C51.7 18.7 52.2 19 52.5 19.4 L33.8 25.6 C33.2 25.8 32.6 25.9 32.1 25.8 Z" opacity=".55" />
+            <path fill="none" stroke="#FFFFFF" stroke-width="1.6" stroke-linejoin="round" d="M11.4 20.3 C11.4 19.4 12.3 19 13.2 18.7 L31.2 12.1 C31.9 11.9 32.4 11.9 33.1 12.1 L51.1 18.5 C52 18.8 52.6 19.3 52.6 20 C52.6 20.8 52 21.2 51.1 21.5 L33.3 27.6 C32.6 27.8 32 27.8 31.3 27.6 L13.2 21.6 C12.3 21.3 11.4 21 11.4 20.3 Z" />
             <path fill="none" stroke="#E5A117" stroke-width="1.35" stroke-linecap="round" d="M31.4 19.1 C34.5 19.2 38.5 19.8 42.6 21" />
             <path fill="#F7C52C" d="M42 21 C43.3 20.7 44.3 21 44.3 22.1 L44.9 31 C45 32.5 44.7 34.1 43.7 34.7 C42.7 35.2 41.9 34.4 41.9 33.2 L42 21 Z" transform="translate(.8 0)" />
             <path fill="#E5A117" d="M43.2 23.4 L44 23.4 L44.3 30.9 C44.3 31.7 43.8 31.7 43.7 31 Z" opacity=".8" />
@@ -43,7 +45,7 @@
 
     <div class="mp-stripe" aria-hidden="true"><span></span><span></span><span></span></div>
 
-    <nav class="navbar navbar-expand-lg mp-navbar" aria-label="Main">
+    <nav class="navbar navbar-expand-lg mp-navbar mp-signup-navbar" aria-label="Main">
         <div class="container">
             <a class="navbar-brand" href="/" aria-label="MunPath home">
                 <span class="mp-logo">
@@ -56,15 +58,15 @@
                 <i class="bi bi-list fs-2"></i>
             </button>
             <div class="collapse navbar-collapse" id="publicNav">
-                <ul class="navbar-nav mx-lg-auto gap-lg-1">
+                <ul class="navbar-nav ms-lg-auto me-lg-3 gap-lg-1 mp-signup-nav-links">
                     <li class="nav-item"><a class="nav-link" href="/#how">How it works</a></li>
                     <li class="nav-item"><a class="nav-link" href="/#features">Features</a></li>
                     <li class="nav-item"><a class="nav-link" href="/#about">About</a></li>
                     <li class="nav-item"><a class="nav-link" href="/#faq">FAQ</a></li>
                 </ul>
-                <div class="d-flex flex-column flex-lg-row gap-2 mt-3 mt-lg-0">
-                    <a class="btn btn-outline-primary" href="/Login/Index">Log in</a>
-                    <a class="btn btn-primary" href="/SignUp" aria-current="page">Get started</a>
+                <div class="d-flex flex-column flex-lg-row align-items-lg-center gap-2 mt-3 mt-lg-0 mp-signup-nav-actions">
+                    <a class="btn btn-outline-primary mp-home-nav-button" href="/Login/Index">Log in</a>
+                    <a class="btn btn-primary mp-home-nav-button" href="/SignUp" aria-current="page">Get started</a>
                 </div>
             </div>
         </div>
@@ -145,7 +147,7 @@
                                     <span asp-validation-for="AcceptPrivacyPolicy" class="mp-error d-block" id="AcceptPrivacyPolicy-error" role="alert"></span>
                                 </div>
 
-                                <button type="submit" class="btn btn-primary btn-lg w-100 mt-4" id="signupButton">
+                                <button type="submit" class="btn btn-primary mp-signup-submit mt-4" id="signupButton">
                                     Sign Up
                                 </button>
                             </form>

@@ -66,12 +66,13 @@
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" />
     <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet" />
     <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+    <script>(() => { try { if (sessionStorage.getItem('munpath-dashboard-theme') === 'dark') document.documentElement.dataset.dashboardTheme = 'dark'; } catch { } })();</script>
 </head>
 <body>
     <a class="mp-skip visually-hidden-focusable" href="#main">Skip to main content</a>
     <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
         <symbol id="mp-mark" viewBox="2 9 60 66">
-            <path fill="#14295A"
+            <path fill="#14295A" stroke="#FFFFFF" stroke-width="1.4" stroke-linejoin="round"
                 d="M20.3 24.6 L20.2 30.6 C20.2 32.4 23.6 34.6 29.4 34.7 C35.2 34.8 39.8 33.2 41.3 30.8 L42.1 25.4 Z" />
             <path fill="#1B3377"
                 d="M11.4 20.3 C11.4 19.4 12.3 19 13.2 18.7 L31.2 12.1 C31.9 11.9 32.4 11.9 33.1 12.1 L51.1 18.5 C52 18.8 52.6 19.3 52.6 20 C52.6 20.8 52 21.2 51.1 21.5 L33.3 27.6 C32.6 27.8 32 27.8 31.3 27.6 L13.2 21.6 C12.3 21.3 11.4 21 11.4 20.3 Z" />
@@ -80,6 +81,8 @@
             <path fill="#10224D"
                 d="M33 12.2 L51.1 18.5 C51.7 18.7 52.2 19 52.5 19.4 L33.8 25.6 C33.2 25.8 32.6 25.9 32.1 25.8 Z"
                 opacity=".55" />
+            <path fill="none" stroke="#FFFFFF" stroke-width="1.6" stroke-linejoin="round"
+                d="M11.4 20.3 C11.4 19.4 12.3 19 13.2 18.7 L31.2 12.1 C31.9 11.9 32.4 11.9 33.1 12.1 L51.1 18.5 C52 18.8 52.6 19.3 52.6 20 C52.6 20.8 52 21.2 51.1 21.5 L33.3 27.6 C32.6 27.8 32 27.8 31.3 27.6 L13.2 21.6 C12.3 21.3 11.4 21 11.4 20.3 Z" />
             <path fill="none" stroke="#E5A117" stroke-width="1.35" stroke-linecap="round"
                 d="M31.4 19.1 C34.5 19.2 38.5 19.8 42.6 21" />
             <path fill="#F7C52C"
@@ -109,14 +112,16 @@
                     <span class="mp-logo__word"><span class="mp-logo__mun">Mun</span><span class="mp-logo__path">Path</span></span>
                 </span>
             </a>
-            <form asp-controller="Login" asp-action="Logout" method="post">
-                <button class="btn btn-outline-primary" type="submit">Log out</button>
-            </form>
+            <div class="mp-navbar__actions">
+                <form asp-controller="Login" asp-action="Logout" method="post" class="mp-assessment-logout">
+                    <button class="btn btn-outline-primary" type="submit"><i class="bi bi-box-arrow-left" aria-hidden="true"></i> Log out</button>
+                </form>
+            </div>
         </div>
     </nav>
 
     <main id="main">
-      <section class="mp-hero">
+      <section class="mp-hero mp-assessment-hero">
         <div class="container">
             <div class="mp-section__head text-center mb-4">
                 <span class="mp-chip mp-chip--sample"><i class="bi bi-compass"></i> YOUR MUNPATH ASSESSMENT</span>
@@ -144,6 +149,7 @@
           </div>
 
     <form asp-controller="Recommendation" asp-action="Index" method="post" id="recommendation-form" aria-label="Program recommendation assessment">
+        <input type="hidden" id="selected-strand" name="SHSStrand" value="" />
         <input type="hidden" name="ScoreMath" value="@Model.ScoreMath" />
         <input type="hidden" name="ScoreScience" value="@Model.ScoreScience" />
         <input type="hidden" name="ScoreEnglish" value="@Model.ScoreEnglish" />
@@ -162,7 +168,7 @@
                         @foreach (var strand in strands)
                         {
                             <label class="mp-card mp-answer-option">
-                                <input class="form-check-input" type="radio" name="SHSStrand" value="@strand" />
+                                <input class="form-check-input" type="radio" name="SHSStrandChoice" value="@strand" />
                                 <span>@strand</span>
                             </label>
                         }
@@ -249,6 +255,7 @@
         <p id="answer-error" class="mp-error mt-3" role="alert" hidden>Please choose an answer before continuing.</p>
         <div class="d-flex justify-content-between mt-3">
             <button type="button" class="btn btn-outline-secondary" id="previous-question" disabled>Previous</button>
+            <button type="button" class="btn btn-outline-secondary" id="skip-strand">Skip strand</button>
             <button type="button" class="btn btn-primary" id="next-question">Next</button>
             <button type="submit" class="btn btn-primary d-none" id="submit-answers">See my recommendations</button>
         </div>
@@ -274,6 +281,8 @@
             const previousButton = document.getElementById("previous-question");
             const nextButton = document.getElementById("next-question");
             const submitButton = document.getElementById("submit-answers");
+            const skipStrandButton = document.getElementById("skip-strand");
+            const selectedStrandField = document.getElementById("selected-strand");
             const errorMessage = document.getElementById("answer-error");
             const countLabel = document.getElementById("question-count");
             const percentLabel = document.getElementById("question-percent");
@@ -292,6 +301,9 @@
             let currentStep = 0;
 
             function selectedAnswer(stepIndex) {
+                if (stepIndex === 0 && selectedStrandField.value === "UNSPECIFIED") {
+                    return selectedStrandField;
+                }
                 return steps[stepIndex].querySelector('input[type="radio"]:checked');
             }
 
@@ -299,6 +311,7 @@
                 currentStep = stepIndex;
                 steps.forEach((card, index) => card.classList.toggle("d-none", index !== currentStep));
                 previousButton.disabled = currentStep === 0;
+                skipStrandButton.classList.toggle("d-none", currentStep !== 0);
                 nextButton.classList.toggle("d-none", currentStep === steps.length - 1);
                 submitButton.classList.toggle("d-none", currentStep !== steps.length - 1);
                 countLabel.textContent = `Question ${currentStep + 1} of ${steps.length}`;
@@ -331,7 +344,15 @@
 
             previousButton.addEventListener("click", () => showStep(currentStep - 1));
 
-            form.addEventListener("change", () => {
+            skipStrandButton.addEventListener("click", () => {
+                selectedStrandField.value = "UNSPECIFIED";
+                showStep(currentStep + 1);
+            });
+
+            form.addEventListener("change", event => {
+                if (event.target.matches('input[name="SHSStrandChoice"]')) {
+                    selectedStrandField.value = event.target.value;
+                }
                 errorMessage.hidden = true;
             });
 
@@ -347,6 +368,9 @@
                     ).length;
                     form.querySelector(`[name="${fieldName}"]`).value = correctAnswers;
                 });
+                const chosenStrand = form.querySelector('input[name="SHSStrandChoice"]:checked');
+                if (chosenStrand) selectedStrandField.value = chosenStrand.value;
+                else if (!selectedStrandField.value) selectedStrandField.value = "UNSPECIFIED";
             });
 
             showStep(0, false);
