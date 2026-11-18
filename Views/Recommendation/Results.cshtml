@@ -1,4 +1,5 @@
 @model IReadOnlyList<MunPath.Services.Recommendation.ProgramScore>
+@using MunPath.Services.Recommendation
 @{
     ViewData["Title"] = "Your Recommendations";
     Layout = null;
@@ -41,6 +42,7 @@
         <div class="container">
             <a class="navbar-brand" href="/" aria-label="MunPath home">
                 <span class="mp-logo">
+                    <img class="mp-logo__mark" src="~/Images/munpath-logo.svg" asp-append-version="true" alt="" aria-hidden="true" />
                     <span class="mp-logo__word"><span class="mp-logo__mun">Mun</span><span class="mp-logo__path">Path</span></span>
                 </span>
             </a>
@@ -75,6 +77,7 @@
                             "0.##",
                             System.Globalization.CultureInfo.InvariantCulture);
                         var fullName = programNames.TryGetValue(item.Program, out var name) ? name : item.Program;
+                        var schools = SchoolOfferingCatalog.Get(item.Program);
 
                         <div class="col-12">
                             <article class="mp-preview">
@@ -98,6 +101,22 @@
                                 </div>
                                 <div class="progress mt-3" role="progressbar" aria-label="@percent percent match" aria-valuenow="@percent" aria-valuemin="0" aria-valuemax="100">
                                     <div class="progress-bar" style="width: @percent%"></div>
+                                </div>
+                                <div class="mt-3">
+                                    <h3 class="h6 mb-2">Schools offering this program</h3>
+                                    @if (schools.Count > 0)
+                                    {
+                                        <ul class="mb-0">
+                                            @foreach (var school in schools)
+                                            {
+                                                <li><span class="text-muted">@school.Sector:</span> @school.School</li>
+                                            }
+                                        </ul>
+                                    }
+                                    else
+                                    {
+                                        <p class="text-muted mb-0">No school offering is listed in the provided data.</p>
+                                    }
                                 </div>
                             </article>
                         </div>

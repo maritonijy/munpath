@@ -30,6 +30,15 @@
   if (window.__mpPageLoadingInitialized) return;
   window.__mpPageLoadingInitialized = true;
 
+  let pageLoadingAlreadyShown = false;
+  try {
+    pageLoadingAlreadyShown = localStorage.getItem('mp-page-loading-shown') === 'true';
+  } catch { }
+  if (pageLoadingAlreadyShown) {
+    try { sessionStorage.removeItem('mp-page-loading-started'); } catch { }
+    return;
+  }
+
   let pendingNavigationStart = 0;
   try {
     pendingNavigationStart = Number(sessionStorage.getItem('mp-page-loading-started')) || 0;
@@ -91,6 +100,7 @@
   const beginLoading = (startTime = Date.now()) => {
     if (navigating) return;
     navigating = true;
+    try { localStorage.setItem('mp-page-loading-shown', 'true'); } catch { }
     startedAt = startTime;
     message.textContent = elapsedMessage();
     clearLoadingTimers();

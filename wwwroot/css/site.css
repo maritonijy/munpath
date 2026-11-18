@@ -853,6 +853,13 @@ a {
   gap: .55rem;
 }
 
+.mp-logo__mark {
+  display: block;
+  width: 36px;
+  height: 40px;
+  flex: 0 0 auto;
+}
+
 .mp-logo__word {
   font-family: var(--mp-display);
   font-weight: 800;
@@ -4758,7 +4765,8 @@ html[data-dashboard-theme="dark"] .mp-login-page .mp-oauth-btn:hover { border-co
   }
 
   .mp-dash-topbar__identity { gap: .55rem; }
-  .mp-dash-topbar__brand svg { width: 30px; height: 34px; }
+  .mp-dash-topbar__brand svg,
+  .mp-dash-topbar__brand .mp-logo__mark { width: 30px; height: 34px; }
   .mp-dash-topbar__brand .mp-logo__word { font-size: 1.15rem; }
 
   .mp-dash-user__name {

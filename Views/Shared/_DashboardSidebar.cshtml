@@ -1,0 +1,21 @@
+@{
+    var activeDashboardNav = ViewData["ActiveDashboardNav"] as string;
+}
+<aside class="mp-dash-sidebar" aria-label="Dashboard navigation">
+    <p class="mp-dash-sidebar__caption">YOUR JOURNEY</p>
+    <nav class="mp-dash-nav">
+        <a class="mp-dash-nav__link @(activeDashboardNav == "dashboard" ? "is-active" : "")" asp-controller="Dashboard" asp-action="Index" aria-current="@(activeDashboardNav == "dashboard" ? "page" : null)">
+            <i class="bi bi-grid-1x2-fill" aria-hidden="true"></i> Dashboard
+        </a>
+        <a class="mp-dash-nav__link" asp-controller="Recommendation" asp-action="Index">
+            <i class="bi bi-ui-checks" aria-hidden="true"></i> Assessment
+        </a>
+        <a class="mp-dash-nav__link @(activeDashboardNav == "settings" ? "is-active" : "")" asp-controller="Dashboard" asp-action="Settings" aria-current="@(activeDashboardNav == "settings" ? "page" : null)">
+            <i class="bi bi-gear-fill" aria-hidden="true"></i> Settings
+        </a>
+    </nav>
+    <div class="mp-dash-sidebar__note">
+        <span class="mp-dash-sidebar__note-icon" aria-hidden="true"><i class="bi bi-signpost-split"></i></span>
+        <p>Make room for curiosity. Your future starts with exploring.</p>
+    </div>
+</aside>
