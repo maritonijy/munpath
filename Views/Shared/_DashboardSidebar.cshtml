@@ -10,6 +10,9 @@
         <a class="mp-dash-nav__link" asp-controller="Recommendation" asp-action="Index">
             <i class="bi bi-ui-checks" aria-hidden="true"></i> Assessment
         </a>
+        <a class="mp-dash-nav__link @(activeDashboardNav == "history" ? "is-active" : "")" asp-controller="AssessmentHistory" asp-action="Index" aria-current="@(activeDashboardNav == "history" ? "page" : null)">
+            <i class="bi bi-clock-history" aria-hidden="true"></i> Assessment History
+        </a>
         <a class="mp-dash-nav__link @(activeDashboardNav == "settings" ? "is-active" : "")" asp-controller="Dashboard" asp-action="Settings" aria-current="@(activeDashboardNav == "settings" ? "page" : null)">
             <i class="bi bi-gear-fill" aria-hidden="true"></i> Settings
         </a>
