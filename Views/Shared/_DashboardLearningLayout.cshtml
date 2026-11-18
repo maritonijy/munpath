@@ -1,0 +1,55 @@
+@{
+    var studentName = User.Identity?.Name?.Split(' ', StringSplitOptions.RemoveEmptyEntries).FirstOrDefault() ?? "Student";
+}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <link rel="icon" type="image/svg+xml" href="~/Images/munpath-logo.svg" asp-append-version="true" />
+    <title>@ViewData["Title"] | MunPath</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;700;800&family=Figtree:wght@400;500;600;700&display=swap" rel="stylesheet" />
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" />
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet" />
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+    <script>(() => { try { if (sessionStorage.getItem('munpath-dashboard-theme') === 'dark') document.documentElement.dataset.dashboardTheme = 'dark'; } catch { } })();</script>
+</head>
+<body class="mp-dashboard">
+    <a class="mp-skip visually-hidden-focusable" href="#main">Skip to main content</a>
+    <div class="mp-stripe" aria-hidden="true"><span></span><span></span><span></span></div>
+    <partial name="_DashboardSidebar" />
+    <div class="mp-dash-main">
+        <nav class="mp-dash-topbar" aria-label="Dashboard navbar">
+            <div class="mp-dash-topbar__identity">
+                <a class="mp-dash-topbar__brand" asp-controller="Dashboard" asp-action="Index" aria-label="MunPath dashboard">
+                    <img class="mp-logo__mark" src="~/Images/munpath-logo.svg" asp-append-version="true" alt="" aria-hidden="true" />
+                    <span class="mp-logo__word"><span class="mp-logo__mun">Mun</span><span class="mp-logo__path">Path</span></span>
+                </a>
+            </div>
+            <div class="mp-dash-topbar__actions">
+                <div class="mp-dash-user">
+                    <span class="mp-dash-user__avatar" aria-hidden="true">@studentName[..1].ToUpperInvariant()</span>
+                    <span class="mp-dash-user__name">@User.Identity?.Name</span>
+                </div>
+                <button class="mp-dash-theme-toggle" type="button" data-theme-toggle aria-label="Switch to dark mode" title="Switch to dark mode" aria-pressed="false">
+                    <i class="bi bi-moon-stars-fill" aria-hidden="true"></i>
+                </button>
+                <form asp-controller="Login" asp-action="Logout" method="post" class="mp-dash-topbar__logout">
+                    <button type="submit"><i class="bi bi-box-arrow-left" aria-hidden="true"></i> Log out</button>
+                </form>
+            </div>
+        </nav>
+        <main id="main" class="mp-dash-content">
+            @RenderBody()
+        </main>
+        <footer class="mp-dash-footer">
+            <span>&copy; 2026 MunPath · Guidance for your journey, not guarantees.</span>
+            <a asp-controller="Home" asp-action="Privacy">Privacy</a>
+        </footer>
+    </div>
+    <script src="~/js/site.js" asp-append-version="true"></script>
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

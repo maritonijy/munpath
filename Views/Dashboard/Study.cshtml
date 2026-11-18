@@ -1,0 +1,96 @@
+@model MunPath.Models.Recommendation.StudyPageViewModel
+@{
+    ViewData["Title"] = "Study & Practice";
+    ViewData["ActiveDashboardNav"] = "study";
+    Layout = "_DashboardLearningLayout";
+}
+
+<section class="mp-dash-welcome" aria-labelledby="study-title">
+    <div>
+        <span class="mp-chip mp-chip--sample"><i class="bi bi-journal-check" aria-hidden="true"></i> LEARN AT YOUR PACE</span>
+        <h1 id="study-title">Study &amp; Practice</h1>
+        <p>Explore a detailed lesson guide, work through its example, and pass the mini quiz with a perfect score to unlock the next lesson.</p>
+    </div>
+</section>
+
+@if (Model.JustCompletedRoadmap)
+{
+    <div class="alert alert-success mt-4" role="status">@(TempData["RoadmapCompleted"] as string ?? "Roadmap complete! You passed every lesson quiz for this program.")</div>
+}
+else if (Model.AllLessonsComplete)
+{
+    <div class="alert alert-success mt-4" role="status">You have completed this roadmap. You can revisit any lesson to practice again.</div>
+}
+
+<div class="alert mp-theme-note mt-4" role="note">
+    Study modules cover only the major subjects listed in the provided first-semester outline. Course names and curricula can vary by school; use these lessons as an introduction and check the official program curriculum.
+</div>
+
+@if (Model.Programs.Count == 0)
+{
+    <section class="mp-dash-section mt-4">
+        <h2>No program matches yet</h2>
+        <p>Complete the assessment to get your top three programs and start a study path.</p>
+        <a class="btn btn-primary" asp-controller="Recommendation" asp-action="Index">Start assessment</a>
+    </section>
+}
+else
+{
+    <section class="mp-dash-section mt-4" aria-labelledby="choose-program-title">
+        <div class="mp-dash-section__heading"><div><span class="mp-dash-eyebrow">YOUR TOP THREE</span><h2 id="choose-program-title">Choose a study path</h2></div></div>
+        <div class="row g-3">
+            @foreach (var item in Model.Programs)
+            {
+                var complete = item.CompletedLessonCount == item.Roadmap.Lessons.Count;
+                <div class="col-12 col-lg-4">
+                    <article class="mp-preview h-100 d-flex flex-column">
+                        <span class="mp-dash-eyebrow">@item.MatchPercent% MATCH · @item.Roadmap.Code</span>
+                        <h3 class="h5">@item.Roadmap.Title</h3>
+                        <p>@item.Roadmap.LearningFocus</p>
+                        <p class="small text-muted">@item.CompletedLessonCount of @item.Roadmap.Lessons.Count lessons passed</p>
+                        <a class="btn btn-outline-primary mt-auto align-self-start" asp-controller="Dashboard" asp-action="Study" asp-route-programCode="@item.Roadmap.Code">
+                            @(complete ? "Review lessons" : item.CompletedLessonCount > 0 ? "Continue studying" : "View lessons")
+                        </a>
+                    </article>
+                </div>
+            }
+        </div>
+    </section>
+
+    @if (Model.SelectedProgram is not null)
+    {
+        <section class="mp-dash-section mt-4" aria-labelledby="lesson-path-title">
+            <div class="mp-dash-section__heading">
+                <div>
+                    <span class="mp-dash-eyebrow">@Model.SelectedProgram.Code · LESSON PATH</span>
+                    <h2 id="lesson-path-title">@Model.SelectedProgram.Title</h2>
+                </div>
+            </div>
+            <ol class="list-unstyled d-grid gap-3 mb-0">
+                @foreach (var lesson in Model.Lessons)
+                {
+                    var lessonStatus = lesson.IsCompleted ? "COMPLETED" : lesson.IsUnlocked ? "READY" : "LOCKED";
+                    <li>
+                        <article class="mp-preview d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3">
+                            <div>
+                                <span class="mp-dash-eyebrow">LESSON @lesson.Number · @lessonStatus</span>
+                                <h3 class="h5 mb-1">@lesson.Lesson.Title</h3>
+                                <p class="mb-0">@lesson.Lesson.Units units · @lesson.Lesson.LearningFocus</p>
+                            </div>
+                            @if (lesson.IsUnlocked)
+                            {
+                                <a class="btn btn-outline-primary flex-shrink-0" asp-controller="Dashboard" asp-action="Lesson" asp-route-programCode="@Model.SelectedProgram.Code" asp-route-lessonId="@lesson.Lesson.Id">
+                                    @(lesson.IsCompleted ? "Review lesson" : "Read lesson")
+                                </a>
+                            }
+                            else
+                            {
+                                <button class="btn btn-outline-secondary flex-shrink-0" type="button" disabled><i class="bi bi-lock me-1" aria-hidden="true"></i> Pass prior quiz</button>
+                            }
+                        </article>
+                    </li>
+                }
+            </ol>
+        </section>
+    }
+}

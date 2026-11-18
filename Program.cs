@@ -5,6 +5,8 @@ using Microsoft.AspNetCore.Authentication.Facebook;
 using Microsoft.AspNetCore.Authentication.Google;
 using Microsoft.AspNetCore.Authentication.Cookies;
 using Microsoft.AspNetCore.Identity;
+using Microsoft.EntityFrameworkCore;
+using MunPath.Data;
 using MunPath.Extensions;
 
 if (args.Contains("--train"))
@@ -121,6 +123,29 @@ builder.Services.AddHttpClient();
 builder.Services.AddGlobalRateLimiting(builder.Environment);
 
 var app = builder.Build();
+
+// Bring the configured database up to the application's current EF schema
+// before controllers can query tables introduced by newer migrations.
+await using (var migrationScope = app.Services.CreateAsyncScope())
+{
+    var dbContext = migrationScope.ServiceProvider.GetRequiredService<ApplicationDbContext>();
+    const string assessmentHistoryMigration = "20261118000000_AddAssessmentHistory";
+    var knownMigrations = dbContext.Database.GetMigrations();
+    if (!knownMigrations.Contains(assessmentHistoryMigration, StringComparer.Ordinal))
+    {
+        throw new InvalidOperationException(
+            $"Database migration '{assessmentHistoryMigration}' is missing from this application build. Rebuild and restart MunPath.");
+    }
+
+    var pendingMigrations = await dbContext.Database.GetPendingMigrationsAsync();
+    if (pendingMigrations.Any())
+    {
+        app.Logger.LogInformation("Applying pending database migrations: {Migrations}", string.Join(", ", pendingMigrations));
+    }
+
+    await dbContext.Database.MigrateAsync();
+    app.Logger.LogInformation("Database migrations are up to date.");
+}
 
 // Configure the HTTP request pipeline.
 if (!app.Environment.IsDevelopment())

@@ -23,6 +23,8 @@ namespace MunPath.Data
         public DbSet<EmailVerificationModel> EmailVerifications { get; set; }
         public DbSet<StudentAcademicRecord> studentAcademicRecords { get; set; }
         public DbSet<StudentProgramMatchModel> StudentProgramMatches { get; set; }
+        public DbSet<StudentRoadmapProgressModel> StudentRoadmapProgress { get; set; }
+        public DbSet<AssessmentHistoryModel> AssessmentHistory { get; set; }
         public DbSet<MunPathToken> MunPathTokens { get; set; }
 
         protected override void OnModelCreating(ModelBuilder modelBuilder)
@@ -79,6 +81,27 @@ namespace MunPath.Data
                 entity.HasOne<UserModel>()
                     .WithMany()
                     .HasForeignKey(match => match.UserId)
+                    .OnDelete(DeleteBehavior.Cascade);
+            });
+
+            modelBuilder.Entity<StudentRoadmapProgressModel>(entity =>
+            {
+                entity.Property(progress => progress.ExperiencePoints).HasDefaultValue(0);
+                entity.HasIndex(progress => new { progress.UserId, progress.ProgramCode, progress.LessonId })
+                    .IsUnique();
+
+                entity.HasOne<UserModel>()
+                    .WithMany()
+                    .HasForeignKey(progress => progress.UserId)
+                    .OnDelete(DeleteBehavior.Cascade);
+            });
+
+            modelBuilder.Entity<AssessmentHistoryModel>(entity =>
+            {
+                entity.HasIndex(history => new { history.UserId, history.CompletedAtUtc });
+                entity.HasOne<UserModel>()
+                    .WithMany()
+                    .HasForeignKey(history => history.UserId)
                     .OnDelete(DeleteBehavior.Cascade);
             });
 

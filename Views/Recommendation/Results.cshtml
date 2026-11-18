@@ -6,6 +6,7 @@
 
     var programNames = new Dictionary<string, string>
     {
+        ["ACCT"] = "Accounting / Accounting Technology (title to confirm)",
         ["BSA"] = "Bachelor of Science in Accountancy (BSA)",
         ["ACT"] = "Associate in Computer Technology",
         ["BEED"] = "Bachelor of Elementary Education",
@@ -124,6 +125,7 @@
                 </div>
 
                 <div class="mp-card mt-4">
+                    <p class="mp-chip mp-chip--ok mb-3"><i class="bi bi-check-circle" aria-hidden="true"></i> This assessment has been saved to your history.</p>
                     <p class="mp-muted mb-3">
                         A recommendation is a guide, not a guarantee. Review each program and discuss your options with your guidance counselor.
                     </p>
@@ -132,6 +134,9 @@
                     </a>
                     <a asp-controller="Dashboard" asp-action="Index" class="btn btn-outline-primary ms-sm-2">
                         <i class="bi bi-grid-1x2 me-1"></i> Back to dashboard
+                    </a>
+                    <a asp-controller="AssessmentHistory" asp-action="Index" class="btn btn-outline-primary ms-sm-2">
+                        <i class="bi bi-clock-history me-1"></i> Assessment history
                     </a>
                 </div>
             </div>
