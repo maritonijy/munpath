@@ -29,7 +29,7 @@ else
 {
     @foreach (var item in Model.Programs)
     {
-        <section class="mp-dash-section mt-4" aria-labelledby="roadmap-@item.Roadmap.Code">
+        <section class="mp-dash-section mp-roadmap-program mt-4" aria-labelledby="roadmap-@item.Roadmap.Code">
             <div class="mp-dash-section__heading">
                 <div>
                     <span class="mp-dash-eyebrow">@item.MatchPercent% MATCH · @item.Roadmap.Code</span>

@@ -3844,6 +3844,14 @@ button.mp-qchip:hover {
   padding: 2.2rem clamp(1.25rem, 4vw, 3.5rem) 2rem;
 }
 
+.mp-roadmap-program {
+  border: 1px solid var(--mp-line);
+  border-top: 4px solid var(--mp-gold-600);
+  border-radius: 20px;
+  background: #fff;
+  box-shadow: var(--mp-shadow);
+}
+
 .mp-dashboard .mp-theme-note {
   color: var(--mp-navy-900);
   border: 1px solid rgba(201, 138, 11, .35);
@@ -4475,6 +4483,12 @@ html[data-dashboard-theme="dark"] .mp-dash-welcome {
   background: radial-gradient(ellipse at 86% 30%, rgba(244, 182, 63, .12), transparent 30%), linear-gradient(110deg, #1e293b 4%, #1b2637 65%, #263044 100%);
 }
 html[data-dashboard-theme="dark"] .mp-dash-welcome__cap { color: #dbe6ff; border-color: #475569; background: rgba(15, 23, 42, .72); }
+html[data-dashboard-theme="dark"] .mp-dashboard .mp-roadmap-program {
+  border-color: #334155;
+  border-top-color: var(--mp-gold);
+  background: #1e293b;
+  box-shadow: 0 12px 30px rgba(0, 0, 0, .22);
+}
 html[data-dashboard-theme="dark"] .mp-dashboard .mp-theme-note {
   color: #e7ecf5;
   border-color: #475569;
