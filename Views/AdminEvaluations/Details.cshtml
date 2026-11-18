@@ -1,0 +1,70 @@
+@model MunPath.Models.Evaluation.EvaluationDetailsPageViewModel
+@{
+    ViewData["Title"] = "Review evaluation";
+    ViewData["ActiveDashboardNav"] = "admin-evaluations";
+    Layout = "_DashboardLearningLayout";
+}
+
+<nav aria-label="Breadcrumb" class="small mb-3">
+    <a asp-action="Index">Evaluation submissions</a> <span aria-hidden="true">/</span> <span aria-current="page">Submission #@Model.Id</span>
+</nav>
+
+<section class="mp-dash-welcome" aria-labelledby="evaluation-detail-title">
+    <div>
+        <span class="mp-chip mp-chip--sample"><i class="bi bi-clipboard-check" aria-hidden="true"></i> @Model.Instrument.Type.Replace('-', ' ').ToUpperInvariant()</span>
+        <h1 id="evaluation-detail-title">Evaluation from @Model.Form.Name</h1>
+        <p>Submitted @Model.SubmittedAtUtc.ToLocalTime().ToString("MMMM d, yyyy 'at' h:mm tt") · Submission #@Model.Id</p>
+    </div>
+    <div class="d-flex gap-2 flex-wrap">
+        <a class="btn btn-primary" asp-action="Pdf" asp-route-id="@Model.Id"><i class="bi bi-file-earmark-pdf me-1" aria-hidden="true"></i> Save as PDF</a>
+        <a class="btn btn-outline-danger" asp-action="Delete" asp-route-id="@Model.Id"><i class="bi bi-trash me-1" aria-hidden="true"></i> Delete</a>
+        <a class="btn btn-outline-primary" asp-action="Index">Back to submissions</a>
+    </div>
+</section>
+
+<section class="mp-dash-section mt-4" aria-labelledby="respondent-details-title">
+    <h2 id="respondent-details-title">Respondent details</h2>
+    <dl class="row mb-0 mt-3">
+        <dt class="col-sm-3">Name</dt><dd class="col-sm-9">@Model.Form.Name</dd>
+        <dt class="col-sm-3">@Model.Instrument.PositionLabel</dt><dd class="col-sm-9">@Model.Form.Position</dd>
+        <dt class="col-sm-3">Evaluation date</dt><dd class="col-sm-9">@Model.Form.EvaluationDate?.ToString("MMMM d, yyyy")</dd>
+        <dt class="col-sm-3">Respondent type</dt><dd class="col-sm-9">@Model.Instrument.Title</dd>
+    </dl>
+</section>
+
+@foreach (var area in Model.Instrument.Sections)
+{
+    <section class="mp-dash-section mt-4" aria-labelledby="evaluation-area-@area.Questions[0].Index">
+        <h2 id="evaluation-area-@area.Questions[0].Index">@area.Name</h2>
+        <ol class="mb-0 mt-3">
+            @foreach (var question in area.Questions)
+            {
+                var rating = Model.Form.Ratings.ElementAtOrDefault(question.Index);
+                <li class="mb-3">
+                    <p class="mb-1">@question.Text</p>
+                    <strong>Rating:</strong>
+                    @(rating is >= 1 and <= 5 ? $"{rating} — {MunPath.Services.Evaluation.EvaluationPdfService.RatingName(rating.Value)}" : rating == 6 ? "N/A — Not Applicable" : "Not answered")
+                </li>
+            }
+        </ol>
+    </section>
+}
+
+@if (Model.Instrument.Type == "it-professional")
+{
+    <section class="mp-dash-section mt-4">
+        <h2>Technical comments and recommendations</h2>
+        <p class="mt-3 mb-4">@(string.IsNullOrWhiteSpace(Model.Form.Comments) ? "None provided" : Model.Form.Comments)</p>
+        <h3 class="h5">Overall assessment / recommendation</h3>
+        <p class="mb-0">@(Model.Form.OverallRecommendation ?? "Not provided")</p>
+    </section>
+}
+else
+{
+    <section class="mp-dash-section mt-4">
+        <h2>Comments and suggestions</h2>
+        <p class="mt-3">@(string.IsNullOrWhiteSpace(Model.Form.Comments) ? "None provided" : Model.Form.Comments)</p>
+        <h3 class="h5">Action taken (for researchers)</h3>
+        <p class="mb-0">@(string.IsNullOrWhiteSpace(Model.Form.ActionTaken) ? "Not provided" : Model.Form.ActionTaken)</p>
+    </section>
+}

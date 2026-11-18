@@ -34,6 +34,124 @@
   --bs-primary-rgb: 27, 47, 122;
 }
 
+/* Branded response page for failed HTTP requests. */
+.mp-status-page {
+  min-height: 100vh;
+  background: var(--mp-cream);
+  color: var(--mp-ink);
+}
+
+.mp-status-header {
+  display: flex;
+  align-items: center;
+  min-height: 78px;
+  padding: .75rem clamp(1.25rem, 6vw, 5rem);
+  background: var(--mp-navy-900);
+}
+
+.mp-status-header .mp-logo {
+  display: inline-flex;
+  align-items: center;
+  gap: .65rem;
+  text-decoration: none;
+  font-size: 1.55rem;
+  font-weight: 800;
+}
+
+.mp-status-header .mp-logo__mark {
+  width: 42px;
+  height: 42px;
+  object-fit: contain;
+}
+
+.mp-status-header .mp-logo__mun { color: #fff; }
+.mp-status-header .mp-logo__path { color: #f04452; }
+
+.mp-status-main {
+  display: grid;
+  min-height: calc(100vh - 86px);
+  place-items: center;
+  padding: clamp(1.5rem, 6vw, 5rem) 1.25rem;
+}
+
+.mp-status-card {
+  width: min(100%, 720px);
+  padding: clamp(1.5rem, 5vw, 3.5rem);
+  border: 1px solid var(--mp-line);
+  border-radius: 24px;
+  background: #fff;
+  box-shadow: var(--mp-shadow);
+  text-align: center;
+}
+
+.mp-status-eyebrow {
+  color: var(--mp-crimson);
+  font-size: .75rem;
+  font-weight: 800;
+  letter-spacing: .12em;
+}
+
+.mp-status-code {
+  margin: .5rem 0;
+  color: var(--mp-gold-600);
+  font-size: clamp(4rem, 15vw, 7rem);
+  font-weight: 800;
+  line-height: 1.1;
+}
+
+.mp-status-card h1 {
+  margin: .5rem 0;
+  color: var(--mp-navy-900);
+  font-size: clamp(1.65rem, 5vw, 2.5rem);
+  font-weight: 800;
+}
+
+.mp-status-card > p {
+  margin: .75rem auto 0;
+  max-width: 52ch;
+  color: var(--mp-muted);
+  font-size: 1.05rem;
+}
+
+.mp-status-card .mp-status-request { font-size: .85rem; }
+
+.mp-status-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: .75rem;
+  margin-top: 1.75rem;
+}
+
+.mp-status-primary,
+.mp-status-secondary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 46px;
+  padding: .65rem 1.1rem;
+  border: 1px solid var(--mp-navy);
+  border-radius: 999px;
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.mp-status-primary { background: var(--mp-navy); color: #fff; }
+.mp-status-primary:hover { background: var(--mp-navy-700); color: #fff; }
+.mp-status-secondary { background: transparent; color: var(--mp-navy); }
+.mp-status-secondary:hover { background: var(--mp-gold-50); color: var(--mp-navy-900); }
+
+html[data-dashboard-theme="dark"] .mp-status-page { background: #111827; color: #edf1fb; }
+html[data-dashboard-theme="dark"] .mp-status-card { background: #1e293b; border-color: #38465f; }
+html[data-dashboard-theme="dark"] .mp-status-card h1 { color: #f3f5fc; }
+html[data-dashboard-theme="dark"] .mp-status-card > p { color: #c0c9dd; }
+html[data-dashboard-theme="dark"] .mp-status-secondary { color: #f3f5fc; border-color: #8795b5; }
+html[data-dashboard-theme="dark"] .mp-status-secondary:hover { background: #293752; }
+
+@media (max-width: 480px) {
+  .mp-status-actions > a { width: 100%; }
+}
+
 html.mp-large {
   font-size: 118%;
 }
@@ -3925,13 +4043,14 @@ button.mp-qchip:hover {
   color: var(--mp-navy);
 }
 
-.mp-dash-welcome__sun {
+.mp-dash-welcome__celestial {
   position: absolute;
   top: 5px;
   right: 25px;
   color: var(--mp-gold-600);
   font-size: 2rem;
 }
+.mp-dash-welcome__moon-icon { display: none; }
 
 .mp-dash-welcome__cap {
   position: relative;
@@ -4504,6 +4623,8 @@ html[data-dashboard-theme="dark"] .mp-dash-welcome {
   border-color: #334155;
   background: radial-gradient(ellipse at 86% 30%, rgba(244, 182, 63, .12), transparent 30%), linear-gradient(110deg, #1e293b 4%, #1b2637 65%, #263044 100%);
 }
+html[data-dashboard-theme="dark"] .mp-dash-welcome__sun-icon { display: none; }
+html[data-dashboard-theme="dark"] .mp-dash-welcome__moon-icon { display: inline-block; }
 html[data-dashboard-theme="dark"] .mp-dash-welcome__cap { color: #dbe6ff; border-color: #475569; background: rgba(15, 23, 42, .72); }
 html[data-dashboard-theme="dark"] .mp-dashboard .mp-roadmap-program {
   border-color: #334155;
@@ -4723,6 +4844,84 @@ html[data-dashboard-theme="dark"] .mp-login-page .mp-oauth-btn {
 }
 html[data-dashboard-theme="dark"] .mp-login-page .mp-oauth-btn:hover { border-color: #8ba4ed; background: #263449; }
 
+.mp-evaluation-choice {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: .75rem;
+  padding: 1.75rem;
+}
+.mp-evaluation-choice h2,
+.mp-evaluation-choice p { margin: 0; }
+.mp-evaluation-choice p { flex: 1; }
+.mp-evaluation-choice__icon {
+  display: grid;
+  width: 3rem;
+  height: 3rem;
+  place-items: center;
+  border: 1px solid var(--mp-line);
+  border-radius: .9rem;
+  color: var(--mp-navy);
+  background: var(--mp-cream);
+  font-size: 1.35rem;
+}
+.mp-evaluation-form .mp-eval-area-heading {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: .5rem 1rem;
+  margin-bottom: .75rem;
+}
+.mp-eval-area-heading h2 { margin: 0; }
+.mp-eval-area-heading > span { color: var(--mp-muted); font-size: .88rem; }
+.mp-eval-table-wrap { border: 1px solid var(--mp-line); border-radius: .8rem; }
+.mp-eval-table { margin: 0; color: inherit; }
+.mp-eval-table th,
+.mp-eval-table td { border-color: var(--mp-line); }
+.mp-eval-table thead th {
+  color: var(--mp-navy-900);
+  background: var(--mp-cream);
+  font-size: .82rem;
+  white-space: nowrap;
+}
+.mp-eval-table .mp-eval-question {
+  width: 52%;
+  min-width: 19rem;
+  font-weight: 500;
+}
+.mp-eval-table .mp-eval-radio {
+  width: 1.05rem;
+  height: 1.05rem;
+  margin: 0;
+  border: 2px solid #5b536b;
+  background-color: #fff;
+  accent-color: #211045;
+  cursor: pointer;
+}
+.mp-eval-table .mp-eval-radio:checked {
+  border-color: #211045;
+  background-color: #211045;
+}
+.mp-eval-table .mp-eval-radio:focus-visible {
+  outline: 3px solid rgba(33, 16, 69, .32);
+  outline-offset: 2px;
+  box-shadow: none;
+}
+html[data-dashboard-theme="dark"] .mp-eval-table {
+  --bs-table-color: #e7ecf5;
+  --bs-table-bg: #1e293b;
+  --bs-table-border-color: #475569;
+  --bs-table-striped-color: #e7ecf5;
+  --bs-table-striped-bg: #172234;
+  --bs-table-hover-color: #fff;
+  --bs-table-hover-bg: #263449;
+}
+html[data-dashboard-theme="dark"] .mp-eval-table thead th { color: #fff; background: #263449; }
+html[data-dashboard-theme="dark"] .mp-eval-table .mp-eval-question { color: #e7ecf5; }
+html[data-dashboard-theme="dark"] .mp-eval-table .mp-eval-radio { background-color: #111827; border-color: #94a3b8; }
+html[data-dashboard-theme="dark"] .mp-eval-table .mp-eval-radio:checked { background-color: #a9b9ed; border-color: #a9b9ed; }
+
 @media (max-width: 991.98px) {
   .mp-dashboard > .mp-stripe { display: none; }
   .mp-dash-topbar { top: 0; }
@@ -4937,5 +5136,71 @@ html[data-dashboard-theme="dark"] .mp-login-page .mp-oauth-btn:hover { border-co
     flex-wrap: wrap;
     margin: 0 1rem;
     font-size: .75rem;
+  }
+}
+
+/* Give any MunPath content box a safe inset when its component has no own padding.
+   :where() keeps this as a fallback so component-specific, larger padding wins. */
+:where(
+  .mp-card,
+  .mp-preview,
+  .mp-dash-section,
+  .mp-dash-info-card,
+  .mp-dash-step,
+  .mp-dash-matches__empty,
+  .mp-feature,
+  .mp-inputs__item,
+  .mp-cta__box,
+  .mp-authcard,
+  .mp-login-card,
+  .mp-signup-card,
+  .mp-scope-notice,
+  .mp-callout,
+  .mp-theme-note,
+  .mp-roadmap-program,
+  .mp-roadmap-card,
+  .mp-status-card,
+  .mp-instmini,
+  .mp-toprow,
+  .mp-rec,
+  .mp-empty,
+  .mp-paper,
+  .mp-evaluation-choice,
+  .alert,
+  .accordion-body
+) {
+  padding: 1.25rem;
+}
+
+@media (max-width: 575.98px) {
+  :where(
+    .mp-card,
+    .mp-preview,
+    .mp-dash-section,
+    .mp-dash-info-card,
+    .mp-dash-step,
+    .mp-dash-matches__empty,
+    .mp-feature,
+    .mp-inputs__item,
+    .mp-cta__box,
+    .mp-authcard,
+    .mp-login-card,
+    .mp-signup-card,
+    .mp-scope-notice,
+    .mp-callout,
+    .mp-theme-note,
+    .mp-roadmap-program,
+    .mp-roadmap-card,
+    .mp-status-card,
+    .mp-instmini,
+    .mp-toprow,
+    .mp-rec,
+    .mp-empty,
+    .mp-paper,
+    .mp-evaluation-choice,
+    .alert,
+    .accordion-body
+  ) {
+    padding: 1rem;
   }
 }
