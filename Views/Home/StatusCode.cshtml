@@ -17,6 +17,7 @@
     <script>(() => { try { if (sessionStorage.getItem('munpath-dashboard-theme') === 'dark') document.documentElement.dataset.dashboardTheme = 'dark'; } catch { } })();</script>
 </head>
 <body class="mp-status-page">
+    <a class="mp-skip visually-hidden-focusable" href="#main">Skip to main content</a>
     <div class="mp-stripe" aria-hidden="true"><span></span><span></span><span></span></div>
     <header class="mp-status-header">
         <a class="mp-logo" href="/" aria-label="MunPath home">
@@ -27,7 +28,7 @@
     <main class="mp-status-main" id="main">
         <section class="mp-status-card" aria-labelledby="status-title">
             <span class="mp-status-eyebrow">YOUR JOURNEY CONTINUES</span>
-            <div class="mp-status-code" aria-label="HTTP status @code">@code</div>
+            <div class="mp-status-code">@code</div>
             <h1 id="status-title">@title</h1>
             <p>@message</p>
             @if (ViewData["RequestId"] is string requestId)
