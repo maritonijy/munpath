@@ -49,6 +49,18 @@ public class RecommendationController : Controller
 
         var recommendations = _recommender.Recommend(request.ToStudentInput());
 
+        var completedAt = DateTime.UtcNow;
+        var serializedRecommendations = JsonSerializer.Serialize(recommendations);
+        _dbContext.AssessmentHistory.Add(new AssessmentHistoryModel
+        {
+            UserId = userId,
+            AssessmentType = "Career Interest Assessment",
+            CompletedAtUtc = completedAt,
+            AnswersJson = JsonSerializer.Serialize(request),
+            InterestProfileJson = JsonSerializer.Serialize(request.ToInterestProfile()),
+            RecommendationsJson = serializedRecommendations
+        });
+
         await using var transaction = await _dbContext.Database.BeginTransactionAsync();
 
         var academicRecord = await _dbContext.studentAcademicRecords

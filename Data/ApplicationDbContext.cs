@@ -23,6 +23,7 @@ namespace MunPath.Data
         public DbSet<EmailVerificationModel> EmailVerifications { get; set; }
         public DbSet<StudentAcademicRecord> studentAcademicRecords { get; set; }
         public DbSet<StudentProgramMatchModel> StudentProgramMatches { get; set; }
+        public DbSet<AssessmentHistoryModel> AssessmentHistory { get; set; }
         public DbSet<MunPathToken> MunPathTokens { get; set; }
 
         protected override void OnModelCreating(ModelBuilder modelBuilder)
@@ -79,6 +80,15 @@ namespace MunPath.Data
                 entity.HasOne<UserModel>()
                     .WithMany()
                     .HasForeignKey(match => match.UserId)
+                    .OnDelete(DeleteBehavior.Cascade);
+            });
+
+            modelBuilder.Entity<AssessmentHistoryModel>(entity =>
+            {
+                entity.HasIndex(history => new { history.UserId, history.CompletedAtUtc });
+                entity.HasOne<UserModel>()
+                    .WithMany()
+                    .HasForeignKey(history => history.UserId)
                     .OnDelete(DeleteBehavior.Cascade);
             });
 
