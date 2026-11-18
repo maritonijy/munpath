@@ -904,6 +904,20 @@ a {
   padding: .5rem .9rem;
 }
 
+.mp-home-page .mp-navbar { padding: .3rem 0; }
+.mp-home-page .mp-navbar .nav-link { padding: .4rem .75rem; }
+.mp-home-anchor { scroll-margin-top: 7.25rem; }
+
+.mp-developer-avatar {
+  width: 64px;
+  height: 64px;
+  flex: 0 0 auto;
+  object-fit: cover;
+  border: 3px solid #fff;
+  border-radius: 50%;
+  box-shadow: 0 3px 12px rgba(15, 27, 79, .18);
+}
+
 .mp-navbar .nav-link:hover {
   color: #fff;
   background: rgba(255, 255, 255, .13);

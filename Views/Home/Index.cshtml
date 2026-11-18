@@ -25,7 +25,7 @@
     <script>(() => { try { if (sessionStorage.getItem('munpath-dashboard-theme') === 'dark') document.documentElement.dataset.dashboardTheme = 'dark'; } catch { } })();</script>
 </head>
 
-<body>
+<body class="mp-home-page">
     <a class="mp-skip visually-hidden-focusable" href="#main">Skip to main content</a>
 
     <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
@@ -87,6 +87,7 @@
                     <li class="nav-item"><a class="nav-link" href="#features">Features</a></li>
                     <li class="nav-item"><a class="nav-link" href="#about">About</a></li>
                     <li class="nav-item"><a class="nav-link" href="#faq">FAQ</a></li>
+                    <li class="nav-item"><a class="nav-link" href="#developer-message">Developer Message</a></li>
                 </ul>
                 <div class="d-flex flex-column flex-lg-row gap-2 mt-3 mt-lg-0">
                     <button class="mp-dash-theme-toggle" type="button" data-theme-toggle aria-label="Switch to dark mode" title="Switch to dark mode" aria-pressed="false"></button>
@@ -191,7 +192,7 @@
                         <span class="mp-strip__icon mp-strip__icon--gold"><i class="bi bi-mortarboard"></i></span>
                         <div>
                             <b>Program recommendations</b>
-                            <span>Considers your strand and GWA, and shows why.</span>
+                            <span>Considers your strand and subject answers, and shows why.</span>
                         </div>
                     </div>
                     <div class="col-md-4 mp-strip__item">
@@ -205,7 +206,7 @@
             </div>
         </section>
 
-        <section class="mp-section" id="how">
+        <section class="mp-section mp-home-anchor" id="how">
             <div class="container">
                 <div class="mp-section__head">
                     <h2>How MunPath works</h2>
@@ -223,7 +224,7 @@
                     <li>
                         <span class="mp-journey__dot">2</span>
                         <h3>Complete your profile</h3>
-                        <p>Tell us your SHS strand and GWA so suggestions match your academic background.</p>
+                        <p>Tell us your SHS strand, interests, skills, and school-subject answers.</p>
                     </li>
                     <li>
                         <span class="mp-journey__dot">3</span>
@@ -239,7 +240,7 @@
             </div>
         </section>
 
-        <section class="mp-section mp-section--tint" id="features">
+        <section class="mp-section mp-section--tint mp-home-anchor" id="features">
             <div class="container">
                 <div class="row gy-5">
                     <div class="col-lg-4">
@@ -268,7 +269,7 @@
                             <div>
                                 <h3>Programs ranked with reasons</h3>
                                 <p>
-                                    Each program shows how well it aligns with your interests, strand, and GWA,
+                                    Each program shows how well it aligns with your interests, strand, and subject answers,
                                     and which of your results led to the suggestion.
                                 </p>
                             </div>
@@ -308,7 +309,7 @@
             </div>
         </section>
 
-        <section class="mp-section" id="about">
+        <section class="mp-section mp-home-anchor" id="about">
             <div class="container">
                 <div class="row gy-4 align-items-center">
                     <div class="col-lg-6">
@@ -320,7 +321,7 @@
                         </p>
                         <p class="mp-muted mb-0">
                             It uses rule-based filtering that combines your RIASEC assessment results, your SHS
-                            strand, and your GWA. Suggestions show alignment, not certainty. Talk with your family
+                            strand, skills, and school-subject answers. Suggestions show alignment, not certainty. Talk with your family
                             and guidance counselor, and confirm requirements with each institution.
                         </p>
                     </div>
@@ -335,7 +336,7 @@
                             </div>
                             <div class="mp-inputs__plus" aria-hidden="true">+</div>
                             <div class="mp-inputs__item">
-                                <i class="bi bi-graph-up"></i><b>GWA</b><span>How you perform</span>
+                                <i class="bi bi-lightning-charge"></i><b>Skills</b><span>How you approach tasks</span>
                             </div>
                         </div>
                     </div>
@@ -343,7 +344,7 @@
             </div>
         </section>
 
-        <section class="mp-section mp-section--tint" id="faq">
+        <section class="mp-section mp-section--tint mp-home-anchor" id="faq">
             <div class="container">
                 <div class="mp-section__head">
                     <h2>Common questions</h2>
@@ -376,6 +377,49 @@
                             </div>
                         </div>
                     }
+                </div>
+            </div>
+        </section>
+
+        <section class="mp-section mp-home-anchor" id="developer-message">
+            <div class="container">
+                <div class="mp-section__head">
+                    <h2>Developer Message</h2>
+                    <p>A few words from the three developers behind MunPath.</p>
+                </div>
+                <div class="row g-4">
+                    <div class="col-12 col-lg-4">
+                        <article class="mp-preview h-100">
+                            <div class="d-flex align-items-center gap-3 mb-3">
+                                <img class="mp-developer-avatar" src="~/Images/Jericho.jpg" asp-append-version="true" alt="" aria-hidden="true" />
+                                <h3 class="h4 mb-0">Jericho</h3>
+                            </div>
+                            <p>Dear Senior High School Students,</p>
+                            <p>It is okay to be undecided about your future. Choosing a strand or career is a big decision, so take your time to discover your interests, strengths, and passions. Let your RIASEC results guide you, but remember that they do not define or limit your choices.</p>
+                            <p>Believe in yourself, explore your possibilities, and choose a path that makes you happy and gives you purpose.</p>
+                            <p class="mb-0"><strong>Remember, it's okay not to have everything figured out today. Your future is still yours to create!</strong></p>
+                        </article>
+                    </div>
+                    <div class="col-12 col-lg-4">
+                        <article class="mp-preview h-100">
+                            <div class="d-flex align-items-center gap-3 mb-3">
+                                <img class="mp-developer-avatar" src="~/Images/Maritoni.jpg" asp-append-version="true" alt="" aria-hidden="true" />
+                                <h3 class="h4 mb-0">Maritoni</h3>
+                            </div>
+                            <p>I was once a student who felt undecided and had no idea what to do with my life. But I learned that sometimes, you have to explore, try new things, and get to know yourself better before discovering what you truly want.</p>
+                            <p class="mb-0"><strong>It's okay to be unsure; what's important is that you keep exploring and never stop discovering yourself.</strong></p>
+                        </article>
+                    </div>
+                    <div class="col-12 col-lg-4">
+                        <article class="mp-preview h-100">
+                            <div class="d-flex align-items-center gap-3 mb-3">
+                                <img class="mp-developer-avatar" src="~/Images/Renz.jpg" asp-append-version="true" alt="" aria-hidden="true" />
+                                <h3 class="h4 mb-0">Renz</h3>
+                            </div>
+                            <p>Life isn't a race, and you don't need a map to figure out every step. If you're still unsure about what course to take or who you want to become, that's okay! Treat this time as an opportunity to explore, make mistakes, try new things, and discover what truly inspires you.</p>
+                            <p class="mb-0"><strong>Sometimes, getting lost is part of finding your way.</strong></p>
+                        </article>
+                    </div>
                 </div>
             </div>
         </section>
@@ -492,6 +536,28 @@
         })();
     </script>
     <script src="~/js/site.js" asp-append-version="true"></script>
+    <script>
+        (() => {
+            const collapse = document.getElementById('publicNav');
+            if (!collapse || !window.bootstrap) return;
+
+            collapse.querySelectorAll('a[href^="#"]').forEach(link => {
+                link.addEventListener('click', event => {
+                    if (!collapse.classList.contains('show')) return;
+
+                    const target = document.querySelector(link.getAttribute('href'));
+                    if (!target) return;
+
+                    event.preventDefault();
+                    collapse.addEventListener('hidden.bs.collapse', () => {
+                        history.pushState(null, '', link.getAttribute('href'));
+                        target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                    }, { once: true });
+                    window.bootstrap.Collapse.getOrCreateInstance(collapse).hide();
+                });
+            });
+        })();
+    </script>
 </body>
 
 </html>
