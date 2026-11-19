@@ -43,7 +43,9 @@ public sealed class AdminEvaluationsController : Controller
                 validRatings.Length == 0 ? null : validRatings.Average());
         }).ToArray();
 
-        return View(model);
+        return View(new EvaluationSubmissionGroups(
+            model.Where(item => item.RespondentType == "actual-user").ToArray(),
+            model.Where(item => item.RespondentType == "it-professional").ToArray()));
     }
 
     [HttpGet]
@@ -71,6 +73,24 @@ public sealed class AdminEvaluationsController : Controller
         Response.Headers.CacheControl = "no-store, no-cache, must-revalidate";
         var respondentType = item.RespondentType == "actual-user" ? "ActualUser" : "ITProfessional";
         return File(pdf, "application/pdf", $"MunPath-Evaluation-{respondentType}-{item.EvaluationDate:yyyyMMdd}-{item.Id}.pdf");
+    }
+
+    [HttpGet]
+    [ResponseCache(NoStore = true, Location = ResponseCacheLocation.None)]
+    public async Task<IActionResult> AllPdf(string type)
+    {
+        if (type is not ("actual-user" or "it-professional")) return BadRequest();
+        var items = await _dbContext.SystemEvaluations.AsNoTracking()
+            .Where(item => item.RespondentType == type)
+            .OrderBy(item => item.SubmittedAtUtc)
+            .ToListAsync();
+        var pages = items.Select(ToDetailsPage).Where(page => page is not null).Cast<EvaluationDetailsPageViewModel>().ToArray();
+        if (pages.Length == 0) return NotFound();
+
+        var pdf = await _pdfService.GenerateConsolidatedAsync(pages, HttpContext.RequestAborted);
+        Response.Headers.CacheControl = "no-store, no-cache, must-revalidate";
+        var respondentType = type == "actual-user" ? "ActualUser" : "ITProfessional";
+        return File(pdf, "application/pdf", $"MunPath-Evaluations-{respondentType}-All.pdf");
     }
 
     [HttpGet]

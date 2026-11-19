@@ -129,6 +129,10 @@ public sealed record EvaluationSubmissionSummary(
     DateTimeOffset SubmittedAtUtc,
     double? OverallMean);
 
+public sealed record EvaluationSubmissionGroups(
+    IReadOnlyList<EvaluationSubmissionSummary> ActualUsers,
+    IReadOnlyList<EvaluationSubmissionSummary> ItProfessionals);
+
 public sealed record EvaluationDetailsPageViewModel(
     int Id,
     DateTimeOffset SubmittedAtUtc,
