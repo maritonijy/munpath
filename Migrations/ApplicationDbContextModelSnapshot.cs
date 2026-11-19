@@ -17,7 +17,7 @@ namespace MunPath.Migrations
         {
 #pragma warning disable 612, 618
             modelBuilder
-                .HasAnnotation("ProductVersion", "8.0.33")
+                .HasAnnotation("ProductVersion", "9.0.11")
                 .HasAnnotation("Relational:MaxIdentifierLength", 63);
 
             NpgsqlModelBuilderExtensions.UseIdentityByDefaultColumns(modelBuilder);
@@ -73,6 +73,186 @@ namespace MunPath.Migrations
                         });
                 });
 
+            modelBuilder.Entity("MunPath.Models.Evaluation.SystemEvaluationModel", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("ActionTaken")
+                        .HasColumnType("text")
+                        .HasColumnName("action_taken");
+
+                    b.Property<string>("Comments")
+                        .HasColumnType("text")
+                        .HasColumnName("comments");
+
+                    b.Property<DateOnly>("EvaluationDate")
+                        .HasColumnType("date")
+                        .HasColumnName("evaluation_date");
+
+                    b.Property<string>("OverallRecommendation")
+                        .HasMaxLength(60)
+                        .HasColumnType("character varying(60)")
+                        .HasColumnName("overall_recommendation");
+
+                    b.Property<string>("Position")
+                        .IsRequired()
+                        .HasMaxLength(120)
+                        .HasColumnType("character varying(120)")
+                        .HasColumnName("position");
+
+                    b.Property<string>("RatingsJson")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("ratings_json");
+
+                    b.Property<string>("RespondentName")
+                        .IsRequired()
+                        .HasMaxLength(120)
+                        .HasColumnType("character varying(120)")
+                        .HasColumnName("respondent_name");
+
+                    b.Property<string>("RespondentType")
+                        .IsRequired()
+                        .HasMaxLength(30)
+                        .HasColumnType("character varying(30)")
+                        .HasColumnName("respondent_type");
+
+                    b.Property<DateTimeOffset>("SubmittedAtUtc")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("submitted_at_utc")
+                        .HasDefaultValueSql("CURRENT_TIMESTAMP");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("SubmittedAtUtc");
+
+                    b.ToTable("system_evaluations");
+                });
+
+            modelBuilder.Entity("MunPath.Models.Recommendation.AssessmentHistoryModel", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("AnswersJson")
+                        .IsRequired()
+                        .HasColumnType("jsonb")
+                        .HasColumnName("answers_json");
+
+                    b.Property<string>("AssessmentType")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)")
+                        .HasColumnName("assessment_type");
+
+                    b.Property<DateTime>("CompletedAtUtc")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("completed_at_utc");
+
+                    b.Property<string>("InterestProfileJson")
+                        .IsRequired()
+                        .HasColumnType("jsonb")
+                        .HasColumnName("interest_profile_json");
+
+                    b.Property<string>("RecommendationsJson")
+                        .IsRequired()
+                        .HasColumnType("jsonb")
+                        .HasColumnName("recommendations_json");
+
+                    b.Property<int>("UserId")
+                        .HasColumnType("integer")
+                        .HasColumnName("user_id");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("UserId", "CompletedAtUtc");
+
+                    b.ToTable("assessment_history");
+                });
+
+            modelBuilder.Entity("MunPath.Models.Recommendation.StudentProgramMatchModel", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("ProgramCode")
+                        .IsRequired()
+                        .HasMaxLength(32)
+                        .HasColumnType("character varying(32)")
+                        .HasColumnName("program_code");
+
+                    b.Property<float>("Score")
+                        .HasColumnType("real")
+                        .HasColumnName("score");
+
+                    b.Property<int>("UserId")
+                        .HasColumnType("integer")
+                        .HasColumnName("user_id");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("UserId", "ProgramCode")
+                        .IsUnique();
+
+                    b.ToTable("student_program_matches", null, t =>
+                        {
+                            t.HasCheckConstraint("CK_student_program_matches_score", "score >= 0 AND score <= 1");
+                        });
+                });
+
+            modelBuilder.Entity("MunPath.Models.Recommendation.StudentRoadmapProgressModel", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+
+                    b.Property<DateTimeOffset>("CompletedAtUtc")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("completed_at_utc");
+
+                    b.Property<int>("ExperiencePoints")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer")
+                        .HasDefaultValue(0)
+                        .HasColumnName("experience_points");
+
+                    b.Property<string>("LessonId")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)")
+                        .HasColumnName("lesson_id");
+
+                    b.Property<string>("ProgramCode")
+                        .IsRequired()
+                        .HasMaxLength(32)
+                        .HasColumnType("character varying(32)")
+                        .HasColumnName("program_code");
+
+                    b.Property<int>("UserId")
+                        .HasColumnType("integer")
+                        .HasColumnName("user_id");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("UserId", "ProgramCode", "LessonId")
+                        .IsUnique();
+
+                    b.ToTable("student_roadmap_progress");
+                });
+
             modelBuilder.Entity("MunPath.Models.Roles.RoleModel", b =>
                 {
                     b.Property<string>("RoleName")
@@ -83,6 +263,38 @@ namespace MunPath.Migrations
                     b.HasKey("RoleName");
 
                     b.ToTable("Roles");
+                });
+
+            modelBuilder.Entity("MunPath.Models.Security.SecurityAttackCounterModel", b =>
+                {
+                    b.Property<string>("AttackType")
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)")
+                        .HasColumnName("attack_type");
+
+                    b.Property<string>("AttackCategory")
+                        .IsRequired()
+                        .HasMaxLength(60)
+                        .HasColumnType("character varying(60)")
+                        .HasColumnName("attack_category");
+
+                    b.Property<long>("EventCount")
+                        .HasColumnType("bigint")
+                        .HasColumnName("event_count");
+
+                    b.Property<DateTimeOffset>("FirstDetectedAtUtc")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("first_detected_at_utc");
+
+                    b.Property<DateTimeOffset>("LastDetectedAtUtc")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("last_detected_at_utc");
+
+                    b.HasKey("AttackType");
+
+                    b.HasIndex("AttackCategory");
+
+                    b.ToTable("security_attack_counters");
                 });
 
             modelBuilder.Entity("MunPath.Models.User.ExternalLoginModel", b =>
@@ -182,6 +394,10 @@ namespace MunPath.Migrations
                         .HasColumnType("numeric")
                         .HasColumnName("gwa");
 
+                    b.Property<string>("InterestProfile")
+                        .HasColumnType("text")
+                        .HasColumnName("interest_profile");
+
                     b.Property<string>("Strand")
                         .HasColumnType("text")
                         .HasColumnName("strand");
@@ -245,6 +461,33 @@ namespace MunPath.Migrations
                         .IsRequired();
 
                     b.Navigation("users");
+                });
+
+            modelBuilder.Entity("MunPath.Models.Recommendation.AssessmentHistoryModel", b =>
+                {
+                    b.HasOne("MunPath.Models.User.UserModel", null)
+                        .WithMany()
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("MunPath.Models.Recommendation.StudentProgramMatchModel", b =>
+                {
+                    b.HasOne("MunPath.Models.User.UserModel", null)
+                        .WithMany()
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("MunPath.Models.Recommendation.StudentRoadmapProgressModel", b =>
+                {
+                    b.HasOne("MunPath.Models.User.UserModel", null)
+                        .WithMany()
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
                 });
 
             modelBuilder.Entity("MunPath.Models.User.ExternalLoginModel", b =>

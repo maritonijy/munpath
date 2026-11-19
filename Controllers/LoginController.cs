@@ -10,12 +10,14 @@ using Microsoft.AspNetCore.Authentication.Cookies;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Identity.Data;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.RateLimiting;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging;
 using MunPath.Data;
 using MunPath.DTOs.Auth;
 using Microsoft.AspNetCore.Identity;
 using MunPath.Models.User;
+using MunPath.Services.Security;
 
 namespace MunPathProject.Controllers
 {
@@ -28,32 +30,35 @@ namespace MunPathProject.Controllers
 
         private readonly PasswordHasher<UserModel> _passwordHasher;
         private readonly IConfiguration _configuration;
+        private readonly SecurityAttackCounterService _attackCounter;
 
         public LoginController(
             ILogger<LoginController> logger,
             ApplicationDbContext dbContext,
-            IConfiguration configuration)
+            IConfiguration configuration,
+            SecurityAttackCounterService attackCounter)
         {
             _logger = logger;
             DbContext = dbContext;
             _passwordHasher = new PasswordHasher<UserModel>();
             _configuration = configuration;
+            _attackCounter = attackCounter;
         }
 
         [HttpGet("")]
         [HttpGet("Index")]
-        public IActionResult Index(LoginRequestDto response, bool externalLoginFailed = false)
+        public IActionResult Index(bool externalLoginFailed = false)
         {
-             // If user is already authenticated, redirect to home page
+            // If user is already authenticated, continue to the questionnaire.
             if (User.Identity != null && User.Identity.IsAuthenticated)
             {
-                return RedirectToAction("Index", "Home");
+                return RedirectToAction("Index", "Dashboard");
             }
 
             SetExternalProviderAvailability();
             ViewBag.ExternalLoginFailed = externalLoginFailed;
 
-            return View();
+            return View(new LoginRequestDto());
         }
 
         [HttpPost("ExternalLogin")]
@@ -247,12 +252,11 @@ namespace MunPathProject.Controllers
             await HttpContext.SignOutAsync("MunPath.External");
             await SignInUserAsync(user);
 
-            return Url.IsLocalUrl(returnUrl)
-                ? LocalRedirect(returnUrl!)
-                : RedirectToAction("Index", "Home");
+            return RedirectToAction("Index", "Dashboard");
         }
 
         [HttpPost("/Login/Index")]
+        [EnableRateLimiting("auth-sensitive")]
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> Login(LoginRequestDto model)
         {
@@ -267,6 +271,7 @@ namespace MunPathProject.Controllers
 
             if (user == null)
             {
+                await _attackCounter.RecordAsync("Authentication", "Failed login");
                 ModelState.AddModelError("", "Invalid email or password.");
                 SetExternalProviderAvailability();
                 return View("Index", model);
@@ -280,6 +285,7 @@ namespace MunPathProject.Controllers
 
         if (passwordResult == PasswordVerificationResult.Failed)
         {
+            await _attackCounter.RecordAsync("Authentication", "Failed login");
             ModelState.AddModelError("", "Invalid email or password.");
             SetExternalProviderAvailability();
             return View("Index", model);
@@ -294,7 +300,7 @@ namespace MunPathProject.Controllers
 
             await SignInUserAsync(user);
 
-            return RedirectToAction("Index", "Home");
+            return RedirectToAction("Index", "Dashboard");
         }
 
         private void SetExternalProviderAvailability()
@@ -353,13 +359,17 @@ namespace MunPathProject.Controllers
         {
             // Deletes the authentication cookie
             await HttpContext.SignOutAsync(CookieAuthenticationDefaults.AuthenticationScheme);
-            return RedirectToAction("Login", "Account");
+            return RedirectToAction("Index", "Login");
         }
 
         [HttpGet("/AccessDenied")]
         public IActionResult AccessDenied()
         {
-            return View();
+            Response.StatusCode = StatusCodes.Status403Forbidden;
+            ViewData["StatusCode"] = StatusCodes.Status403Forbidden;
+            ViewData["StatusTitle"] = "This page is off your path";
+            ViewData["StatusMessage"] = "You don’t have permission to access this page.";
+            return View("~/Views/Home/StatusCode.cshtml");
         }
 
 

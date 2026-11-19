@@ -4,6 +4,8 @@ using MunPath.Data;
 using Microsoft.AspNetCore.Identity;
 using MunPath.Models.User;
 using MunPath.Services.Email;
+using MunPath.Services.Security;
+using MunPath.Middleware;
 using System.Threading.RateLimiting;
 
 
@@ -23,6 +25,10 @@ namespace MunPath.Extensions
                  serviceProvider.GetRequiredService<EmailQueueService>());
              services.AddSingleton<IEmailSender, SmtpEmailSender>();
              services.AddHostedService<EmailBackgroundService>();
+             services.AddSingleton<MunPath.Services.Recommendation.RecommendationService>();
+             services.AddSingleton<SecurityAttackCounterService>();
+             services.AddScoped<AttackSignalDetectionMiddleware>();
+             services.AddHostedService<SecurityAttackCounterFlushService>();
 
             return services;
         }
@@ -36,29 +42,41 @@ namespace MunPath.Extensions
             options.GlobalLimiter =
                 PartitionedRateLimiter.Create<HttpContext, string>(
                     context =>
-                        RateLimitPartition.GetFixedWindowLimiter(
-                            context.Connection.RemoteIpAddress?.ToString()
-                                ?? "unknown",
-                            _ => new FixedWindowRateLimiterOptions
-                            {
-                                PermitLimit = 100,
-                                Window = TimeSpan.FromMinutes(1),
-                                AutoReplenishment = true,
-                                QueueLimit = 0
-                            }));
+                        context.Request.Path.Equals("/Home/StatusCode", StringComparison.OrdinalIgnoreCase)
+                            ? RateLimitPartition.GetNoLimiter<string>("status-page")
+                            : RateLimitPartition.GetFixedWindowLimiter(
+                                context.Connection.RemoteIpAddress?.ToString()
+                                    ?? "unknown",
+                                _ => new FixedWindowRateLimiterOptions
+                                {
+                                    PermitLimit = 100,
+                                    Window = TimeSpan.FromMinutes(1),
+                                    AutoReplenishment = true,
+                                    QueueLimit = 0
+                                }));
 
             options.RejectionStatusCode =
                 StatusCodes.Status429TooManyRequests;
+
+            options.AddPolicy("auth-sensitive", context =>
+                RateLimitPartition.GetFixedWindowLimiter(
+                    context.Connection.RemoteIpAddress?.ToString() ?? "unknown",
+                    _ => new FixedWindowRateLimiterOptions
+                    {
+                        PermitLimit = 10,
+                        Window = TimeSpan.FromMinutes(5),
+                        AutoReplenishment = true,
+                        QueueLimit = 0
+                    }));
+
             options.OnRejected = async (context, cancellationToken) =>
             {
+                var attackCounter = context.HttpContext.RequestServices.GetRequiredService<SecurityAttackCounterService>();
+                await attackCounter.RecordAsync("Availability", "Rate limit rejection", cancellationToken);
+
                 var response = context.HttpContext.Response;
                 response.StatusCode = StatusCodes.Status429TooManyRequests;
-                response.ContentType = "text/html; charset=utf-8";
                 response.Headers.CacheControl = "no-store";
-
-                var errorPagePath = Path.Combine(environment.WebRootPath, "429.html");
-                var page = await File.ReadAllTextAsync(errorPagePath, cancellationToken);
-                await response.WriteAsync(page, cancellationToken);
             };
         });
 
