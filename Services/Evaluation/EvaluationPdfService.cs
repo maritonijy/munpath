@@ -19,18 +19,34 @@ public sealed class EvaluationPdfService
 
     public async Task<byte[]> GenerateAsync(EvaluationFormViewModel form, EvaluationInstrument instrument, CancellationToken cancellationToken = default)
     {
-        var isProfessional = instrument.Type == "it-professional";
-        var templateFile = isProfessional ? "ItProfessional.docx" : "ActualUser.docx";
-        var templatePath = Path.Combine(_contentRoot, "Templates", "Evaluation", templateFile);
-        if (!File.Exists(templatePath))
-        {
-            templatePath = Path.Combine(AppContext.BaseDirectory, "Templates", "Evaluation", templateFile);
-        }
-        if (!File.Exists(templatePath))
-        {
-            throw new FileNotFoundException("The evaluation document template is missing from the application.", templatePath);
-        }
+        var templatePath = GetTemplatePath(instrument);
+        var filledTemplate = FillTemplate(await File.ReadAllBytesAsync(templatePath, cancellationToken), form, instrument);
+        return await ConvertToPdfAsync(filledTemplate, cancellationToken);
+    }
 
+    public async Task<byte[]> GenerateConsolidatedAsync(IReadOnlyList<EvaluationDetailsPageViewModel> submissions, CancellationToken cancellationToken = default)
+    {
+        if (submissions.Count == 0) throw new InvalidOperationException("There are no submissions to include in the PDF.");
+        var instrument = submissions[0].Instrument;
+        if (submissions.Any(item => item.Instrument.Type != instrument.Type))
+            throw new ArgumentException("A consolidated PDF can only contain one respondent type.", nameof(submissions));
+
+        var template = await File.ReadAllBytesAsync(GetTemplatePath(instrument), cancellationToken);
+        var documents = submissions.Select(item => FillTemplate(template, item.Form, instrument)).ToArray();
+        return await ConvertToPdfAsync(MergeDocuments(documents), cancellationToken);
+    }
+
+    private string GetTemplatePath(EvaluationInstrument instrument)
+    {
+        var templateFile = instrument.Type == "it-professional" ? "ItProfessional.docx" : "ActualUser.docx";
+        var templatePath = Path.Combine(_contentRoot, "Templates", "Evaluation", templateFile);
+        if (!File.Exists(templatePath)) templatePath = Path.Combine(AppContext.BaseDirectory, "Templates", "Evaluation", templateFile);
+        if (!File.Exists(templatePath)) throw new FileNotFoundException("The evaluation document template is missing from the application.", templatePath);
+        return templatePath;
+    }
+
+    private async Task<byte[]> ConvertToPdfAsync(byte[] document, CancellationToken cancellationToken)
+    {
         var workingDirectory = Path.Combine(Path.GetTempPath(), $"munpath-evaluation-{Guid.NewGuid():N}");
         var profileDirectory = Path.Combine(workingDirectory, "lo-profile");
         var configDirectory = Path.Combine(workingDirectory, "config");
@@ -48,8 +64,7 @@ public sealed class EvaluationPdfService
         {
             var docxPath = Path.Combine(workingDirectory, "evaluation.docx");
             var pdfPath = Path.Combine(workingDirectory, "evaluation.pdf");
-            var filledTemplate = FillTemplate(await File.ReadAllBytesAsync(templatePath, cancellationToken), form, instrument);
-            await File.WriteAllBytesAsync(docxPath, filledTemplate, cancellationToken);
+            await File.WriteAllBytesAsync(docxPath, document, cancellationToken);
 
             var startInfo = new ProcessStartInfo
             {
@@ -110,6 +125,38 @@ public sealed class EvaluationPdfService
             catch (IOException) { }
             catch (UnauthorizedAccessException) { }
         }
+    }
+
+    private static byte[] MergeDocuments(IReadOnlyList<byte[]> documents)
+    {
+        using var output = new MemoryStream();
+        output.Write(documents[0]);
+        output.Position = 0;
+        using (var destination = new ZipArchive(output, ZipArchiveMode.Update, leaveOpen: true))
+        {
+            var documentEntry = destination.GetEntry("word/document.xml")!;
+            XDocument merged;
+            using (var stream = documentEntry.Open()) merged = XDocument.Load(stream);
+            var mergedBody = merged.Root!.Element(Word + "body")!;
+            var sectionProperties = mergedBody.Element(Word + "sectPr");
+            for (var index = 1; index < documents.Count; index++)
+            {
+                using var sourceStream = new MemoryStream(documents[index]);
+                using var sourceArchive = new ZipArchive(sourceStream, ZipArchiveMode.Read);
+                using var sourceXml = sourceArchive.GetEntry("word/document.xml")!.Open();
+                var source = XDocument.Load(sourceXml);
+                var sourceBody = source.Root!.Element(Word + "body")!;
+                mergedBody.Add(new XElement(Word + "p", new XElement(Word + "r", new XElement(Word + "br", new XAttribute(Word + "type", "page")))));
+                foreach (var element in sourceBody.Elements().Where(element => element.Name != Word + "sectPr"))
+                    mergedBody.Add(new XElement(element));
+            }
+            if (sectionProperties is not null) sectionProperties.Remove();
+            mergedBody.Add(sectionProperties);
+            documentEntry.Delete();
+            using var replacement = destination.CreateEntry("word/document.xml", CompressionLevel.Optimal).Open();
+            merged.Save(replacement, SaveOptions.DisableFormatting);
+        }
+        return output.ToArray();
     }
 
     private static byte[] FillTemplate(byte[] template, EvaluationFormViewModel form, EvaluationInstrument instrument)
