@@ -1,4 +1,5 @@
 using System.Security.Claims;
+using System.Text.Json;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
@@ -48,6 +49,18 @@ public class RecommendationController : Controller
 
         var recommendations = _recommender.Recommend(request.ToStudentInput());
 
+        var completedAt = DateTime.UtcNow;
+        var serializedRecommendations = JsonSerializer.Serialize(recommendations);
+        _dbContext.AssessmentHistory.Add(new AssessmentHistoryModel
+        {
+            UserId = userId,
+            AssessmentType = "Career Interest Assessment",
+            CompletedAtUtc = completedAt,
+            AnswersJson = JsonSerializer.Serialize(request),
+            InterestProfileJson = JsonSerializer.Serialize(request.ToInterestProfile()),
+            RecommendationsJson = serializedRecommendations
+        });
+
         await using var transaction = await _dbContext.Database.BeginTransactionAsync();
 
         var academicRecord = await _dbContext.studentAcademicRecords
@@ -60,6 +73,7 @@ public class RecommendationController : Controller
         }
 
         academicRecord.Strand = request.SHSStrand;
+        academicRecord.InterestProfile = JsonSerializer.Serialize(request.ToInterestProfile());
 
         await _dbContext.StudentProgramMatches
             .Where(match => match.UserId == userId)

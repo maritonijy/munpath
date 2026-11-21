@@ -38,8 +38,8 @@ public class RecommendationRequestDto
     [Range(1, 5)] public int SkillNumeracy { get; set; } = 3;
     [Range(1, 5)] public int SkillCaring { get; set; } = 3;
 
-    [Required, RegularExpression("^(ABM|GAS|HUMSS|STEM|TVL)$")]
-    public string SHSStrand { get; set; } = "STEM";
+    [Required, RegularExpression("^(ABM|GAS|HUMSS|STEM|TVL|UNSPECIFIED)$")]
+    public string SHSStrand { get; set; } = "UNSPECIFIED";
 
     /// <summary>Copies the answers into the ML.NET input. Program (the label) stays empty.</summary>
     public StudentInput ToStudentInput() => new()
@@ -74,4 +74,16 @@ public class RecommendationRequestDto
         SHSStrand = SHSStrand,
         Program = ""
     };
+
+    public IReadOnlyDictionary<string, int> ToInterestProfile() => new Dictionary<string, int>
+    {
+        ["Realistic"] = ToPercent((IntHandsOn + IntTech) / 2.0),
+        ["Investigative"] = ToPercent((IntResearch + IntMind) / 2.0),
+        ["Artistic"] = ToPercent(IntCreative),
+        ["Social"] = ToPercent((IntHelping + IntCivic) / 2.0),
+        ["Enterprising"] = ToPercent(IntBusiness),
+        ["Conventional"] = ToPercent((IntOrganized + IntLaw) / 2.0)
+    };
+
+    private static int ToPercent(double rating) => (int)Math.Round((rating - 1) * 25);
 }

@@ -1,0 +1,170 @@
+@model MunPath.Models.Recommendation.RoadmapLessonPageViewModel
+@{
+    ViewData["Title"] = Model.Lesson.Title;
+    ViewData["ActiveDashboardNav"] = "study";
+    Layout = "_DashboardLearningLayout";
+}
+
+<nav aria-label="Breadcrumb" class="small mb-3">
+    <a asp-controller="Dashboard" asp-action="Study" asp-route-programCode="@Model.Program.Code">@Model.Program.Code Study Path</a>
+    <span aria-hidden="true"> / </span><span aria-current="page">Lesson @Model.LessonNumber</span>
+</nav>
+
+@if (ViewBag.LessonPassed is string passedMessage)
+{
+    <div class="alert alert-success" role="status">@passedMessage</div>
+}
+
+<section class="mp-dash-welcome" aria-labelledby="lesson-title">
+    <div>
+        <span class="mp-chip mp-chip--sample">@Model.Program.Code · LESSON @Model.LessonNumber OF @Model.LessonCount · @Model.Lesson.Units UNITS</span>
+        <h1 id="lesson-title">@Model.Lesson.Title</h1>
+        <p>@Model.Lesson.LearningFocus</p>
+    </div>
+</section>
+
+<article class="mp-dash-section mt-4" aria-labelledby="lesson-notes-title">
+    <span class="mp-dash-eyebrow">DOCUMENTATION</span>
+    <h2 id="lesson-notes-title">Lesson guide</h2>
+    <p>Work through the explanation and example, then try the practice task before taking the mini quiz.</p>
+    <nav class="mp-preview mb-4" aria-label="Lesson contents">
+        <strong>In this lesson</strong>
+        <ul class="mb-0 mt-2">
+            <li><a href="#learning-objectives">Learning objectives</a></li>
+            <li><a href="#lesson-explanation">Explanation</a></li>
+            <li><a href="#worked-example">Worked example</a></li>
+            <li><a href="#practice-challenge">Try it yourself</a></li>
+            <li><a href="#lesson-references">Further reading and references</a></li>
+        </ul>
+    </nav>
+
+    <section id="learning-objectives" class="mb-4" aria-labelledby="learning-objectives-title">
+        <h3 id="learning-objectives-title" class="h4">Learning objectives</h3>
+        <p>By the end of this lesson, you should be able to:</p>
+        <ul>
+            @foreach (var objective in Model.Lesson.LearningObjectives)
+            {
+                <li>@objective</li>
+            }
+        </ul>
+    </section>
+
+    <section id="lesson-explanation" class="mb-4" aria-labelledby="lesson-explanation-title">
+        <h3 id="lesson-explanation-title" class="h4">Explanation</h3>
+        @foreach (var paragraph in Model.Lesson.Documentation)
+        {
+            <p>@paragraph</p>
+        }
+        <p>As you read, connect each idea to the lesson focus: <strong>@Model.Lesson.LearningFocus</strong>.
+            If a term is unfamiliar, write it down, look it up in the linked reading, and return to the example to see how it is used.</p>
+    </section>
+
+    <section id="worked-example" class="mb-4" aria-labelledby="worked-example-title">
+        <h3 id="worked-example-title" class="h4">Worked example</h3>
+        <p>Follow the steps in order. Notice how the information from one step supports the next.</p>
+        <ol>
+            @foreach (var step in Model.Lesson.WorkedExample)
+            {
+                <li class="mb-2">@step</li>
+            }
+        </ol>
+    </section>
+
+    <section id="practice-challenge" class="mb-4" aria-labelledby="practice-challenge-title">
+        <h3 id="practice-challenge-title" class="h4">Try it yourself</h3>
+        <div class="alert mp-theme-note mb-0" role="note">
+            <strong>Practice task:</strong> @Model.Lesson.PracticeChallenge
+            <p class="mb-0 mt-2">Write down your answer and reasoning before opening the quiz. If you get stuck, revisit the relevant explanation and try a smaller example first.</p>
+        </div>
+    </section>
+
+    <section class="mb-4" aria-labelledby="key-takeaway-title">
+        <h3 id="key-takeaway-title" class="h4">Key takeaway</h3>
+        <p class="mb-0">@Model.Lesson.KeyTakeaway</p>
+    </section>
+
+    <section id="lesson-references" aria-labelledby="lesson-references-title">
+        <h3 id="lesson-references-title" class="h4">Further reading and references</h3>
+        @if (Model.Lesson.References.Count > 0)
+        {
+            <p>Use this subject-specific resource to explore the ideas in this lesson in more depth:</p>
+            <ul>
+                @foreach (var reference in Model.Lesson.References)
+                {
+                    <li><a href="@reference.Url" target="_blank" rel="noopener noreferrer">@reference.Title <i class="bi bi-box-arrow-up-right" aria-hidden="true"></i></a></li>
+                }
+            </ul>
+        }
+        @if (Model.Program.References.Count > 0)
+        {
+            <h4 class="h6 mt-3">Program curriculum standard</h4>
+            <ul>
+                @foreach (var reference in Model.Program.References)
+                {
+                    <li><a href="@reference.Url" target="_blank" rel="noopener noreferrer">@reference.Title <i class="bi bi-box-arrow-up-right" aria-hidden="true"></i></a></li>
+                }
+            </ul>
+        }
+        else if (Model.Lesson.References.Count == 0)
+        {
+            <p class="small text-muted">The supplied curriculum outline did not identify a specific external lesson or program reference. Confirm the official course details with your school.</p>
+        }
+        <p class="small text-muted mb-0">These notes are an introduction for study and practice. Follow your instructor's materials and your institution's current curriculum.</p>
+    </section>
+</article>
+
+<section class="mp-dash-section mt-4" aria-labelledby="quiz-title">
+    <div class="mp-dash-section__heading">
+        <div><span class="mp-dash-eyebrow">CHECK YOUR UNDERSTANDING</span><h2 id="quiz-title">Mini quiz</h2></div>
+        @if (Model.IsCompleted)
+        {
+            <span class="mp-chip mp-chip--ok"><i class="bi bi-check-circle" aria-hidden="true"></i> PASSED</span>
+        }
+    </div>
+    <p>Answer every question correctly to unlock the next lesson.</p>
+
+    @if (Model.QuizSubmitted)
+    {
+        <div class="alert alert-warning" role="status">You got @Model.QuizScore of @Model.Lesson.Quiz.Count correct. Review the notes and try again; a perfect score unlocks the next lesson.</div>
+    }
+
+    <form asp-controller="Dashboard" asp-action="SubmitLessonQuiz" method="post">
+        <input type="hidden" name="programCode" value="@Model.Program.Code" />
+        <input type="hidden" name="lessonId" value="@Model.Lesson.Id" />
+        @for (var questionIndex = 0; questionIndex < Model.Lesson.Quiz.Count; questionIndex++)
+        {
+            var question = Model.Lesson.Quiz[questionIndex];
+            var selectedAnswer = questionIndex < Model.SelectedAnswers.Count ? Model.SelectedAnswers[questionIndex] : -1;
+            <fieldset class="mb-4">
+                <legend class="h5">@(questionIndex + 1). @question.Prompt</legend>
+                <div class="d-grid gap-2">
+                    @for (var optionIndex = 0; optionIndex < question.Options.Count; optionIndex++)
+                    {
+                        var inputId = $"question-{questionIndex}-option-{optionIndex}";
+                        <label class="mp-card mp-answer-option" for="@inputId">
+                            <input class="form-check-input" id="@inputId" type="radio" name="answers[@questionIndex]" value="@optionIndex" required checked="@(selectedAnswer == optionIndex)" />
+                            <span>@question.Options[optionIndex]</span>
+                        </label>
+                    }
+                </div>
+                @if (Model.QuizSubmitted)
+                {
+                    var answerIsCorrect = selectedAnswer == question.CorrectOption;
+                    <p class="small mt-2 mb-0">
+                        @if (answerIsCorrect)
+                        {
+                            <strong class="text-success">Correct.</strong>
+                        }
+                        else
+                        {
+                            <strong class="text-danger">Correct answer: @(question.Options[question.CorrectOption]).</strong>
+                        }
+                        @question.Explanation
+                    </p>
+                }
+            </fieldset>
+        }
+        <button class="btn btn-primary" type="submit">Submit mini quiz</button>
+        <a class="btn btn-outline-secondary ms-2" asp-controller="Dashboard" asp-action="Study" asp-route-programCode="@Model.Program.Code">Back to lessons</a>
+    </form>
+</section>

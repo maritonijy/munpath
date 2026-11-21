@@ -1,4 +1,5 @@
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.RateLimiting;
 using munpath.DTOs.Auth;
 using MunPath.Services.Auth;
 
@@ -21,6 +22,7 @@ namespace MunPath.Controllers
         }
 
         [HttpPost("")]
+        [EnableRateLimiting("auth-sensitive")]
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> Index(ForgotPasswordRequestDto request)
         {
@@ -56,6 +58,7 @@ namespace MunPath.Controllers
         }
 
         [HttpPost("Reset")]
+        [EnableRateLimiting("auth-sensitive")]
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> Reset(ResetPasswordRequestDto request)
         {

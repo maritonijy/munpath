@@ -5,6 +5,7 @@ using System.Diagnostics;
 using System.Linq;
 using System.Threading.Tasks;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.RateLimiting;
 using Microsoft.Extensions.Logging;
 using MunPath.DTOs.Auth;
 using MunPath.Services.Auth;
@@ -31,6 +32,7 @@ namespace MunPath.Controllers
         }
 
         [HttpPost]
+        [EnableRateLimiting("auth-sensitive")]
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> Index(SignUpRequestDto signup)
         {

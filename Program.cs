@@ -5,7 +5,11 @@ using Microsoft.AspNetCore.Authentication.Facebook;
 using Microsoft.AspNetCore.Authentication.Google;
 using Microsoft.AspNetCore.Authentication.Cookies;
 using Microsoft.AspNetCore.Identity;
+using Microsoft.EntityFrameworkCore;
+using MunPath.Data;
 using MunPath.Extensions;
+using MunPath.Services.Evaluation;
+using MunPath.Middleware;
 
 if (args.Contains("--train"))
 {
@@ -22,6 +26,7 @@ var builder = WebApplication.CreateBuilder(args);
 // Add services to the container.
 builder.Services.AddControllersWithViews();
 builder.Services.ApplicationService(builder.Configuration);
+builder.Services.AddSingleton<EvaluationPdfService>();
 
 // Configure Cookie Authentication
 builder.Services
@@ -30,7 +35,7 @@ builder.Services
     {
         // Path to redirect unauthenticated users
         options.LoginPath = "/Login";
-        options.AccessDeniedPath = "/Account/AccessDenied";
+        options.AccessDeniedPath = "/AccessDenied";
 
         // Cookie lifetime options
         options.ExpireTimeSpan = TimeSpan.FromMinutes(30);
@@ -122,18 +127,58 @@ builder.Services.AddGlobalRateLimiting(builder.Environment);
 
 var app = builder.Build();
 
+// Bring the configured database up to the application's current EF schema
+// before controllers can query tables introduced by newer migrations.
+await using (var migrationScope = app.Services.CreateAsyncScope())
+{
+    var dbContext = migrationScope.ServiceProvider.GetRequiredService<ApplicationDbContext>();
+    const string assessmentHistoryMigration = "20261118000000_AddAssessmentHistory";
+    var knownMigrations = dbContext.Database.GetMigrations();
+    if (!knownMigrations.Contains(assessmentHistoryMigration, StringComparer.Ordinal))
+    {
+        throw new InvalidOperationException(
+            $"Database migration '{assessmentHistoryMigration}' is missing from this application build. Rebuild and restart MunPath.");
+    }
+
+    var pendingMigrations = await dbContext.Database.GetPendingMigrationsAsync();
+    if (pendingMigrations.Any())
+    {
+        app.Logger.LogInformation("Applying pending database migrations: {Migrations}", string.Join(", ", pendingMigrations));
+    }
+
+    await dbContext.Database.MigrateAsync();
+    app.Logger.LogInformation("Database migrations are up to date.");
+}
+
 // Configure the HTTP request pipeline.
+app.UseExceptionHandler("/Home/Error");
+
 if (!app.Environment.IsDevelopment())
 {
-    app.UseExceptionHandler("/Home/Error");
     app.UseHsts();
 }
 
 app.UseHttpsRedirection();
 
+// Browser-side defense in depth: prevent MIME sniffing, framing, and unsafe
+// base/object embedding while leaving the app's existing inline UI scripts intact.
+app.Use(async (context, next) =>
+{
+    context.Response.Headers["X-Content-Type-Options"] = "nosniff";
+    context.Response.Headers["X-Frame-Options"] = "DENY";
+    context.Response.Headers["Referrer-Policy"] = "strict-origin-when-cross-origin";
+    context.Response.Headers["Permissions-Policy"] = "camera=(), microphone=(), geolocation=()";
+    context.Response.Headers["Content-Security-Policy"] =
+        "base-uri 'self'; object-src 'none'; frame-ancestors 'none'";
+    await next();
+});
+
+app.UseStatusCodePagesWithReExecute("/Home/StatusCode", "?statusCode={0}");
+
 // Static files should generally come before routing if serving standard assets, 
 // but right after routing is also fine. Let's place it cleanly.
 app.UseRouting();
+app.UseMiddleware<AttackSignalDetectionMiddleware>();
 app.UseRateLimiter();
 
 app.UseStaticFiles();

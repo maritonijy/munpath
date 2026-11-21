@@ -1,0 +1,42 @@
+@{
+    var activeDashboardNav = ViewData["ActiveDashboardNav"] as string;
+}
+<aside class="mp-dash-sidebar" aria-label="Dashboard navigation">
+    <p class="mp-dash-sidebar__caption">YOUR JOURNEY</p>
+    <nav class="mp-dash-nav" aria-label="Your journey">
+        <a class="mp-dash-nav__link @(activeDashboardNav == "dashboard" ? "is-active" : "")" asp-controller="Dashboard" asp-action="Index" aria-current="@(activeDashboardNav == "dashboard" ? "page" : null)">
+            <i class="bi bi-grid-1x2-fill" aria-hidden="true"></i> Dashboard
+        </a>
+        <a class="mp-dash-nav__link" asp-controller="Recommendation" asp-action="Index">
+            <i class="bi bi-ui-checks" aria-hidden="true"></i> Assessment
+        </a>
+        <a class="mp-dash-nav__link @(activeDashboardNav == "history" ? "is-active" : "")" asp-controller="AssessmentHistory" asp-action="Index" aria-current="@(activeDashboardNav == "history" ? "page" : null)">
+            <i class="bi bi-clock-history" aria-hidden="true"></i> Assessment History
+        </a>
+        <a class="mp-dash-nav__link @(activeDashboardNav == "roadmaps" ? "is-active" : "")" asp-controller="Dashboard" asp-action="Roadmaps" aria-current="@(activeDashboardNav == "roadmaps" ? "page" : null)">
+            <i class="bi bi-signpost-2" aria-hidden="true"></i> Roadmaps
+        </a>
+        <a class="mp-dash-nav__link @(activeDashboardNav == "study" ? "is-active" : "")" asp-controller="Dashboard" asp-action="Study" aria-current="@(activeDashboardNav == "study" ? "page" : null)">
+            <i class="bi bi-journal-check" aria-hidden="true"></i> Study &amp; Practice
+        </a>
+        <a class="mp-dash-nav__link @(activeDashboardNav == "evaluate" ? "is-active" : "")" asp-controller="Evaluation" asp-action="Index" aria-current="@(activeDashboardNav == "evaluate" ? "page" : null)">
+            <i class="bi bi-clipboard2-check" aria-hidden="true"></i> Evaluate
+        </a>
+        @if (User.IsInRole("Admin"))
+        {
+            <a class="mp-dash-nav__link @(activeDashboardNav == "admin-evaluations" ? "is-active" : "")" asp-controller="AdminEvaluations" asp-action="Index" aria-current="@(activeDashboardNav == "admin-evaluations" ? "page" : null)">
+                <i class="bi bi-clipboard-data" aria-hidden="true"></i> Evaluations
+            </a>
+            <a class="mp-dash-nav__link @(activeDashboardNav == "security-counters" ? "is-active" : "")" asp-controller="AdminSecurity" asp-action="Index" aria-current="@(activeDashboardNav == "security-counters" ? "page" : null)">
+                <i class="bi bi-shield-check" aria-hidden="true"></i> Security counters
+            </a>
+        }
+        <a class="mp-dash-nav__link @(activeDashboardNav == "settings" ? "is-active" : "")" asp-controller="Dashboard" asp-action="Settings" aria-current="@(activeDashboardNav == "settings" ? "page" : null)">
+            <i class="bi bi-gear-fill" aria-hidden="true"></i> Settings
+        </a>
+    </nav>
+    <div class="mp-dash-sidebar__note">
+        <span class="mp-dash-sidebar__note-icon" aria-hidden="true"><i class="bi bi-signpost-split" aria-hidden="true"></i></span>
+        <p>Make room for curiosity. Your future starts with exploring.</p>
+    </div>
+</aside>

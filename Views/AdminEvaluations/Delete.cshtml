@@ -1,0 +1,36 @@
+@model MunPath.Models.Evaluation.SystemEvaluationModel
+@{
+    ViewData["Title"] = "Confirm evaluation deletion";
+    ViewData["ActiveDashboardNav"] = "admin-evaluations";
+    Layout = "_DashboardLearningLayout";
+    var respondentType = Model.RespondentType == "actual-user" ? "Actual user" : "IT professional";
+}
+
+<nav aria-label="Breadcrumb" class="small mb-3">
+    <a asp-action="Index">Evaluation submissions</a> <span aria-hidden="true">/</span> <span aria-current="page">Confirm deletion</span>
+</nav>
+
+<section class="mp-dash-welcome" aria-labelledby="delete-evaluation-title">
+    <div>
+        <span class="mp-chip mp-chip--sample"><i class="bi bi-exclamation-triangle" aria-hidden="true"></i> CONFIRM ACTION</span>
+        <h1 id="delete-evaluation-title">Delete this evaluation?</h1>
+        <p>This will permanently remove the saved evaluation from MunPath.</p>
+    </div>
+</section>
+
+<section class="mp-dash-section mt-4" aria-labelledby="submission-details-title">
+    <h2 id="submission-details-title">Submission details</h2>
+    <dl class="row mt-3">
+        <dt class="col-sm-3">Respondent</dt><dd class="col-sm-9">@Model.RespondentName</dd>
+        <dt class="col-sm-3">Type</dt><dd class="col-sm-9">@respondentType</dd>
+        <dt class="col-sm-3">Evaluation date</dt><dd class="col-sm-9">@Model.EvaluationDate.ToString("MMMM d, yyyy")</dd>
+        <dt class="col-sm-3">Submitted</dt><dd class="col-sm-9">@Model.SubmittedAtUtc.ToLocalTime().ToString("MMMM d, yyyy 'at' h:mm tt")</dd>
+    </dl>
+    <div class="d-flex flex-wrap gap-2">
+        <form asp-action="DeleteConfirmed" asp-route-id="@Model.Id" method="post">
+            @Html.AntiForgeryToken()
+            <button type="submit" class="btn btn-danger"><i class="bi bi-trash me-1" aria-hidden="true"></i> Yes, delete this evaluation</button>
+        </form>
+        <a asp-action="Details" asp-route-id="@Model.Id" class="btn btn-outline-primary">Cancel</a>
+    </div>
+</section>

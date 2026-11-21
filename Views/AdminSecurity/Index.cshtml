@@ -1,0 +1,80 @@
+@model MunPath.Models.Security.SecurityCountersPageViewModel
+@{
+    ViewData["Title"] = "Security counters";
+    ViewData["ActiveDashboardNav"] = "security-counters";
+    Layout = "_DashboardLearningLayout";
+}
+
+<section class="mp-dash-welcome" aria-labelledby="security-counters-title">
+    <div>
+        <span class="mp-chip mp-chip--sample"><i class="bi bi-shield-check" aria-hidden="true"></i> ADMIN MONITORING</span>
+        <h1 id="security-counters-title">Security counters</h1>
+        <p>Review suspicious request signals, failed sign-ins, blocked requests, and rate-limit rejections detected by MunPath.</p>
+    </div>
+</section>
+
+<div class="mp-theme-note mt-4" role="note">
+    These are aggregate counts of observable signals, not proof that an attack succeeded. MunPath checks request paths and query strings for selected patterns, counts failed password logins, HTTP 403 responses, and rate-limit rejections. It does not detect network scans, phishing, compromised infrastructure, or every attack listed in the security notes. Request payloads and source IP addresses are not stored.
+</div>
+
+<section class="mp-dash-section mt-4" aria-labelledby="counter-summary-title">
+    <div class="row g-3">
+        <div class="col-12 col-md-6">
+            <article class="mp-preview h-100">
+                <span class="mp-dash-eyebrow">OBSERVED SIGNALS</span>
+                <h2 id="counter-summary-title" class="mt-2">@Model.TotalEvents</h2>
+                <p class="mb-0">Total counter events</p>
+            </article>
+        </div>
+        <div class="col-12 col-md-6">
+            <article class="mp-preview h-100">
+                <span class="mp-dash-eyebrow">SIGNAL TYPES</span>
+                <h2 class="mt-2">@Model.Counters.Count</h2>
+                <p class="mb-0">Types detected so far</p>
+            </article>
+        </div>
+    </div>
+</section>
+
+<section class="mp-dash-section mt-4" aria-labelledby="counter-details-title">
+    <div class="mp-dash-section__heading">
+        <div>
+            <span class="mp-dash-eyebrow">AGGREGATED BY SIGNAL</span>
+            <h2 id="counter-details-title">Detected event counts</h2>
+        </div>
+    </div>
+
+    @if (Model.Counters.Count == 0)
+    {
+        <p class="mb-0 mt-3">No monitored security signals have been recorded yet.</p>
+    }
+    else
+    {
+        <div class="table-responsive mt-3" role="region" aria-label="Detected security event counts" tabindex="0">
+            <table class="table align-middle">
+                <caption class="visually-hidden">Security signals detected by MunPath</caption>
+                <thead>
+                    <tr>
+                        <th scope="col">Category</th>
+                        <th scope="col">Detected signal</th>
+                        <th scope="col">Count</th>
+                        <th scope="col">First detected</th>
+                        <th scope="col">Last detected</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var counter in Model.Counters)
+                    {
+                        <tr>
+                            <td>@counter.AttackCategory</td>
+                            <th scope="row">@counter.AttackType</th>
+                            <td><strong>@counter.EventCount</strong></td>
+                            <td>@counter.FirstDetectedAtUtc.ToLocalTime().ToString("MMM d, yyyy h:mm tt")</td>
+                            <td>@counter.LastDetectedAtUtc.ToLocalTime().ToString("MMM d, yyyy h:mm tt")</td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+</section>

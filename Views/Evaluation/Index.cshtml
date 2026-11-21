@@ -1,0 +1,38 @@
+@{
+    ViewData["Title"] = "System Evaluation";
+    ViewData["ActiveDashboardNav"] = "evaluate";
+    Layout = "_DashboardLearningLayout";
+}
+
+<section class="mp-dash-welcome" aria-labelledby="evaluation-title">
+    <div>
+        <span class="mp-chip mp-chip--sample"><i class="bi bi-clipboard2-check" aria-hidden="true"></i> SYSTEM FEEDBACK</span>
+        <h1 id="evaluation-title">Evaluate MunPath</h1>
+        <p>Choose the form that matches your experience and submit your completed evaluation for the MunPath dev team.</p>
+    </div>
+</section>
+
+<div class="mp-theme-note mt-4" role="note">
+    <strong>How it works:</strong> Choose your respondent type, complete the matching instrument, and save your evaluation. Authorized administrators can review submissions and download a PDF copy.
+</div>
+
+<div class="row g-4 mt-1" role="group" aria-label="Choose evaluation respondent type">
+    <div class="col-12 col-lg-6">
+        <article class="mp-dash-section h-100 mp-evaluation-choice">
+            <span class="mp-evaluation-choice__icon"><i class="bi bi-person-check" aria-hidden="true"></i></span>
+            <span class="mp-dash-eyebrow">18 INDICATORS · 6 QUALITY AREAS</span>
+            <h2>Actual user</h2>
+            <p>Choose this if you are a student who has used MunPath and can evaluate it from your experience. This form covers Functional Suitability, Performance Efficiency, Compatibility, Interaction Capability, Reliability, and Security from a user perspective.</p>
+            <a class="btn btn-primary" asp-action="Form" asp-route-type="actual-user">Continue as actual user <i class="bi bi-arrow-right ms-1" aria-hidden="true"></i></a>
+        </article>
+    </div>
+    <div class="col-12 col-lg-6">
+        <article class="mp-dash-section h-100 mp-evaluation-choice">
+            <span class="mp-evaluation-choice__icon"><i class="bi bi-pc-display-horizontal" aria-hidden="true"></i></span>
+            <span class="mp-dash-eyebrow">27 INDICATORS · 9 QUALITY AREAS</span>
+            <h2>IT professional</h2>
+            <p>Choose this if you are an IT professional/Expert who can assess MunPath through professional knowledge, technical inspection, or testing. This form includes technical comments and an overall recommendation.</p>
+            <a class="btn btn-primary" asp-action="Form" asp-route-type="it-professional">Continue as IT professional <i class="bi bi-arrow-right ms-1" aria-hidden="true"></i></a>
+        </article>
+    </div>
+</div>
