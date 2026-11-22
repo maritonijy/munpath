@@ -21,6 +21,7 @@ namespace MunPath.Data
 
         public DbSet<RoleModel> Roles { get; set; }
         public DbSet<UserModel> Users { get; set; }
+        public DbSet<UserPreferenceModel> UserPreferences { get; set; }
         public DbSet<ExternalLoginModel> ExternalLogins { get; set; }
         public DbSet<EmailVerificationModel> EmailVerifications { get; set; }
         public DbSet<StudentAcademicRecord> studentAcademicRecords { get; set; }
@@ -47,6 +48,23 @@ namespace MunPath.Data
             modelBuilder.Entity<UserModel>()
                 .HasIndex(user => user.Email)
                 .IsUnique();
+
+            modelBuilder.Entity<UserPreferenceModel>(entity =>
+            {
+                entity.HasKey(preference => preference.UserId);
+
+                entity.Property(preference => preference.NotifyAssessmentReminders).HasDefaultValue(true);
+                entity.Property(preference => preference.NotifyRoadmapProgress).HasDefaultValue(true);
+                entity.Property(preference => preference.NotifyLessonUnlocked).HasDefaultValue(true);
+                entity.Property(preference => preference.NotifyLearningUpdates).HasDefaultValue(true);
+                entity.Property(preference => preference.Theme).HasDefaultValue(UserPreferenceSettings.DefaultTheme);
+                entity.Property(preference => preference.FontSize).HasDefaultValue(UserPreferenceSettings.DefaultFontSize);
+
+                entity.HasOne<UserModel>()
+                    .WithOne()
+                    .HasForeignKey<UserPreferenceModel>(preference => preference.UserId)
+                    .OnDelete(DeleteBehavior.Cascade);
+            });
 
             modelBuilder.Entity<ExternalLoginModel>(entity =>
             {
