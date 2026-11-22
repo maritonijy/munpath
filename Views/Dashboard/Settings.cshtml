@@ -1,8 +1,30 @@
+@model MunPath.Models.User.SettingsPageViewModel
 @{
     ViewData["Title"] = "Settings";
     ViewData["ActiveDashboardNav"] = "settings";
     Layout = null;
     var studentName = User.Identity?.Name?.Split(' ', StringSplitOptions.RemoveEmptyEntries).FirstOrDefault() ?? "Student";
+    var fullName = string.IsNullOrWhiteSpace(User.Identity?.Name) ? "Student" : User.Identity!.Name!;
+    var initial = fullName[..1].ToUpperInvariant();
+    var account = Model.Account;
+    var successMessage = TempData["SettingsSuccess"] as string;
+    var errorMessage = TempData["SettingsError"] as string;
+    var strandLabel = account.Strand switch
+    {
+        null or "" or "UNSPECIFIED" => "Not set yet",
+        "ABM" => "ABM (Accountancy, Business and Management)",
+        "GAS" => "GAS (General Academic Strand)",
+        "HUMSS" => "HUMSS (Humanities and Social Sciences)",
+        "STEM" => "STEM (Science, Technology, Engineering and Mathematics)",
+        "TVL" => "TVL (Technical-Vocational-Livelihood)",
+        _ => account.Strand
+    };
+    var memberSince = account.MemberSinceUtc is null
+        ? "Not recorded"
+        : account.MemberSinceUtc.Value.ToLocalTime().ToString("MMMM d, yyyy");
+    var latestAssessment = account.LatestAssessmentUtc is null
+        ? "None yet"
+        : account.LatestAssessmentUtc.Value.ToLocalTime().ToString("MMMM d, yyyy");
 }
 <!DOCTYPE html>
 <html lang="en">
@@ -20,7 +42,7 @@
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" />
     <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet" />
     <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
-    <script>(() => { try { if (sessionStorage.getItem('munpath-dashboard-theme') === 'dark') document.documentElement.dataset.dashboardTheme = 'dark'; } catch { } })();</script>
+    <partial name="_AppearanceScript" />
 </head>
 <body class="mp-dashboard">
     <a class="mp-skip visually-hidden-focusable" href="#main">Skip to main content</a>
@@ -53,22 +75,530 @@
                 <div>
                     <span class="mp-chip mp-chip--sample"><i class="bi bi-gear" aria-hidden="true"></i> ACCOUNT</span>
                     <h1 id="settings-title">Settings</h1>
-                    <p>Manage your MunPath account.</p>
+                    <p>Manage your profile, security, preferences, and saved assessment data in one place.</p>
                 </div>
             </section>
 
-            <section class="mp-dash-section mt-4" aria-labelledby="profile-settings-title">
+            <nav class="mp-settings-nav" aria-label="Settings sections">
+                <a href="#profile"><i class="bi bi-person" aria-hidden="true"></i> Profile</a>
+                <a href="#security"><i class="bi bi-shield-lock" aria-hidden="true"></i> Account Security</a>
+                <a href="#notifications"><i class="bi bi-bell" aria-hidden="true"></i> Notifications</a>
+                <a href="#display"><i class="bi bi-palette" aria-hidden="true"></i> Display</a>
+                <a href="#assessment"><i class="bi bi-ui-checks" aria-hidden="true"></i> Assessment</a>
+                <a href="#privacy"><i class="bi bi-shield-check" aria-hidden="true"></i> Privacy &amp; Data</a>
+                <a href="#help"><i class="bi bi-question-circle" aria-hidden="true"></i> Help</a>
+            </nav>
+
+            @if (!string.IsNullOrEmpty(successMessage))
+            {
+                <div class="alert alert-success mt-3" role="status">
+                    <i class="bi bi-check-circle me-1" aria-hidden="true"></i> @successMessage
+                </div>
+            }
+            @if (!string.IsNullOrEmpty(errorMessage))
+            {
+                <div class="alert alert-danger mt-3" role="alert">
+                    <i class="bi bi-exclamation-triangle me-1" aria-hidden="true"></i> @errorMessage
+                </div>
+            }
+
+            @* 1. Profile *@
+            <section id="profile" class="mp-dash-section mt-4 mp-settings-section" aria-labelledby="profile-title">
                 <div class="mp-dash-section__heading">
                     <div>
                         <span class="mp-dash-eyebrow">PROFILE</span>
-                        <h2 id="profile-settings-title">Delete your profile</h2>
+                        <h2 id="profile-title">Student profile</h2>
+                        <p>The name and email address connected to your MunPath account.</p>
+                    </div>
+                    <span class="mp-dash-heading-icon" aria-hidden="true"><i class="bi bi-person-vcard" aria-hidden="true"></i></span>
+                </div>
+
+                <div class="mp-preview mp-settings-profile">
+                    <span class="mp-settings-avatar" aria-hidden="true">@initial</span>
+                    <div class="mp-settings-profile__copy">
+                        <h3>@fullName</h3>
+                        <p class="mb-1">
+                            @account.Email
+                            @if (account.EmailVerified)
+                            {
+                                <span class="mp-chip mp-chip--ok mb-0 ms-1"><i class="bi bi-check-circle" aria-hidden="true"></i> Verified</span>
+                            }
+                            else
+                            {
+                                <span class="mp-chip mp-chip--sample mb-0 ms-1">Not verified</span>
+                            }
+                        </p>
+                        <p class="text-muted small mb-0">
+                            Member since @memberSince · @(string.Equals(account.RoleName, "Admin", StringComparison.OrdinalIgnoreCase) ? "Administrator account" : "Student account")
+                        </p>
                     </div>
                 </div>
-                <p>Delete your account and the profile information, assessment results, and sign-in details associated with it.</p>
-                <p class="mp-muted">This action is permanent and cannot be undone.</p>
-                <a class="btn btn-outline-danger" asp-controller="Dashboard" asp-action="ConfirmDeleteProfile">
-                    Delete profile
-                </a>
+
+                <details class="mp-settings-edit mt-3" open="@(ViewBag.OpenProfileEditor is true ? "open" : null)">
+                    <summary class="btn btn-outline-primary"><i class="bi bi-pencil-square me-1" aria-hidden="true"></i> Edit profile</summary>
+                    <form asp-controller="Dashboard" asp-action="UpdateProfile" method="post" class="mp-preview mt-3">
+                        <div asp-validation-summary="All" class="text-danger mb-3" role="alert"></div>
+                        <div class="row g-3">
+                            <div class="col-12 col-sm-6">
+                                <label class="form-label" asp-for="Profile.FirstName">First name</label>
+                                <input class="form-control" asp-for="Profile.FirstName" maxlength="50" autocomplete="given-name" />
+                                <span class="text-danger small" asp-validation-for="Profile.FirstName"></span>
+                            </div>
+                            <div class="col-12 col-sm-6">
+                                <label class="form-label" asp-for="Profile.LastName">Last name</label>
+                                <input class="form-control" asp-for="Profile.LastName" maxlength="50" autocomplete="family-name" />
+                                <span class="text-danger small" asp-validation-for="Profile.LastName"></span>
+                            </div>
+                            <div class="col-12">
+                                <label class="form-label" for="AccountEmail">Email address</label>
+                                <div class="input-group">
+                                    <input class="form-control" id="AccountEmail" value="@account.Email" readonly aria-describedby="email-help" />
+                                    <span class="input-group-text">
+                                        @if (account.EmailVerified)
+                                        {
+                                            <span class="mp-chip mp-chip--ok mb-0"><i class="bi bi-check-circle" aria-hidden="true"></i> Verified</span>
+                                        }
+                                        else
+                                        {
+                                            <span class="mp-chip mp-chip--sample mb-0">Not verified</span>
+                                        }
+                                    </span>
+                                </div>
+                                <p class="text-muted small mb-0 mt-2" id="email-help">
+                                    Your email is your sign-in address. MunPath does not have a verified email-change
+                                    flow yet, so changing it here is not available. Contact your school if your address
+                                    is incorrect.
+                                </p>
+                            </div>
+                        </div>
+                        <button class="btn btn-primary mt-3" type="submit">
+                            <i class="bi bi-check2 me-1" aria-hidden="true"></i> Save changes
+                        </button>
+                    </form>
+                </details>
+            </section>
+
+            @* 2. Account Security *@
+            <section id="security" class="mp-dash-section mt-4 mp-settings-section" aria-labelledby="security-title">
+                <div class="mp-dash-section__heading">
+                    <div>
+                        <span class="mp-dash-eyebrow">ACCOUNT SECURITY</span>
+                        <h2 id="security-title">Sign-in and password</h2>
+                        <p>Review how your account is protected and update your password.</p>
+                    </div>
+                    <span class="mp-dash-heading-icon" aria-hidden="true"><i class="bi bi-shield-lock" aria-hidden="true"></i></span>
+                </div>
+
+                <div class="row g-3">
+                    <div class="col-12 col-xl-5">
+                        <div class="mp-preview h-100">
+                            <h3 class="h5 mb-3">Account status</h3>
+                            <dl class="mp-settings-list">
+                                <div>
+                                    <dt>Email verification</dt>
+                                    <dd>
+                                        @if (account.EmailVerified)
+                                        {
+                                            <span class="mp-chip mp-chip--ok mb-0">Verified</span>
+                                        }
+                                        else
+                                        {
+                                            <span class="mp-chip mp-chip--sample mb-0">Not verified</span>
+                                        }
+                                    </dd>
+                                </div>
+                                <div>
+                                    <dt>Sign-in method</dt>
+                                    <dd>Email and password@(account.HasExternalLogin ? ", plus a linked provider" : string.Empty)</dd>
+                                </div>
+                                <div>
+                                    <dt>Account created</dt>
+                                    <dd>@memberSince</dd>
+                                </div>
+                                <div>
+                                    <dt>Last sign-in</dt>
+                                    <dd>Not recorded</dd>
+                                </div>
+                            </dl>
+                            <p class="text-muted small mt-3 mb-0">
+                                MunPath keeps one secure browser cookie per sign-in and does not store a sign-in
+                                history or a list of devices. A last sign-in time, active-session list, and
+                                “sign out of other devices” action are therefore not available. Log out in the top
+                                bar to end this browser session immediately.
+                            </p>
+                        </div>
+                    </div>
+
+                    <div class="col-12 col-xl-7">
+                        <div class="mp-preview h-100">
+                            <h3 class="h5 mb-1">Change password</h3>
+                            <p class="text-muted small">Use 8–100 characters. Your current password is required.</p>
+                            <form asp-controller="Dashboard" asp-action="ChangePassword" method="post">
+                                <div asp-validation-summary="All" class="text-danger mb-2" role="alert"></div>
+                                <div class="mb-3">
+                                    <label class="form-label" asp-for="Password.CurrentPassword">Current password</label>
+                                    <div class="mp-password-field">
+                                        <input class="form-control" asp-for="Password.CurrentPassword" autocomplete="current-password" aria-describedby="Password_CurrentPassword-error" />
+                                        <button class="mp-password-field__toggle" type="button" data-password-toggle data-password-target="Password_CurrentPassword" aria-label="Show current password" aria-pressed="false">
+                                            <i class="bi bi-eye" aria-hidden="true"></i>
+                                        </button>
+                                    </div>
+                                    <span class="text-danger small" asp-validation-for="Password.CurrentPassword" id="Password_CurrentPassword-error"></span>
+                                </div>
+                                <div class="row g-3">
+                                    <div class="col-12 col-sm-6">
+                                        <label class="form-label" asp-for="Password.NewPassword">New password</label>
+                                        <div class="mp-password-field">
+                                            <input class="form-control" asp-for="Password.NewPassword" autocomplete="new-password" aria-describedby="password-help" />
+                                            <button class="mp-password-field__toggle" type="button" data-password-toggle data-password-target="Password_NewPassword" aria-label="Show new password" aria-pressed="false">
+                                                <i class="bi bi-eye" aria-hidden="true"></i>
+                                            </button>
+                                        </div>
+                                        <span class="text-danger small" asp-validation-for="Password.NewPassword"></span>
+                                    </div>
+                                    <div class="col-12 col-sm-6">
+                                        <label class="form-label" asp-for="Password.ConfirmPassword">Confirm new password</label>
+                                        <div class="mp-password-field">
+                                            <input class="form-control" asp-for="Password.ConfirmPassword" autocomplete="new-password" />
+                                            <button class="mp-password-field__toggle" type="button" data-password-toggle data-password-target="Password_ConfirmPassword" aria-label="Show confirmed password" aria-pressed="false">
+                                                <i class="bi bi-eye" aria-hidden="true"></i>
+                                            </button>
+                                        </div>
+                                        <span class="text-danger small" asp-validation-for="Password.ConfirmPassword"></span>
+                                    </div>
+                                </div>
+                                <p class="text-muted small mb-0 mt-2" id="password-help">
+                                    Passwords are stored only as a one-way hash. Nobody at MunPath can read your password.
+                                </p>
+                                <button class="btn btn-outline-primary mt-3" type="submit">
+                                    <i class="bi bi-shield-lock me-1" aria-hidden="true"></i> Update password
+                                </button>
+                                @if (account.HasExternalLogin)
+                                {
+                                    <p class="text-muted small mb-0 mt-3">
+                                        This account also signs in with a linked provider. If you never chose a MunPath
+                                        password, use <a asp-controller="PasswordReset" asp-action="Index">Forgot password</a>
+                                        on the sign-in page to set one first.
+                                    </p>
+                                }
+                            </form>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            @* 3. Notification preferences *@
+            <section id="notifications" class="mp-dash-section mt-4 mp-settings-section" aria-labelledby="notifications-title">
+                <div class="mp-dash-section__heading">
+                    <div>
+                        <span class="mp-dash-eyebrow">NOTIFICATION PREFERENCES</span>
+                        <h2 id="notifications-title">In-app reminders</h2>
+                        <p>Choose which reminders appear on your MunPath dashboard.</p>
+                    </div>
+                    <span class="mp-dash-heading-icon" aria-hidden="true"><i class="bi bi-bell" aria-hidden="true"></i></span>
+                </div>
+
+                <form asp-controller="Dashboard" asp-action="UpdateNotifications" method="post" class="mp-preview">
+                    <p class="mp-settings-note">
+                        <i class="bi bi-info-circle" aria-hidden="true"></i>
+                        These reminders appear inside MunPath only. MunPath does not send email, SMS, or push
+                        notifications, so nothing is sent to your inbox or phone.
+                    </p>
+                    <div class="mt-3">
+                        <div class="mp-settings-switch">
+                            <label class="mp-settings-switch__copy" for="notify-assessment">
+                                <strong>Assessment reminders</strong>
+                                <span>Remind me when I have not completed a career interest assessment.</span>
+                            </label>
+                            <input class="form-check-input" type="checkbox" role="switch" asp-for="Notifications.AssessmentReminders" id="notify-assessment" />
+                        </div>
+                        <div class="mp-settings-switch">
+                            <label class="mp-settings-switch__copy" for="notify-roadmap">
+                                <strong>Roadmap progress reminders</strong>
+                                <span>Show a nudge when a program roadmap still has lessons left.</span>
+                            </label>
+                            <input class="form-check-input" type="checkbox" role="switch" asp-for="Notifications.RoadmapProgress" id="notify-roadmap" />
+                        </div>
+                        <div class="mp-settings-switch">
+                            <label class="mp-settings-switch__copy" for="notify-unlocked">
+                                <strong>Newly unlocked lessons</strong>
+                                <span>Tell me when passing a quiz unlocks the next lesson.</span>
+                            </label>
+                            <input class="form-check-input" type="checkbox" role="switch" asp-for="Notifications.LessonUnlocked" id="notify-unlocked" />
+                        </div>
+                        <div class="mp-settings-switch">
+                            <label class="mp-settings-switch__copy" for="notify-progress">
+                                <strong>Learning progress updates</strong>
+                                <span>Show a short summary of completed lessons and earned XP.</span>
+                            </label>
+                            <input class="form-check-input" type="checkbox" role="switch" asp-for="Notifications.LearningUpdates" id="notify-progress" />
+                        </div>
+                    </div>
+                    <button class="btn btn-primary mt-3" type="submit">
+                        <i class="bi bi-check2 me-1" aria-hidden="true"></i> Save notification preferences
+                    </button>
+                </form>
+            </section>
+
+            @* 4. Display preferences *@
+            <section id="display" class="mp-dash-section mt-4 mp-settings-section" aria-labelledby="display-title">
+                <div class="mp-dash-section__heading">
+                    <div>
+                        <span class="mp-dash-eyebrow">DISPLAY PREFERENCES</span>
+                        <h2 id="display-title">Theme and text size</h2>
+                        <p>These choices apply to your signed-in MunPath pages and are saved to your account.</p>
+                    </div>
+                    <span class="mp-dash-heading-icon" aria-hidden="true"><i class="bi bi-palette" aria-hidden="true"></i></span>
+                </div>
+
+                <form asp-controller="Dashboard" asp-action="UpdateDisplay" method="post" class="mp-preview">
+                    <fieldset>
+                        <legend class="form-label mb-2">Theme</legend>
+                        <div class="mp-settings-options">
+                            <label class="mp-settings-option">
+                                <input class="form-check-input" type="radio" asp-for="Display.Theme" value="light" id="theme-light" />
+                                <span class="mp-settings-swatch mp-settings-swatch--light" aria-hidden="true"></span>
+                                <span><strong>Light</strong><small>Bright pages and dark text.</small></span>
+                            </label>
+                            <label class="mp-settings-option">
+                                <input class="form-check-input" type="radio" asp-for="Display.Theme" value="dark" id="theme-dark" />
+                                <span class="mp-settings-swatch mp-settings-swatch--dark" aria-hidden="true"></span>
+                                <span><strong>Dark</strong><small>Dark pages for low-light settings.</small></span>
+                            </label>
+                            <label class="mp-settings-option">
+                                <input class="form-check-input" type="radio" asp-for="Display.Theme" value="system" id="theme-system" />
+                                <span class="mp-settings-swatch mp-settings-swatch--system" aria-hidden="true"></span>
+                                <span><strong>System default</strong><small>Follow this device's appearance setting.</small></span>
+                            </label>
+                        </div>
+                    </fieldset>
+
+                    <fieldset class="mt-4">
+                        <legend class="form-label mb-2">Font size</legend>
+                        <div class="mp-settings-options">
+                            <label class="mp-settings-option">
+                                <input class="form-check-input" type="radio" asp-for="Display.FontSize" value="small" id="font-small" />
+                                <span><strong>Small</strong><small><span class="mp-settings-option__preview mp-settings-option__preview--small" aria-hidden="true">Aa</span> Slightly more text on screen.</small></span>
+                            </label>
+                            <label class="mp-settings-option">
+                                <input class="form-check-input" type="radio" asp-for="Display.FontSize" value="default" id="font-default" />
+                                <span><strong>Default</strong><small><span class="mp-settings-option__preview" aria-hidden="true">Aa</span> The standard MunPath size.</small></span>
+                            </label>
+                            <label class="mp-settings-option">
+                                <input class="form-check-input" type="radio" asp-for="Display.FontSize" value="large" id="font-large" />
+                                <span><strong>Large</strong><small><span class="mp-settings-option__preview mp-settings-option__preview--large" aria-hidden="true">Aa</span> Easier to read.</small></span>
+                            </label>
+                        </div>
+                    </fieldset>
+
+                    <button class="btn btn-primary mt-4" type="submit">
+                        <i class="bi bi-check2 me-1" aria-hidden="true"></i> Save display preferences
+                    </button>
+                </form>
+            </section>
+
+            @* 5. Assessment preferences *@
+            <section id="assessment" class="mp-dash-section mt-4 mp-settings-section" aria-labelledby="assessment-title">
+                <div class="mp-dash-section__heading">
+                    <div>
+                        <span class="mp-dash-eyebrow">ASSESSMENT PREFERENCES</span>
+                        <h2 id="assessment-title">Senior High School strand</h2>
+                        <p>The strand used when you answer the career interest assessment.</p>
+                    </div>
+                    <span class="mp-dash-heading-icon" aria-hidden="true"><i class="bi bi-ui-checks" aria-hidden="true"></i></span>
+                </div>
+
+                <div class="mp-preview">
+                    <p class="mb-2"><strong>Saved strand:</strong> @strandLabel</p>
+                    <p class="text-muted small mb-0">
+                        Each assessment stores the strand you chose at that time. To use a different strand for
+                        future recommendations, retake the assessment and pick it there. Your past assessments keep
+                        their own strand and results — nothing is changed retroactively.
+                    </p>
+                </div>
+                <div class="d-flex flex-wrap gap-2 mt-3">
+                    <a class="btn btn-outline-primary" asp-controller="Recommendation" asp-action="Index">
+                        <i class="bi bi-arrow-repeat me-1" aria-hidden="true"></i> Retake assessment
+                    </a>
+                    <a class="btn btn-outline-secondary" asp-controller="AssessmentHistory" asp-action="Index">
+                        <i class="bi bi-clock-history me-1" aria-hidden="true"></i> View assessment history
+                    </a>
+                </div>
+            </section>
+
+            @* 6. Privacy and data management *@
+            <section id="privacy" class="mp-dash-section mt-4 mp-settings-section" aria-labelledby="privacy-title">
+                <div class="mp-dash-section__heading">
+                    <div>
+                        <span class="mp-dash-eyebrow">PRIVACY &amp; DATA MANAGEMENT</span>
+                        <h2 id="privacy-title">Your data and account</h2>
+                        <p>Download a copy of your results or permanently remove your MunPath account.</p>
+                    </div>
+                    <span class="mp-dash-heading-icon" aria-hidden="true"><i class="bi bi-shield-check" aria-hidden="true"></i></span>
+                </div>
+
+                <div class="mp-preview mb-3">
+                    <div class="d-flex flex-column flex-lg-row justify-content-between gap-3">
+                        <div>
+                            <h3 class="h5 mb-1">Download your assessment history</h3>
+                            <p class="text-muted small mb-0">
+                                Saves a CSV file with each assessment's date, strand, and top three program matches.
+                                Printable PDF copies are available beside each record in
+                                <a asp-controller="AssessmentHistory" asp-action="Index">Assessment History</a>.
+                            </p>
+                        </div>
+                        @if (account.AssessmentCount > 0)
+                        {
+                            <a class="btn btn-outline-secondary align-self-lg-start text-nowrap"
+                               asp-controller="Dashboard" asp-action="ExportAssessmentHistory">
+                                <i class="bi bi-download me-1" aria-hidden="true"></i> Download CSV
+                            </a>
+                        }
+                        else
+                        {
+                            <button class="btn btn-outline-secondary align-self-lg-start text-nowrap" type="button" disabled
+                                    aria-describedby="download-help">
+                                <i class="bi bi-download me-1" aria-hidden="true"></i> Download CSV
+                            </button>
+                        }
+                    </div>
+                    @if (account.AssessmentCount == 0)
+                    {
+                        <p class="text-muted small mb-0 mt-2" id="download-help">
+                            You have no saved assessments to download yet.
+                        </p>
+                    }
+                </div>
+
+                <div class="mp-preview">
+                    <h3 class="h6 text-uppercase text-muted mb-2">What MunPath stores for you</h3>
+                    <ul class="small text-muted mb-0">
+                        <li>Your name, email address, password hash (if you set a password), and linked sign-in provider.</li>
+                        <li>Your assessment answers, interest profile, and program match scores.</li>
+                        <li>Your roadmap lesson progress and earned XP.</li>
+                        <li>Your notification and display preferences.</li>
+                    </ul>
+                </div>
+
+                <div class="mp-preview border border-danger-subtle mt-3">
+                    <div class="d-flex flex-column flex-lg-row justify-content-between gap-3">
+                        <div>
+                            <h3 class="h5 mb-1 text-danger">Delete your account</h3>
+                            <p class="text-muted small mb-0">
+                                Permanently removes your profile, assessment results, roadmap progress, preferences,
+                                and sign-in details. You will be asked to confirm and to enter your password.
+                            </p>
+                        </div>
+                        <a class="btn btn-outline-danger align-self-lg-start text-nowrap"
+                           asp-controller="Dashboard" asp-action="ConfirmDeleteProfile">
+                            <i class="bi bi-trash3 me-1" aria-hidden="true"></i> Delete account
+                        </a>
+                    </div>
+                </div>
+            </section>
+
+            @* 7. Help and support *@
+            <section id="help" class="mp-dash-section mt-4 mp-settings-section" aria-labelledby="help-title">
+                <div class="mp-dash-section__heading">
+                    <div>
+                        <span class="mp-dash-eyebrow">HELP &amp; SUPPORT</span>
+                        <h2 id="help-title">Frequently asked questions</h2>
+                        <p>Short answers about how MunPath works. Select a question to expand it.</p>
+                    </div>
+                    <span class="mp-dash-heading-icon" aria-hidden="true"><i class="bi bi-question-circle" aria-hidden="true"></i></span>
+                </div>
+
+                <div class="mp-settings-faqs">
+                    <details class="mp-settings-faq">
+                        <summary><span>What is MunPath?</span><i class="bi bi-chevron-down" aria-hidden="true"></i></summary>
+                        <div class="mp-settings-faq__body">
+                            MunPath is a free web guidance tool for Senior High School students in the Philippines. It
+                            helps you explore college programs that connect with your strand, subject confidence,
+                            interests, and skills. It offers suggestions to research — it does not decide your future
+                            or replace your school's guidance counselor.
+                        </div>
+                    </details>
+                    <details class="mp-settings-faq">
+                        <summary><span>How does the assessment work?</span><i class="bi bi-chevron-down" aria-hidden="true"></i></summary>
+                        <div class="mp-settings-faq__body">
+                            The assessment has 33 steps. You choose your SHS strand, answer 16 subject-knowledge
+                            questions, rate 10 interests, and rate 6 skills. There is no timer, and you can move back
+                            to earlier questions. When you finish, your answers are scored and saved to your account.
+                        </div>
+                    </details>
+                    <details class="mp-settings-faq">
+                        <summary><span>How are program recommendations generated?</span><i class="bi bi-chevron-down" aria-hidden="true"></i></summary>
+                        <div class="mp-settings-faq__body">
+                            MunPath runs a machine-learning model that was trained on patterns between student answers
+                            and program fit. Your answers are scored for each of the 11 programs MunPath covers, and
+                            the three highest matches are shown. Grades and GWA are not used anywhere in the
+                            calculation.
+                        </div>
+                    </details>
+                    <details class="mp-settings-faq">
+                        <summary><span>What does the match score mean?</span><i class="bi bi-chevron-down" aria-hidden="true"></i></summary>
+                        <div class="mp-settings-faq__body">
+                            The match score is a 0–100% fit estimate from that model. A high score means your answers
+                            looked similar to patterns the model associated with that program during training. It is
+                            not an admission probability, a grade requirement, or a promise. School requirements,
+                            finances, and your own preferences still matter.
+                        </div>
+                    </details>
+                    <details class="mp-settings-faq">
+                        <summary><span>Why does MunPath provide multiple program recommendations?</span><i class="bi bi-chevron-down" aria-hidden="true"></i></summary>
+                        <div class="mp-settings-faq__body">
+                            Several programs can fit the same person. A shortlist helps you compare options instead of
+                            being pushed toward one course. Each match includes details such as typical duration, main
+                            focus, career examples, and schools that offer the program so you can research further.
+                        </div>
+                    </details>
+                    <details class="mp-settings-faq">
+                        <summary><span>Can I retake the assessment?</span><i class="bi bi-chevron-down" aria-hidden="true"></i></summary>
+                        <div class="mp-settings-faq__body">
+                            Yes. Open Assessment from the sidebar, or choose Retake Assessment in Assessment History.
+                            Each completed assessment is saved as its own record with the strand you chose at that
+                            time, so retaking never changes your previous results.
+                        </div>
+                    </details>
+                    <details class="mp-settings-faq">
+                        <summary><span>Where can I view my previous assessments?</span><i class="bi bi-chevron-down" aria-hidden="true"></i></summary>
+                        <div class="mp-settings-faq__body">
+                            Open Assessment History in the sidebar. There you can view each saved assessment, compare
+                            two assessments side by side, and download a PDF copy of any record.
+                        </div>
+                    </details>
+                    <details class="mp-settings-faq">
+                        <summary><span>How can I track my progress through a program roadmap?</span><i class="bi bi-chevron-down" aria-hidden="true"></i></summary>
+                        <div class="mp-settings-faq__body">
+                            Open Roadmaps to see the learning paths for your top three program matches. Study &amp;
+                            Practice shows each lesson and its progress, while your dashboard shows lessons completed
+                            and XP earned.
+                        </div>
+                    </details>
+                    <details class="mp-settings-faq">
+                        <summary><span>How do I unlock the next lesson?</span><i class="bi bi-chevron-down" aria-hidden="true"></i></summary>
+                        <div class="mp-settings-faq__body">
+                            Lessons unlock in order. Pass a lesson's quiz with every answer correct to unlock the next
+                            lesson and earn 50 XP. If some answers are wrong, review the lesson and try again — your
+                            earlier progress is kept.
+                        </div>
+                    </details>
+                    <details class="mp-settings-faq">
+                        <summary><span>Can I download my assessment results as a PDF?</span><i class="bi bi-chevron-down" aria-hidden="true"></i></summary>
+                        <div class="mp-settings-faq__body">
+                            Yes. In Assessment History, choose <strong>Save as PDF</strong> beside a record. The PDF is
+                            built from the answers and scores saved with that assessment, includes charts of your
+                            interest profile and program matches, and is named with the assessment date. You can also
+                            download a CSV summary from this Settings page.
+                        </div>
+                    </details>
+                </div>
+
+                <p class="mp-settings-note mt-3 mb-0">
+                    <i class="bi bi-info-circle" aria-hidden="true"></i>
+                    MunPath does not have a staffed support inbox, so no contact form or support email is shown here.
+                    For questions about your school's programs and requirements, speak with your guidance office.
+                </p>
             </section>
         </main>
         <footer class="mp-dash-footer">

@@ -1,3 +1,5 @@
+using MunPath.Services.Recommendation;
+
 namespace MunPath.Services.Roadmaps;
 
 public sealed record RoadmapQuestion(
@@ -40,22 +42,6 @@ public static class ProgramRoadmapCatalog
     private static readonly IReadOnlyDictionary<string, ProgramRoadmap> Programs =
         new Dictionary<string, ProgramRoadmap>(StringComparer.OrdinalIgnoreCase)
         {
-            ["ACCT"] = Create("ACCT", "Accounting / Accounting Technology", "Varies by institution", "Bookkeeping, accounting concepts, financial transactions, and business mathematics.",
-                "The supplied document says the ACCT title needs confirmation. This roadmap treats it provisionally as Accounting Technology-oriented.",
-                [
-                    L("accounting-fundamentals", "Fundamentals of Accounting", "Record and organize business transactions.",
-                        ["Accounting is the process of identifying, recording, and communicating financial activity. A useful first step is to identify which accounts a transaction affects.", "The basic accounting equation is Assets = Liabilities + Owner's Equity. Every recorded transaction must keep the equation balanced."],
-                        Q("Which equation is the foundation of double-entry accounting?", "Assets = Liabilities + Owner's Equity", "Assets = Revenue − Expenses", "Cash = Assets + Liabilities", 0),
-                        Q("A business buys equipment with cash. Which two account groups change?", "Equipment increases and cash decreases", "Revenue increases and liabilities decrease", "Owner's equity increases and expenses decrease", 1)),
-                    L("accounting-principles", "Basic Accounting Principles", "Use consistent records and balanced entries.",
-                        ["A transaction should be supported by evidence such as a receipt, invoice, or official record. Clear source documents make it easier to verify what happened.", "In double-entry bookkeeping, each transaction affects at least two accounts. Total debits and total credits must be equal."],
-                        Q("What must be true for a balanced journal entry?", "Total debits equal total credits", "Every account has a debit balance", "Every transaction changes cash", 0),
-                        Q("What is the main purpose of a source document?", "To provide evidence for a recorded transaction", "To replace the ledger", "To calculate a business's market value", 0)),
-                    L("business-mathematics", "Business Mathematics", "Apply arithmetic to prices, costs, and business decisions.",
-                        ["Business mathematics helps describe everyday financial decisions. Percentages are useful for discounts, markups, and rates; ratios help compare quantities.", "To find a percentage of an amount, convert the percentage to a decimal and multiply. For example, 10% of ₱500 is 0.10 × ₱500 = ₱50."],
-                        Q("What is 10% of ₱500?", "₱50", "₱5", "₱450", 0),
-                        Q("A ratio is most useful for what?", "Comparing quantities", "Recording a journal entry", "Replacing a budget", 0))
-                ]),
             ["ACT"] = Create("ACT", "Associate in Computer Technology", "Typically 2 years", "Computer fundamentals, programming logic, problem-solving, and digital literacy.", null,
                 [
                     L("computing-intro", "Introduction to Computing", "Understand how computer systems receive, process, store, and share information.",
@@ -248,10 +234,10 @@ public static class ProgramRoadmapCatalog
         };
 
     public static bool TryGet(string programCode, out ProgramRoadmap roadmap) =>
-        Programs.TryGetValue(programCode, out roadmap!);
+        Programs.TryGetValue(ProgramDisplayCatalog.Normalize(programCode), out roadmap!);
 
     public static ProgramRoadmap? Get(string programCode) =>
-        Programs.TryGetValue(programCode, out var roadmap) ? roadmap : null;
+        Programs.TryGetValue(ProgramDisplayCatalog.Normalize(programCode), out var roadmap) ? roadmap : null;
 
     private static ProgramRoadmap Create(
         string code,

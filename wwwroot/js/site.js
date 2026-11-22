@@ -1,13 +1,8 @@
 (() => {
   const themeRoot = document.documentElement;
   const themeLocked = document.body.classList.contains('mp-theme-fixed');
-  if (!themeLocked) {
-    try {
-      if (sessionStorage.getItem('munpath-dashboard-theme') === 'dark') {
-        themeRoot.dataset.dashboardTheme = 'dark';
-      }
-    } catch { }
-  }
+  const serverAppearance = themeRoot.dataset.appearanceTheme;
+  const systemQuery = window.matchMedia ? window.matchMedia('(prefers-color-scheme: dark)') : null;
   const themeButtons = document.querySelectorAll('[data-theme-toggle]');
   const isDarkTheme = () => themeRoot.dataset.dashboardTheme === 'dark';
   const updateThemeButtons = () => {
@@ -19,13 +14,61 @@
       button.innerHTML = `<i class="bi ${dark ? 'bi-sun-fill' : 'bi-moon-stars-fill'}" aria-hidden="true"></i>`;
     });
   };
+  const applySystemTheme = () => {
+    if (themeLocked || themeRoot.dataset.appearanceTheme !== 'system') return;
+    if (systemQuery && systemQuery.matches) themeRoot.dataset.dashboardTheme = 'dark';
+    else delete themeRoot.dataset.dashboardTheme;
+    updateThemeButtons();
+  };
+  if (!themeLocked && !serverAppearance) {
+    try {
+      if (sessionStorage.getItem('munpath-dashboard-theme') === 'dark') {
+        themeRoot.dataset.dashboardTheme = 'dark';
+      }
+    } catch { }
+  }
+  if (systemQuery) {
+    const onSchemeChange = () => applySystemTheme();
+    if (systemQuery.addEventListener) systemQuery.addEventListener('change', onSchemeChange);
+    else if (systemQuery.addListener) systemQuery.addListener(onSchemeChange);
+  }
+  applySystemTheme();
   updateThemeButtons();
+  const themePreferenceForm = document.getElementById('mp-theme-preference');
   themeButtons.forEach(button => button.addEventListener('click', () => {
     const dark = !isDarkTheme();
-    if (!themeLocked) themeRoot.dataset.dashboardTheme = dark ? 'dark' : 'light';
+    if (!themeLocked) {
+      themeRoot.dataset.appearanceTheme = dark ? 'dark' : 'light';
+      themeRoot.dataset.dashboardTheme = dark ? 'dark' : 'light';
+    }
     try { sessionStorage.setItem('munpath-dashboard-theme', dark ? 'dark' : 'light'); } catch { }
     updateThemeButtons();
+
+    if (themePreferenceForm && !themeLocked) {
+      const themeField = themePreferenceForm.querySelector('input[name="theme"]');
+      const sizeField = themePreferenceForm.querySelector('input[name="fontSize"]');
+      if (themeField) themeField.value = dark ? 'dark' : 'light';
+      if (sizeField) sizeField.value = themeRoot.dataset.fontSize || 'default';
+      fetch(themePreferenceForm.action, {
+        method: 'POST',
+        body: new FormData(themePreferenceForm),
+        credentials: 'same-origin',
+        keepalive: true
+      }).catch(() => { });
+    }
   }));
+
+  document.querySelectorAll('[data-password-toggle]').forEach(button => {
+    const input = document.getElementById(button.getAttribute('data-password-target') || '');
+    if (!input) return;
+    button.addEventListener('click', () => {
+      const reveal = input.type === 'password';
+      input.type = reveal ? 'text' : 'password';
+      button.setAttribute('aria-pressed', String(reveal));
+      button.setAttribute('aria-label', reveal ? 'Hide password' : 'Show password');
+      button.innerHTML = `<i class="bi ${reveal ? 'bi-eye-slash' : 'bi-eye'}" aria-hidden="true"></i>`;
+    });
+  });
 
   if (window.__mpPageLoadingInitialized) return;
   window.__mpPageLoadingInitialized = true;
@@ -132,7 +175,7 @@
 
   window.addEventListener('pageshow', () => {
     try { sessionStorage.removeItem('mp-page-loading-started'); } catch { }
-    if (!themeLocked) {
+    if (!themeLocked && !serverAppearance) {
       try {
         const savedTheme = sessionStorage.getItem('munpath-dashboard-theme');
         if (savedTheme !== null) {
@@ -161,7 +204,8 @@
   });
 
   window.addEventListener('storage', event => {
-    if (themeLocked || event.key !== 'munpath-dashboard-theme') return;
+    if (themeLocked || serverAppearance || event.key !== 'munpath-dashboard-theme') return;
+    themeRoot.dataset.appearanceTheme = event.newValue === 'dark' ? 'dark' : 'light';
     themeRoot.dataset.dashboardTheme = event.newValue === 'dark' ? 'dark' : 'light';
     updateThemeButtons();
   });

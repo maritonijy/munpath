@@ -22,7 +22,7 @@ public static class SchoolOfferingCatalog
         };
 
     public static IReadOnlyList<SchoolOffering> Get(string programCode) =>
-        Offerings.TryGetValue(programCode, out var schools) ? schools : [];
+        Offerings.TryGetValue(ProgramDisplayCatalog.Normalize(programCode), out var schools) ? schools : [];
 
     private static SchoolOffering Public(string name) => new(name, "Public");
     private static SchoolOffering Private(string name) => new(name, "Private");

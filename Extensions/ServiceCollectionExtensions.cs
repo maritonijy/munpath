@@ -5,6 +5,8 @@ using Microsoft.AspNetCore.Identity;
 using MunPath.Models.User;
 using MunPath.Services.Email;
 using MunPath.Services.Security;
+using MunPath.Services.Preferences;
+using MunPath.Filters;
 using MunPath.Middleware;
 using System.Threading.RateLimiting;
 
@@ -20,6 +22,8 @@ namespace MunPath.Extensions
 
              services.AddScoped<AuthService>();
              services.AddScoped<PasswordHasher<UserModel>>();
+             services.AddScoped<UserPreferenceService>();
+             services.AddScoped<UserPreferenceFilter>();
              services.AddSingleton<EmailQueueService>();
              services.AddSingleton<IEmailQueue>(serviceProvider =>
                  serviceProvider.GetRequiredService<EmailQueueService>());

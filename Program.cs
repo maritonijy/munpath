@@ -8,6 +8,7 @@ using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using MunPath.Data;
 using MunPath.Extensions;
+using MunPath.Filters;
 using MunPath.Services.Evaluation;
 using MunPath.Middleware;
 
@@ -24,9 +25,11 @@ LoadDotEnv(Path.Combine(Directory.GetCurrentDirectory(), ".env"));
 var builder = WebApplication.CreateBuilder(args);
 
 // Add services to the container.
-builder.Services.AddControllersWithViews();
+builder.Services.AddControllersWithViews(options =>
+    options.Filters.Add<UserPreferenceFilter>());
 builder.Services.ApplicationService(builder.Configuration);
 builder.Services.AddSingleton<EvaluationPdfService>();
+builder.Services.AddSingleton<MunPath.Services.Assessment.AssessmentPdfService>();
 
 // Configure Cookie Authentication
 builder.Services

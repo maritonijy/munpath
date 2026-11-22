@@ -7,6 +7,12 @@ public sealed record RoadmapProgramCard(
     int MatchPercent,
     int CompletedLessonCount);
 
+public sealed record JourneyReminderViewModel(
+    string Title,
+    string Detail,
+    string ActionText,
+    string ActionUrl);
+
 public sealed record RoadmapLessonProgress(
     RoadmapLesson Lesson,
     int Number,
