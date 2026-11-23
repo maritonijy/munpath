@@ -37,10 +37,10 @@
 
 .mp-privacy-glance {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(215px, 1fr));
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: .85rem;
-  max-width: 900px;
-  margin-top: 1.6rem;
+  max-width: 980px;
+  margin-top: 1.75rem;
 }
 
 .mp-privacy-glance__item {
@@ -129,10 +129,11 @@
 }
 
 .mp-privacy-updated {
-  display: inline-flex;
+  display: flex;
+  width: fit-content;
   align-items: center;
   gap: .45rem;
-  margin-top: 1.35rem;
+  margin-top: .55rem;
   color: var(--mp-muted);
   font-size: .9rem;
   font-weight: 600;
@@ -461,6 +462,11 @@ html[data-dashboard-theme="dark"] .mp-privacy-page .mp-footer { background: #1e2
 @media (max-width: 991.98px) {
   .mp-privacy-grid {
     grid-template-columns: 1fr;
+  }
+
+  .mp-privacy-glance {
+    grid-template-columns: 1fr;
+    max-width: 620px;
   }
 
   .mp-privacy-toc {
