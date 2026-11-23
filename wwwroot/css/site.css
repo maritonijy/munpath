@@ -936,8 +936,25 @@ a {
 .mp-navbar .mp-assessment-logout .btn-outline-primary {
   color: #a9b9ed;
   border-color: #a9b9ed;
+  border-radius: 999px;
+  padding: .35rem .7rem;
+  font-size: .9rem;
 }
+.mp-navbar .mp-assessment-logout .btn-outline-primary i { margin-right: .25rem; }
 .mp-navbar .mp-assessment-logout .btn-outline-primary:hover {
+  color: #dbe6ff;
+  border-color: #a9b9ed;
+  background: rgba(169, 185, 237, .12);
+}
+.mp-navbar .mp-assessment-dashboard {
+  color: #a9b9ed;
+  border: 1px solid #a9b9ed;
+  border-radius: 999px;
+  padding: .35rem .7rem;
+  font-size: .9rem;
+  text-decoration: none;
+}
+.mp-navbar .mp-assessment-dashboard:hover {
   color: #dbe6ff;
   border-color: #a9b9ed;
   background: rgba(169, 185, 237, .12);
