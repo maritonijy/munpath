@@ -107,7 +107,7 @@
                     <li class="nav-item"><a class="nav-link" href="#features">Features</a></li>
                     <li class="nav-item"><a class="nav-link" href="#about">About</a></li>
                     <li class="nav-item"><a class="nav-link" href="#faq">FAQ</a></li>
-                    <li class="nav-item"><a class="nav-link" href="#developer-message">Developer Message</a></li>
+                    <li class="nav-item"><a class="nav-link" href="#developer-message">Developer</a></li>
                 </ul>
                 <div class="d-flex flex-column flex-lg-row align-items-lg-center gap-2 mt-3 mt-lg-0 ms-lg-auto">
                     <button class="mp-dash-theme-toggle" type="button" data-theme-toggle
@@ -141,12 +141,11 @@
                             <span class="mp-login-intro__marks" aria-hidden="true"><i></i><i></i><i></i></span>
                         </div>
                         <p class="mp-hero__lead">
-                            MunPath turns your interests and Senior High School strand into a personalized
-                            shortlist of college programs and institutions in Muntinlupa, with clear reasons for every
-                            suggestion.
+                            MunPath is a college program recommendation system. It helps you discover college programs
+                            in Muntinlupa that match your interests, skills, and academic strengths.
                         </p>
                         <div class="d-flex flex-wrap gap-3 mt-4">
-                            <a class="btn btn-outline-primary btn-lg" href="/SignUp">Take the assessment</a>
+                            <a class="btn btn-primary btn-lg" href="/SignUp">Take the assessment</a>
                             <a class="btn btn-outline-primary btn-lg" href="#how">Learn more</a>
                         </div>
                         <p class="mp-hero__note">
@@ -157,50 +156,7 @@
                     </div>
 
                     <div class="col-lg-6">
-                        <div class="mp-preview" role="group" aria-label="Sample preview of a MunPath result">
-                            <div class="mp-preview__head">
-                                <div>
-                                    <div class="mp-preview__title">Your interest profile</div>
-                                    <div class="small text-muted">
-                                        Top interests: Investigative, Realistic, Conventional
-                                    </div>
-                                </div>
-                                <span class="mp-chip mp-chip--sample">
-                                    <i class="bi bi-info-circle" aria-hidden="true"></i> Sample preview
-                                </span>
-                            </div>
-                            <div class="row g-3 align-items-center">
-                                <div class="col-sm-6">
-                                    <canvas id="previewRadar" aria-label="Sample radar chart of six interest areas"
-                                            role="img"></canvas>
-                                </div>
-                                <div class="col-sm-6">
-                                    <div class="small fw-semibold mb-2">Programs that may fit</div>
-                                    @foreach (var m in new[] { ("BS Computer Science", 86), ("BS Information Technology", 82), ("BS Civil Engineering", 76) })
-                                    {
-                                        var offset = (163.36 * (1 - m.Item2 / 100.0)).ToString(
-                                            "0.##",
-                                            System.Globalization.CultureInfo.InvariantCulture);
-                                        var band = m.Item2 >= 80 ? "" : "mp-ring--good";
-                                        <div class="mp-mini">
-                                            <div class="mp-ring @band" style="--ring-size:44px;width:44px;height:44px"
-                                                 role="img" aria-label="@m.Item2 percent alignment">
-                                                <svg viewBox="0 0 64 64" aria-hidden="true">
-                                                    <circle class="mp-ring__track" cx="32" cy="32" r="26" />
-                                                    <circle class="mp-ring__bar" cx="32" cy="32" r="26"
-                                                            stroke-dasharray="163.36" stroke-dashoffset="@offset" />
-                                                </svg>
-                                                <span class="mp-ring__num">@m.Item2<small>%</small></span>
-                                            </div>
-                                            <span>@m.Item1</span>
-                                        </div>
-                                    }
-                                </div>
-                            </div>
-                            <p class="small text-muted mt-3 mb-0">
-                                Illustrative numbers only. Your own results come from your assessment.
-                            </p>
-                        </div>
+                        <div class="mp-hero-stickers"><img src="~/Images/mp_school.png" alt="Campus with graduation cap, direction signpost, books, and leaves" /></div>
                     </div>
                 </div>
             </div>
@@ -278,7 +234,7 @@
                                 <div class="mp-feature">
                                     <span class="mp-feature__icon"><i class="bi bi-bar-chart-line" aria-hidden="true"></i></span>
                                     <div>
-                                        <h3>An interest profile you can read at a glance</h3>
+                                        <h3>Discover your interests</h3>
                                         <p>
                                             See your strengths across Realistic, Investigative, Artistic, Social,
                                             Enterprising, and Conventional areas, in a chart and in plain language.
@@ -288,7 +244,7 @@
                                 <div class="mp-feature">
                                     <span class="mp-feature__icon"><i class="bi bi-stars" aria-hidden="true"></i></span>
                                     <div>
-                                        <h3>Programs ranked with reasons</h3>
+                                        <h3>Find programs that match you</h3>
                                         <p>
                                             Each program shows how well it aligns with your interests, strand, and subject answers,
                                             and which of your results led to the suggestion.
@@ -298,7 +254,7 @@
                                 <div class="mp-feature">
                                     <span class="mp-feature__icon"><i class="bi bi-columns-gap" aria-hidden="true"></i></span>
                                     <div>
-                                        <h3>Save and compare side by side</h3>
+                                        <h3>Compare your options</h3>
                                         <p>
                                             Keep programs you like and compare up to three on skills, career paths, and
                                             requirements.
@@ -308,7 +264,7 @@
                                 <div class="mp-feature">
                                     <span class="mp-feature__icon"><i class="bi bi-buildings" aria-hidden="true"></i></span>
                                     <div>
-                                        <h3>Institutions in Muntinlupa</h3>
+                                        <h3>Explore Muntinlupa institutions</h3>
                                         <p>
                                             Find where your top programs are offered and why each institution is relevant
                                             to your results.
@@ -318,7 +274,7 @@
                                 <div class="mp-feature">
                                     <span class="mp-feature__icon"><i class="bi bi-printer" aria-hidden="true"></i></span>
                                     <div>
-                                        <h3>A report you can print or save</h3>
+                                        <h3>Get your assessment report</h3>
                                         <p>
                                             Bring your assessment summary, programs, and institutions to a conversation
                                             with your family or guidance counselor.
@@ -408,7 +364,7 @@
                     <section class="mp-section mp-home-anchor" id="developer-message">
                         <div class="container">
                             <div class="mp-section__head">
-                                <h2>Developer</h2>
+                                <h2>Developer Message</h2>
                                 <p>A few words from the three developers behind MunPath.</p>
                             </div>
                             <div class="row g-4">
@@ -522,60 +478,6 @@
                                         </footer>
 
                                         <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
-                                        <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
-                                        <script>
-                                                (function () {
-                                                    var el = document.getElementById('previewRadar');
-                                                    if (!el || !window.Chart) return;
-                                                    var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-                                                    const chart = new Chart(el, {
-                                                        type: 'radar',
-                                                        data: {
-                                                            labels: ['Realistic', 'Investigative', 'Artistic', 'Social', 'Enterprising', 'Conventional'],
-                                                            datasets: [{
-                                                                data: [70, 92, 30, 40, 35, 64],
-                                                                backgroundColor: 'rgba(27, 47, 122, .28)',
-                                                                borderColor: '#172554',
-                                                                borderWidth: 2.5,
-                                                                pointBackgroundColor: '#F4B63F',
-                                                                pointBorderColor: '#172554',
-                                                                pointRadius: 4
-                                                            }]
-                                                        },
-                                                        options: {
-                                                            responsive: true,
-                                                            animation: reduce ? false : { duration: 900 },
-                                                            scales: {
-                                                                r: {
-                                                                    min: 0, max: 100,
-                                                                    ticks: { display: false, stepSize: 25 },
-                                                                    grid: { color: 'rgba(23, 37, 84, .58)' },
-                                                                    angleLines: { color: 'rgba(23, 37, 84, .72)' },
-                                                                    pointLabels: { color: '#172554', font: { family: 'Figtree', size: 11, weight: '600' } }
-                                                                }
-                                                            },
-                                                            plugins: { legend: { display: false } }
-                                                        }
-                                                    });
-                                                    const applyChartTheme = () => {
-                                                        const dark = document.documentElement.dataset.dashboardTheme === 'dark';
-                                                        const lineColor = dark ? '#FFFFFF' : '#172554';
-                                                        const gridColor = dark ? 'rgba(255, 255, 255, .72)' : 'rgba(23, 37, 84, .58)';
-                                                        chart.data.datasets[0].backgroundColor = dark ? 'rgba(255, 255, 255, .12)' : 'rgba(27, 47, 122, .28)';
-                                                        chart.data.datasets[0].borderColor = lineColor;
-                                                        chart.data.datasets[0].pointBorderColor = lineColor;
-                                                        chart.options.scales.r.grid.color = gridColor;
-                                                        chart.options.scales.r.angleLines.color = gridColor;
-                                                        chart.options.scales.r.pointLabels.color = lineColor;
-                                                        chart.update('none');
-                                                    };
-                                                    applyChartTheme();
-                                                    new MutationObserver(applyChartTheme).observe(document.documentElement, {
-                                                        attributes: true,
-                                                        attributeFilter: ['data-dashboard-theme']
-                                                    });
-                                                })();
-                                        </script>
                                         <script src="~/js/site.js" asp-append-version="true"></script>
                                         <script>
                                                 (() => {
@@ -616,6 +518,24 @@
                                                     links.forEach(link => {
                                                         link.addEventListener('click', () => setActive(link.getAttribute('href').slice(1)));
                                                     });
+
+                                                    const sections = links
+                                                        .map(link => document.getElementById(link.getAttribute('href').slice(1)))
+                                                        .filter(Boolean);
+
+                                                    if ('IntersectionObserver' in window) {
+                                                        const sectionObserver = new IntersectionObserver(entries => {
+                                                            const visibleSection = entries
+                                                                .filter(entry => entry.isIntersecting)
+                                                                .sort((a, b) => b.intersectionRatio - a.intersectionRatio)[0];
+                                                            if (visibleSection) setActive(visibleSection.target.id);
+                                                        }, {
+                                                            rootMargin: '-20% 0px -70% 0px',
+                                                            threshold: 0
+                                                        });
+
+                                                        sections.forEach(section => sectionObserver.observe(section));
+                                                    }
                                                 })();
                                         </script>
                                     </body>
