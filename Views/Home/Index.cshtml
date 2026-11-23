@@ -3,6 +3,7 @@
     Layout = null;
 }
 <!DOCTYPE html>
+
 <html lang="en">
 
 <head>
@@ -33,10 +34,9 @@
     <title>@ViewData["Title"]</title>
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-
     <link
-    href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;700;800&family=Figtree:wght@400;500;600;700&display=swap"
-    rel="stylesheet" />
+        href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;700;800&family=Figtree:wght@400;500;600;700&display=swap"
+        rel="stylesheet" />
 
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" />
 
@@ -57,11 +57,8 @@
                   d="M11.4 20.3 C11.4 19.4 12.3 19 13.2 18.7 L31.2 12.1 C31.9 11.9 32.4 11.9 33.1 12.1 L51.1 18.5 C52 18.8 52.6 19.3 52.6 20 C52.6 20.8 52 21.2 51.1 21.5 L33.3 27.6 C32.6 27.8 32 27.8 31.3 27.6 L13.2 21.6 C12.3 21.3 11.4 21 11.4 20.3 Z" />
             <path fill="#14295A"
                   d="M33.3 27.6 L51.1 21.5 C52 21.2 52.6 20.8 52.6 20 L52.6 21.6 C52.6 22.3 52 22.7 51.1 23 L33.3 29.2 C32.6 29.4 32 29.4 31.3 29.2 L31.3 27.6 C32 27.8 32.6 27.8 33.3 27.6 Z" />
-            <path fill="#10224D"
-                  d="M33 12.2 L51.1 18.5 C51.7 18.7 52.2 19 52.5 19.4 L33.8 25.6 C33.2 25.8 32.6 25.9 32.1 25.8 Z"
-                  opacity=".55" />
             <path fill="none" stroke="#FFFFFF" stroke-width="1.6" stroke-linejoin="round"
-                  d="M11.4 20.3 C11.4 19.4 12.3 19 13.2 18.7 L31.2 12.1 C31.9 11.9 32.4 11.9 33.1 12.1 L51.1 18.5 C52 18.8 52.6 19.3 52.6 20 C52.6 20.8 52 21.2 51.1 21.5 L33.3 27.6 C32.6 27.8 32 27.8 31.3 27.6 L13.2 21.6 C12.3 21.3 11.4 21 11.4 20.3 Z" />
+                  d="M11.4 20.3 C11.4 19.4 12.3 19 13.2 18.7 L31.2 12.1 C31.9 11.9 32.4 11.9 32.1 12.1 L51.1 18.5 C52 18.8 52.6 19.3 52.6 20 C52.6 20.8 52 21.2 51.1 21.5 L33.3 27.6 C32.6 27.8 32 27.8 33.3 27.6 L13.2 21.6 C12.3 21.3 11.4 21 11.4 20.3 Z" />
             <path fill="none" stroke="#E5A117" stroke-width="1.35" stroke-linecap="round"
                   d="M31.4 19.1 C34.5 19.2 38.5 19.8 42.6 21" />
             <path fill="#F7C52C"
@@ -110,8 +107,6 @@
                     <li class="nav-item"><a class="nav-link" href="#developer-message">Developer</a></li>
                 </ul>
                 <div class="d-flex flex-column flex-lg-row align-items-lg-center gap-2 mt-3 mt-lg-0 ms-lg-auto">
-                    <button class="mp-dash-theme-toggle" type="button" data-theme-toggle
-                            aria-label="Switch to dark mode" title="Switch to dark mode" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M20.2 15.4A8.5 8.5 0 0 1 8.6 3.8 8.5 8.5 0 1 0 20.2 15.4Z"></path></svg></button>
                     @if (User.Identity?.IsAuthenticated == true)
                     {
                         <form asp-controller="Login" asp-action="Logout" method="post" class="mp-nav-logout">
@@ -145,7 +140,7 @@
                             in Muntinlupa that match your interests, skills, and academic strengths.
                         </p>
                         <div class="d-flex flex-wrap gap-3 mt-4">
-                            <a class="btn btn-primary btn-lg" href="/SignUp">Take the assessment</a>
+                            <a class="btn btn-primary btn-lg" href="/Login/Index">Take the assessment</a>
                             <a class="btn btn-outline-primary btn-lg" href="#how">Learn more</a>
                         </div>
                         <p class="mp-hero__note">
@@ -229,8 +224,8 @@
 
                     <section class="mp-section mp-section--tint mp-home-anchor" id="features">
                         <div class="container">
-
                             <div class="mp-features-grid">
+
                                 <div class="mp-feature">
                                     <span class="mp-feature__icon"><i class="bi bi-bar-chart-line" aria-hidden="true"></i></span>
                                     <div>
@@ -241,26 +236,7 @@
                                         </p>
                                     </div>
                                 </div>
-                                <div class="mp-feature" id="college-programs">
-                                    <span class="mp-feature__icon"><i class="bi bi-stars" aria-hidden="true"></i></span>
-                                    <div>
-                                        <h3>Find programs that match you</h3>
-                                        <p>
-                                            Each program shows how well it aligns with your interests, strand, and subject answers,
-                                            and which of your results led to the suggestion.
-                                        </p>
-                                    </div>
-                                </div>
-                                <div class="mp-feature">
-                                    <span class="mp-feature__icon"><i class="bi bi-columns-gap" aria-hidden="true"></i></span>
-                                    <div>
-                                        <h3>Compare your options</h3>
-                                        <p>
-                                            Keep programs you like and compare up to three on skills, career paths, and
-                                            requirements.
-                                        </p>
-                                    </div>
-                                </div>
+
                                 <div class="mp-feature" id="local-colleges">
                                     <span class="mp-feature__icon"><i class="bi bi-buildings" aria-hidden="true"></i></span>
                                     <div>
@@ -271,6 +247,7 @@
                                         </p>
                                     </div>
                                 </div>
+
                                 <div class="mp-feature">
                                     <span class="mp-feature__icon"><i class="bi bi-printer" aria-hidden="true"></i></span>
                                     <div>
@@ -281,6 +258,7 @@
                                         </p>
                                     </div>
                                 </div>
+
                             </div>
                         </div>
                     </section>
@@ -340,7 +318,7 @@
                             ("How complete is the list of schools?", "School matches are based on the program-offering data currently provided for schools in Muntinlupa. Only schools listed as offering a matched program are shown. The list may be incomplete or change, so confirm current program availability and admission requirements directly with the school."),
                             ("Can I retake the assessment?", "Yes. Your interests can change, and you can retake the assessment whenever you want. Earlier attempts stay in your assessment history."),
                             ("Is my information private?", "Your results are tied to your account, and you can delete your account and data at any time from your profile settings. See the privacy notice for details.")
-                        };
+                        };}
                                 }
                                 @for (int i = 0; i < faqs.Length; i++)
                                 {
@@ -390,7 +368,7 @@
                                                 <article class="mp-preview h-100">
                                                     <div class="d-flex align-items-center gap-3 mb-3">
                                                         <img class="mp-developer-avatar" src="~/Images/Maritoni.jpg" asp-append-version="true"
-                                                             alt="" aria-hidden="true" />
+                                                         alt="" aria-hidden="true" />
                                                         <h3 class="h4 mb-0">Maritoni</h3>
                                                     </div>
                                                     <p>I was once a student who felt undecided and had no idea what to do with my life. But I
@@ -427,7 +405,7 @@
                                                                 Create an account and take the assessment. It's free and takes about 10 minutes.
                                                             </p>
                                                         </div>
-                                                        <a class="btn btn-warning btn-lg" href="/SignUp">Get started</a>
+                                                        <a class="btn btn-warning btn-lg" href="/Login/Index">Get started</a>
                                                     </div>
                                                 </div>
                                             </section>
@@ -458,7 +436,7 @@
                                                         <ul class="list-unstyled mb-0 mp-footer__explore-list">
                                                             <li><a class="mp-footer__explore-link" href="#local-colleges">Discover Local Colleges</a></li>
                                                             <li><a class="mp-footer__explore-link" href="#college-programs">Explore College Programs</a></li>
-                                                            <li><button class="mp-footer__explore-button" type="button" disabled>Explore Recommended Programs</button></li>
+                                                            <li><a class="mp-footer__explore-link" href="/DiscoverLocalColleges">Explore Recommended Programs</a></li>
                                                         </ul>
                                                     </div>
                                                     <div class="col-6 col-lg-3">
