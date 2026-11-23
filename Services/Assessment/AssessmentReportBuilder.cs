@@ -50,46 +50,39 @@ public static class AssessmentReportBuilder
     private static void DrawMasthead(PdfReportDocument doc, AssessmentReportData data)
     {
         var top = doc.CursorY;
+        const float brandSize = 22f;
 
-        // Organization name in navy bold
-        doc.DrawTextAt("MunPath", PdfFont.Bold, 22f, Left, top, PdfColor.Navy);
-        doc.MoveDown(6f);
-
-        // Tagline in muted gold
-        string tagline = "College program guidance for Muntinlupa";
-        doc.DrawTextAt(tagline, PdfFont.Regular, 10f, Left, top + 32f, PdfColor.Muted);
-        doc.MoveDown(4f);
-
-        // Horizontal rule as separator - navy rule
-        doc.HorizontalRule(PdfColor.Navy, 1.8f, top + 48f, 0f);
-        doc.MoveDown(10f);
-
-        // Report title in crimson
-        doc.Text("Assessment Report", PdfFont.Bold, 18f, PdfColor.Crimson, spacingAfter: 6f);
+        // Keep the wordmark on one baseline with the established blue/red brand colors.
+        doc.DrawTextAt("Mun", PdfFont.Bold, brandSize, Left, top, PdfColor.Navy);
+        doc.DrawTextAt("Path", PdfFont.Bold, brandSize,
+            Left + doc.MeasureTextWidth("Mun", PdfFont.Bold, brandSize), top, PdfColor.Crimson);
+        doc.DrawTextAt("Assessment Report", PdfFont.Bold, 17f, Left, top + 29f, PdfColor.Navy);
+        doc.DrawTextAt("College program guidance for Muntinlupa", PdfFont.Regular, 9.5f,
+            Left, top + 52f, PdfColor.Muted);
         string completed = data.CompletedAtLocal.ToString("MMMM d, yyyy", CultureInfo.InvariantCulture);
-        doc.Paragraph("Saved results from " + completed,
-            PdfFont.Regular, 9.5f, PdfColor.Muted, spacingAfter: 18f);
-
-        // Position cursor for identity panel
-        doc.SetCursor(top + 78f);
+        doc.DrawTextAt("Saved results from " + completed, PdfFont.Regular, 9f,
+            Left, top + 66f, PdfColor.Muted);
+        doc.HorizontalRule(PdfColor.Navy, 1.8f, top + 84f, 0f);
+        doc.SetCursor(top + 99f);
     }
 
     /// <summary>Polished identity panel with student information.</summary>
     private static void DrawIdentityPanel(PdfReportDocument doc, AssessmentReportData data)
     {
-        const float rowHeight = 28f;
+        const float rowHeight = 38f;
         const float gap = 12f;
         var panelTop = doc.CursorY;
-        var panelHeight = rowHeight * 5 + gap * 4 + 20f;
+        const int rows = 3;
+        var panelHeight = rowHeight * rows + 18f;
+        doc.EnsureSpace(panelHeight + 12f);
+        panelTop = doc.CursorY;
 
         // Panel background
         doc.FillRect(Left, panelTop, Content, panelHeight, PdfColor.Surface);
 
         // Top rule above panel
         doc.HorizontalRule(PdfColor.Rule, 0.5f, panelTop, 0f);
-        doc.MoveDown(8f);
-
-        // Two-column field layout
+        // Two-column, three-row field layout. Values wrap within their own column.
         var columnWidth = (Content - gap) / 2f;
         string studentName = data.StudentName;
         if (studentName.Length > 56) studentName = studentName.Substring(0, 53) + "...";
@@ -114,19 +107,19 @@ public static class AssessmentReportBuilder
             var col = index % 2;
             var row = index / 2;
             var x = Left + col * (columnWidth + gap) + 14f;
-            var top = panelTop + 14f + row * rowHeight;
+            var top = panelTop + 10f + row * rowHeight;
 
             // Label: bold crimson
             doc.DrawTextAt(fields[index].Item1, PdfFont.Bold, 8.5f, x, top, fields[index].Item3);
 
             // Value: regular ink black
-            doc.DrawTextAt(fields[index].Item2, PdfFont.Regular, 9.5f, x, top + 10f, PdfColor.Ink);
+            doc.DrawParagraphAt(fields[index].Item2, PdfFont.Regular, 9.3f,
+                x, top + 12f, columnWidth - 28f, PdfColor.Ink, lineSpacing: 1.15f);
         }
 
-        doc.MoveDown(6f);
         // Bottom rule
         doc.HorizontalRule(PdfColor.Rule, 0.5f, panelTop + panelHeight - 4f, 4f);
-        doc.MoveDown(10f);
+        doc.SetCursor(panelTop + panelHeight + 16f);
     }
 
     /// <summary>Highlights panel with top match, interests, and program count.</summary>
