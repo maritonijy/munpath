@@ -1246,6 +1246,19 @@ a {
   background: #fff;
   border-top: 1px solid var(--mp-line);
   border-bottom: 1px solid var(--mp-line);
+  padding: 1.5rem 0;
+}
+
+.mp-strip .row {
+  gap: 1.25rem;
+}
+
+@media (min-width: 768px) {
+  .mp-strip .row > * {
+    flex: 1 1 0;
+    width: auto;
+    max-width: none;
+  }
 }
 
 .mp-strip__item {
@@ -1253,10 +1266,9 @@ a {
   align-items: center;
   gap: 1rem;
   padding: 1.4rem 1.5rem;
-}
-
-.mp-strip__item+.mp-strip__item {
-  border-left: 1px solid var(--mp-line);
+  min-height: 112px;
+  border: 1px solid var(--mp-line);
+  border-radius: 14px;
 }
 
 .mp-strip__item b {
@@ -3702,11 +3714,6 @@ button.mp-qchip:hover {
     left: 0;
     top: 0;
     margin: 0;
-  }
-
-  .mp-strip__item+.mp-strip__item {
-    border-left: 0;
-    border-top: 1px solid var(--mp-line);
   }
 
   .mp-sticky {
