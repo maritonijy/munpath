@@ -1,6 +1,7 @@
 using System.Diagnostics;
 using Microsoft.AspNetCore.Mvc;
 using MunPath.Models;
+using MunPath.Services.Recommendation;
 
 namespace MunPath.Controllers;
 
@@ -31,19 +32,52 @@ public class HomeController : Controller
     [HttpGet("/DiscoverLocalColleges")]
     public IActionResult DiscoverLocalColleges()
     {
-        return View();
+        ViewData["ActiveCatalogPage"] = "colleges";
+        return View(PublicCollegeCatalog.GetColleges());
     }
 
     [HttpGet("/CollegePrograms")]
     public IActionResult CollegePrograms()
     {
-        return View();
+        ViewData["ActiveCatalogPage"] = "programs";
+        return View(PublicCollegeCatalog.GetPrograms());
     }
 
     [HttpGet("/RecommendedPrograms")]
-    public IActionResult RecommendedPrograms()
+    public IActionResult RecommendedPrograms([FromServices] RecommendationService recommender)
     {
-        return View();
+        ViewData["ActiveCatalogPage"] = "recommended";
+        var sampleInput = new StudentInput
+        {
+            SHSStrand = "STEM",
+            ScoreMath = 2,
+            ScoreScience = 2,
+            ScoreEnglish = 1,
+            ScoreFilipino = 1,
+            ScoreSocialSci = 1,
+            ScoreHardware = 2,
+            ScoreSoftware = 2,
+            IntHandsOn = 3,
+            IntResearch = 4,
+            IntCreative = 3,
+            IntHelping = 2,
+            IntBusiness = 2,
+            IntOrganized = 3,
+            IntLaw = 1,
+            IntCivic = 1,
+            IntTech = 5,
+            IntMind = 3,
+            SkillProblemSolving = 4,
+            SkillCommunication = 3,
+            SkillCreativity = 3,
+            SkillLeadership = 2,
+            SkillNumeracy = 4,
+            SkillCaring = 2,
+            ScoreAccounting = 0
+        };
+
+        var recommendations = recommender.Recommend(sampleInput, top: 3);
+        return View(PublicCollegeCatalog.GetRecommendations(recommendations));
     }
 
     [HttpGet("/Home/StatusCode")]

@@ -160,6 +160,25 @@ public class DashboardController : Controller
         return RedirectToAction(nameof(Settings), null, "security");
     }
 
+    [HttpPost]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> ValidateCurrentPassword([FromForm] string currentPassword)
+    {
+        if (!TryGetCurrentUserId(out var userId)) return Forbid();
+        if (string.IsNullOrEmpty(currentPassword))
+        {
+            return Json(new { valid = false, message = "Enter your current password." });
+        }
+
+        var user = await _dbContext.Users.SingleOrDefaultAsync(candidate => candidate.Id == userId);
+        if (user is null) return NotFound();
+
+        var result = _passwordHasher.VerifyHashedPassword(user, user.PasswordHash, currentPassword);
+        return Json(result != PasswordVerificationResult.Failed
+            ? new { valid = true, message = string.Empty }
+            : new { valid = false, message = "Your current password is incorrect." });
+    }
+
     [HttpGet]
     public async Task<IActionResult> Roadmaps()
     {

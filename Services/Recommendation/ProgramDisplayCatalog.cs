@@ -35,4 +35,7 @@ public static class ProgramDisplayCatalog
         Names.TryGetValue(Normalize(programCode), out var name)
             ? name
             : programCode.ToUpperInvariant();
+
+    public static IReadOnlyList<KeyValuePair<string, string>> GetAll() =>
+        Names.OrderBy(entry => entry.Value, StringComparer.OrdinalIgnoreCase).ToArray();
 }

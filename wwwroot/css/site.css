@@ -1239,6 +1239,251 @@ a {
   color: var(--mp-navy-900);
 }
 
+.mp-public-catalog-main {
+  min-height: 62vh;
+}
+
+.mp-catalog-hero {
+  padding: clamp(2.5rem, 6vw, 4.5rem) 0;
+  border-bottom: 1px solid var(--mp-line);
+  background: linear-gradient(115deg, #fff 8%, #fffdf8 65%, #f7edda 100%);
+}
+
+.mp-catalog-hero h1 {
+  margin: 1rem 0 .75rem;
+  font-size: clamp(2.1rem, 4.5vw, 3.4rem);
+  line-height: 1.08;
+  font-weight: 800;
+  letter-spacing: -.035em;
+}
+
+.mp-catalog-hero > .container > p {
+  max-width: 54rem;
+  color: var(--mp-muted);
+  font-size: 1.08rem;
+}
+
+.mp-catalog-note,
+.mp-catalog-source,
+.mp-catalog-score-note {
+  font-size: .92rem !important;
+}
+
+.mp-catalog-content {
+  padding-top: clamp(2.25rem, 4vw, 3.5rem);
+  padding-bottom: clamp(2.5rem, 5vw, 4rem);
+}
+
+.mp-catalog-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 330px), 1fr));
+  gap: 1.25rem;
+}
+
+.mp-catalog-card {
+  min-width: 0;
+  padding: clamp(1.25rem, 2.5vw, 1.75rem);
+  border: 1px solid var(--mp-line);
+  border-radius: 20px;
+  background: #fff;
+  box-shadow: var(--mp-shadow);
+  scroll-margin-top: 6rem;
+}
+
+.mp-catalog-card__heading {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-bottom: 1rem;
+}
+
+.mp-catalog-card h2 {
+  margin: .55rem 0 0;
+  font-size: clamp(1.18rem, 2vw, 1.4rem);
+  line-height: 1.2;
+}
+
+.mp-catalog-card h3 {
+  margin: 1.2rem 0 .7rem;
+  font-size: 1rem;
+}
+
+.mp-catalog-card > p {
+  color: var(--mp-muted);
+}
+
+.mp-catalog-count,
+.mp-catalog-duration {
+  flex: 0 0 auto;
+  color: var(--mp-muted);
+  font-size: .82rem;
+  text-align: right;
+}
+
+.mp-catalog-program-list,
+.mp-catalog-institution-list {
+  display: grid;
+  gap: .55rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.mp-catalog-program-list li,
+.mp-catalog-institution-list li {
+  padding: .65rem .8rem;
+  border: 1px solid var(--mp-line);
+  border-radius: 11px;
+  background: var(--mp-cream);
+}
+
+.mp-catalog-program-list a,
+.mp-catalog-institution-list a {
+  color: var(--mp-navy-900);
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.mp-catalog-program-list a:hover,
+.mp-catalog-institution-list a:hover {
+  color: var(--mp-crimson);
+  text-decoration: underline;
+}
+
+.mp-catalog-institution-list li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: .75rem;
+}
+
+.mp-catalog-institution-list li span {
+  flex: 0 0 auto;
+  color: var(--mp-muted);
+  font-size: .8rem;
+}
+
+.mp-catalog-disclaimer {
+  display: flex;
+  align-items: flex-start;
+  gap: .65rem;
+  max-width: 56rem;
+  margin-top: 1.25rem;
+  padding: 1rem 1.1rem;
+  border: 1px solid #e9c96d;
+  border-radius: 14px;
+  color: #483711;
+  background: #fff6d9;
+}
+
+.mp-catalog-disclaimer i {
+  margin-top: .1rem;
+  color: #a56b00;
+}
+
+.mp-catalog-explainer h2 {
+  margin-bottom: .7rem;
+  color: var(--mp-navy-900);
+  font-size: 1.35rem;
+}
+
+.mp-catalog-explainer p {
+  max-width: 58rem;
+  color: var(--mp-muted);
+}
+
+.mp-catalog-sample-profile {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .6rem;
+  margin-top: 1rem;
+}
+
+.mp-catalog-sample-profile span {
+  padding: .45rem .7rem;
+  border: 1px solid var(--mp-line);
+  border-radius: 999px;
+  color: var(--mp-navy-900);
+  background: var(--mp-cream);
+  font-size: .88rem;
+}
+
+.mp-recommendation-score {
+  color: var(--mp-navy);
+  font-size: 1.5rem;
+  white-space: nowrap;
+}
+
+.mp-recommendation-card .mp-catalog-score-note {
+  margin-top: -.5rem;
+  color: var(--mp-muted);
+}
+
+.mp-catalog-callout {
+  padding: clamp(1.25rem, 3vw, 2rem);
+  border: 1px solid var(--mp-line);
+  border-radius: 18px;
+  background: var(--mp-cream-2);
+}
+
+.mp-catalog-callout p {
+  color: var(--mp-muted);
+}
+
+html[data-dashboard-theme="dark"] .mp-catalog-hero {
+  border-color: #334155;
+  background: linear-gradient(115deg, #172234 8%, #1e293b 65%, #263044 100%);
+}
+
+html[data-dashboard-theme="dark"] .mp-catalog-card,
+html[data-dashboard-theme="dark"] .mp-catalog-explainer {
+  color: #e7ecf5;
+  border-color: #334155;
+  background: #1e293b;
+}
+
+html[data-dashboard-theme="dark"] .mp-catalog-card h2,
+html[data-dashboard-theme="dark"] .mp-catalog-card h3,
+html[data-dashboard-theme="dark"] .mp-catalog-explainer h2 {
+  color: #fff;
+}
+
+html[data-dashboard-theme="dark"] .mp-catalog-program-list li,
+html[data-dashboard-theme="dark"] .mp-catalog-institution-list li,
+html[data-dashboard-theme="dark"] .mp-catalog-sample-profile span,
+html[data-dashboard-theme="dark"] .mp-catalog-callout {
+  border-color: #475569;
+  background: #172234;
+}
+
+html[data-dashboard-theme="dark"] .mp-catalog-program-list a,
+html[data-dashboard-theme="dark"] .mp-catalog-institution-list a,
+html[data-dashboard-theme="dark"] .mp-catalog-sample-profile span {
+  color: #dbe6ff;
+}
+
+html[data-dashboard-theme="dark"] .mp-catalog-disclaimer {
+  color: #f6d99a;
+  border-color: #6b5620;
+  background: #2a2414;
+}
+
+@media (max-width: 575.98px) {
+  .mp-catalog-card__heading {
+    flex-direction: column;
+  }
+
+  .mp-catalog-count,
+  .mp-catalog-duration {
+    text-align: left;
+  }
+
+  .mp-catalog-callout .btn + .btn {
+    margin: .6rem 0 0 !important;
+  }
+}
+
 .mp-mini {
   display: flex;
   align-items: center;
@@ -5072,8 +5317,9 @@ html[data-dashboard-theme="dark"] .mp-login-page .mp-hero__title { color: #fff; 
 html[data-dashboard-theme="dark"] .mp-login-page .mp-hero__title span { color: #fff; }
 html[data-dashboard-theme="dark"] .mp-login-page .mp-hero__title span::after { background: #ffe08a; opacity: .9; }
 html[data-dashboard-theme="dark"] .mp-login-intro__title { color: #fff; }
-html[data-dashboard-theme="dark"] .mp-login-intro__place { color: #9db2f2; }
-html[data-dashboard-theme="dark"] .mp-login-intro__path { color: #ff8f9c; }
+html[data-dashboard-theme="dark"] .mp-login-page .mp-login-intro__place { color: #75a5ff; }
+html[data-dashboard-theme="dark"] .mp-login-page .mp-login-intro__path { color: #ff5268; }
+html[data-dashboard-theme="dark"] .mp-login-page .mp-login-intro__with-us { color: #fff; }
 html[data-dashboard-theme="dark"] .mp-home-page .mp-login-intro__title,
 html[data-dashboard-theme="dark"] .mp-home-page .mp-login-intro__with-us { color: #fff; }
 html[data-dashboard-theme="dark"] .mp-home-page .mp-login-intro__place { color: #75a5ff; }
