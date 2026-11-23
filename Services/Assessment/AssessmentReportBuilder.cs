@@ -19,8 +19,11 @@ public sealed record AssessmentReportData(
     DateTime PreparedAtLocal);
 
 /// <summary>
-/// Lays out a printable report from one saved assessment. Only the stored answers,
-/// interest profile, and recommendation scores are used - nothing is recalculated.
+/// Lays out a printable report from one saved assessment.
+/// Only the stored answers, interest profile, and recommendation scores are used -
+/// nothing is recalculated.
+/// Produces a formal, professional PDF report with proper typographic hierarchy,
+/// section delineation, and polished visual design.
 /// </summary>
 public static class AssessmentReportBuilder
 {
@@ -30,6 +33,8 @@ public static class AssessmentReportBuilder
     public static byte[] Build(AssessmentReportData data)
     {
         var doc = new PdfReportDocument();
+
+        // Page 1: Full report with masthead
         DrawMasthead(doc, data);
         DrawIdentityPanel(doc, data);
         DrawHighlights(doc, data);
@@ -37,141 +42,180 @@ public static class AssessmentReportBuilder
         DrawResponsesSection(doc, data);
         DrawRecommendationsSection(doc, data);
         DrawClosingNote(doc);
+
+        // Footers on all pages
         doc.AddFooters("MunPath - Career Interest Assessment report", "Page {0} of {1}");
+
         return doc.Build();
     }
 
+    /// <summary>Formal masthead: organization name, tagline, and report title.</summary>
     private static void DrawMasthead(PdfReportDocument doc, AssessmentReportData data)
     {
         var top = doc.CursorY;
-        doc.DrawTextAt("MunPath", PdfFont.Bold, 19f, Left, top, PdfColor.Ink);
-        doc.DrawTextAt(
-            "College program guidance for Muntinlupa",
-            PdfFont.Regular,
-            8.4f,
-            Left,
-            top + 24f,
-            PdfColor.Muted);
-        doc.DrawTextRightAligned(
-            "ASSESSMENT REPORT",
-            PdfFont.Bold,
-            8.2f,
-            Left + Content,
-            top + 7f,
-            PdfColor.Crimson);
-        doc.HorizontalRule(PdfColor.Ink, 1.4f, top + 40f, 0f);
 
-        doc.SetCursor(top + 52f);
-        doc.Text("Career Interest Assessment Report", PdfFont.Bold, 17f, PdfColor.Ink, spacingAfter: 5f);
-        doc.Paragraph(
-            $"Saved results from {data.CompletedAtLocal.ToString("MMMM d, yyyy", CultureInfo.InvariantCulture)}",
-            PdfFont.Regular,
-            9.4f,
-            PdfColor.Muted,
-            spacingAfter: 16f);
+        // Organization name in navy bold
+        doc.DrawTextAt("MunPath", PdfFont.Bold, 22f, Left, top, PdfColor.Navy);
+        doc.MoveDown(6f);
+
+        // Tagline in muted gold
+        string tagline = "College program guidance for Muntinlupa";
+        doc.DrawTextAt(tagline, PdfFont.Regular, 10f, Left, top + 32f, PdfColor.Muted);
+        doc.MoveDown(4f);
+
+        // Horizontal rule as separator
+        doc.HorizontalRule(PdfColor.Navy, 1.8f, top + 48f, 0f);
+        doc.MoveDown(10f);
+
+        // Report title
+        doc.Text("Assessment Report", PdfFont.Bold, 18f, PdfColor.Crimson, spacingAfter: 6f);
+        string completed = data.CompletedAtLocal.ToString("MMMM d, yyyy", CultureInfo.InvariantCulture);
+        doc.Paragraph("Saved results from " + completed,
+            PdfFont.Regular, 9.5f, PdfColor.Muted, spacingAfter: 18f);
+
+        // Cursor now at top + ~78f, ready for identity panel
+        doc.SetCursor(top + 78f);
     }
 
+    /// <summary>Polished identity panel with student information in a structured format.</summary>
     private static void DrawIdentityPanel(PdfReportDocument doc, AssessmentReportData data)
     {
-        const float rowHeight = 25f;
+        const float rowHeight = 28f;
+        const float gap = 12f;
         var panelTop = doc.CursorY;
-        var panelHeight = rowHeight * 3 + 14f;
+        var panelWidth = Content;
+        var panelHeight = rowHeight * 5 + gap * 4 + 20f;
+
+        // Panel background with subtle inset
         doc.FillRect(Left, panelTop, Content, panelHeight, PdfColor.Surface);
 
-        var columnWidth = Content / 2f;
-        var fields = new (string Label, string Value)[]
+        // Panel border rule above
+        doc.HorizontalRule(PdfColor.Rule, 0.5f, panelTop, 0f);
+        doc.MoveDown(8f);
+
+        // Field labels and values in two-column format
+        var columnWidth = (Content - gap) / 2f;
+        string studentName = data.StudentName;
+        if (studentName.Length > 56) studentName = studentName.Substring(0, 53) + "...";
+        string studentEmail = data.StudentEmail + (data.EmailVerified ? " (verified)" : "");
+        string shsStrand = DescribeStrand(data.Strand);
+        string assessmentType = data.AssessmentType;
+        string completed = data.CompletedAtLocal.ToString("MMMM d, yyyy h:mm tt", CultureInfo.InvariantCulture);
+        string prepared = data.PreparedAtLocal.ToString("MMMM d, yyyy h:mm tt", CultureInfo.InvariantCulture);
+
+        var fields = new[]
         {
-            ("STUDENT", data.StudentName),
-            ("EMAIL", $"{data.StudentEmail}{(data.EmailVerified ? " (verified)" : string.Empty)}"),
-            ("SHS STRAND", DescribeStrand(data.Strand)),
-            ("ASSESSMENT", data.AssessmentType),
-            ("COMPLETED", data.CompletedAtLocal.ToString("MMMM d, yyyy h:mm tt", CultureInfo.InvariantCulture)),
-            ("REPORT PREPARED", data.PreparedAtLocal.ToString("MMMM d, yyyy h:mm tt", CultureInfo.InvariantCulture))
+            ("Student", studentName, PdfColor.Crimson),
+            ("Email", studentEmail, PdfColor.Muted),
+            ("SHS Strand", shsStrand, PdfColor.Muted),
+            ("Assessment Type", assessmentType, PdfColor.Muted),
+            ("Completed", completed, PdfColor.Muted),
+            ("Report Prepared", prepared, PdfColor.Muted)
         };
 
         for (var index = 0; index < fields.Length; index++)
         {
-            var x = Left + 14f + index % 2 * columnWidth;
-            var top = panelTop + 12f + index / 2 * rowHeight;
-            doc.DrawTextAt(fields[index].Label, PdfFont.Bold, 7.2f, x, top, PdfColor.Crimson);
-            doc.DrawTextAt(Shorten(fields[index].Value, 52), PdfFont.Regular, 9.2f, x, top + 9f, PdfColor.Ink);
+            var col = index % 2;
+            var row = index / 2;
+            var x = Left + col * (columnWidth + gap) + 14f;
+            var top = panelTop + 14f + row * rowHeight;
+
+            // Label: bold, crimson, smaller font
+            doc.DrawTextAt(fields[index].Item1, PdfFont.Bold, 8.5f, x, top, fields[index].Item3);
+
+            // Value: regular, ink black, slightly larger
+            doc.DrawTextAt(fields[index].Item2, PdfFont.Regular, 9.5f, x, top + 10f, PdfColor.Ink);
         }
 
-        doc.SetCursor(panelTop + panelHeight + 20f);
+        doc.MoveDown(6f);
+        doc.HorizontalRule(PdfColor.Rule, 0.5f, panelTop + panelHeight - 4f, 4f);
+        doc.MoveDown(10f);
     }
 
+    /// <summary>Highlights panel: top match, interests, and program count.</summary>
     private static void DrawHighlights(PdfReportDocument doc, AssessmentReportData data)
     {
-        const float boxHeight = 58f;
+        const float boxHeight = 56f;
         const float gap = 10f;
         var boxWidth = (Content - gap * 2) / 3f;
         var top = doc.CursorY;
-        var interests = data.InterestProfile.OrderByDescending(entry => entry.Value).ToArray();
-        var topMatch = data.Recommendations.FirstOrDefault();
 
+        // Three side-by-side boxes with surface background
         for (var index = 0; index < 3; index++)
         {
             doc.FillRect(Left + index * (boxWidth + gap), top, boxWidth, boxHeight, PdfColor.Surface);
         }
 
-        var firstX = Left + 12f;
-        doc.DrawTextAt("TOP MATCH", PdfFont.Bold, 7.2f, firstX, top + 11f, PdfColor.Crimson);
-        doc.DrawTextAt(
-            topMatch is null ? "None saved" : ProgramDisplayCatalog.Normalize(topMatch.Program),
-            PdfFont.Bold,
-            14f,
-            firstX,
-            top + 23f,
-            PdfColor.Ink);
-        doc.DrawTextAt(
-            topMatch is null ? "Complete the assessment" : $"{Math.Round(topMatch.Score * 100)}% alignment",
-            PdfFont.Regular,
-            8.6f,
-            firstX,
-            top + 43f,
-            PdfColor.Muted);
+        // Box 1: TOP MATCH (left)
+        var firstX = Left + 10f;
+        doc.DrawTextAt("TOP MATCH", PdfFont.Bold, 7f, firstX, top + 10f, PdfColor.Crimson);
+        var topMatch = data.Recommendations.FirstOrDefault();
+        string topMatchStr;
+        if (topMatch is null)
+        {
+            topMatchStr = "None saved";
+        }
+        else
+        {
+            topMatchStr = ProgramDisplayCatalog.Normalize(topMatch.Program);
+        }
+        doc.DrawTextAt(topMatchStr, PdfFont.Bold, 14f, firstX, top + 24f, PdfColor.Ink);
+        string alignmentStr;
+        if (topMatch is null)
+        {
+            alignmentStr = "Complete the assessment";
+        }
+        else
+        {
+            alignmentStr = Math.Round(topMatch.Score * 100) + "% alignment";
+        }
+        doc.DrawTextAt(alignmentStr, PdfFont.Regular, 8.5f, firstX, top + 44f, PdfColor.Muted);
 
+        // Box 2: INTEREST STRENGTHS (middle)
         var secondX = firstX + boxWidth + gap;
-        doc.DrawTextAt("INTEREST STRENGTHS", PdfFont.Bold, 7.2f, secondX, top + 11f, PdfColor.Crimson);
-        doc.DrawTextAt(
-            interests.Length > 0 ? interests[0].Key : "Not available",
-            PdfFont.Bold,
-            10.5f,
-            secondX,
-            top + 24f,
-            PdfColor.Ink);
-        doc.DrawTextAt(
-            interests.Length > 1 ? $"{interests[1].Key} next" : "Complete the assessment",
-            PdfFont.Regular,
-            8.6f,
-            secondX,
-            top + 43f,
-            PdfColor.Muted);
+        doc.DrawTextAt("INTEREST STRENGTHS", PdfFont.Bold, 7f, secondX, top + 10f, PdfColor.Crimson);
+        var interests = data.InterestProfile.OrderByDescending(entry => entry.Value).ToArray();
+        string firstInterest;
+        if (interests.Length > 0)
+        {
+            firstInterest = interests[0].Key;
+        }
+        else
+        {
+            firstInterest = "Not available";
+        }
+        doc.DrawTextAt(firstInterest, PdfFont.Bold, 10f, secondX, top + 24f, PdfColor.Ink);
+        string secondInterest;
+        if (interests.Length > 1)
+        {
+            secondInterest = interests[1].Key + " next";
+        }
+        else
+        {
+            secondInterest = "Complete the assessment";
+        }
+        doc.DrawTextAt(secondInterest, PdfFont.Regular, 8.5f, secondX, top + 44f, PdfColor.Muted);
 
+        // Box 3: PROGRAMS RANKED (right)
         var thirdX = secondX + boxWidth + gap;
-        doc.DrawTextAt("PROGRAMS RANKED", PdfFont.Bold, 7.2f, thirdX, top + 11f, PdfColor.Crimson);
-        doc.DrawTextAt(
-            data.Recommendations.Count.ToString(CultureInfo.InvariantCulture),
-            PdfFont.Bold,
-            14f,
-            thirdX,
-            top + 23f,
-            PdfColor.Ink);
-        doc.DrawTextAt("program matches saved", PdfFont.Regular, 8.6f, thirdX, top + 43f, PdfColor.Muted);
+        doc.DrawTextAt("PROGRAMS RANKED", PdfFont.Bold, 7f, thirdX, top + 10f, PdfColor.Crimson);
+        doc.DrawTextAt(data.Recommendations.Count.ToString(CultureInfo.InvariantCulture),
+            PdfFont.Bold, 14f, thirdX, top + 24f, PdfColor.Ink);
+        doc.DrawTextAt("program matches saved", PdfFont.Regular, 8.5f, thirdX, top + 44f, PdfColor.Muted);
 
-        doc.SetCursor(top + boxHeight + 24f);
+        doc.MoveDown(boxHeight + 28f);
     }
 
+    /// <summary>Interest profile bar chart section with formal heading.</summary>
     private static void DrawInterestSection(PdfReportDocument doc, AssessmentReportData data)
     {
-        SectionHeading(
-            doc,
+        SectionHeading(doc,
             "Your interest profile",
             "Each area is shown as a percentage of the rating range used in the assessment (1 to 5).");
 
         var items = data.InterestProfile
             .OrderByDescending(entry => entry.Value)
-            .Select(entry => new BarChartItem(entry.Key, entry.Value, $"{entry.Value}%"))
+            .Select(entry => new BarChartItem(entry.Key, entry.Value, entry.Value + "%"))
             .ToArray();
 
         if (items.Length == 0)
@@ -185,10 +229,10 @@ public static class AssessmentReportBuilder
         doc.MoveDown(8f);
     }
 
+    /// <summary>Assessment responses section with formal heading and response table.</summary>
     private static void DrawResponsesSection(PdfReportDocument doc, AssessmentReportData data)
     {
-        SectionHeading(
-            doc,
+        SectionHeading(doc,
             "Your assessment responses",
             "These are the answers saved with this assessment. Subject scores count correct answers; interests and skills use a 1 to 5 rating.");
 
@@ -202,34 +246,40 @@ public static class AssessmentReportBuilder
         {
             var rows = group.ToArray();
             doc.EnsureSpace(30f + rows.Length * 17f);
+
+            // Section header with crimson accent
             doc.DrawTextAt(group.Key.ToUpperInvariant(), PdfFont.Bold, 8f, Left, doc.CursorY, PdfColor.Crimson);
-            doc.MoveDown(13f);
+            doc.MoveDown(14f);
+
+            // Column headers
             doc.DrawTextAt("RESPONSE", PdfFont.Regular, 7.5f, Left, doc.CursorY, PdfColor.Muted);
             doc.DrawTextRightAligned("SCORE", PdfFont.Regular, 7.5f, Left + Content, doc.CursorY, PdfColor.Muted);
             doc.MoveDown(11f);
-            doc.HorizontalRule(PdfColor.Rule, 0.6f, doc.CursorY, 4f);
+
+            // Horizontal rule under column headers
+            doc.HorizontalRule(PdfColor.Rule, 0.5f, doc.CursorY, 4f);
+            doc.MoveDown(9f);
 
             foreach (var response in rows)
             {
                 doc.EnsureSpace(17f);
                 doc.DrawTextAt(response.Name, PdfFont.Regular, 9.2f, Left, doc.CursorY, PdfColor.Ink);
                 doc.DrawTextRightAligned(
-                    $"{response.Score} / {response.Maximum}",
-                    PdfFont.Bold,
-                    9.2f,
+                    response.Score + " / " + response.Maximum,
+                    PdfFont.Bold, 9.2f,
                     Left + Content,
                     doc.CursorY,
                     PdfColor.Ink);
                 doc.MoveDown(17f);
             }
-            doc.MoveDown(10f);
+            doc.MoveDown(12f);
         }
     }
 
+    /// <summary>Program recommendations section with ranked bar chart and details.</summary>
     private static void DrawRecommendationsSection(PdfReportDocument doc, AssessmentReportData data)
     {
-        SectionHeading(
-            doc,
+        SectionHeading(doc,
             "Program recommendations",
             "Programs are ranked by the match score saved with this assessment. A higher score means the program aligned more closely with your answers.");
 
@@ -243,7 +293,7 @@ public static class AssessmentReportBuilder
             .Select(program => new BarChartItem(
                 ProgramDisplayCatalog.GetName(program.Program),
                 (float)Math.Round(program.Score * 100),
-                $"{Math.Round(program.Score * 100)}%"))
+                Math.Round(program.Score * 100) + "% match"))
             .ToArray();
         doc.EnsureSpace(chartItems.Length * 25f);
         doc.BarChart(chartItems, PdfColor.Accent, 100f);
@@ -254,71 +304,86 @@ public static class AssessmentReportBuilder
             var information = ProgramInformationCatalog.Get(program.Program);
             var schools = SchoolOfferingCatalog.Get(program.Program);
             var name = ProgramDisplayCatalog.GetName(program.Program);
-            var percent = $"{Math.Round(program.Score * 100)}% match";
+            var percent = Math.Round(program.Score * 100) + "% match";
 
             var nameHeight = doc.MeasureParagraphHeight(name, PdfFont.Bold, 10.5f, 1.3f, Content - 90f);
             var height = nameHeight
                 + doc.MeasureParagraphHeight(information.MainFocus, PdfFont.Regular, 8.8f, 1.35f, Content)
-                + 46f;
+                + 52f;
             doc.EnsureSpace(height);
 
             var nameTop = doc.CursorY;
+
+            // Program name in bold ink
             doc.Paragraph(name, PdfFont.Bold, 10.5f, PdfColor.Ink, spacingAfter: 2f, width: Content - 90f);
+
+            // Percent match right-aligned in crimson
             doc.DrawTextRightAligned(percent, PdfFont.Bold, 9.5f, Left + Content, nameTop, PdfColor.Crimson);
 
-            doc.Paragraph(
-                $"{ProgramDisplayCatalog.Normalize(program.Program)} · {information.TypicalDuration}",
-                PdfFont.Regular,
-                8.2f,
-                PdfColor.Muted,
-                spacingAfter: 3f);
+            // Main focus
             doc.Paragraph(information.MainFocus, PdfFont.Regular, 8.8f, PdfColor.Ink, spacingAfter: 3f);
-            doc.Paragraph(
-                schools.Count == 0
-                    ? "Schools: no offering is listed in the provided data."
-                    : $"Schools: {string.Join(", ", schools.Select(school => $"{school.School} ({school.Sector})"))}",
-                PdfFont.Regular,
-                8.4f,
-                PdfColor.Muted,
-                spacingAfter: 8f);
-            doc.HorizontalRule(PdfColor.Rule, 0.6f, doc.CursorY, 10f);
+
+            // Schools offering
+            string schoolsText;
+            if (schools.Count == 0)
+            {
+                schoolsText = "Schools: no offering is listed in the provided data.";
+            }
+            else
+            {
+                var schoolList = schools.Select(school => school.School + " (" + school.Sector + ")");
+                schoolsText = "Schools: " + string.Join(", ", schoolList);
+            }
+            doc.Paragraph(schoolsText, PdfFont.Regular, 8.4f, PdfColor.Muted, spacingAfter: 6f);
+
+            // Separator rule between recommendations
+            doc.HorizontalRule(PdfColor.Rule, 0.5f, doc.CursorY, 6f);
         }
     }
 
+    /// <summary>Closing note panel with formal about section.</summary>
     private static void DrawClosingNote(PdfReportDocument doc)
     {
-        const string note =
+        string note =
             "These recommendations were produced from the answers saved with this assessment. " +
             "They are academic guidance, not guarantees of admission, success, or career outcomes. " +
-            "MunPath currently recommends from a selected set of 11 college programs, so a preferred " +
+            "MunPath currently recommends from a selected set of college programs, so a preferred " +
             "program may fall outside this list. Confirm program availability and admission requirements " +
             "directly with each institution.";
+
         var textHeight = doc.MeasureParagraphHeight(note, PdfFont.Regular, 8.6f, 1.4f, Content - 28f);
-        var panelHeight = textHeight + 30f;
-        doc.EnsureSpace(panelHeight + 14f);
+        var panelHeight = textHeight + 38f;
+        doc.EnsureSpace(panelHeight + 16f);
+
         var top = doc.CursorY;
+
+        // Panel background
         doc.FillRect(Left, top, Content, panelHeight, PdfColor.Surface);
-        doc.DrawTextAt("ABOUT THIS REPORT", PdfFont.Bold, 7.2f, Left + 14f, top + 11f, PdfColor.Crimson);
-        doc.SetCursor(top + 24f);
-        doc.Paragraph(
-            note,
-            PdfFont.Regular,
-            8.6f,
-            PdfColor.Ink,
-            spacingAfter: 0f,
-            lineSpacing: 1.4f,
-            width: Content - 28f,
-            indent: 14f);
+
+        // Header label
+        doc.DrawTextAt("ABOUT THIS REPORT", PdfFont.Bold, 7.5f, Left + 14f, top + 12f, PdfColor.Crimson);
+        doc.SetCursor(top + 28f);
+
+        // Note text with improved formatting
+        doc.Paragraph(note, PdfFont.Regular, 8.6f, PdfColor.Ink,
+            spacingAfter: 2f, lineSpacing: 1.45f, width: Content - 28f, indent: 14f);
     }
 
+    /// <summary>Formal section heading with accent bar and description.</summary>
     private static void SectionHeading(PdfReportDocument doc, string title, string description)
     {
-        doc.EnsureSpace(52f);
+        doc.EnsureSpace(56f);
         var top = doc.CursorY;
-        doc.FillRect(Left, top + 1.5f, 3f, 12f, PdfColor.Accent);
-        doc.DrawTextAt(title, PdfFont.Bold, 12.5f, Left + 11f, top, PdfColor.Ink);
-        doc.MoveDown(20f);
-        doc.Paragraph(description, PdfFont.Regular, 9.2f, PdfColor.Muted, spacingAfter: 10f);
+
+        // Accent bar at left: gold color for formal touch
+        doc.FillRect(Left, top + 2f, 4f, 14f, PdfColor.Gold);
+
+        // Section title
+        doc.DrawTextAt(title, PdfFont.Bold, 13f, Left + 12f, top, PdfColor.Navy);
+        doc.MoveDown(22f);
+
+        // Description with muted text
+        doc.Paragraph(description, PdfFont.Regular, 9.2f, PdfColor.Muted, spacingAfter: 12f);
     }
 
     private static string DescribeStrand(string? strand) => strand switch
@@ -331,7 +396,4 @@ public static class AssessmentReportBuilder
         "TVL" => "TVL (Technical-Vocational-Livelihood)",
         _ => strand
     };
-
-    private static string Shorten(string value, int maximum) =>
-        value.Length <= maximum ? value : $"{value[..(maximum - 3)]}...";
 }
