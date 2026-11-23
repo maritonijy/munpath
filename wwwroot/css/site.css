@@ -1564,7 +1564,7 @@ a {
 }
 
 .mp-footer__explore-list li {
-  margin-bottom: .8rem;
+  margin-bottom: .4rem;
 }
 
 .mp-footer__explore-link,
@@ -1586,13 +1586,6 @@ a {
 .mp-footer__explore-link span,
 .mp-footer__explore-button span {
   display: block;
-}
-
-.mp-footer__explore-link span,
-.mp-footer__explore-button span {
-  margin-top: .12rem;
-  color: rgba(255, 255, 255, .68);
-  font-size: .88rem;
 }
 
 .mp-footer__explore-button:disabled {
