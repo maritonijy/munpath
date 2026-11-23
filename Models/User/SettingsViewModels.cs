@@ -21,6 +21,8 @@ public sealed class SettingsPageViewModel
     public DisplayPreferencesForm Display { get; init; } = new();
     public SettingsAccountSummary Account { get; init; } = new(
         string.Empty, false, string.Empty, false, null, null, null, 0, null);
+    public string FirstName { get; init; } = string.Empty;
+    public string LastName { get; init; } = string.Empty;
 }
 
 public class SettingsProfileForm

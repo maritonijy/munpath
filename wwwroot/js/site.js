@@ -203,6 +203,72 @@
     }
   });
 
+  const dashboardSidebar = document.getElementById('mp-dash-sidebar');
+  const dashboardSidebarToggle = document.querySelector('[data-sidebar-toggle]');
+  if (dashboardSidebar && dashboardSidebarToggle) {
+    const sidebarToggleIcon = dashboardSidebarToggle.querySelector('i');
+    const syncSidebarToggle = () => {
+      const collapsed = themeRoot.dataset.dashSidebar === 'collapsed';
+      const label = collapsed ? 'Show sidebar menu' : 'Hide sidebar menu';
+      dashboardSidebarToggle.setAttribute('aria-expanded', String(!collapsed));
+      dashboardSidebarToggle.setAttribute('aria-label', label);
+      dashboardSidebarToggle.title = label;
+      if (sidebarToggleIcon) sidebarToggleIcon.className = 'bi ' + (collapsed ? 'bi-layout-sidebar' : 'bi-layout-sidebar-inset');
+    };
+    syncSidebarToggle();
+    dashboardSidebarToggle.addEventListener('click', () => {
+      const collapsed = themeRoot.dataset.dashSidebar !== 'collapsed';
+      if (collapsed) themeRoot.dataset.dashSidebar = 'collapsed';
+      else delete themeRoot.dataset.dashSidebar;
+      try { localStorage.setItem('munpath-sidebar', collapsed ? 'collapsed' : 'expanded'); } catch { }
+      syncSidebarToggle();
+    });
+  }
+
+  // Brand word: "MunPath" is coloured blue/red in page titles only — headings and
+  // the logo lockup — never in running text or the footer.
+  const brandWord = 'MunPath';
+  const brandSkipSelector = 'script, style, noscript, textarea, input, select, option, code, pre, [contenteditable], .mp-logo__word, .mp-footer, .mp-accordion, .accordion-button';
+  const brandHeadingSelector = 'h1, h2, h3, h4, h5, h6';
+  const brandify = root => {
+    if (!root || typeof document.createTreeWalker !== 'function') return;
+    const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, {
+      acceptNode(node) {
+        if (!node.nodeValue || !node.nodeValue.includes(brandWord)) return NodeFilter.FILTER_REJECT;
+        const parent = node.parentElement;
+        if (!parent || parent.closest(brandSkipSelector)) return NodeFilter.FILTER_REJECT;
+        if (!parent.closest(brandHeadingSelector)) return NodeFilter.FILTER_REJECT;
+        return NodeFilter.FILTER_ACCEPT;
+      }
+    });
+    const nodes = [];
+    while (walker.nextNode()) nodes.push(walker.currentNode);
+    nodes.forEach(node => {
+      const text = node.nodeValue;
+      const fragment = document.createDocumentFragment();
+      let cursor = 0;
+      let match = text.indexOf(brandWord);
+      while (match !== -1) {
+        if (match > cursor) fragment.appendChild(document.createTextNode(text.slice(cursor, match)));
+        const word = document.createElement('span');
+        word.className = 'mp-brand-word';
+        const mun = document.createElement('span');
+        mun.className = 'mp-brand-word__mun';
+        mun.textContent = 'Mun';
+        const path = document.createElement('span');
+        path.className = 'mp-brand-word__path';
+        path.textContent = 'Path';
+        word.append(mun, path);
+        fragment.appendChild(word);
+        cursor = match + brandWord.length;
+        match = text.indexOf(brandWord, cursor);
+      }
+      if (cursor < text.length) fragment.appendChild(document.createTextNode(text.slice(cursor)));
+      node.parentNode.replaceChild(fragment, node);
+    });
+  };
+  brandify(document.body);
+
   window.addEventListener('storage', event => {
     if (themeLocked || serverAppearance || event.key !== 'munpath-dashboard-theme') return;
     themeRoot.dataset.appearanceTheme = event.newValue === 'dark' ? 'dark' : 'light';

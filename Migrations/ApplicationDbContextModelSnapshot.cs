@@ -382,61 +382,6 @@ namespace MunPath.Migrations
                     b.ToTable("User");
                 });
 
-            modelBuilder.Entity("MunPath.Models.User.UserPreferenceModel", b =>
-                {
-                    b.Property<int>("UserId")
-                        .HasColumnType("integer")
-                        .HasColumnName("user_id");
-
-                    b.Property<string>("FontSize")
-                        .IsRequired()
-                        .ValueGeneratedOnAdd()
-                        .HasMaxLength(10)
-                        .HasColumnType("character varying(10)")
-                        .HasDefaultValue("default")
-                        .HasColumnName("font_size");
-
-                    b.Property<bool>("NotifyAssessmentReminders")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("boolean")
-                        .HasDefaultValue(true)
-                        .HasColumnName("notify_assessment_reminders");
-
-                    b.Property<bool>("NotifyLearningUpdates")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("boolean")
-                        .HasDefaultValue(true)
-                        .HasColumnName("notify_learning_updates");
-
-                    b.Property<bool>("NotifyLessonUnlocked")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("boolean")
-                        .HasDefaultValue(true)
-                        .HasColumnName("notify_lesson_unlocked");
-
-                    b.Property<bool>("NotifyRoadmapProgress")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("boolean")
-                        .HasDefaultValue(true)
-                        .HasColumnName("notify_roadmap_progress");
-
-                    b.Property<string>("Theme")
-                        .IsRequired()
-                        .ValueGeneratedOnAdd()
-                        .HasMaxLength(10)
-                        .HasColumnType("character varying(10)")
-                        .HasDefaultValue("system")
-                        .HasColumnName("theme");
-
-                    b.Property<DateTime>("UpdatedAtUtc")
-                        .HasColumnType("timestamp with time zone")
-                        .HasColumnName("updated_at_utc");
-
-                    b.HasKey("UserId");
-
-                    b.ToTable("user_preferences");
-                });
-
             modelBuilder.Entity("MunPathProject.Models.StudentAcademicRecord", b =>
                 {
                     b.Property<int>("Id")
@@ -565,15 +510,6 @@ namespace MunPath.Migrations
                         .IsRequired();
 
                     b.Navigation("Role");
-                });
-
-            modelBuilder.Entity("MunPath.Models.User.UserPreferenceModel", b =>
-                {
-                    b.HasOne("MunPath.Models.User.UserModel", null)
-                        .WithOne()
-                        .HasForeignKey("MunPath.Models.User.UserPreferenceModel", "UserId")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
                 });
 
             modelBuilder.Entity("MunPathProject.Models.StudentAcademicRecord", b =>
