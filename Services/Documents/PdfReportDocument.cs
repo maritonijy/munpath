@@ -113,6 +113,27 @@ public sealed class PdfReportDocument
         AppendText(_page, text, font, size, rightX - width, topY, color);
     }
 
+    public float MeasureTextWidth(string text, PdfFont font, float size) => MeasureText(text, font, size);
+
+    public float DrawParagraphAt(
+        string text,
+        PdfFont font,
+        float size,
+        float x,
+        float topY,
+        float width,
+        PdfColor color,
+        float lineSpacing = 1.25f)
+    {
+        var lines = Wrap(text, font, size, width);
+        foreach (var line in lines)
+        {
+            DrawTextAt(line, font, size, x, topY, color);
+            topY += size * lineSpacing;
+        }
+        return lines.Count * size * lineSpacing;
+    }
+
     /// <summary>Draws a right-aligned line at the cursor height without moving it.</summary>
     public void TextRight(string text, PdfFont font, float size, PdfColor color, float topY)
     {
@@ -271,7 +292,7 @@ public sealed class PdfReportDocument
         Write("0000000000 65535 f \n");
         foreach (var offset in offsets)
         {
-            Write(offset + ":D10} 00000 n \n");
+            Write(offset.ToString("D10", CultureInfo.InvariantCulture) + " 00000 n \n");
         }
         Write("trailer\n<< /Size " + objectCount + " /Root 1 0 R >>\nstartxref\n" + xrefOffset + "\n%%EOF\n");
 

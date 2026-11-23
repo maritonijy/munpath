@@ -25,7 +25,7 @@
         })();
     </script>
 </head>
-<body class="mp-dashboard">
+<body class="mp-dashboard @(ViewData["ActiveDashboardNav"] as string == "settings" ? "mp-dashboard--settings" : "")">
     <a class="mp-skip visually-hidden-focusable" href="#main">Skip to main content</a>
     <div class="mp-stripe" aria-hidden="true"><span></span><span></span><span></span></div>
     <partial name="_DashboardSidebar" />
