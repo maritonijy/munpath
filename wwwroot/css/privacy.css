@@ -6,16 +6,85 @@
   position: relative;
 }
 
+/* Official logo lockup: periwinkle signpost tile + blue/red wordmark. */
 .mp-privacy-brand-icon {
   display: grid;
   place-items: center;
-  width: 38px;
-  height: 38px;
+  width: 40px;
+  height: 40px;
   border-radius: 12px;
-  background: var(--mp-navy);
-  color: var(--mp-gold);
-  font-size: 1.2rem;
+  background: #b9c7f5;
+  color: #c8810d;
+  font-size: 1.25rem;
+  box-shadow: inset 0 0 0 1px rgba(15, 27, 79, .1);
 }
+
+.mp-privacy-marks {
+  display: inline-flex;
+  gap: .3rem;
+  margin-top: 1.15rem;
+}
+
+.mp-privacy-marks i {
+  width: 1.6rem;
+  height: .3rem;
+  border-radius: 999px;
+}
+
+.mp-privacy-marks i:nth-child(1) { background: var(--mp-navy); }
+.mp-privacy-marks i:nth-child(2) { background: var(--mp-gold); }
+.mp-privacy-marks i:nth-child(3) { background: var(--mp-crimson); }
+
+.mp-privacy-glance {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(215px, 1fr));
+  gap: .85rem;
+  max-width: 900px;
+  margin-top: 1.6rem;
+}
+
+.mp-privacy-glance__item {
+  display: flex;
+  flex-direction: column;
+  gap: .22rem;
+  padding: 1rem 1.1rem;
+  border: 1px solid var(--mp-line);
+  border-radius: 16px;
+  background: #fff;
+  box-shadow: 0 16px 34px -30px rgba(15, 27, 79, .55);
+  transition: transform .16s ease, box-shadow .16s ease, border-color .16s ease;
+}
+
+.mp-privacy-glance__item:hover {
+  transform: translateY(-2px);
+  border-color: rgba(27, 47, 122, .28);
+  box-shadow: 0 22px 40px -30px rgba(15, 27, 79, .5);
+}
+
+.mp-privacy-glance__item strong {
+  font-size: .95rem;
+  font-weight: 800;
+}
+
+.mp-privacy-glance__item > span:last-child {
+  color: var(--mp-muted);
+  font-size: .85rem;
+  line-height: 1.5;
+}
+
+.mp-privacy-glance__icon {
+  display: grid;
+  place-items: center;
+  width: 2.15rem;
+  height: 2.15rem;
+  margin-bottom: .3rem;
+  border-radius: 11px;
+  font-size: 1rem;
+}
+
+.mp-privacy-glance__icon--navy { background: #e7ebfb; color: var(--mp-navy); }
+.mp-privacy-glance__icon--gold { background: var(--mp-gold-50); color: #8a5a0b; }
+.mp-privacy-glance__icon--crimson { background: #fbe9eb; color: var(--mp-crimson); }
 
 .mp-privacy-hero {
   position: relative;
@@ -104,6 +173,7 @@
 
 .mp-privacy-toc > a {
   padding: .48rem .6rem;
+  border-left: 3px solid transparent;
   border-radius: 9px;
   color: var(--mp-muted);
   font-size: .88rem;
@@ -115,6 +185,7 @@
 .mp-privacy-toc > a:hover,
 .mp-privacy-toc > a:focus-visible {
   background: var(--mp-cream);
+  border-left-color: var(--mp-gold);
   color: var(--mp-navy);
 }
 
@@ -159,8 +230,34 @@
 }
 
 .mp-privacy-article ul {
-  padding-left: 1.25rem;
+  padding-left: 0;
   margin: .65rem 0 0;
+  list-style: none;
+}
+
+.mp-privacy-article ul > li {
+  position: relative;
+  padding-left: 1.15rem;
+}
+
+.mp-privacy-article ul > li::before {
+  content: "";
+  position: absolute;
+  top: .68em;
+  left: .1rem;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--mp-gold-600);
+}
+
+/* The security caveat reads as a callout instead of a stray italic line. */
+.mp-privacy-article p:has(> em:only-child) {
+  padding: .8rem 1rem;
+  border-radius: 12px;
+  background: var(--mp-cream-2);
+  color: var(--mp-muted);
+  font-size: .95rem;
 }
 
 .mp-privacy-article ul ul {
@@ -178,6 +275,10 @@
 }
 
 .mp-privacy-intro {
+  padding: 1rem 1.2rem;
+  border-left: 3px solid var(--mp-gold);
+  border-radius: 0 14px 14px 0;
+  background: var(--mp-gold-50);
   color: var(--mp-ink) !important;
   font-size: 1.06rem;
 }
@@ -197,16 +298,39 @@
   width: 40px;
   height: 40px;
   border-radius: 13px;
-  background: var(--mp-cream-2);
+  background: #e7ebfb;
   color: var(--mp-navy);
   font-size: .8rem;
   font-weight: 800;
 }
 
+.mp-privacy-section:nth-of-type(3n+2) .mp-privacy-section__number {
+  background: var(--mp-gold-50);
+  color: #8a5a0b;
+}
+
+.mp-privacy-section:nth-of-type(3n+3) .mp-privacy-section__number {
+  background: #fbe9eb;
+  color: var(--mp-crimson);
+}
+
 .mp-privacy-section h2 {
+  position: relative;
   margin: .15rem 0 .75rem;
+  padding-bottom: .55rem;
   font-size: 1.35rem;
   font-weight: 800;
+}
+
+.mp-privacy-section h2::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  width: 1.6rem;
+  height: 3px;
+  border-radius: 999px;
+  background: var(--mp-gold);
 }
 
 .mp-privacy-section p:last-child,
@@ -285,6 +409,31 @@ html[data-dashboard-theme="dark"] .mp-privacy-article {
   border-color: #334155;
   background: #1e293b;
 }
+
+html[data-dashboard-theme="dark"] .mp-privacy-glance__item {
+  border-color: #334155;
+  background: #172234;
+}
+
+html[data-dashboard-theme="dark"] .mp-privacy-glance__item strong { color: #e7ecf5; }
+html[data-dashboard-theme="dark"] .mp-privacy-glance__item > span:last-child { color: #aab5c8; }
+html[data-dashboard-theme="dark"] .mp-privacy-glance__icon--navy { background: #263449; color: #a9b9ed; }
+html[data-dashboard-theme="dark"] .mp-privacy-glance__icon--gold { background: #3a2f14; color: #ffe08a; }
+html[data-dashboard-theme="dark"] .mp-privacy-glance__icon--crimson { background: #3b2027; color: #ff8f9c; }
+
+html[data-dashboard-theme="dark"] .mp-privacy-intro {
+  background: #3a2f14;
+  color: #f5dfa5 !important;
+}
+
+html[data-dashboard-theme="dark"] .mp-privacy-article p:has(> em:only-child) {
+  background: #263449;
+  color: #cbd5e6;
+}
+
+html[data-dashboard-theme="dark"] .mp-privacy-section:nth-of-type(3n+1) .mp-privacy-section__number { background: #263449; color: #c9d6ff; }
+html[data-dashboard-theme="dark"] .mp-privacy-section:nth-of-type(3n+2) .mp-privacy-section__number { background: #3a2f14; color: #ffe08a; }
+html[data-dashboard-theme="dark"] .mp-privacy-section:nth-of-type(3n+3) .mp-privacy-section__number { background: #3b2027; color: #ff8f9c; }
 
 html[data-dashboard-theme="dark"] .mp-privacy-article p,
 html[data-dashboard-theme="dark"] .mp-privacy-article li,

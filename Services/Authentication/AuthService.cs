@@ -7,12 +7,11 @@ using MunPath.Models.User;
 using System.Security.Cryptography;
 using System.Text;
 using Microsoft.AspNetCore.WebUtilities;
-using MunPath.Models.EmailVerification;
-using Org.BouncyCastle.Asn1.Ocsp;
 using MunPathProject.DTOs.Auth;
 using MunPath.Services.Email;
 using munpath.DTOs.Auth;
 using munpath.Models;
+using MunPath.Models.EmailVerification;
 
 
 namespace MunPath.Services.Auth

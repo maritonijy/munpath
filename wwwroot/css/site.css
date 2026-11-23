@@ -64,7 +64,7 @@
   object-fit: contain;
 }
 
-.mp-status-header .mp-logo__mun { color: #fff; }
+.mp-status-header .mp-logo__mun { color: #7d95ea; }
 .mp-status-header .mp-logo__path { color: #f04452; }
 
 .mp-status-main {
@@ -995,11 +995,11 @@ a {
 }
 
 .mp-footer .mp-logo__mun {
-  color: #fff;
+  color: #7d95ea;
 }
 
 .mp-footer .mp-logo__path {
-  color: var(--mp-gold);
+  color: #f04452;
 }
 
 /* ===================================================================== PUBLIC */
@@ -1013,8 +1013,9 @@ a {
   padding: .6rem 0;
 }
 
-.mp-navbar .navbar-brand,
-.mp-navbar .mp-logo__mun { color: #fff; }
+.mp-navbar .navbar-brand { color: #fff; }
+.mp-navbar .mp-logo__mun { color: #7d95ea; }
+.mp-navbar .mp-logo__path { color: #f04452; }
 
 .mp-navbar .nav-link {
   color: #e9ebf7;
@@ -1024,6 +1025,36 @@ a {
 
 .mp-home-page .mp-navbar { padding: .3rem 0; }
 .mp-home-page .mp-navbar .nav-link { padding: .4rem .75rem; }
+
+/* Landing tabs: the chosen tab keeps an underline, like a page tab. */
+.mp-home-page .mp-navbar .nav-link {
+  position: relative;
+}
+
+.mp-home-page .mp-navbar .nav-link::after {
+  content: "";
+  position: absolute;
+  left: .6rem;
+  right: .6rem;
+  bottom: .05rem;
+  height: 3px;
+  border-radius: 999px;
+  background: var(--mp-gold);
+  opacity: 0;
+  transform: scaleX(.35);
+  transition: opacity .16s ease, transform .16s ease;
+}
+
+.mp-home-page .mp-navbar .nav-link:hover::after,
+.mp-home-page .mp-navbar .nav-link:focus-visible::after,
+.mp-home-page .mp-navbar .nav-link.is-active::after {
+  opacity: 1;
+  transform: scaleX(1);
+}
+
+.mp-home-page .mp-navbar .nav-link.is-active {
+  color: #fff;
+}
 .mp-home-anchor { scroll-margin-top: 7.25rem; }
 
 .mp-developer-avatar {
@@ -1642,6 +1673,55 @@ a {
 .mp-login-kicker {
   margin-bottom: 1.25rem;
   letter-spacing: .04em;
+}
+
+/* Landing intro headline: "Your Future Starts in Muntinlupa. Build Your Path with us." */
+.mp-login-intro {
+  margin-bottom: 1.15rem;
+}
+
+.mp-login-intro__title {
+  margin: 0;
+  font-size: clamp(1.9rem, 3.4vw, 2.7rem);
+  font-weight: 800;
+  line-height: 1.16;
+  letter-spacing: -.02em;
+  color: var(--mp-ink);
+}
+
+.mp-login-intro__line {
+  display: block;
+}
+
+.mp-login-intro__place {
+  color: var(--mp-navy);
+  font-weight: inherit;
+}
+
+.mp-login-intro__path {
+  color: var(--mp-crimson);
+  font-weight: inherit;
+}
+
+.mp-login-intro__marks {
+  display: inline-flex;
+  gap: .3rem;
+  margin-top: .9rem;
+}
+
+.mp-login-intro__marks i {
+  width: 1.45rem;
+  height: .28rem;
+  border-radius: 999px;
+}
+
+.mp-login-intro__marks i:nth-child(1) { background: var(--mp-navy); }
+.mp-login-intro__marks i:nth-child(2) { background: var(--mp-gold); }
+.mp-login-intro__marks i:nth-child(3) { background: var(--mp-crimson); }
+
+@media (max-width: 575.98px) {
+  .mp-login-intro__title { font-size: 1.75rem; }
+  .mp-login-intro__marks i { width: 1.2rem; }
 }
 
 .mp-login-kicker i {
@@ -3782,20 +3862,23 @@ button.mp-qchip:hover {
 }
 
 .mp-dash-brand .mp-logo__mun {
-  color: #fff;
+  color: #7d95ea;
 }
 
 .mp-dash-brand .mp-logo__path {
-  color: var(--mp-gold);
+  color: #f04452;
 }
 
 .mp-dash-brand__mark {
   display: block;
+  width: 34px;
+  height: 38px;
   flex: 0 0 auto;
+  object-fit: contain;
 }
 
 .mp-dash-sidebar__caption {
-  margin: 1.7rem .65rem .7rem;
+  margin: 1.15rem .65rem .7rem;
   color: #b7c1e6;
   font-size: .68rem;
   font-weight: 700;
@@ -3932,7 +4015,7 @@ button.mp-qchip:hover {
 }
 .mp-dash-topbar__brand:focus-visible { outline: 3px solid var(--mp-gold); outline-offset: 3px; }
 .mp-dash-topbar__brand .mp-logo__word { font-size: 1.45rem; }
-.mp-dash-topbar__brand .mp-logo__mun { color: #fff; }
+.mp-dash-topbar__brand .mp-logo__mun { color: #7d95ea; }
 .mp-dash-topbar__brand .mp-logo__path { color: #f04452; }
 
 
@@ -4043,8 +4126,7 @@ button.mp-qchip:hover {
   display: block;
   width: 100%;
   height: auto;
-  border-radius: 18px;
-  box-shadow: 0 18px 34px -24px rgba(15, 27, 79, .55);
+  filter: drop-shadow(0 12px 20px rgba(15, 27, 79, .22));
 }
 
 .mp-dash-assessment {
@@ -4548,11 +4630,12 @@ button.mp-qchip:hover {
   font-size: .82rem;
   font-weight: 700;
 }
-.mp-dash-topbar__logout button:hover { border-color: var(--mp-crimson); color: var(--mp-crimson); }
+.mp-dash-topbar__logout button:hover { border-color: var(--mp-gold); color: var(--mp-gold); }
 .mp-nav-logout { margin: 0; }
 
 html[data-dashboard-theme="dark"] {
   --mp-cream: #111827;
+  --mp-cream-2: #172234;
   --mp-ink: #e7ecf5;
   --mp-muted: #aab5c8;
   --mp-line: #334155;
@@ -4591,7 +4674,7 @@ html[data-dashboard-theme="dark"] .mp-dash-welcome {
   border-color: #334155;
   background: radial-gradient(ellipse at 86% 30%, rgba(244, 182, 63, .12), transparent 30%), linear-gradient(110deg, #1e293b 4%, #1b2637 65%, #263044 100%);
 }
-html[data-dashboard-theme="dark"] .mp-dash-welcome__image { box-shadow: 0 18px 34px -22px rgba(0, 0, 0, .65); }
+html[data-dashboard-theme="dark"] .mp-dash-welcome__image { filter: drop-shadow(0 14px 22px rgba(0, 0, 0, .45)); }
 html[data-dashboard-theme="dark"] .mp-dashboard .mp-roadmap-program {
   border-color: #334155;
   border-top-color: var(--mp-gold);
@@ -4635,14 +4718,78 @@ html[data-dashboard-theme="dark"] .mp-dashboard .btn-primary {
   --bs-btn-disabled-bg: #1b2f7a;
   --bs-btn-disabled-border-color: #1b2f7a;
 }
-html[data-dashboard-theme="dark"] .mp-dashboard .btn-outline-primary {
-  --bs-btn-color: #1b2f7a;
-  --bs-btn-border-color: #1b2f7a;
-  --bs-btn-hover-bg: #1b2f7a;
-  --bs-btn-hover-border-color: #1b2f7a;
-  --bs-btn-active-bg: #0f1b4f;
-  --bs-btn-active-border-color: #0f1b4f;
+html[data-dashboard-theme="dark"] .btn-outline-primary {
+  --bs-btn-color: #cbd8ff;
+  --bs-btn-border-color: #6f82b8;
+  --bs-btn-hover-color: #0f1b4f;
+  --bs-btn-hover-bg: #cbd8ff;
+  --bs-btn-hover-border-color: #cbd8ff;
+  --bs-btn-active-color: #0f1b4f;
+  --bs-btn-active-bg: #b3c4f5;
+  --bs-btn-active-border-color: #b3c4f5;
+  --bs-btn-disabled-color: #8b98ad;
+  --bs-btn-disabled-border-color: #475569;
 }
+html[data-dashboard-theme="dark"] .mp-dashboard .btn-outline-primary {
+  --bs-btn-color: #cbd8ff;
+  --bs-btn-border-color: #6f82b8;
+  --bs-btn-hover-color: #0f1b4f;
+  --bs-btn-hover-bg: #cbd8ff;
+  --bs-btn-hover-border-color: #cbd8ff;
+  --bs-btn-active-color: #0f1b4f;
+  --bs-btn-active-bg: #b3c4f5;
+  --bs-btn-active-border-color: #b3c4f5;
+}
+html[data-dashboard-theme="dark"] .btn-outline-secondary {
+  --bs-btn-color: #cbd5e1;
+  --bs-btn-border-color: #64748b;
+  --bs-btn-hover-color: #0f1b4f;
+  --bs-btn-hover-bg: #cbd5e1;
+  --bs-btn-hover-border-color: #cbd5e1;
+  --bs-btn-active-color: #0f1b4f;
+  --bs-btn-active-bg: #b6c2d1;
+  --bs-btn-active-border-color: #b6c2d1;
+}
+html[data-dashboard-theme="dark"] .btn-link {
+  --bs-btn-color: #a9b9ed;
+  --bs-btn-hover-color: #f4c667;
+}
+html[data-dashboard-theme="dark"] .mp-chip {
+  color: #e7ecf5;
+  background: #1e293b;
+  border-color: #475569;
+}
+html[data-dashboard-theme="dark"] .mp-chip--sample,
+html[data-dashboard-theme="dark"] .mp-chip--note {
+  color: #f6d99a;
+  background: #3a2f14;
+  border-color: #6b5620;
+}
+html[data-dashboard-theme="dark"] .mp-chip--sample i { color: #f4b63f; }
+html[data-dashboard-theme="dark"] .mp-chip--ok {
+  color: #8fe0b4;
+  background: #14301f;
+  border-color: #2c6b47;
+}
+html[data-dashboard-theme="dark"] .mp-chip--demo {
+  color: #ffb3b9;
+  background: #3a1418;
+  border-color: #7a2a31;
+}
+html[data-dashboard-theme="dark"] .mp-dashboard .mp-chip--sample {
+  color: #fff;
+  background: #0f1b4f;
+  border-color: rgba(255, 255, 255, .65);
+}
+html[data-dashboard-theme="dark"] .mp-scope-notice {
+  color: #f3f5fc;
+  border-color: #6b5620;
+  border-left-color: var(--mp-gold);
+  background: #2a2414;
+}
+html[data-dashboard-theme="dark"] .mp-scope-notice h2 { color: #fff; }
+html[data-dashboard-theme="dark"] .mp-scope-notice p { color: #d1d9e8; }
+html[data-dashboard-theme="dark"] .mp-scope-notice__icon { color: #f6d99a; background: #3a2f14; }
 html[data-dashboard-theme="dark"] .mp-dash-interest__chart canvas { color: #e7ecf5; }
 html[data-dashboard-theme="dark"] .mp-dash-footer { color: #aab5c8; }
 
@@ -4784,7 +4931,7 @@ html[data-dashboard-theme="dark"] .mp-page-loading { background: #111827; }
 /* Keep login branding navy while allowing its content to follow dark mode. */
 html[data-dashboard-theme="dark"] .mp-login-page .mp-navbar { background: #0f1b4f !important; }
 html[data-dashboard-theme="dark"] .mp-login-page .mp-navbar .navbar-brand,
-html[data-dashboard-theme="dark"] .mp-login-page .mp-navbar .mp-logo__mun { color: #fff !important; }
+html[data-dashboard-theme="dark"] .mp-login-page .mp-navbar .mp-logo__mun { color: #7d95ea !important; }
 html[data-dashboard-theme="dark"] .mp-login-page .mp-navbar .mp-dash-theme-toggle {
   color: #0f1b4f;
   border-color: #e7e1d5;
@@ -4793,6 +4940,10 @@ html[data-dashboard-theme="dark"] .mp-login-page .mp-navbar .mp-dash-theme-toggl
 html[data-dashboard-theme="dark"] .mp-login-page .mp-hero__title { color: #fff; }
 html[data-dashboard-theme="dark"] .mp-login-page .mp-hero__title span { color: #fff; }
 html[data-dashboard-theme="dark"] .mp-login-page .mp-hero__title span::after { background: #ffe08a; opacity: .9; }
+html[data-dashboard-theme="dark"] .mp-login-intro__title { color: #fff; }
+html[data-dashboard-theme="dark"] .mp-login-intro__place { color: #9db2f2; }
+html[data-dashboard-theme="dark"] .mp-login-intro__path { color: #ff8f9c; }
+html[data-dashboard-theme="dark"] .mp-login-intro__marks i:nth-child(2) { background: #ffe08a; }
 html[data-dashboard-theme="dark"] .mp-home-hero .mp-hero__note { color: #fff; }
 html[data-dashboard-theme="dark"] .mp-login-page .mp-login-path,
 html[data-dashboard-theme="dark"] .mp-login-page .mp-authcard {
@@ -4888,6 +5039,11 @@ html[data-dashboard-theme="dark"] .mp-eval-table .mp-eval-question { color: #e7e
 html[data-dashboard-theme="dark"] .mp-eval-table .mp-eval-radio { background-color: #111827; border-color: #94a3b8; }
 html[data-dashboard-theme="dark"] .mp-eval-table .mp-eval-radio:checked { background-color: #a9b9ed; border-color: #a9b9ed; }
 
+@media (min-width: 992px) {
+  /* The sidebar already carries the wordmark on desktop. */
+  .mp-dashboard:has(.mp-dash-sidebar) .mp-dash-topbar__brand { display: none; }
+}
+
 @media (max-width: 991.98px) {
   .mp-dashboard > .mp-stripe { display: none; }
   .mp-dash-topbar { top: 0; }
@@ -4905,6 +5061,12 @@ html[data-dashboard-theme="dark"] .mp-eval-table .mp-eval-radio:checked { backgr
 
   .mp-dash-sidebar__caption,
   .mp-dash-sidebar__note {
+    display: none;
+  }
+
+  /* Below the desktop breakpoint the sidebar becomes a nav row, so the
+     topbar keeps the wordmark instead. */
+  .mp-dash-sidebar .mp-dash-brand {
     display: none;
   }
 
@@ -4960,9 +5122,6 @@ html[data-dashboard-theme="dark"] .mp-eval-table .mp-eval-radio:checked { backgr
     flex-basis: 120px;
   }
 
-  .mp-dash-welcome__image {
-    border-radius: 14px;
-  }
 
   .mp-dash-grid {
     grid-template-columns: 1fr;
@@ -5542,3 +5701,139 @@ html[data-dashboard-theme="dark"] .mp-settings-avatar { background: #263449; }
 /* Font-size preference: rem-based sizing scales with the root size. */
 html[data-font-size="small"] { font-size: 15px; }
 html[data-font-size="large"] { font-size: 18px; }
+
+/* ============================================================ SIDEBAR TOGGLE */
+/* Brand and toggle share one row, so the icon sits beside the MunPath logo. */
+.mp-dash-sidebar__header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: .4rem;
+  min-width: 0;
+}
+
+.mp-dash-sidebar__toggle {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 2rem;
+  height: 2rem;
+  flex: 0 0 auto;
+  padding: 0;
+  color: var(--mp-gold);
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  font-size: 1.05rem;
+  line-height: 1;
+  cursor: pointer;
+  transition: background-color .15s ease, color .15s ease;
+}
+
+.mp-dash-sidebar__toggle:hover {
+  color: var(--mp-gold);
+  background: rgba(255, 255, 255, .12);
+}
+
+.mp-dash-sidebar__toggle:focus-visible {
+  outline: 3px solid var(--mp-gold);
+  outline-offset: 2px;
+}
+
+.mp-dash-sidebar__toggle i {
+  font-size: 1.05rem;
+  line-height: 1;
+}
+
+.mp-assessment-flow {
+  max-width: 820px;
+}
+
+@media (min-width: 992px) {
+  .mp-dash-sidebar {
+    transition: width .2s ease, padding .2s ease;
+  }
+
+  .mp-dash-main {
+    transition: margin-left .2s ease;
+  }
+
+  html[data-dash-sidebar="collapsed"] .mp-dash-sidebar {
+    width: 84px;
+    padding-right: .7rem;
+    padding-left: .7rem;
+  }
+
+  /* Collapsed rail hides the logo entirely and centres the toggle icon. */
+  html[data-dash-sidebar="collapsed"] .mp-dash-brand,
+  html[data-dash-sidebar="collapsed"] .mp-dash-sidebar__caption,
+  html[data-dash-sidebar="collapsed"] .mp-dash-sidebar__note,
+  html[data-dash-sidebar="collapsed"] .mp-dash-nav__label {
+    display: none;
+  }
+
+  html[data-dash-sidebar="collapsed"] .mp-dash-sidebar__header {
+    justify-content: center;
+  }
+
+  html[data-dash-sidebar="collapsed"] .mp-dash-sidebar .mp-dash-sidebar__toggle {
+    justify-content: center;
+  }
+
+  html[data-dash-sidebar="collapsed"] .mp-dash-nav__link {
+    justify-content: center;
+    padding-right: .5rem;
+    padding-left: .5rem;
+  }
+
+  html[data-dash-sidebar="collapsed"] .mp-dash-nav__link i {
+    width: auto;
+  }
+
+  html[data-dash-sidebar="collapsed"] .mp-dash-main {
+    margin-left: 84px;
+  }
+}
+
+@media (max-width: 991.98px) {
+  /* The sidebar is already a compact nav row below the desktop breakpoint. */
+  .mp-dash-sidebar__toggle {
+    display: none;
+  }
+}
+
+/* ============================================================ BRAND WORD */
+/* Every "MunPath" mention reads "Mun" in brand blue and "Path" in brand red. */
+:root {
+  --mp-brand-blue: #1B2F7A;
+  --mp-brand-red: #9E1B25;
+}
+
+html[data-dashboard-theme="dark"] {
+  --mp-brand-blue: #a9b9ed;
+  --mp-brand-red: #ff8f9c;
+}
+
+/* Dark navy surfaces need the lighter versions of both brand colours. */
+.mp-navbar,
+.mp-footer,
+.mp-dash-sidebar,
+.mp-dash-topbar,
+.mp-status-header,
+.mp-privacy-contact,
+.mp-accordion .accordion-button {
+  --mp-brand-blue: #7d95ea;
+  --mp-brand-red: #f04452;
+}
+
+.mp-brand-word {
+  white-space: nowrap;
+}
+
+.mp-brand-word__mun {
+  color: var(--mp-brand-blue, var(--mp-navy));
+}
+
+.mp-brand-word__path {
+  color: var(--mp-brand-red, var(--mp-crimson));
+}
