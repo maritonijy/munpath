@@ -72,6 +72,90 @@
     });
   });
 
+  document.querySelectorAll('[data-password-live-validation]').forEach(form => {
+    const current = form.querySelector('#Password_CurrentPassword');
+    const next = form.querySelector('#Password_NewPassword');
+    const confirm = form.querySelector('#Password_ConfirmPassword');
+    const currentError = form.querySelector('#Password_CurrentPassword-error');
+    const confirmError = form.querySelector('#Password_ConfirmPassword-error');
+    const token = form.querySelector('input[name="__RequestVerificationToken"]')?.value;
+    if (!current || !next || !confirm || !currentError || !confirmError || !token) return;
+
+    let currentTimer;
+    let currentRequest = 0;
+    let currentTouched = false;
+    let confirmTouched = false;
+
+    const setError = (input, target, message) => {
+      target.textContent = message;
+      input.setAttribute('aria-invalid', String(Boolean(message)));
+    };
+
+    const checkCurrentPassword = () => {
+      window.clearTimeout(currentTimer);
+      const value = current.value;
+      const requestId = ++currentRequest;
+
+      if (!value) {
+        setError(current, currentError, currentTouched ? 'Enter your current password.' : '');
+        return;
+      }
+
+      setError(current, currentError, '');
+      currentTimer = window.setTimeout(async () => {
+        try {
+          const body = new URLSearchParams({ currentPassword: value });
+          const response = await fetch(form.dataset.currentPasswordCheckUrl, {
+            method: 'POST',
+            credentials: 'same-origin',
+            headers: {
+              'Content-Type': 'application/x-www-form-urlencoded;charset=UTF-8',
+              'RequestVerificationToken': token
+            },
+            body
+          });
+          if (!response.ok || requestId !== currentRequest) return;
+          const result = await response.json();
+          if (requestId === currentRequest) {
+            setError(current, currentError, result.valid ? '' : result.message);
+          }
+        } catch {
+          // Keep server-side validation available if the live check cannot reach the server.
+        }
+      }, 450);
+    };
+
+    const checkConfirmation = () => {
+      if (!confirm.value) {
+        setError(confirm, confirmError, confirmTouched ? 'Re-enter the new password.' : '');
+      } else if (confirm.value !== next.value) {
+        setError(confirm, confirmError, 'The new passwords do not match.');
+      } else {
+        setError(confirm, confirmError, '');
+      }
+    };
+
+    current.addEventListener('input', () => {
+      currentTouched = true;
+      checkCurrentPassword();
+    });
+    current.addEventListener('blur', () => {
+      currentTouched = true;
+      checkCurrentPassword();
+    });
+    confirm.addEventListener('input', () => {
+      confirmTouched = true;
+      checkConfirmation();
+    });
+    confirm.addEventListener('blur', () => {
+      confirmTouched = true;
+      checkConfirmation();
+    });
+    next.addEventListener('input', () => {
+      if (confirmTouched) checkConfirmation();
+    });
+  });
+
   if (window.__mpPageLoadingInitialized) return;
   window.__mpPageLoadingInitialized = true;
 
