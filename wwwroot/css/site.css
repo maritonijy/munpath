@@ -1026,7 +1026,7 @@ a {
 .mp-home-page .mp-navbar { padding: .3rem 0; }
 .mp-home-page .mp-navbar .nav-link { padding: .4rem .75rem; }
 
-/* Landing tabs: the chosen tab keeps an underline, like a page tab. */
+/* Landing navigation: show one underline for the active, hovered, or focused link. */
 .mp-home-page .mp-navbar .nav-link {
   position: relative;
 }
@@ -1041,7 +1041,7 @@ a {
   border-radius: 999px;
   background: var(--mp-gold);
   opacity: 0;
-  transform: scaleX(.35);
+  transform: scaleX(0);
   transition: opacity .16s ease, transform .16s ease;
 }
 
@@ -1050,6 +1050,12 @@ a {
 .mp-home-page .mp-navbar .nav-link.is-active::after {
   opacity: 1;
   transform: scaleX(1);
+}
+
+.mp-home-page .mp-navbar .navbar-nav:hover .nav-link.is-active:not(:hover)::after,
+.mp-home-page .mp-navbar .navbar-nav:focus-within .nav-link.is-active:not(:focus-visible):not(:hover)::after {
+  opacity: 0;
+  transform: scaleX(0);
 }
 
 .mp-home-page .mp-navbar .nav-link.is-active {
@@ -1183,6 +1189,24 @@ a {
 .mp-hero__note i {
   color: var(--mp-gold-600);
   margin-right: .25rem;
+}
+
+.mp-hero-stickers {
+  width: min(100%, 620px);
+  margin: 0 auto;
+}
+
+.mp-hero-stickers img {
+  display: block;
+  width: 100%;
+  height: auto;
+  object-fit: contain;
+}
+
+@media (max-width: 575.98px) {
+  .mp-hero-stickers {
+    width: min(100%, 30rem);
+  }
 }
 
 .mp-preview {
@@ -1709,6 +1733,10 @@ a {
 
 .mp-login-intro__with-us {
   color: #000;
+}
+
+.mp-login-copy .mp-hero__lead {
+  font-size: 1.05rem;
 }
 
 .mp-login-intro__marks {
@@ -4838,6 +4866,17 @@ html[data-dashboard-theme="dark"] .dropdown-menu {
   background-color: #1e293b;
   border-color: #334155;
 }
+html[data-dashboard-theme="dark"] .mp-home-page .mp-section h2,
+html[data-dashboard-theme="dark"] .mp-home-page .mp-section h3 {
+  color: #fff;
+}
+html[data-dashboard-theme="dark"] .mp-home-page .mp-section .mp-brand-word__mun { color: #75a5ff; }
+html[data-dashboard-theme="dark"] .mp-home-page .mp-section .mp-brand-word__path { color: #ff5268; }
+html[data-dashboard-theme="dark"] .mp-home-page .mp-journey__dot,
+html[data-dashboard-theme="dark"] .mp-home-page .mp-journey li:last-child .mp-journey__dot {
+  color: #fff;
+  background: #3157c9;
+}
 html[data-dashboard-theme="dark"] .mp-answer-option:hover,
 html[data-dashboard-theme="dark"] .mp-answer-option.is-selected { background-color: #263449; }
 html[data-dashboard-theme="dark"] .mp-strip { background-color: #172554; border-color: #334155; }
@@ -4951,6 +4990,33 @@ html[data-dashboard-theme="dark"] .mp-login-page .mp-hero__title span::after { b
 html[data-dashboard-theme="dark"] .mp-login-intro__title { color: #fff; }
 html[data-dashboard-theme="dark"] .mp-login-intro__place { color: #9db2f2; }
 html[data-dashboard-theme="dark"] .mp-login-intro__path { color: #ff8f9c; }
+html[data-dashboard-theme="dark"] .mp-home-page .mp-login-intro__title,
+html[data-dashboard-theme="dark"] .mp-home-page .mp-login-intro__with-us { color: #fff; }
+html[data-dashboard-theme="dark"] .mp-home-page .mp-login-intro__place { color: #75a5ff; }
+html[data-dashboard-theme="dark"] .mp-home-page .mp-login-intro__path { color: #ff5268; }
+html[data-dashboard-theme="dark"] .mp-home-hero a.btn-primary {
+  --bs-btn-color: #fff;
+  --bs-btn-bg: #3157c9;
+  --bs-btn-border-color: #3157c9;
+  --bs-btn-hover-color: #fff;
+  --bs-btn-hover-bg: #426be0;
+  --bs-btn-hover-border-color: #426be0;
+  --bs-btn-active-color: #fff;
+  --bs-btn-active-bg: #2748aa;
+  --bs-btn-active-border-color: #2748aa;
+  color: #fff;
+}
+html[data-dashboard-theme="dark"] .mp-home-hero a.btn-outline-primary {
+  --bs-btn-color: #dbe6ff;
+  --bs-btn-border-color: #7894e8;
+  --bs-btn-hover-color: #fff;
+  --bs-btn-hover-bg: #3157c9;
+  --bs-btn-hover-border-color: #3157c9;
+  --bs-btn-active-color: #fff;
+  --bs-btn-active-bg: #2748aa;
+  --bs-btn-active-border-color: #2748aa;
+  color: #dbe6ff;
+}
 html[data-dashboard-theme="dark"] .mp-login-intro__marks i:nth-child(2) { background: #ffe08a; }
 html[data-dashboard-theme="dark"] .mp-home-hero .mp-hero__note { color: #fff; }
 html[data-dashboard-theme="dark"] .mp-login-page .mp-login-path,
