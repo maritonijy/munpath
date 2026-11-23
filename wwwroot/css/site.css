@@ -1563,6 +1563,48 @@ a {
   margin-bottom: .4rem;
 }
 
+.mp-footer__explore-list li {
+  margin-bottom: .8rem;
+}
+
+.mp-footer__explore-link,
+.mp-footer__explore-button {
+  display: block;
+  width: 100%;
+  padding: .15rem 0;
+  color: rgba(255, 255, 255, .86);
+  background: transparent;
+  border: 0;
+  font: inherit;
+  line-height: 1.45;
+  text-align: left;
+  text-decoration: none;
+}
+
+.mp-footer__explore-link strong,
+.mp-footer__explore-button strong,
+.mp-footer__explore-link span,
+.mp-footer__explore-button span {
+  display: block;
+}
+
+.mp-footer__explore-link span,
+.mp-footer__explore-button span {
+  margin-top: .12rem;
+  color: rgba(255, 255, 255, .68);
+  font-size: .88rem;
+}
+
+.mp-footer__explore-button:disabled {
+  cursor: default;
+  opacity: 1;
+}
+
+.mp-home-page #college-programs,
+.mp-home-page #local-colleges {
+  scroll-margin-top: 7.25rem;
+}
+
 .mp-footer hr {
   border-color: rgba(255, 255, 255, .15);
   margin: 2rem 0 1rem;
