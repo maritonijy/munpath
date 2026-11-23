@@ -19,22 +19,29 @@ public readonly record struct PdfColor(byte R, byte G, byte B)
     public static readonly PdfColor Surface = new(244, 246, 251);
     public static readonly PdfColor Track = new(226, 231, 240);
     public static readonly PdfColor Rule = new(206, 212, 226);
+    public static readonly PdfColor Gold = new(229, 161, 23);
+    public static readonly PdfColor Navy = new(20, 41, 90);
+    public static readonly PdfColor DarkNavy = new(15, 30, 60);
+    public static readonly PdfColor LightGold = new(255, 215, 0);
+    public static readonly PdfColor PaleGold = new(255, 236, 179);
 
-    public string FillOperator =>
-        $"{Channel(R)} {Channel(G)} {Channel(B)} rg";
+    public string FillOperator
+    {
+        get { return Channel(R) + " " + Channel(G) + " " + Channel(B) + " rg"; }
+    }
 
-    public string StrokeOperator =>
-        $"{Channel(R)} {Channel(G)} {Channel(B)} RG";
+    public string StrokeOperator
+    {
+        get { return Channel(R) + " " + Channel(G) + " " + Channel(B) + " RG"; }
+    }
 
-    private static string Channel(byte value) =>
-        (value / 255f).ToString("0.###", CultureInfo.InvariantCulture);
+    private static string Channel(byte value) => (value / 255f).ToString("0.###", CultureInfo.InvariantCulture);
 }
 
 /// <summary>
-/// Small, dependency-free PDF writer for the printable reports. It supports the
-/// few primitives those reports need: wrapped text with the standard Helvetica
-/// faces, filled rectangles, rules, and pagination. Everything is drawn with
-/// vector operators, so charts stay sharp and never get clipped by a page edge.
+/// Formal, dependency-free PDF writer for printable reports.
+/// Supports wrapped text with standard Helvetica faces, filled rectangles,
+/// rules, and pagination. Vector-drawn charts stay sharp at any size.
 /// </summary>
 public sealed class PdfReportDocument
 {
@@ -51,7 +58,6 @@ public sealed class PdfReportDocument
 
     private readonly List<StringBuilder> _pages = [];
     private StringBuilder _page = new();
-    // The cursor is the distance from the top edge of the page to the next element.
     private float _cursorY = MarginTop;
 
     public void MoveDown(float distance)
@@ -59,7 +65,6 @@ public sealed class PdfReportDocument
         _cursorY += distance;
     }
 
-    /// <summary>Positions the cursor at an absolute distance from the top of the page.</summary>
     public void SetCursor(float topY)
     {
         _cursorY = topY;
@@ -83,9 +88,9 @@ public sealed class PdfReportDocument
     /// <summary>Draws a single line of text at the cursor and advances past it.</summary>
     public void Text(string text, PdfFont font, float size, PdfColor color, float spacingAfter = 3f, float? topY = null)
     {
-        if (topY is { } fixedTop)
+        if (topY.HasValue && topY.Value != null)
         {
-            DrawTextAt(text, font, size, MarginLeft, fixedTop, color);
+            DrawTextAt(text, font, size, MarginLeft, topY.Value, color);
             return;
         }
 
@@ -156,7 +161,7 @@ public sealed class PdfReportDocument
     {
         var top = topY ?? _cursorY;
         DrawHorizontalRule(_page, MarginLeft, MarginLeft + ContentWidth, top, color ?? PdfColor.Rule, thickness);
-        if (topY is null) _cursorY = top - spacingAfter;
+        if (topY == null) _cursorY = top - spacingAfter;
     }
 
     public void BarChart(
@@ -214,7 +219,7 @@ public sealed class PdfReportDocument
         void BeginObject(int number)
         {
             offsets.Add(output.Position);
-            Write($"{number} 0 obj\n");
+            Write(number + " 0 obj\n");
         }
 
         void EndObject() => Write("endobj\n");
@@ -226,9 +231,9 @@ public sealed class PdfReportDocument
         EndObject();
 
         BeginObject(2);
-        Write($"<< /Type /Pages /Count {_pages.Count} /Kids [");
-        Write(string.Join(' ', pageRefs.Select(reference => $"{reference} 0 R")));
-        Write("] >>\n");
+        Write("<< /Type /Pages /Count " + _pages.Count + " /Kids [");
+        Write(string.Join(" ", pageRefs.Select(reference => reference + " 0 R")));
+        Write("]\n>>\n");
         EndObject();
 
         var fonts = new (int Number, string BaseFont)[]
@@ -237,10 +242,10 @@ public sealed class PdfReportDocument
             (4, "Helvetica-Bold"),
             (5, "Helvetica-Oblique")
         };
-        foreach (var (number, baseFont) in fonts)
+        foreach (var font in fonts)
         {
-            BeginObject(number);
-            Write($"<< /Type /Font /Subtype /Type1 /BaseFont /{baseFont} /Encoding /WinAnsiEncoding >>\n");
+            BeginObject(font.Number);
+            Write("<< /Type /Font /Subtype /Type1 /BaseFont /" + font.BaseFont + " /Encoding /WinAnsiEncoding >>\n");
             EndObject();
         }
 
@@ -248,27 +253,27 @@ public sealed class PdfReportDocument
         {
             var content = _pages[index].ToString();
             BeginObject(6 + index * 2);
-            Write($"<< /Length {content.Length} >>\nstream\n");
+            Write("<< /Length " + content.Length + " >>\nstream\n");
             Write(content);
             Write("endstream\n");
             EndObject();
 
             BeginObject(7 + index * 2);
-            Write($"<< /Type /Page /Parent 2 0 R /MediaBox [0 0 {Number(PageWidth)} {Number(PageHeight)}] ");
+            Write("<< /Type /Page /Parent 2 0 R /MediaBox [0 0 " + Number(PageWidth) + " " + Number(PageHeight) + "] ");
             Write("/Resources << /Font << /F1 3 0 R /F2 4 0 R /F3 5 0 R >> >> ");
-            Write($"/Contents {6 + index * 2} 0 R >>\n");
+            Write("/Contents " + (6 + index * 2) + " 0 R >>\n");
             EndObject();
         }
 
         var objectCount = 6 + _pages.Count * 2;
         var xrefOffset = output.Position;
-        Write($"xref\n0 {objectCount}\n");
+        Write("xref\n0 " + objectCount + "\n");
         Write("0000000000 65535 f \n");
         foreach (var offset in offsets)
         {
-            Write($"{offset:D10} 00000 n \n");
+            Write(offset + ":D10} 00000 n \n");
         }
-        Write($"trailer\n<< /Size {objectCount} /Root 1 0 R >>\nstartxref\n{xrefOffset}\n%%EOF\n");
+        Write("trailer\n<< /Size " + objectCount + " /Root 1 0 R >>\nstartxref\n" + xrefOffset + "\n%%EOF\n");
 
         return output.ToArray();
     }
@@ -313,11 +318,9 @@ public sealed class PdfReportDocument
         _ => "F1"
     };
 
-    private static string Number(float value) =>
-        value.ToString("0.###", CultureInfo.InvariantCulture);
+    private static string Number(float value) => value.ToString("0.###", CultureInfo.InvariantCulture);
 
-    private static string Escape(string text) =>
-        text.Replace("\\", "\\\\").Replace("(", "\\(").Replace(")", "\\)");
+    private static string Escape(string text) => text.Replace("\\", "\\\\").Replace("(", "\\(").Replace(")", "\\)");
 
     private static string Sanitize(string text)
     {
@@ -360,7 +363,7 @@ public sealed class PdfReportDocument
             var current = new StringBuilder();
             foreach (var word in words)
             {
-                var candidate = current.Length == 0 ? word : $"{current} {word}";
+                var candidate = current.Length == 0 ? word : (current + " " + word);
                 if (MeasureText(candidate, font, size) <= maxWidth)
                 {
                     current.Clear().Append(candidate);
@@ -400,7 +403,7 @@ public sealed class PdfReportDocument
         var total = 0;
         foreach (var character in Sanitize(text))
         {
-            total += character is >= ' ' and <= '~'
+            total += character >= ' ' && character <= '~'
                 ? widths[character - ' ']
                 : widths['?' - ' '];
         }
