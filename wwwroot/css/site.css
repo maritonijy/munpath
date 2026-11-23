@@ -1180,6 +1180,13 @@ a {
   margin-top: 1.25rem;
 }
 
+/* Landing hero intro matches the About section paragraph size and column width. */
+.mp-home-hero .mp-hero__lead {
+  font-size: 1rem;
+  line-height: 1.6;
+  max-width: none;
+}
+
 .mp-hero__note {
   color: var(--mp-muted);
   font-size: .92rem;
