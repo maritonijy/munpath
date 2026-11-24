@@ -29,6 +29,22 @@
             </div>
         </div>
 
+        <div class="mp-catalog-explainer mp-preview mb-4">
+            <h2>Sample match overview</h2>
+            <p>How the example profile scores across these programs. The bars compare the sample model scores — they are not admission probabilities.</p>
+            <ul class="mp-score-chart">
+                @foreach (var program in Model)
+                {
+                    var percent = (int)Math.Round(program.Score * 100);
+                    <li>
+                        <span class="mp-score-chart__label">@program.Name</span>
+                        <span class="mp-score-chart__track" aria-hidden="true"><span class="mp-score-chart__bar" style="width:@(percent)%"></span></span>
+                        <span class="mp-score-chart__value">@percent%</span>
+                    </li>
+                }
+            </ul>
+        </div>
+
         <div class="mp-catalog-grid">
             @for (var index = 0; index < Model.Count; index++)
             {

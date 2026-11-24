@@ -5392,6 +5392,66 @@ html[data-dashboard-theme="dark"] .mp-login-page .mp-oauth-btn:hover { border-co
   background: var(--mp-cream);
   font-size: 1.35rem;
 }
+/* Sample-match bars on the Recommended Programs page. */
+.mp-score-chart {
+  display: grid;
+  gap: .55rem;
+  margin: 1.35rem 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.mp-score-chart > li {
+  display: grid;
+  grid-template-columns: minmax(9rem, 15rem) minmax(0, 1fr) 3.25rem;
+  align-items: center;
+  gap: .85rem;
+  font-size: .92rem;
+}
+
+.mp-score-chart__label {
+  color: var(--mp-ink);
+  font-weight: 600;
+  line-height: 1.3;
+}
+
+.mp-score-chart__track {
+  display: block;
+  height: .6rem;
+  overflow: hidden;
+  border-radius: 999px;
+  background: var(--mp-cream-2);
+}
+
+.mp-score-chart__bar {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: linear-gradient(90deg, var(--mp-navy), #3157c9);
+}
+
+.mp-score-chart__value {
+  color: var(--mp-navy);
+  font-weight: 800;
+  text-align: right;
+}
+
+html[data-dashboard-theme="dark"] .mp-score-chart__label { color: #e7ecf5; }
+html[data-dashboard-theme="dark"] .mp-score-chart__track { background: #334155; }
+html[data-dashboard-theme="dark"] .mp-score-chart__bar { background: linear-gradient(90deg, #8ba4ed, #3157c9); }
+html[data-dashboard-theme="dark"] .mp-score-chart__value { color: #c9d6ff; }
+
+@media (max-width: 575.98px) {
+  .mp-score-chart > li {
+    grid-template-columns: minmax(0, 1fr) 3rem;
+  }
+
+  .mp-score-chart__track {
+    grid-column: 1 / -1;
+    grid-row: 2;
+  }
+}
+
 /* The model-level validation summary only matters once it has content; when the
    form is clean, an empty alert would otherwise paint a stray pink bar. */
 .mp-evaluation-form .alert:empty {
