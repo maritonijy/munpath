@@ -1101,7 +1101,6 @@ a {
 @media (max-width: 380px) {
   .mp-navbar__actions { gap: .4rem; }
   .mp-navbar__actions .mp-dash-theme-toggle { padding-inline: .55rem; }
-  .mp-navbar__actions .mp-dash-theme-toggle span { display: none; }
 }
 
 .mp-hero {
@@ -1195,11 +1194,30 @@ a {
 }
 
 .mp-preview {
+  position: relative;
+  z-index: 0;
   background: #fff;
   border: 1px solid var(--mp-line);
   border-radius: 24px;
   padding: 1.5rem;
   box-shadow: 0 30px 60px -30px rgba(15, 27, 79, .35);
+  transition: transform .28s ease, box-shadow .28s ease;
+}
+
+.mp-home-page #developer-message .mp-preview:hover {
+  z-index: 1;
+  transform: translateY(-8px) scale(1.025);
+  box-shadow: 0 42px 76px -30px rgba(15, 27, 79, .52);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .mp-preview {
+    transition: none;
+  }
+
+  .mp-home-page #developer-message .mp-preview:hover {
+    transform: none;
+  }
 }
 
 .mp-preview__head {
@@ -2370,8 +2388,11 @@ html[data-dashboard-theme="dark"] .mp-catalog-disclaimer {
   text-align: center;
 }
 
-.mp-oauth-btn .bi-google {
-  color: #4285F4;
+.mp-oauth-btn .mp-google-logo {
+  display: block;
+  width: 18px;
+  height: 18px;
+  flex: 0 0 auto;
 }
 
 .mp-oauth-btn .bi-facebook {
@@ -6568,6 +6589,8 @@ body {
   }
 }
 
+.mp-theme-menu-label { display: none; }
+
 /* ============================================ PUBLIC HEADER — MOBILE MENU
    Below the lg breakpoint the brand stays left and the hamburger keeps the
    right edge. The menu opens as a panel under the bar instead of expanding it,
@@ -6591,31 +6614,129 @@ body {
   .mp-navbar .navbar-toggler:hover { background: rgba(255, 255, 255, .12); }
   .mp-navbar .navbar-toggler:focus-visible { outline: 3px solid var(--mp-gold); outline-offset: 2px; }
 
-  /* Out of the flow: the bar keeps its height while the menu is open. */
+  /* Out of the flow: the bar keeps its height while the menu is open. The menu
+     itself is a cream dropdown card anchored under the hamburger. */
   .mp-navbar .navbar-collapse {
     position: absolute;
-    top: 100%;
-    right: 0;
-    left: 0;
+    top: calc(100% + .55rem);
+    right: .85rem;
+    left: auto;
     z-index: 1029;
-    max-height: min(70vh, calc(100vh - 7rem));
-    padding: .4rem var(--mp-page-pad) .85rem;
+    width: min(20rem, calc(100vw - 1.7rem));
+    max-height: min(72vh, calc(100vh - 7.5rem));
+    padding: .85rem .95rem .35rem;
     overflow-y: auto;
     overscroll-behavior: contain;
-    background: rgba(15, 27, 79, .99);
-    border-top: 1px solid rgba(255, 255, 255, .16);
-    box-shadow: 0 22px 36px rgba(4, 10, 32, .4);
+    color: #0f1b4f;
+    background: #faf7f2;
+    border: 1px solid rgba(15, 27, 79, .14);
+    border-radius: 18px;
+    box-shadow: 0 20px 40px rgba(4, 10, 32, .38);
   }
 
-  .mp-navbar .mp-home-nav-button,
-  .mp-navbar .mp-login-create-account { min-height: 44px; }
+  /* Little pointer back to the hamburger. */
+  .mp-navbar .navbar-collapse::before {
+    position: absolute;
+    top: -.47rem;
+    right: 1.15rem;
+    width: .9rem;
+    height: .9rem;
+    background: #faf7f2;
+    border-top: 1px solid rgba(15, 27, 79, .14);
+    border-left: 1px solid rgba(15, 27, 79, .14);
+    border-top-left-radius: 3px;
+    content: "";
+    transform: rotate(45deg);
+  }
 
-  .mp-navbar .mp-dash-theme-toggle {
-    flex: 0 0 auto;
-    width: 3.6rem;
-    height: 44px;
+  .mp-navbar .navbar-collapse .navbar-nav {
+    flex-direction: column;
+    gap: 0;
+    margin: 0;
+  }
+
+  .mp-navbar .navbar-collapse .nav-link {
+    padding: .55rem .2rem;
+    color: #0f1b4f !important;
+    background: none;
+    border-radius: 0;
+    font-family: var(--mp-display);
+    font-size: 1.06rem;
+    font-weight: 600;
+  }
+
+  .mp-navbar .navbar-collapse .nav-link:hover,
+  .mp-navbar .navbar-collapse .nav-link.is-active {
+    color: var(--mp-crimson) !important;
+    background: none;
+  }
+
+  /* Actions sit below a hairline, with the theme row last. */
+  .mp-navbar .navbar-collapse > .d-flex,
+  .mp-navbar .navbar-collapse .mp-navbar__actions {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    gap: .6rem;
+    margin-top: .7rem;
+    padding-top: .9rem;
+    border-top: 1px solid rgba(15, 27, 79, .16);
+  }
+
+  .mp-navbar .navbar-collapse .mp-login-nav-note { display: none; }
+
+  .mp-navbar .navbar-collapse .d-flex.align-items-center.gap-3 {
+    flex-direction: column;
+    align-items: stretch;
+    gap: .6rem;
+  }
+
+  .mp-navbar .navbar-collapse .mp-home-nav-button,
+  .mp-navbar .navbar-collapse .mp-login-create-account {
+    order: 1;
+    width: 100%;
+    min-height: 48px;
+    color: #0f1b4f;
+    border: 2px solid #0f1b4f;
     border-radius: 999px;
+    background: transparent;
+    font-weight: 700;
   }
+
+  .mp-navbar .navbar-collapse .mp-home-nav-button:hover,
+  .mp-navbar .navbar-collapse .mp-home-nav-button:focus-visible,
+  .mp-navbar .navbar-collapse .mp-login-create-account:hover,
+  .mp-navbar .navbar-collapse .mp-login-create-account:focus-visible {
+    color: #0f1b4f;
+    border-color: var(--mp-crimson);
+    background: rgba(15, 27, 79, .06);
+  }
+
+  /* Theme row: flat, full width, wording beside the icon. */
+  .mp-navbar .navbar-collapse .mp-dash-theme-toggle {
+    order: 2;
+    width: 100%;
+    height: auto;
+    min-height: 44px;
+    justify-content: flex-start;
+    gap: .65rem;
+    margin-top: .1rem;
+    padding: .85rem .2rem;
+    color: #0f1b4f;
+    border: 0;
+    border-top: 1px solid rgba(15, 27, 79, .16);
+    border-radius: 0;
+    background: transparent;
+    font-size: 1rem;
+    font-weight: 700;
+  }
+
+  .mp-navbar .navbar-collapse .mp-dash-theme-toggle:hover { color: var(--mp-crimson); }
+  .mp-navbar .navbar-collapse .mp-dash-theme-toggle svg { width: 24px; height: 24px; }
+
+  .mp-navbar .navbar-collapse .mp-theme-menu-label--dark { display: inline; }
+  html[data-dashboard-theme="dark"] .mp-navbar .navbar-collapse .mp-theme-menu-label--dark { display: none; }
+  html[data-dashboard-theme="dark"] .mp-navbar .navbar-collapse .mp-theme-menu-label--light { display: inline; }
 }
 
 /* ============================================ PUBLIC FOOTER — SMALL SCREENS

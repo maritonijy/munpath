@@ -311,6 +311,38 @@
     });
   }
 
+  // Public header menu opens as a dropdown card; clicking outside it, pressing
+  // Escape, or following a link closes it again.
+  document.querySelectorAll('.mp-navbar .navbar-collapse').forEach(menu => {
+    const toggler = menu.id ? document.querySelector(`[data-bs-target="#${menu.id}"]`) : null;
+    const hideMenu = () => {
+      if (!menu.classList.contains('show')) return;
+      const instance = window.bootstrap && window.bootstrap.Collapse
+        ? window.bootstrap.Collapse.getInstance(menu)
+        : null;
+      if (instance) {
+        instance.hide();
+        return;
+      }
+      menu.classList.remove('show');
+      if (toggler) {
+        toggler.setAttribute('aria-expanded', 'false');
+        toggler.classList.add('collapsed');
+      }
+    };
+    document.addEventListener('click', event => {
+      if (!menu.classList.contains('show')) return;
+      if (menu.contains(event.target) || (toggler && toggler.contains(event.target))) return;
+      hideMenu();
+    });
+    document.addEventListener('keydown', event => {
+      if (event.key === 'Escape') hideMenu();
+    });
+    menu.addEventListener('click', event => {
+      if (event.target.closest('a.nav-link, a.btn')) hideMenu();
+    });
+  });
+
   // Brand word: "MunPath" is coloured blue/red in page titles only — headings and
   // the logo lockup — never in running text or the footer.
   const brandWord = 'MunPath';
