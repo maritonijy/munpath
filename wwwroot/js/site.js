@@ -1,13 +1,8 @@
 (() => {
   const themeRoot = document.documentElement;
   const themeLocked = document.body.classList.contains('mp-theme-fixed');
-  if (!themeLocked) {
-    try {
-      if (sessionStorage.getItem('munpath-dashboard-theme') === 'dark') {
-        themeRoot.dataset.dashboardTheme = 'dark';
-      }
-    } catch { }
-  }
+  const serverAppearance = themeRoot.dataset.appearanceTheme;
+  const systemQuery = window.matchMedia ? window.matchMedia('(prefers-color-scheme: dark)') : null;
   const themeButtons = document.querySelectorAll('[data-theme-toggle]');
   const isDarkTheme = () => themeRoot.dataset.dashboardTheme === 'dark';
   const updateThemeButtons = () => {
@@ -16,16 +11,150 @@
       button.setAttribute('aria-pressed', String(dark));
       button.setAttribute('aria-label', dark ? 'Switch to light mode' : 'Switch to dark mode');
       button.title = dark ? 'Switch to light mode' : 'Switch to dark mode';
-      button.innerHTML = `<i class="bi ${dark ? 'bi-sun-fill' : 'bi-moon-stars-fill'}" aria-hidden="true"></i>`;
+      button.innerHTML = dark
+        ? '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="3.5"></circle><path d="M12 2v2m0 16v2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42M2 12h2m16 0h2M4.93 19.07l1.42-1.42m11.3-11.3 1.42-1.42"></path></svg>'
+        : '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M20.2 15.4A8.5 8.5 0 0 1 8.6 3.8 8.5 8.5 0 1 0 20.2 15.4Z"></path></svg>';
     });
   };
+  const applySystemTheme = () => {
+    if (themeLocked || themeRoot.dataset.appearanceTheme !== 'system') return;
+    if (systemQuery && systemQuery.matches) themeRoot.dataset.dashboardTheme = 'dark';
+    else delete themeRoot.dataset.dashboardTheme;
+    updateThemeButtons();
+  };
+  if (!themeLocked && !serverAppearance) {
+    try {
+      if (sessionStorage.getItem('munpath-dashboard-theme') === 'dark') {
+        themeRoot.dataset.dashboardTheme = 'dark';
+      }
+    } catch { }
+  }
+  if (systemQuery) {
+    const onSchemeChange = () => applySystemTheme();
+    if (systemQuery.addEventListener) systemQuery.addEventListener('change', onSchemeChange);
+    else if (systemQuery.addListener) systemQuery.addListener(onSchemeChange);
+  }
+  applySystemTheme();
   updateThemeButtons();
+  const themePreferenceForm = document.getElementById('mp-theme-preference');
   themeButtons.forEach(button => button.addEventListener('click', () => {
     const dark = !isDarkTheme();
-    if (!themeLocked) themeRoot.dataset.dashboardTheme = dark ? 'dark' : 'light';
+    if (!themeLocked) {
+      themeRoot.dataset.appearanceTheme = dark ? 'dark' : 'light';
+      themeRoot.dataset.dashboardTheme = dark ? 'dark' : 'light';
+    }
     try { sessionStorage.setItem('munpath-dashboard-theme', dark ? 'dark' : 'light'); } catch { }
     updateThemeButtons();
+
+    if (themePreferenceForm && !themeLocked) {
+      const themeField = themePreferenceForm.querySelector('input[name="theme"]');
+      const sizeField = themePreferenceForm.querySelector('input[name="fontSize"]');
+      if (themeField) themeField.value = dark ? 'dark' : 'light';
+      if (sizeField) sizeField.value = themeRoot.dataset.fontSize || 'default';
+      fetch(themePreferenceForm.action, {
+        method: 'POST',
+        body: new FormData(themePreferenceForm),
+        credentials: 'same-origin',
+        keepalive: true
+      }).catch(() => { });
+    }
   }));
+
+  document.querySelectorAll('[data-password-toggle]').forEach(button => {
+    const input = document.getElementById(button.getAttribute('data-password-target') || '');
+    if (!input) return;
+    button.addEventListener('click', () => {
+      const reveal = input.type === 'password';
+      input.type = reveal ? 'text' : 'password';
+      button.setAttribute('aria-pressed', String(reveal));
+      button.setAttribute('aria-label', reveal ? 'Hide password' : 'Show password');
+      button.innerHTML = `<i class="bi ${reveal ? 'bi-eye-slash' : 'bi-eye'}" aria-hidden="true"></i>`;
+    });
+  });
+
+  document.querySelectorAll('[data-password-live-validation]').forEach(form => {
+    const current = form.querySelector('#Password_CurrentPassword');
+    const next = form.querySelector('#Password_NewPassword');
+    const confirm = form.querySelector('#Password_ConfirmPassword');
+    const currentError = form.querySelector('#Password_CurrentPassword-error');
+    const confirmError = form.querySelector('#Password_ConfirmPassword-error');
+    const token = form.querySelector('input[name="__RequestVerificationToken"]')?.value;
+    if (!current || !next || !confirm || !currentError || !confirmError || !token) return;
+
+    let currentTimer;
+    let currentRequest = 0;
+    let currentTouched = false;
+    let confirmTouched = false;
+
+    const setError = (input, target, message) => {
+      target.textContent = message;
+      input.setAttribute('aria-invalid', String(Boolean(message)));
+    };
+
+    const checkCurrentPassword = () => {
+      window.clearTimeout(currentTimer);
+      const value = current.value;
+      const requestId = ++currentRequest;
+
+      if (!value) {
+        setError(current, currentError, currentTouched ? 'Enter your current password.' : '');
+        return;
+      }
+
+      setError(current, currentError, '');
+      currentTimer = window.setTimeout(async () => {
+        try {
+          const body = new URLSearchParams({ currentPassword: value });
+          const response = await fetch(form.dataset.currentPasswordCheckUrl, {
+            method: 'POST',
+            credentials: 'same-origin',
+            headers: {
+              'Content-Type': 'application/x-www-form-urlencoded;charset=UTF-8',
+              'RequestVerificationToken': token
+            },
+            body
+          });
+          if (!response.ok || requestId !== currentRequest) return;
+          const result = await response.json();
+          if (requestId === currentRequest) {
+            setError(current, currentError, result.valid ? '' : result.message);
+          }
+        } catch {
+          // Keep server-side validation available if the live check cannot reach the server.
+        }
+      }, 450);
+    };
+
+    const checkConfirmation = () => {
+      if (!confirm.value) {
+        setError(confirm, confirmError, confirmTouched ? 'Re-enter the new password.' : '');
+      } else if (confirm.value !== next.value) {
+        setError(confirm, confirmError, 'The new passwords do not match.');
+      } else {
+        setError(confirm, confirmError, '');
+      }
+    };
+
+    current.addEventListener('input', () => {
+      currentTouched = true;
+      checkCurrentPassword();
+    });
+    current.addEventListener('blur', () => {
+      currentTouched = true;
+      checkCurrentPassword();
+    });
+    confirm.addEventListener('input', () => {
+      confirmTouched = true;
+      checkConfirmation();
+    });
+    confirm.addEventListener('blur', () => {
+      confirmTouched = true;
+      checkConfirmation();
+    });
+    next.addEventListener('input', () => {
+      if (confirmTouched) checkConfirmation();
+    });
+  });
 
   if (window.__mpPageLoadingInitialized) return;
   window.__mpPageLoadingInitialized = true;
@@ -132,7 +261,7 @@
 
   window.addEventListener('pageshow', () => {
     try { sessionStorage.removeItem('mp-page-loading-started'); } catch { }
-    if (!themeLocked) {
+    if (!themeLocked && !serverAppearance) {
       try {
         const savedTheme = sessionStorage.getItem('munpath-dashboard-theme');
         if (savedTheme !== null) {
@@ -160,8 +289,75 @@
     }
   });
 
+  const dashboardSidebar = document.getElementById('mp-dash-sidebar');
+  const dashboardSidebarToggle = document.querySelector('[data-sidebar-toggle]');
+  if (dashboardSidebar && dashboardSidebarToggle) {
+    const sidebarToggleIcon = dashboardSidebarToggle.querySelector('i');
+    const syncSidebarToggle = () => {
+      const collapsed = themeRoot.dataset.dashSidebar === 'collapsed';
+      const label = collapsed ? 'Show sidebar menu' : 'Hide sidebar menu';
+      dashboardSidebarToggle.setAttribute('aria-expanded', String(!collapsed));
+      dashboardSidebarToggle.setAttribute('aria-label', label);
+      dashboardSidebarToggle.title = label;
+      if (sidebarToggleIcon) sidebarToggleIcon.className = 'bi ' + (collapsed ? 'bi-layout-sidebar' : 'bi-layout-sidebar-inset');
+    };
+    syncSidebarToggle();
+    dashboardSidebarToggle.addEventListener('click', () => {
+      const collapsed = themeRoot.dataset.dashSidebar !== 'collapsed';
+      if (collapsed) themeRoot.dataset.dashSidebar = 'collapsed';
+      else delete themeRoot.dataset.dashSidebar;
+      try { localStorage.setItem('munpath-sidebar', collapsed ? 'collapsed' : 'expanded'); } catch { }
+      syncSidebarToggle();
+    });
+  }
+
+  // Brand word: "MunPath" is coloured blue/red in page titles only — headings and
+  // the logo lockup — never in running text or the footer.
+  const brandWord = 'MunPath';
+  const brandSkipSelector = 'script, style, noscript, textarea, input, select, option, code, pre, [contenteditable], .mp-logo__word, .mp-footer, .mp-accordion, .accordion-button';
+  const brandHeadingSelector = 'h1, h2, h3, h4, h5, h6';
+  const brandify = root => {
+    if (!root || typeof document.createTreeWalker !== 'function') return;
+    const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, {
+      acceptNode(node) {
+        if (!node.nodeValue || !node.nodeValue.includes(brandWord)) return NodeFilter.FILTER_REJECT;
+        const parent = node.parentElement;
+        if (!parent || parent.closest(brandSkipSelector)) return NodeFilter.FILTER_REJECT;
+        if (!parent.closest(brandHeadingSelector)) return NodeFilter.FILTER_REJECT;
+        return NodeFilter.FILTER_ACCEPT;
+      }
+    });
+    const nodes = [];
+    while (walker.nextNode()) nodes.push(walker.currentNode);
+    nodes.forEach(node => {
+      const text = node.nodeValue;
+      const fragment = document.createDocumentFragment();
+      let cursor = 0;
+      let match = text.indexOf(brandWord);
+      while (match !== -1) {
+        if (match > cursor) fragment.appendChild(document.createTextNode(text.slice(cursor, match)));
+        const word = document.createElement('span');
+        word.className = 'mp-brand-word';
+        const mun = document.createElement('span');
+        mun.className = 'mp-brand-word__mun';
+        mun.textContent = 'Mun';
+        const path = document.createElement('span');
+        path.className = 'mp-brand-word__path';
+        path.textContent = 'Path';
+        word.append(mun, path);
+        fragment.appendChild(word);
+        cursor = match + brandWord.length;
+        match = text.indexOf(brandWord, cursor);
+      }
+      if (cursor < text.length) fragment.appendChild(document.createTextNode(text.slice(cursor)));
+      node.parentNode.replaceChild(fragment, node);
+    });
+  };
+  brandify(document.body);
+
   window.addEventListener('storage', event => {
-    if (themeLocked || event.key !== 'munpath-dashboard-theme') return;
+    if (themeLocked || serverAppearance || event.key !== 'munpath-dashboard-theme') return;
+    themeRoot.dataset.appearanceTheme = event.newValue === 'dark' ? 'dark' : 'light';
     themeRoot.dataset.dashboardTheme = event.newValue === 'dark' ? 'dark' : 'light';
     updateThemeButtons();
   });
