@@ -988,14 +988,6 @@ a {
   color: var(--mp-crimson);
 }
 
-.mp-footer .mp-logo__mun {
-  color: #7d95ea;
-}
-
-.mp-footer .mp-logo__path {
-  color: #f04452;
-}
-
 /* ===================================================================== PUBLIC */
 .mp-navbar {
   position: sticky;
@@ -4349,9 +4341,9 @@ button.mp-qchip:hover {
   gap: .7rem;
   padding: .7rem .8rem;
   color: #e9ebf7;
-  border: 1px solid rgba(255, 255, 255, .22);
-  border-radius: 12px;
-  background: rgba(255, 255, 255, .06);
+  border: 0;
+  border-radius: 0;
+  background: transparent;
   font: inherit;
   font-size: .9rem;
   font-weight: 700;
@@ -4361,6 +4353,7 @@ button.mp-qchip:hover {
 }
 
 .mp-dash-sidebar__theme svg {
+  display: block;
   width: 20px;
   height: 20px;
   flex: 0 0 auto;
@@ -4380,6 +4373,8 @@ button.mp-qchip:hover {
 }
 
 .mp-dash-sidebar__logout button i {
+  display: block;
+  flex: 0 0 20px;
   width: 20px;
   color: var(--mp-gold);
   font-size: 1.05rem;
@@ -4389,7 +4384,6 @@ button.mp-qchip:hover {
 .mp-dash-sidebar__theme:hover,
 .mp-dash-sidebar__logout button:hover {
   color: #fff;
-  border-color: var(--mp-gold);
   background: rgba(255, 255, 255, .12);
 }
 
@@ -6397,6 +6391,7 @@ html[data-font-size="large"] { font-size: 18px; }
   html[data-dash-sidebar="collapsed"] .mp-dash-brand,
   html[data-dash-sidebar="collapsed"] .mp-dash-sidebar__caption,
   html[data-dash-sidebar="collapsed"] .mp-dash-sidebar__theme-label,
+  html[data-dash-sidebar="collapsed"] .mp-dash-sidebar__logout-label,
   html[data-dash-sidebar="collapsed"] .mp-dash-nav__label {
     display: none;
   }
@@ -6404,8 +6399,7 @@ html[data-font-size="large"] { font-size: 18px; }
   html[data-dash-sidebar="collapsed"] .mp-dash-sidebar__theme,
   html[data-dash-sidebar="collapsed"] .mp-dash-sidebar__logout button {
     justify-content: center;
-    padding-right: .5rem;
-    padding-left: .5rem;
+    padding: .7rem .5rem;
   }
 
   html[data-dash-sidebar="collapsed"] .mp-dash-sidebar__header {
@@ -6649,8 +6643,6 @@ body {
 }
 
 @media (max-width: 575.98px) {
-  .mp-footer .mp-logo__word { font-size: 1.45rem; }
-
   .mp-footer .container > .d-flex {
     flex-direction: column;
     align-items: flex-start;
