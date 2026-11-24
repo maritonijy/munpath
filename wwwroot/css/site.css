@@ -41,35 +41,9 @@
   color: var(--mp-ink);
 }
 
-.mp-status-header {
-  display: flex;
-  align-items: center;
-  min-height: 78px;
-  padding: .75rem clamp(1.25rem, 6vw, 5rem);
-  background: var(--mp-navy-900);
-}
-
-.mp-status-header .mp-logo {
-  display: inline-flex;
-  align-items: center;
-  gap: .65rem;
-  text-decoration: none;
-  font-size: 1.55rem;
-  font-weight: 800;
-}
-
-.mp-status-header .mp-logo__mark {
-  width: 42px;
-  height: 42px;
-  object-fit: contain;
-}
-
-.mp-status-header .mp-logo__mun { color: #7d95ea; }
-.mp-status-header .mp-logo__path { color: #f04452; }
-
 .mp-status-main {
   display: grid;
-  min-height: calc(100vh - 86px);
+  min-height: calc(100vh - 42px);
   place-items: center;
   padding: clamp(1.5rem, 6vw, 5rem) 1.25rem;
 }
@@ -93,7 +67,7 @@
 
 .mp-status-code {
   margin: .5rem 0;
-  color: var(--mp-gold-600);
+  color: #8f6103;
   font-size: clamp(4rem, 15vw, 7rem);
   font-weight: 800;
   line-height: 1.1;
@@ -145,8 +119,26 @@ html[data-dashboard-theme="dark"] .mp-status-page { background: #111827; color: 
 html[data-dashboard-theme="dark"] .mp-status-card { background: #1e293b; border-color: #38465f; }
 html[data-dashboard-theme="dark"] .mp-status-card h1 { color: #f3f5fc; }
 html[data-dashboard-theme="dark"] .mp-status-card > p { color: #c0c9dd; }
+html[data-dashboard-theme="dark"] .mp-status-eyebrow { color: #ffb3ba; }
+html[data-dashboard-theme="dark"] .mp-status-code { color: #f4c667; }
+html[data-dashboard-theme="dark"] .mp-status-request code { color: #e7ecf5; }
+html[data-dashboard-theme="dark"] .mp-status-primary {
+  color: #0f172a;
+  background: #a9b9ed;
+  border-color: #a9b9ed;
+}
+html[data-dashboard-theme="dark"] .mp-status-primary:hover {
+  color: #0f172a;
+  background: #cbd8ff;
+  border-color: #cbd8ff;
+}
 html[data-dashboard-theme="dark"] .mp-status-secondary { color: #f3f5fc; border-color: #8795b5; }
 html[data-dashboard-theme="dark"] .mp-status-secondary:hover { background: #293752; }
+/* Validation and alert text sits on dark cards in dark mode. */
+html[data-dashboard-theme="dark"] .mp-error,
+html[data-dashboard-theme="dark"] .field-validation-error,
+html[data-dashboard-theme="dark"] .validation-summary-errors,
+html[data-dashboard-theme="dark"] .validation-summary-errors ul { color: #ff9aa5; }
 
 @media (max-width: 480px) {
   .mp-status-actions > a { width: 100%; }
@@ -647,12 +639,6 @@ a {
 
 .mp-chip--sample i { color: #e5a117; }
 
-.mp-chip--demo {
-  background: var(--mp-crimson-50);
-  border-color: #F1C7CB;
-  color: var(--mp-crimson);
-}
-
 .mp-scope-notice {
   display: flex;
   align-items: flex-start;
@@ -994,14 +980,6 @@ a {
   color: var(--mp-crimson);
 }
 
-.mp-footer .mp-logo__mun {
-  color: #7d95ea;
-}
-
-.mp-footer .mp-logo__path {
-  color: #f04452;
-}
-
 /* ===================================================================== PUBLIC */
 .mp-navbar {
   position: sticky;
@@ -1263,6 +1241,83 @@ a {
   font-size: 1.08rem;
 }
 
+.mp-catalog-search {
+  max-width: 44rem;
+  margin-top: 1.75rem;
+}
+
+.mp-catalog-search__bar {
+  display: flex;
+  align-items: center;
+  gap: .5rem;
+  min-width: 0;
+  padding: .4rem .4rem .4rem 1.15rem;
+  border: 1px solid var(--mp-line);
+  border-radius: 999px;
+  background: #fff;
+  box-shadow: 0 10px 24px -16px rgba(15, 27, 79, .55);
+  transition: border-color .18s ease, box-shadow .18s ease;
+}
+
+.mp-catalog-search__bar:focus-within {
+  border-color: var(--mp-crimson);
+  box-shadow: 0 0 0 4px rgba(158, 27, 37, .12);
+}
+
+.mp-catalog-search__icon {
+  flex: 0 0 auto;
+  color: var(--mp-muted);
+  font-size: 1.05rem;
+}
+
+.mp-catalog-search__input {
+  flex: 1 1 auto;
+  min-width: 0;
+  padding: .55rem 0;
+  border: 0;
+  background: transparent;
+  color: var(--mp-ink);
+  font: inherit;
+  font-size: 1.02rem;
+}
+
+.mp-catalog-search__input:focus {
+  outline: none;
+}
+
+.mp-catalog-search__input::placeholder {
+  color: var(--mp-muted);
+  opacity: .85;
+}
+
+.mp-catalog-search__button {
+  flex: 0 0 auto;
+  padding: .6rem 1.5rem;
+  border-radius: 999px;
+  font-weight: 700;
+}
+
+.mp-catalog-search__status,
+.mp-catalog-empty {
+  margin: .7rem 0 0 .5rem;
+  color: var(--mp-muted);
+  font-size: .9rem;
+}
+
+.mp-catalog-empty {
+  margin: 1rem 0 0;
+  padding: 2rem 1.25rem;
+  border: 1px dashed var(--mp-line);
+  border-radius: 18px;
+  background: var(--mp-cream-2);
+  font-size: .98rem;
+  text-align: center;
+}
+
+.mp-catalog-empty[hidden] {
+  display: none;
+}
+
 .mp-catalog-note,
 .mp-catalog-source,
 .mp-catalog-score-note {
@@ -1278,6 +1333,10 @@ a {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 330px), 1fr));
   gap: 1.25rem;
+}
+
+.mp-catalog-grid[hidden] {
+  display: none;
 }
 
 .mp-catalog-card {
@@ -1436,6 +1495,11 @@ html[data-dashboard-theme="dark"] .mp-catalog-hero {
   background: linear-gradient(115deg, #172234 8%, #1e293b 65%, #263044 100%);
 }
 
+html[data-dashboard-theme="dark"] .mp-catalog-search__bar {
+  border-color: #334155;
+  background: #1e293b;
+}
+
 html[data-dashboard-theme="dark"] .mp-catalog-card,
 html[data-dashboard-theme="dark"] .mp-catalog-explainer {
   color: #e7ecf5;
@@ -1470,6 +1534,18 @@ html[data-dashboard-theme="dark"] .mp-catalog-disclaimer {
 }
 
 @media (max-width: 575.98px) {
+  .mp-catalog-search__bar {
+    padding-left: .9rem;
+  }
+
+  .mp-catalog-search__input {
+    font-size: .98rem;
+  }
+
+  .mp-catalog-search__button {
+    padding: .55rem 1.1rem;
+  }
+
   .mp-catalog-card__heading {
     flex-direction: column;
   }
@@ -1884,15 +1960,6 @@ html[data-dashboard-theme="dark"] .mp-catalog-disclaimer {
 .mp-signup-copy {
   max-width: 510px;
   padding-right: 1.5rem;
-}
-
-.mp-signup-kicker {
-  margin-bottom: 1.1rem;
-  letter-spacing: .04em;
-}
-
-.mp-signup-kicker i {
-  color: var(--mp-gold-600);
 }
 
 .mp-signup-copy .mp-hero__title {
@@ -4250,31 +4317,72 @@ button.mp-qchip:hover {
   box-shadow: inset 3px 0 var(--mp-gold);
 }
 
-.mp-dash-sidebar__note {
-  margin: auto .35rem 1.2rem;
-  padding: 1.15rem;
-  border: 1px solid rgba(255, 255, 255, .16);
-  border-radius: 16px;
-  background: rgba(255, 255, 255, .06);
-}
-
-.mp-dash-sidebar__note-icon {
+.mp-dash-sidebar__footer {
   display: grid;
-  width: 2.3rem;
-  height: 2.3rem;
-  margin-bottom: .75rem;
-  place-items: center;
-  color: var(--mp-navy-900);
-  background: var(--mp-gold);
-  border-radius: 11px;
-  font-size: 1.15rem;
+  gap: .55rem;
+  margin: auto .3rem 0;
+  padding-top: 1.1rem;
+  border-top: 1px solid rgba(255, 255, 255, .16);
 }
 
-.mp-dash-sidebar__note p {
-  margin: 0;
+.mp-dash-sidebar__theme,
+.mp-dash-sidebar__logout button {
+  display: flex;
+  width: 100%;
+  align-items: center;
+  gap: .7rem;
+  padding: .7rem .8rem;
   color: #e9ebf7;
-  font-size: .83rem;
-  line-height: 1.55;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  font: inherit;
+  font-size: .9rem;
+  font-weight: 700;
+  text-align: left;
+  cursor: pointer;
+  transition: background-color .15s ease, border-color .15s ease, color .15s ease;
+}
+
+.mp-dash-sidebar__theme svg {
+  display: block;
+  width: 20px;
+  height: 20px;
+  flex: 0 0 auto;
+  fill: none;
+  stroke: var(--mp-gold);
+  stroke-width: 1.7;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.mp-dash-sidebar__logout {
+  margin: 0;
+}
+
+.mp-dash-sidebar__logout button {
+  background: transparent;
+}
+
+.mp-dash-sidebar__logout button i {
+  display: block;
+  flex: 0 0 20px;
+  width: 20px;
+  color: var(--mp-gold);
+  font-size: 1.05rem;
+  text-align: center;
+}
+
+.mp-dash-sidebar__theme:hover,
+.mp-dash-sidebar__logout button:hover {
+  color: #fff;
+  background: rgba(255, 255, 255, .12);
+}
+
+.mp-dash-sidebar__theme:focus-visible,
+.mp-dash-sidebar__logout button:focus-visible {
+  outline: 3px solid var(--mp-gold);
+  outline-offset: 2px;
 }
 
 .mp-dash-logout {
@@ -4740,9 +4848,23 @@ button.mp-qchip:hover {
   margin-top: 1.65rem;
 }
 
-/* Dashboard sections render as cards in dark mode, so keep their contents inset in both themes. */
+/* Dashboard sections render as cards in both themes so light mode matches dark mode. */
 .mp-dash-section {
   padding: 1.5rem;
+  border: 1px solid var(--mp-line);
+  border-radius: 18px;
+  background: #fff;
+}
+
+/* Keep the gold accent bar on roadmap cards despite the section border above. */
+.mp-dash-section.mp-roadmap-program {
+  border-top: 4px solid var(--mp-gold-600);
+}
+
+/* Scroll target for the program cards on Study & Practice: land below the
+   sticky dashboard topbar instead of underneath it. */
+#lesson-path {
+  scroll-margin-top: 8rem;
 }
 
 .mp-dash-section__heading {
@@ -4945,33 +5067,46 @@ button.mp-qchip:hover {
 
 .mp-dash-theme-toggle {
   display: inline-flex;
-  width: 2.4rem;
-  height: 2.4rem;
+  width: 4.3rem;
+  height: 2.5rem;
   align-items: center;
   justify-content: center;
   gap: .45rem;
   padding: 0;
-  color: #e7ecf5;
-  border: 1px solid #475569;
-  border-radius: 9px;
-  background: #263449;
+  color: #fff;
+  border: 2px solid #3d4d8c;
+  border-radius: 999px;
+  background: #1b2b6b;
   font: inherit;
   font-size: .82rem;
   font-weight: 700;
   cursor: pointer;
+  transition: border-color .15s ease, background-color .15s ease;
 }
 
 .mp-dash-theme-toggle svg {
   display: block;
-  width: 21px;
-  height: 21px;
+  width: 24px;
+  height: 24px;
   fill: none;
   stroke: currentColor;
-  stroke-width: 1.7;
+  stroke-width: 2.1;
   stroke-linecap: round;
   stroke-linejoin: round;
   vector-effect: non-scaling-stroke;
 }
+
+/* The toggle carries light and dark icons/labels; only the active theme's are
+   shown, so switching themes never swaps nodes after first paint. */
+.mp-dash-theme-toggle svg.mp-theme-icon--sun,
+.mp-dash-sidebar__theme svg.mp-theme-icon--sun { display: none; }
+.mp-dash-sidebar__theme-label--light { display: none; }
+html[data-dashboard-theme="dark"] .mp-dash-theme-toggle svg.mp-theme-icon--sun,
+html[data-dashboard-theme="dark"] .mp-dash-sidebar__theme svg.mp-theme-icon--sun { display: block; }
+html[data-dashboard-theme="dark"] .mp-dash-theme-toggle svg.mp-theme-icon--moon,
+html[data-dashboard-theme="dark"] .mp-dash-sidebar__theme svg.mp-theme-icon--moon { display: none; }
+html[data-dashboard-theme="dark"] .mp-dash-sidebar__theme-label--light { display: inline; }
+html[data-dashboard-theme="dark"] .mp-dash-sidebar__theme-label--dark { display: none; }
 
 html:not([data-dashboard-theme="dark"]) .mp-dashboard .mp-dash-theme-toggle {
   color: #1b2f7a;
@@ -4982,20 +5117,6 @@ html:not([data-dashboard-theme="dark"]) .mp-dashboard .mp-dash-theme-toggle {
 .mp-dash-theme-toggle:hover { border-color: var(--mp-gold-600); }
 .mp-dash-theme-toggle:focus-visible { outline: 3px solid var(--mp-gold); outline-offset: 2px; }
 
-.mp-dash-topbar__logout button {
-  display: inline-flex;
-  align-items: center;
-  gap: .4rem;
-  padding: .5rem .75rem;
-  color: #e7ecf5;
-  border: 1px solid #475569;
-  border-radius: 999px;
-  background: transparent;
-  font: inherit;
-  font-size: .82rem;
-  font-weight: 700;
-}
-.mp-dash-topbar__logout button:hover { border-color: var(--mp-gold); color: var(--mp-gold); }
 .mp-nav-logout { margin: 0; }
 
 html[data-dashboard-theme="dark"] {
@@ -5034,7 +5155,6 @@ html[data-dashboard-theme="dark"] .mp-dash-step h3,
 html[data-dashboard-theme="dark"] .mp-dash-matches__empty h3 { color: #e7ecf5; }
 html[data-dashboard-theme="dark"] .mp-dash-topbar .mp-dash-user__name { color: #e7ecf5; }
 html[data-dashboard-theme="dark"] .mp-dash-topbar .mp-dash-user__avatar { background: #1b2f7a; }
-html[data-dashboard-theme="dark"] .mp-dash-topbar .mp-dash-theme-toggle { color: #e7ecf5; border-color: #475569; background: #263449; }
 html[data-dashboard-theme="dark"] .mp-dash-welcome {
   border-color: #334155;
   background: radial-gradient(ellipse at 86% 30%, rgba(244, 182, 63, .12), transparent 30%), linear-gradient(110deg, #1e293b 4%, #1b2637 65%, #263044 100%);
@@ -5071,8 +5191,6 @@ html[data-dashboard-theme="dark"] .mp-dash-match__details li { color: #e7ecf5; b
 html[data-dashboard-theme="dark"] .mp-dash-step { border-color: #334155; background: #1e293b; }
 html[data-dashboard-theme="dark"] .mp-dash-heading-icon { border-color: #334155; background: #263449; }
 html[data-dashboard-theme="dark"] .mp-dash-step__number { color: #dbe6ff; background: #334155; }
-html[data-dashboard-theme="dark"] .mp-dash-theme-toggle { color: #e7ecf5; border-color: #475569; background: #263449; }
-html[data-dashboard-theme="dark"] .mp-dash-topbar__logout button { color: #e7ecf5; border-color: #475569; }
 html[data-dashboard-theme="dark"] .mp-dashboard .btn-primary {
   --bs-btn-bg: #1b2f7a;
   --bs-btn-border-color: #1b2f7a;
@@ -5135,11 +5253,6 @@ html[data-dashboard-theme="dark"] .mp-chip--ok {
   color: #8fe0b4;
   background: #14301f;
   border-color: #2c6b47;
-}
-html[data-dashboard-theme="dark"] .mp-chip--demo {
-  color: #ffb3b9;
-  background: #3a1418;
-  border-color: #7a2a31;
 }
 html[data-dashboard-theme="dark"] .mp-dashboard .mp-chip--sample {
   color: #fff;
@@ -5302,17 +5415,13 @@ html[data-dashboard-theme="dark"] .mp-footer {
 }
 html[data-dashboard-theme="dark"] .mp-footer__text,
 html[data-dashboard-theme="dark"] .mp-footer a { color: rgba(255, 255, 255, .82); }
+html[data-dashboard-theme="dark"] .mp-footer hr { border-color: rgba(255, 255, 255, .2); }
 html[data-dashboard-theme="dark"] .mp-page-loading { background: #111827; }
 
 /* Keep login branding navy while allowing its content to follow dark mode. */
 html[data-dashboard-theme="dark"] .mp-login-page .mp-navbar { background: #0f1b4f !important; }
 html[data-dashboard-theme="dark"] .mp-login-page .mp-navbar .navbar-brand,
 html[data-dashboard-theme="dark"] .mp-login-page .mp-navbar .mp-logo__mun { color: #7d95ea !important; }
-html[data-dashboard-theme="dark"] .mp-login-page .mp-navbar .mp-dash-theme-toggle {
-  color: #0f1b4f;
-  border-color: #e7e1d5;
-  background: #faf7f2;
-}
 html[data-dashboard-theme="dark"] .mp-login-page .mp-hero__title { color: #fff; }
 html[data-dashboard-theme="dark"] .mp-login-page .mp-hero__title span { color: #fff; }
 html[data-dashboard-theme="dark"] .mp-login-page .mp-hero__title span::after { background: #ffe08a; opacity: .9; }
@@ -5386,6 +5495,72 @@ html[data-dashboard-theme="dark"] .mp-login-page .mp-oauth-btn:hover { border-co
   background: var(--mp-cream);
   font-size: 1.35rem;
 }
+/* Sample-match bars on the Recommended Programs page. */
+.mp-score-chart {
+  display: grid;
+  gap: .55rem;
+  margin: 1.35rem 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.mp-score-chart > li {
+  display: grid;
+  grid-template-columns: minmax(9rem, 15rem) minmax(0, 1fr) 3.25rem;
+  align-items: center;
+  gap: .85rem;
+  font-size: .92rem;
+}
+
+.mp-score-chart__label {
+  color: var(--mp-ink);
+  font-weight: 600;
+  line-height: 1.3;
+}
+
+.mp-score-chart__track {
+  display: block;
+  height: .6rem;
+  overflow: hidden;
+  border-radius: 999px;
+  background: var(--mp-cream-2);
+}
+
+.mp-score-chart__bar {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: linear-gradient(90deg, var(--mp-navy), #3157c9);
+}
+
+.mp-score-chart__value {
+  color: var(--mp-navy);
+  font-weight: 800;
+  text-align: right;
+}
+
+html[data-dashboard-theme="dark"] .mp-score-chart__label { color: #e7ecf5; }
+html[data-dashboard-theme="dark"] .mp-score-chart__track { background: #334155; }
+html[data-dashboard-theme="dark"] .mp-score-chart__bar { background: linear-gradient(90deg, #8ba4ed, #3157c9); }
+html[data-dashboard-theme="dark"] .mp-score-chart__value { color: #c9d6ff; }
+
+@media (max-width: 575.98px) {
+  .mp-score-chart > li {
+    grid-template-columns: minmax(0, 1fr) 3rem;
+  }
+
+  .mp-score-chart__track {
+    grid-column: 1 / -1;
+    grid-row: 2;
+  }
+}
+
+/* The model-level validation summary only matters once it has content; when the
+   form is clean, an empty alert would otherwise paint a stray pink bar. */
+.mp-evaluation-form .alert:empty {
+  display: none;
+}
+
 .mp-evaluation-form .mp-eval-area-heading {
   display: flex;
   flex-wrap: wrap;
@@ -5463,9 +5638,27 @@ html[data-dashboard-theme="dark"] .mp-eval-table .mp-eval-radio:checked { backgr
     padding: 3.2rem clamp(1rem, 4vw, 2rem) .8rem;
   }
 
-  .mp-dash-sidebar__caption,
-  .mp-dash-sidebar__note {
+  .mp-dash-sidebar__caption {
     display: none;
+  }
+
+  .mp-dash-sidebar__footer {
+    display: flex;
+    align-items: center;
+    gap: .5rem;
+    order: 2;
+    margin: 0 0 0 auto;
+    padding: 0 0 0 .7rem;
+    border-top: 0;
+    border-left: 1px solid rgba(255, 255, 255, .2);
+  }
+
+  .mp-dash-sidebar__theme,
+  .mp-dash-sidebar__logout button {
+    width: auto;
+    padding: .5rem .65rem;
+    border-radius: 999px;
+    font-size: .82rem;
   }
 
   /* Below the desktop breakpoint the sidebar becomes a nav row, so the
@@ -6197,9 +6390,16 @@ html[data-font-size="large"] { font-size: 18px; }
   /* Collapsed rail hides the logo entirely and centres the toggle icon. */
   html[data-dash-sidebar="collapsed"] .mp-dash-brand,
   html[data-dash-sidebar="collapsed"] .mp-dash-sidebar__caption,
-  html[data-dash-sidebar="collapsed"] .mp-dash-sidebar__note,
+  html[data-dash-sidebar="collapsed"] .mp-dash-sidebar__theme-label,
+  html[data-dash-sidebar="collapsed"] .mp-dash-sidebar__logout-label,
   html[data-dash-sidebar="collapsed"] .mp-dash-nav__label {
     display: none;
+  }
+
+  html[data-dash-sidebar="collapsed"] .mp-dash-sidebar__theme,
+  html[data-dash-sidebar="collapsed"] .mp-dash-sidebar__logout button {
+    justify-content: center;
+    padding: .7rem .5rem;
   }
 
   html[data-dash-sidebar="collapsed"] .mp-dash-sidebar__header {
@@ -6316,18 +6516,6 @@ body {
     border-radius: 10px;
   }
 
-  .mp-navbar .navbar-collapse {
-    max-height: calc(100vh - 6rem);
-    overflow-y: auto;
-    padding-bottom: .75rem;
-  }
-
-  .mp-navbar .navbar-toggler {
-    min-width: 44px;
-    min-height: 44px;
-    padding: .35rem .55rem;
-  }
-
   .mp-navbar__actions {
     flex-wrap: wrap;
     row-gap: .5rem;
@@ -6370,20 +6558,93 @@ body {
     flex: 1 1 12rem;
   }
 
-  .mp-footer {
-    padding-top: 2.5rem;
-  }
-
   .mp-footer .row > [class*="col-"] {
     flex: 0 0 100%;
     max-width: 100%;
   }
 
-  .mp-footer__text {
-    max-width: none;
-  }
-
   .mp-login-intro__title {
     font-size: clamp(1.85rem, 7.6vw, 2.4rem);
+  }
+}
+
+/* ============================================ PUBLIC HEADER — MOBILE MENU
+   Below the lg breakpoint the brand stays left and the hamburger keeps the
+   right edge. The menu opens as a panel under the bar instead of expanding it,
+   so the header height and the page below never move. */
+@media (max-width: 991.98px) {
+  .mp-navbar .navbar-brand {
+    margin-right: auto;
+    padding-right: .5rem;
+  }
+
+  .mp-navbar .navbar-toggler {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 44px;
+    height: 44px;
+    padding: 0;
+    border-radius: 10px;
+  }
+
+  .mp-navbar .navbar-toggler:hover { background: rgba(255, 255, 255, .12); }
+  .mp-navbar .navbar-toggler:focus-visible { outline: 3px solid var(--mp-gold); outline-offset: 2px; }
+
+  /* Out of the flow: the bar keeps its height while the menu is open. */
+  .mp-navbar .navbar-collapse {
+    position: absolute;
+    top: 100%;
+    right: 0;
+    left: 0;
+    z-index: 1029;
+    max-height: min(70vh, calc(100vh - 7rem));
+    padding: .4rem var(--mp-page-pad) .85rem;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    background: rgba(15, 27, 79, .99);
+    border-top: 1px solid rgba(255, 255, 255, .16);
+    box-shadow: 0 22px 36px rgba(4, 10, 32, .4);
+  }
+
+  .mp-navbar .mp-home-nav-button,
+  .mp-navbar .mp-login-create-account { min-height: 44px; }
+
+  .mp-navbar .mp-dash-theme-toggle {
+    flex: 0 0 auto;
+    width: 3.6rem;
+    height: 44px;
+    border-radius: 999px;
+  }
+}
+
+/* ============================================ PUBLIC FOOTER — SMALL SCREENS
+   Sections read top to bottom, links become full tap targets, and the
+   sign-off settles into a single column on phones. */
+@media (max-width: 991.98px) {
+  .mp-footer {
+    padding: 2.5rem 0 1.75rem;
+  }
+
+  .mp-footer li { margin-bottom: 0; }
+
+  .mp-footer__text { max-width: none; }
+
+  .mp-footer li a,
+  .mp-footer__explore-link,
+  .mp-footer__explore-button {
+    display: block;
+    padding: .6rem 0;
+  }
+
+  .mp-footer hr { margin: 1.75rem 0 1rem; }
+
+  .mp-footer .container > .d-flex { align-items: flex-start; }
+}
+
+@media (max-width: 575.98px) {
+  .mp-footer .container > .d-flex {
+    flex-direction: column;
+    align-items: flex-start;
   }
 }

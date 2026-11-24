@@ -1,13 +1,13 @@
 @model IReadOnlyList<MunPath.Services.Recommendation.PublicProgramRecommendation>
 @{
     ViewData["Title"] = "Explore Recommended Programs";
+    ViewData["Description"] = "See an illustrative example of how MunPath ranks college programs for a sample Senior High School profile. Sample output, not personalized guidance.";
     ViewData["ActiveCatalogPage"] = "recommended";
     Layout = "_PublicCatalogLayout";
 }
 
 <section class="mp-catalog-hero">
     <div class="container">
-        <span class="mp-chip mp-chip--demo"><i class="bi bi-stars" aria-hidden="true"></i> SAMPLE PREVIEW · NOT PERSONALIZED</span>
         <h1>Explore Recommended Programs</h1>
         <p>See an illustrative example of how MunPath can rank programs for a student profile.</p>
         <div class="mp-catalog-disclaimer" role="note">
@@ -28,6 +28,22 @@
             </div>
         </div>
 
+        <div class="mp-catalog-explainer mp-preview mb-4">
+            <h2>Sample match overview</h2>
+            <p>How the example profile scores across these programs. The bars compare the sample model scores — they are not admission probabilities.</p>
+            <ul class="mp-score-chart">
+                @foreach (var program in Model)
+                {
+                    var percent = (int)Math.Round(program.Score * 100);
+                    <li>
+                        <span class="mp-score-chart__label">@program.Name</span>
+                        <span class="mp-score-chart__track" aria-hidden="true"><span class="mp-score-chart__bar" style="width:@(percent)%"></span></span>
+                        <span class="mp-score-chart__value">@percent%</span>
+                    </li>
+                }
+            </ul>
+        </div>
+
         <div class="mp-catalog-grid">
             @for (var index = 0; index < Model.Count; index++)
             {
@@ -35,7 +51,6 @@
                 <article class="mp-catalog-card mp-recommendation-card">
                     <div class="mp-catalog-card__heading">
                         <div>
-                            <span class="mp-chip mp-chip--sample">SAMPLE MATCH @(index + 1)</span>
                             <h2>@program.Name</h2>
                         </div>
                         <strong class="mp-recommendation-score">@Math.Round(program.Score * 100)%</strong>
