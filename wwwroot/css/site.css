@@ -647,12 +647,6 @@ a {
 
 .mp-chip--sample i { color: #e5a117; }
 
-.mp-chip--demo {
-  background: var(--mp-crimson-50);
-  border-color: #F1C7CB;
-  color: var(--mp-crimson);
-}
-
 .mp-scope-notice {
   display: flex;
   align-items: flex-start;
@@ -1982,15 +1976,6 @@ html[data-dashboard-theme="dark"] .mp-catalog-disclaimer {
 .mp-signup-copy {
   max-width: 510px;
   padding-right: 1.5rem;
-}
-
-.mp-signup-kicker {
-  margin-bottom: 1.1rem;
-  letter-spacing: .04em;
-}
-
-.mp-signup-kicker i {
-  color: var(--mp-gold-600);
 }
 
 .mp-signup-copy .mp-hero__title {
@@ -4838,9 +4823,17 @@ button.mp-qchip:hover {
   margin-top: 1.65rem;
 }
 
-/* Dashboard sections render as cards in dark mode, so keep their contents inset in both themes. */
+/* Dashboard sections render as cards in both themes so light mode matches dark mode. */
 .mp-dash-section {
   padding: 1.5rem;
+  border: 1px solid var(--mp-line);
+  border-radius: 18px;
+  background: #fff;
+}
+
+/* Keep the gold accent bar on roadmap cards despite the section border above. */
+.mp-dash-section.mp-roadmap-program {
+  border-top: 4px solid var(--mp-gold-600);
 }
 
 /* Scroll target for the program cards on Study & Practice: land below the
@@ -5239,11 +5232,6 @@ html[data-dashboard-theme="dark"] .mp-chip--ok {
   color: #8fe0b4;
   background: #14301f;
   border-color: #2c6b47;
-}
-html[data-dashboard-theme="dark"] .mp-chip--demo {
-  color: #ffb3b9;
-  background: #3a1418;
-  border-color: #7a2a31;
 }
 html[data-dashboard-theme="dark"] .mp-dashboard .mp-chip--sample {
   color: #fff;
