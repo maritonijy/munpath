@@ -2,6 +2,8 @@
 
 @{
     ViewData["Title"] = "Account Creation";
+    ViewData["Robots"] = "noindex, nofollow";
+    ViewData["Description"] = "Account access for MunPath, the college program recommendation system for Senior High School students in Muntinlupa City.";
     Layout = null; // self-contained, same shell as the landing page. Styling comes only from ~/css/site.css
 }
 <!DOCTYPE html>
@@ -14,6 +16,7 @@
     <link rel="icon" type="image/png" href="~/Images/munpath-logo-512.png" sizes="512x512" asp-append-version="true" />
     <link rel="apple-touch-icon" href="~/Images/munpath-logo-512.png" asp-append-version="true" />
     <title>@ViewData["Title"] | MunPath</title>
+    <partial name="_SeoHead" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;700;800&family=Figtree:wght@400;500;600;700&display=swap" rel="stylesheet" />

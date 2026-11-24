@@ -1,0 +1,25 @@
+# MunPath robots.txt
+# Public pages are open to search engines and AI search crawlers.
+# Signed-in areas are excluded from crawling; they require authentication anyway.
+#
+# Crawlers covered by the rules below include Googlebot, Bingbot, OAI-SearchBot,
+# GPTBot, ChatGPT-User, PerplexityBot, ClaudeBot, Claude-SearchBot, Google-Extended,
+# Applebot, DuckDuckBot and CCBot.
+
+User-agent: *
+Allow: /
+Disallow: /Dashboard
+Disallow: /AssessmentHistory
+Disallow: /Recommendation
+Disallow: /Evaluation
+Disallow: /AdminEvaluations
+Disallow: /AdminSecurity
+Disallow: /VerifyEmail
+Disallow: /Login
+Disallow: /SignUp
+Disallow: /PasswordReset
+Disallow: /AccessDenied
+Disallow: /Home/Error
+Disallow: /Home/StatusCode
+
+Sitemap: https://munpath.runasp.net/sitemap.xml

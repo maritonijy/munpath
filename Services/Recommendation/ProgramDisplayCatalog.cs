@@ -22,7 +22,17 @@ public static class ProgramDisplayCatalog
             ["CS"] = "Computer Science",
             ["IT"] = "Information Technology",
             ["POLSCI"] = "Political Science",
-            ["PSYCH"] = "Psychology"
+            ["PSYCH"] = "Psychology",
+            ["ARCH"] = "Bachelor of Science in Architecture (BS Arch)",
+            ["CE"] = "Bachelor of Science in Civil Engineering (BSCE)",
+            ["CPE"] = "Bachelor of Science in Computer Engineering (BSCpE)",
+            ["EE"] = "Bachelor of Science in Electrical Engineering (BSEE)",
+            ["ECE"] = "Bachelor of Science in Electronics Engineering (BSECE)",
+            ["ENVE"] = "Bachelor of Science in Environmental and Sanitary Engineering (BS EnSE)",
+            ["IE"] = "Bachelor of Science in Industrial Engineering (BSIE)",
+            ["ME"] = "Bachelor of Science in Mechanical Engineering (BSME)",
+            ["MICRO"] = "Bachelor of Science in Microelectronics Engineering (BS MicroE)",
+            ["RAIL"] = "Bachelor of Science in Railway Engineering Management (BSREM)"
         };
 
     /// <summary>Maps legacy codes onto the code the programme is now stored and displayed under.</summary>

@@ -1,5 +1,8 @@
+@using System.Text.Json
 @{
     ViewData["Title"] = "MunPath – College Program Recommendation in Muntinlupa";
+    ViewData["Description"] = "MunPath is a college program recommendation system for Senior High School students in Muntinlupa City. Explore college programs that fit your interests, strengths, and SHS strand.";
+    ViewData["SocialTitle"] = "MunPath — Find a college path that fits you";
     Layout = null;
 }
 <!DOCTYPE html>
@@ -9,24 +12,8 @@
 <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <meta name="description"
-          content="Explore college programs in Muntinlupa that connect with your interests, strengths, and Senior High School strand." />
-    <meta property="og:type" content="website" />
     <meta name="google-site-verification" content="fQbWMZEQ0IVkJ3l8yP177-IvsisI3a5ydfMQZCR7a9A" />
-    <meta property="og:url" content="https://munpath.runasp.net/" />
-    <meta property="og:title" content="MunPath — Find a college path that fits you" />
-    <meta property="og:description"
-          content="Explore college programs in Muntinlupa that connect with your interests, strengths, and Senior High School strand." />
-    <meta property="og:image" content="https://munpath.runasp.net/Images/munpath-share.png" />
-    <meta property="og:image:secure_url" content="https://munpath.runasp.net/Images/munpath-share.png" />
-    <meta property="og:image:type" content="image/png" />
-    <meta property="og:image:width" content="1200" />
-    <meta property="og:image:height" content="630" />
-    <meta name="twitter:card" content="summary_large_image" />
-    <meta name="twitter:title" content="MunPath — Find a college path that fits you" />
-    <meta name="twitter:description"
-          content="Explore college programs in Muntinlupa that connect with your interests, strengths, and Senior High School strand." />
-    <meta name="twitter:image" content="https://munpath.runasp.net/Images/munpath-share.png" />
+    <partial name="_SeoHead" />
     <link rel="icon" type="image/svg+xml" href="/Images/munpath-logo.svg" sizes="any" />
     <link rel="icon" type="image/x-icon" href="/favicon.ico" sizes="48x48" />
     <link rel="icon" type="image/png" href="/Images/munpath-logo-512.png" sizes="512x512" />
@@ -281,9 +268,9 @@
                                                     recommendation reports.
                                                 </p>
                                                 <p class="mp-muted mb-0">
-                                                    It uses rule-based filtering that combines your RIASEC assessment results, your SHS
-                                                    strand, skills, and school-subject answers. Suggestions show alignment, not certainty. Talk
-                                                    with your family
+                                                    MunPath compares your RIASEC assessment results, SHS strand, skills, and
+                                                    school-subject answers with each program’s profile. Suggestions show alignment, not
+                                                    certainty. Talk with your family
                                                     and guidance counselor, and confirm requirements with each institution.
                                                 </p>
                                             </div>
@@ -321,7 +308,7 @@
                             ("Does MunPath tell me what to take?", "No. It shows programs that align with your results and explains why. It doesn't guarantee admission, success, or a career outcome. The decision is yours."),
                             ("How long does the assessment take?", "About 10 minutes. You answer 30 short statements on a five-point scale, and you can go back to change an answer before you submit."),
                             ("Which strand do I need?", "Any Senior High School strand works. MunPath considers your strand when suggesting programs and tells you when a program usually expects a different one."),
-                            ("Which programs can MunPath recommend?", "MunPath currently recommends from a selected set of 11 programs: Bachelor of Science in Accountancy (BSA), Associate in Computer Technology, Elementary Education, Business Administration, Secondary Education, Communication, Criminology, Computer Science, Information Technology, Political Science, and Psychology. This is a limited selection, not a complete list of college programs."),
+                            ("Which programs can MunPath recommend?", "MunPath currently recommends from a selected set of 21 programs: Accountancy, Architecture, Associate in Computer Technology, Business Administration, Civil Engineering, Communication, Computer Engineering, Computer Science, Criminology, Electrical Engineering, Electronics Engineering, Elementary Education, Environmental and Sanitary Engineering, Industrial Engineering, Information Technology, Mechanical Engineering, Microelectronics Engineering, Political Science, Psychology, Railway Engineering Management, and Secondary Education. This is a limited selection, not a complete list of college programs."),
                             ("How complete is the list of schools?", "School matches are based on the program-offering data currently provided for schools in Muntinlupa. Only schools listed as offering a matched program are shown. The list may be incomplete or change, so confirm current program availability and admission requirements directly with the school."),
                             ("Can I retake the assessment?", "Yes. Your interests can change, and you can retake the assessment whenever you want. Earlier attempts stay in your assessment history."),
                             ("Is my information private?", "Your results are tied to your account, and you can delete your account and data at any time from your profile settings. See the privacy notice for details.")
@@ -342,6 +329,24 @@
                                             }
                                         </div>
                                     </div>
+                                        @{
+                                            var faqSchemaJson = JsonSerializer.Serialize(new Dictionary<string, object?>
+                                            {
+                                                ["@context"] = "https://schema.org",
+                                                ["@type"] = "FAQPage",
+                                                ["mainEntity"] = faqs.Select(faq => new Dictionary<string, object?>
+                                                {
+                                                    ["@type"] = "Question",
+                                                    ["name"] = faq.Item1,
+                                                    ["acceptedAnswer"] = new Dictionary<string, object?>
+                                                    {
+                                                        ["@type"] = "Answer",
+                                                        ["text"] = faq.Item2
+                                                    }
+                                                }).ToArray()
+                                            });
+                                        }
+                                        @Html.Raw("<script type=\"application/ld+json\">" + faqSchemaJson + "</script>")
                                 </section>
 
                                 <section class="mp-section mp-home-anchor" id="developer-message">
@@ -437,6 +442,7 @@
                                                                     <h2 class="mp-footer__h">Explore</h2>
                                                                     <ul class="list-unstyled mb-0 mp-footer__explore-list">
                                                                         <li><a class="mp-footer__explore-link" href="/DiscoverLocalColleges">Discover Local Colleges</a></li>
+                                                                        <li><a class="mp-footer__explore-link" href="/About">About MunPath</a></li>
                                                                         </ul>
                                                                     </div>
                                                                     <div class="col-6 col-lg-3">

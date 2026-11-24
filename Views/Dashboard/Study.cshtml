@@ -48,7 +48,7 @@ else
                         <h3 class="h5">@item.Roadmap.Title</h3>
                         <p>@item.Roadmap.LearningFocus</p>
                         <p class="small text-muted">@item.CompletedLessonCount of @item.Roadmap.Lessons.Count lessons passed</p>
-                        <a class="btn btn-outline-primary mt-auto align-self-start" asp-controller="Dashboard" asp-action="Study" asp-route-programCode="@item.Roadmap.Code">
+                        <a class="btn btn-outline-primary mt-auto align-self-start" asp-controller="Dashboard" asp-action="Study" asp-route-programCode="@item.Roadmap.Code" asp-fragment="lesson-path">
                             @(complete ? "Review lessons" : item.CompletedLessonCount > 0 ? "Continue studying" : "View lessons")
                         </a>
                     </article>
@@ -59,7 +59,7 @@ else
 
     @if (Model.SelectedProgram is not null)
     {
-        <section class="mp-dash-section mt-4" aria-labelledby="lesson-path-title">
+        <section class="mp-dash-section mt-4" id="lesson-path" aria-labelledby="lesson-path-title">
             <div class="mp-dash-section__heading">
                 <div>
                     <span class="mp-dash-eyebrow">@Model.SelectedProgram.Code · LESSON PATH</span>

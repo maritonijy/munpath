@@ -29,6 +29,12 @@ public class HomeController : Controller
         return View();
     }
 
+    [HttpGet("/About")]
+    public IActionResult About()
+    {
+        return View();
+    }
+
     [HttpGet("/DiscoverLocalColleges")]
     public IActionResult DiscoverLocalColleges()
     {

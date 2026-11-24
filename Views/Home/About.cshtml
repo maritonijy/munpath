@@ -1,0 +1,79 @@
+@{
+    ViewData["Title"] = "About MunPath";
+    ViewData["Description"] = "What MunPath is, who it is for, and how its RIASEC assessment, SHS strand, subject performance, and skills inputs produce college program recommendations for Muntinlupa City, Philippines.";
+    ViewData["ActiveCatalogPage"] = "about";
+    Layout = "_PublicCatalogLayout";
+}
+
+<section class="mp-catalog-hero">
+    <div class="container">
+        <span class="mp-chip mp-chip--sample"><i class="bi bi-info-circle" aria-hidden="true"></i> ABOUT THE SYSTEM</span>
+        <h1>About MunPath</h1>
+        <p>MunPath is an analytics-based college program decision support system for Senior High School students in Muntinlupa City, Philippines. It helps students compare college programs and see which local institutions offer them.</p>
+        <p class="mp-catalog-note mb-0">MunPath is guidance for exploration. It does not admit students, predict admission, or guarantee academic or career success.</p>
+    </div>
+</section>
+
+<section class="mp-section mp-catalog-content" id="what" aria-labelledby="what-title">
+    <div class="container">
+        <div class="mp-catalog-explainer mp-preview mb-4">
+            <h2 id="what-title">What MunPath is</h2>
+            <p>MunPath is a free web application that combines a RIASEC-style interest assessment with a student’s academic profile and compares those answers with program profiles. The result is a ranked list of college programs and the Muntinlupa City institutions that list them, with a printable summary the student can bring to family or a guidance counselor.</p>
+            <p class="mb-0">The name is written MunPath. Search engines treat letter case as irrelevant, so MunPath, munpath, and MUNPATH all refer to this same system.</p>
+        </div>
+
+        <div class="mp-catalog-explainer mp-preview mb-4">
+            <h2 id="who-title">Who MunPath is for</h2>
+            <ul class="mp-catalog-program-list">
+                <li><strong>Senior High School students</strong> in Grades 11 and 12, especially in Muntinlupa City, who are comparing college programs before applying.</li>
+                <li><strong>Parents and guardians</strong> helping a student weigh program options.</li>
+                <li><strong>Guidance counselors and teachers</strong> who want a shared starting point for a program-selection conversation.</li>
+            </ul>
+        </div>
+    </div>
+</section>
+
+<section class="mp-section mp-section--tint mp-catalog-content" id="assessment" aria-labelledby="assessment-title">
+    <div class="container">
+        <div class="mp-catalog-explainer mp-preview mb-4">
+            <h2 id="assessment-title">How the assessment works</h2>
+            <p>The assessment takes about 10 minutes. It asks 30 short statements about what the student enjoys, rated on a five-point scale, and combines those answers with academic information the student provides.</p>
+            <h3>RIASEC interests</h3>
+            <p>Interest answers are grouped into six areas: Realistic, Investigative, Artistic, Social, Enterprising, and Conventional. MunPath shows the student’s strongest areas in a chart and in plain language.</p>
+            <h3>Senior High School strand</h3>
+            <p>The student’s SHS strand — STEM, ABM, HUMSS, GAS, or TVL — is considered when matching programs, and MunPath notes when a program usually expects a different strand.</p>
+            <h3>Academic subject performance</h3>
+            <p>Subject answers cover Math, Science, English, Filipino, Social Science, and computer hardware and software, so a program’s academic demands are compared with the student’s reported performance.</p>
+            <h3>Skills</h3>
+            <p>Students rate themselves on problem solving, communication, creativity, leadership, numeracy, and caring.</p>
+            <h3>General weighted average (GWA)</h3>
+            <p class="mb-0">A student’s academic record can also hold an optional general weighted average (GWA). In the current public assessment flow, program matching uses the RIASEC answers, SHS strand, subject scores, and self-reported skills.</p>
+        </div>
+
+        <div class="mp-catalog-explainer mp-preview">
+            <h2>How recommendations are produced</h2>
+            <p>MunPath ranks programs with a supervised machine-learning model (ML.NET) trained on labelled student profiles. Each program receives a match score, and the highest-scoring programs are shown with the institutions that list them. A match score is a model output for comparison and exploration, not an admission probability or a prediction of success.</p>
+            <p class="mb-0">These sample and personal recommendations are decision support only. Students should talk with their family and guidance counselor and confirm requirements with each institution.</p>
+        </div>
+    </div>
+</section>
+
+<section class="mp-section mp-catalog-content" id="coverage" aria-labelledby="coverage-title">
+    <div class="container">
+        <div class="mp-catalog-explainer mp-preview mb-4">
+            <h2 id="coverage-title">Programs and institutions covered</h2>
+            <p>MunPath’s catalog currently covers 21 college programs, including Accountancy, Architecture, Business Administration, Civil Engineering, Communication, Computer Engineering, Computer Science, Criminology, Electrical Engineering, Electronics Engineering, Elementary Education, Environmental and Sanitary Engineering, Industrial Engineering, Information Technology, Mechanical Engineering, Microelectronics Engineering, Political Science, Psychology, Railway Engineering Management, and Secondary Education, plus Associate in Computer Technology.</p>
+            <p>Institutions are limited to schools in Muntinlupa City that MunPath’s program-offering records list. The catalog is a limited selection, not a complete list of Philippine programs or schools, and program availability can change.</p>
+            <p class="mb-0">
+                Browse the <a href="/CollegePrograms">college program directory</a> or the
+                <a href="/DiscoverLocalColleges">Muntinlupa college directory</a>.
+            </p>
+        </div>
+
+        <div class="mp-catalog-explainer mp-preview">
+            <h2>Privacy and limits</h2>
+            <p>Assessment results are tied to the student’s account, and a student can delete the account and its data from profile settings. Read the <a href="/Home/Privacy">privacy notice</a> for details.</p>
+            <p class="mb-0">MunPath is not affiliated with or endorsed by the institutions in its catalog, and it does not replace a school’s guidance counseling or a program’s official admission requirements.</p>
+        </div>
+    </div>
+</section>

@@ -4745,6 +4745,12 @@ button.mp-qchip:hover {
   padding: 1.5rem;
 }
 
+/* Scroll target for the program cards on Study & Practice: land below the
+   sticky dashboard topbar instead of underneath it. */
+#lesson-path {
+  scroll-margin-top: 8rem;
+}
+
 .mp-dash-section__heading {
   display: flex;
   align-items: center;
@@ -6316,18 +6322,6 @@ body {
     border-radius: 10px;
   }
 
-  .mp-navbar .navbar-collapse {
-    max-height: calc(100vh - 6rem);
-    overflow-y: auto;
-    padding-bottom: .75rem;
-  }
-
-  .mp-navbar .navbar-toggler {
-    min-width: 44px;
-    min-height: 44px;
-    padding: .35rem .55rem;
-  }
-
   .mp-navbar__actions {
     flex-wrap: wrap;
     row-gap: .5rem;
@@ -6370,20 +6364,95 @@ body {
     flex: 1 1 12rem;
   }
 
-  .mp-footer {
-    padding-top: 2.5rem;
-  }
-
   .mp-footer .row > [class*="col-"] {
     flex: 0 0 100%;
     max-width: 100%;
   }
 
-  .mp-footer__text {
-    max-width: none;
-  }
-
   .mp-login-intro__title {
     font-size: clamp(1.85rem, 7.6vw, 2.4rem);
+  }
+}
+
+/* ============================================ PUBLIC HEADER — MOBILE MENU
+   Below the lg breakpoint the brand stays left and the hamburger keeps the
+   right edge. The menu opens as a panel under the bar instead of expanding it,
+   so the header height and the page below never move. */
+@media (max-width: 991.98px) {
+  .mp-navbar .navbar-brand {
+    margin-right: auto;
+    padding-right: .5rem;
+  }
+
+  .mp-navbar .navbar-toggler {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 44px;
+    height: 44px;
+    padding: 0;
+    border-radius: 10px;
+  }
+
+  .mp-navbar .navbar-toggler:hover { background: rgba(255, 255, 255, .12); }
+  .mp-navbar .navbar-toggler:focus-visible { outline: 3px solid var(--mp-gold); outline-offset: 2px; }
+
+  /* Out of the flow: the bar keeps its height while the menu is open. */
+  .mp-navbar .navbar-collapse {
+    position: absolute;
+    top: 100%;
+    right: 0;
+    left: 0;
+    z-index: 1029;
+    max-height: min(70vh, calc(100vh - 7rem));
+    padding: .4rem var(--mp-page-pad) .85rem;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    background: rgba(15, 27, 79, .99);
+    border-top: 1px solid rgba(255, 255, 255, .16);
+    box-shadow: 0 22px 36px rgba(4, 10, 32, .4);
+  }
+
+  .mp-navbar .mp-home-nav-button,
+  .mp-navbar .mp-login-create-account { min-height: 44px; }
+
+  .mp-navbar .mp-dash-theme-toggle {
+    flex: 0 0 auto;
+    width: 44px;
+    height: 44px;
+    border-radius: 10px;
+  }
+}
+
+/* ============================================ PUBLIC FOOTER — SMALL SCREENS
+   Sections read top to bottom, links become full tap targets, and the
+   sign-off settles into a single column on phones. */
+@media (max-width: 991.98px) {
+  .mp-footer {
+    padding: 2.5rem 0 1.75rem;
+  }
+
+  .mp-footer li { margin-bottom: 0; }
+
+  .mp-footer__text { max-width: none; }
+
+  .mp-footer li a,
+  .mp-footer__explore-link,
+  .mp-footer__explore-button {
+    display: block;
+    padding: .6rem 0;
+  }
+
+  .mp-footer hr { margin: 1.75rem 0 1rem; }
+
+  .mp-footer .container > .d-flex { align-items: flex-start; }
+}
+
+@media (max-width: 575.98px) {
+  .mp-footer .mp-logo__word { font-size: 1.45rem; }
+
+  .mp-footer .container > .d-flex {
+    flex-direction: column;
+    align-items: flex-start;
   }
 }

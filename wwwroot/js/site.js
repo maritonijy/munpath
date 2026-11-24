@@ -355,6 +355,33 @@
   };
   brandify(document.body);
 
+  // Public navigation: the collapsed menu is an overlay on small screens, so a
+  // tap outside it or the Escape key should close it.
+  document.querySelectorAll('.mp-navbar .navbar-collapse[id]').forEach(menu => {
+    const toggler = document.querySelector(`[data-bs-target="#${menu.id}"]`);
+    const collapse = window.bootstrap ? window.bootstrap.Collapse.getOrCreateInstance(menu) : null;
+    const isOpen = () => menu.classList.contains('show');
+    const close = () => {
+      if (collapse) collapse.hide();
+      else menu.classList.remove('show');
+    };
+    document.addEventListener('pointerdown', event => {
+      if (!isOpen() || !window.matchMedia('(max-width: 991.98px)').matches) return;
+      const target = event.target;
+      if (!(target instanceof Element)) return;
+      if (toggler && toggler.contains(target)) return;
+      // Links and buttons inside the panel keep it open; every other tap —
+      // the bar around the hamburger, the panel padding, the page — closes it.
+      if (menu.contains(target) && target.closest('a, button, input, select, textarea, label')) return;
+      close();
+    });
+    document.addEventListener('keydown', event => {
+      if (event.key !== 'Escape' || !isOpen()) return;
+      close();
+      if (toggler) toggler.focus();
+    });
+  });
+
   window.addEventListener('storage', event => {
     if (themeLocked || serverAppearance || event.key !== 'munpath-dashboard-theme') return;
     themeRoot.dataset.appearanceTheme = event.newValue === 'dark' ? 'dark' : 'light';

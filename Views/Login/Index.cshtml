@@ -2,6 +2,8 @@
 
 @{
     ViewData["Title"] = "Log in";
+    ViewData["Robots"] = "noindex, nofollow";
+    ViewData["Description"] = "Account access for MunPath, the college program recommendation system for Senior High School students in Muntinlupa City.";
     Layout = null;
 }
 
@@ -16,6 +18,7 @@
     <link rel="icon" type="image/png" href="~/Images/munpath-logo-512.png" sizes="512x512" asp-append-version="true" />
     <link rel="apple-touch-icon" href="~/Images/munpath-logo-512.png" asp-append-version="true" />
     <title>@ViewData["Title"] | MunPath</title>
+    <partial name="_SeoHead" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
@@ -128,7 +131,7 @@
                                                 </div>
                                                 <div class="mp-login-step">
                                                     <span class="mp-login-step__number">03</span>
-                                                    <span><strong>The programs on offer</strong><small>11 programs and the Muntinlupa schools offering them</small></span>
+                                                    <span><strong>The programs on offer</strong><small>21 programs and the Muntinlupa schools offering them</small></span>
                                                 </div>
                                             </div>
                                                 <p class="mp-login-path__note"><i class="bi bi-info-circle" aria-hidden="true"></i>
