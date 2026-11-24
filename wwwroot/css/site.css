@@ -4333,31 +4333,70 @@ button.mp-qchip:hover {
   box-shadow: inset 3px 0 var(--mp-gold);
 }
 
-.mp-dash-sidebar__note {
-  margin: auto .35rem 1.2rem;
-  padding: 1.15rem;
-  border: 1px solid rgba(255, 255, 255, .16);
-  border-radius: 16px;
-  background: rgba(255, 255, 255, .06);
-}
-
-.mp-dash-sidebar__note-icon {
+.mp-dash-sidebar__footer {
   display: grid;
-  width: 2.3rem;
-  height: 2.3rem;
-  margin-bottom: .75rem;
-  place-items: center;
-  color: var(--mp-navy-900);
-  background: var(--mp-gold);
-  border-radius: 11px;
-  font-size: 1.15rem;
+  gap: .55rem;
+  margin: auto .3rem 0;
+  padding-top: 1.1rem;
+  border-top: 1px solid rgba(255, 255, 255, .16);
 }
 
-.mp-dash-sidebar__note p {
-  margin: 0;
+.mp-dash-sidebar__theme,
+.mp-dash-sidebar__logout button {
+  display: flex;
+  width: 100%;
+  align-items: center;
+  gap: .7rem;
+  padding: .7rem .8rem;
   color: #e9ebf7;
-  font-size: .83rem;
-  line-height: 1.55;
+  border: 1px solid rgba(255, 255, 255, .22);
+  border-radius: 12px;
+  background: rgba(255, 255, 255, .06);
+  font: inherit;
+  font-size: .9rem;
+  font-weight: 700;
+  text-align: left;
+  cursor: pointer;
+  transition: background-color .15s ease, border-color .15s ease, color .15s ease;
+}
+
+.mp-dash-sidebar__theme svg {
+  width: 20px;
+  height: 20px;
+  flex: 0 0 auto;
+  fill: none;
+  stroke: var(--mp-gold);
+  stroke-width: 1.7;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.mp-dash-sidebar__logout {
+  margin: 0;
+}
+
+.mp-dash-sidebar__logout button {
+  background: transparent;
+}
+
+.mp-dash-sidebar__logout button i {
+  width: 20px;
+  color: var(--mp-gold);
+  font-size: 1.05rem;
+  text-align: center;
+}
+
+.mp-dash-sidebar__theme:hover,
+.mp-dash-sidebar__logout button:hover {
+  color: #fff;
+  border-color: var(--mp-gold);
+  background: rgba(255, 255, 255, .12);
+}
+
+.mp-dash-sidebar__theme:focus-visible,
+.mp-dash-sidebar__logout button:focus-visible {
+  outline: 3px solid var(--mp-gold);
+  outline-offset: 2px;
 }
 
 .mp-dash-logout {
@@ -5079,20 +5118,6 @@ html:not([data-dashboard-theme="dark"]) .mp-dashboard .mp-dash-theme-toggle {
 .mp-dash-theme-toggle:hover { border-color: var(--mp-gold-600); }
 .mp-dash-theme-toggle:focus-visible { outline: 3px solid var(--mp-gold); outline-offset: 2px; }
 
-.mp-dash-topbar__logout button {
-  display: inline-flex;
-  align-items: center;
-  gap: .4rem;
-  padding: .5rem .75rem;
-  color: #e7ecf5;
-  border: 1px solid #475569;
-  border-radius: 999px;
-  background: transparent;
-  font: inherit;
-  font-size: .82rem;
-  font-weight: 700;
-}
-.mp-dash-topbar__logout button:hover { border-color: var(--mp-gold); color: var(--mp-gold); }
 .mp-nav-logout { margin: 0; }
 
 html[data-dashboard-theme="dark"] {
@@ -5131,7 +5156,6 @@ html[data-dashboard-theme="dark"] .mp-dash-step h3,
 html[data-dashboard-theme="dark"] .mp-dash-matches__empty h3 { color: #e7ecf5; }
 html[data-dashboard-theme="dark"] .mp-dash-topbar .mp-dash-user__name { color: #e7ecf5; }
 html[data-dashboard-theme="dark"] .mp-dash-topbar .mp-dash-user__avatar { background: #1b2f7a; }
-html[data-dashboard-theme="dark"] .mp-dash-topbar .mp-dash-theme-toggle { color: #e7ecf5; border-color: #475569; background: #263449; }
 html[data-dashboard-theme="dark"] .mp-dash-welcome {
   border-color: #334155;
   background: radial-gradient(ellipse at 86% 30%, rgba(244, 182, 63, .12), transparent 30%), linear-gradient(110deg, #1e293b 4%, #1b2637 65%, #263044 100%);
@@ -5169,7 +5193,6 @@ html[data-dashboard-theme="dark"] .mp-dash-step { border-color: #334155; backgro
 html[data-dashboard-theme="dark"] .mp-dash-heading-icon { border-color: #334155; background: #263449; }
 html[data-dashboard-theme="dark"] .mp-dash-step__number { color: #dbe6ff; background: #334155; }
 html[data-dashboard-theme="dark"] .mp-dash-theme-toggle { color: #e7ecf5; border-color: #475569; background: #263449; }
-html[data-dashboard-theme="dark"] .mp-dash-topbar__logout button { color: #e7ecf5; border-color: #475569; }
 html[data-dashboard-theme="dark"] .mp-dashboard .btn-primary {
   --bs-btn-bg: #1b2f7a;
   --bs-btn-border-color: #1b2f7a;
@@ -5621,9 +5644,27 @@ html[data-dashboard-theme="dark"] .mp-eval-table .mp-eval-radio:checked { backgr
     padding: 3.2rem clamp(1rem, 4vw, 2rem) .8rem;
   }
 
-  .mp-dash-sidebar__caption,
-  .mp-dash-sidebar__note {
+  .mp-dash-sidebar__caption {
     display: none;
+  }
+
+  .mp-dash-sidebar__footer {
+    display: flex;
+    align-items: center;
+    gap: .5rem;
+    order: 2;
+    margin: 0 0 0 auto;
+    padding: 0 0 0 .7rem;
+    border-top: 0;
+    border-left: 1px solid rgba(255, 255, 255, .2);
+  }
+
+  .mp-dash-sidebar__theme,
+  .mp-dash-sidebar__logout button {
+    width: auto;
+    padding: .5rem .65rem;
+    border-radius: 999px;
+    font-size: .82rem;
   }
 
   /* Below the desktop breakpoint the sidebar becomes a nav row, so the
@@ -6355,9 +6396,16 @@ html[data-font-size="large"] { font-size: 18px; }
   /* Collapsed rail hides the logo entirely and centres the toggle icon. */
   html[data-dash-sidebar="collapsed"] .mp-dash-brand,
   html[data-dash-sidebar="collapsed"] .mp-dash-sidebar__caption,
-  html[data-dash-sidebar="collapsed"] .mp-dash-sidebar__note,
+  html[data-dash-sidebar="collapsed"] .mp-dash-sidebar__theme-label,
   html[data-dash-sidebar="collapsed"] .mp-dash-nav__label {
     display: none;
+  }
+
+  html[data-dash-sidebar="collapsed"] .mp-dash-sidebar__theme,
+  html[data-dash-sidebar="collapsed"] .mp-dash-sidebar__logout button {
+    justify-content: center;
+    padding-right: .5rem;
+    padding-left: .5rem;
   }
 
   html[data-dash-sidebar="collapsed"] .mp-dash-sidebar__header {
