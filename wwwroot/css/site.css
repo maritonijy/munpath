@@ -5174,21 +5174,36 @@ html[data-dashboard-theme="dark"] {
   --mp-cream: #111827;
   --mp-cream-2: #172234;
   --mp-ink: #e7ecf5;
-  --mp-muted: #aab5c8;
+  --mp-muted: #c4cede;
   --mp-line: #334155;
-  --mp-navy-900: #e8edfa;
+  --mp-navy-900: #ffffff;
   --mp-navy: #a9b9ed;
   --mp-shadow: 0 12px 30px rgba(0, 0, 0, .22);
   --bs-body-color: #e7ecf5;
   --bs-body-color-rgb: 231, 236, 245;
   --bs-emphasis-color: #fff;
   --bs-emphasis-color-rgb: 255, 255, 255;
-  --bs-secondary-color: #aab5c8;
-  --bs-secondary-color-rgb: 170, 181, 200;
-  --bs-tertiary-color: #8b98ad;
-  --bs-tertiary-color-rgb: 139, 152, 173;
-  --bs-heading-color: #e7ecf5;
+  --bs-secondary-color: #c4cede;
+  --bs-secondary-color-rgb: 196, 204, 222;
+  --bs-tertiary-color: #aeb9ca;
+  --bs-tertiary-color-rgb: 174, 185, 202;
+  --bs-heading-color: #fff;
   color-scheme: dark;
+}
+
+html[data-dashboard-theme="dark"] h1,
+html[data-dashboard-theme="dark"] h2,
+html[data-dashboard-theme="dark"] h3,
+html[data-dashboard-theme="dark"] h4,
+html[data-dashboard-theme="dark"] h5,
+html[data-dashboard-theme="dark"] h6,
+html[data-dashboard-theme="dark"] .h1,
+html[data-dashboard-theme="dark"] .h2,
+html[data-dashboard-theme="dark"] .h3,
+html[data-dashboard-theme="dark"] .h4,
+html[data-dashboard-theme="dark"] .h5,
+html[data-dashboard-theme="dark"] .h6 {
+  color: #fff;
 }
 
 html[data-dashboard-theme="dark"] .mp-dashboard {
@@ -5218,7 +5233,7 @@ html[data-dashboard-theme="dark"] .mp-dash-matches__heading h2,
 html[data-dashboard-theme="dark"] .mp-dash-match__name,
 html[data-dashboard-theme="dark"] .mp-dash-step h3,
 html[data-dashboard-theme="dark"] .mp-dash-matches__empty h3 {
-  color: #e7ecf5;
+  color: #fff;
 }
 
 html[data-dashboard-theme="dark"] .mp-dash-topbar .mp-dash-user__name {
@@ -5282,7 +5297,7 @@ html[data-dashboard-theme="dark"] .mp-dash-match__details {
 html[data-dashboard-theme="dark"] .mp-dash-match__details p,
 html[data-dashboard-theme="dark"] .mp-dash-matches__empty p,
 html[data-dashboard-theme="dark"] .mp-dash-step p {
-  color: #aab5c8;
+  color: #c4cede;
 }
 
 html[data-dashboard-theme="dark"] .mp-dash-match__details li {
