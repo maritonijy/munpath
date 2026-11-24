@@ -26,7 +26,7 @@
             <i class="bi bi-signpost-2" aria-hidden="true"></i> <span class="mp-dash-nav__label">Roadmaps</span>
         </a>
         <a class="mp-dash-nav__link @(activeDashboardNav == "study" ? "is-active" : "")" asp-controller="Dashboard" asp-action="Study" title="Study &amp; Practice" aria-current="@(activeDashboardNav == "study" ? "page" : null)">
-            <i class="bi bi-journal-check" aria-hidden="true"></i> <span class="mp-dash-nav__label">Study &amp; Practice</span>
+            <i class="bi bi-journal-text" aria-hidden="true"></i> <span class="mp-dash-nav__label">Study &amp; Practice</span>
         </a>
         <a class="mp-dash-nav__link @(activeDashboardNav == "evaluate" ? "is-active" : "")" asp-controller="Evaluation" asp-action="Index" title="Evaluate" aria-current="@(activeDashboardNav == "evaluate" ? "page" : null)">
             <i class="bi bi-clipboard2-check" aria-hidden="true"></i> <span class="mp-dash-nav__label">Evaluate</span>
@@ -44,9 +44,16 @@
             <i class="bi bi-gear-fill" aria-hidden="true"></i> <span class="mp-dash-nav__label">Settings</span>
         </a>
     </nav>
-    <div class="mp-dash-sidebar__note">
-        <span class="mp-dash-sidebar__note-icon" aria-hidden="true"><i class="bi bi-signpost-split" aria-hidden="true"></i></span>
-        <p>Make room for curiosity. Your future starts with exploring.</p>
+    <div class="mp-dash-sidebar__footer">
+        <button class="mp-dash-sidebar__theme" type="button" data-theme-toggle
+                aria-label="Switch to Dark Theme" title="Switch to Dark Theme" aria-pressed="false">
+            <svg class="mp-theme-icon mp-theme-icon--moon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8Z"></path></svg><svg class="mp-theme-icon mp-theme-icon--sun" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="5"></circle><path d="M12 1v2m0 18v2M4.22 4.22l1.42 1.42m12.72 12.72 1.42 1.42M1 12h2m18 0h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42"></path></svg>
+            <span class="mp-dash-sidebar__theme-label mp-dash-sidebar__theme-label--dark">Dark Theme</span>
+            <span class="mp-dash-sidebar__theme-label mp-dash-sidebar__theme-label--light">Light Theme</span>
+        </button>
+        <form asp-controller="Login" asp-action="Logout" method="post" class="mp-dash-sidebar__logout">
+            <button type="submit" title="Log out" aria-label="Log out"><i class="bi bi-box-arrow-right" aria-hidden="true"></i> <span class="mp-dash-sidebar__logout-label">Log out</span></button>
+        </form>
     </div>
     <form id="mp-theme-preference" class="d-none" asp-controller="Dashboard" asp-action="QuickTheme" method="post" aria-hidden="true">
         <input type="hidden" name="theme" value="light" />

@@ -5,15 +5,15 @@
   const systemQuery = window.matchMedia ? window.matchMedia('(prefers-color-scheme: dark)') : null;
   const themeButtons = document.querySelectorAll('[data-theme-toggle]');
   const isDarkTheme = () => themeRoot.dataset.dashboardTheme === 'dark';
+  // Both icons and labels are rendered server-side; CSS shows the one that
+  // matches the active theme, so nothing in the header repaints after load.
   const updateThemeButtons = () => {
     const dark = isDarkTheme();
+    const label = dark ? 'Light Theme' : 'Dark Theme';
     themeButtons.forEach(button => {
       button.setAttribute('aria-pressed', String(dark));
-      button.setAttribute('aria-label', dark ? 'Switch to light mode' : 'Switch to dark mode');
-      button.title = dark ? 'Switch to light mode' : 'Switch to dark mode';
-      button.innerHTML = dark
-        ? '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="3.5"></circle><path d="M12 2v2m0 16v2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42M2 12h2m16 0h2M4.93 19.07l1.42-1.42m11.3-11.3 1.42-1.42"></path></svg>'
-        : '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M20.2 15.4A8.5 8.5 0 0 1 8.6 3.8 8.5 8.5 0 1 0 20.2 15.4Z"></path></svg>';
+      button.setAttribute('aria-label', `Switch to ${label}`);
+      button.title = `Switch to ${label}`;
     });
   };
   const applySystemTheme = () => {
@@ -311,6 +311,38 @@
     });
   }
 
+  // Public header menu opens as a dropdown card; clicking outside it, pressing
+  // Escape, or following a link closes it again.
+  document.querySelectorAll('.mp-navbar .navbar-collapse').forEach(menu => {
+    const toggler = menu.id ? document.querySelector(`[data-bs-target="#${menu.id}"]`) : null;
+    const hideMenu = () => {
+      if (!menu.classList.contains('show')) return;
+      const instance = window.bootstrap && window.bootstrap.Collapse
+        ? window.bootstrap.Collapse.getInstance(menu)
+        : null;
+      if (instance) {
+        instance.hide();
+        return;
+      }
+      menu.classList.remove('show');
+      if (toggler) {
+        toggler.setAttribute('aria-expanded', 'false');
+        toggler.classList.add('collapsed');
+      }
+    };
+    document.addEventListener('click', event => {
+      if (!menu.classList.contains('show')) return;
+      if (menu.contains(event.target) || (toggler && toggler.contains(event.target))) return;
+      hideMenu();
+    });
+    document.addEventListener('keydown', event => {
+      if (event.key === 'Escape') hideMenu();
+    });
+    menu.addEventListener('click', event => {
+      if (event.target.closest('a.nav-link, a.btn')) hideMenu();
+    });
+  });
+
   // Brand word: "MunPath" is coloured blue/red in page titles only — headings and
   // the logo lockup — never in running text or the footer.
   const brandWord = 'MunPath';
@@ -354,6 +386,70 @@
     });
   };
   brandify(document.body);
+
+  // Public navigation: the collapsed menu is an overlay on small screens, so a
+  // tap outside it or the Escape key should close it.
+  document.querySelectorAll('.mp-navbar .navbar-collapse[id]').forEach(menu => {
+    const toggler = document.querySelector(`[data-bs-target="#${menu.id}"]`);
+    const collapse = window.bootstrap ? window.bootstrap.Collapse.getOrCreateInstance(menu) : null;
+    const isOpen = () => menu.classList.contains('show');
+    const close = () => {
+      if (collapse) collapse.hide();
+      else menu.classList.remove('show');
+    };
+    document.addEventListener('pointerdown', event => {
+      if (!isOpen() || !window.matchMedia('(max-width: 991.98px)').matches) return;
+      const target = event.target;
+      if (!(target instanceof Element)) return;
+      if (toggler && toggler.contains(target)) return;
+      // Links and buttons inside the panel keep it open; every other tap —
+      // the bar around the hamburger, the panel padding, the page — closes it.
+      if (menu.contains(target) && target.closest('a, button, input, select, textarea, label')) return;
+      close();
+    });
+    document.addEventListener('keydown', event => {
+      if (event.key !== 'Escape' || !isOpen()) return;
+      close();
+      if (toggler) toggler.focus();
+    });
+  });
+
+  // Catalog directory search (Local Colleges / College Programs): filters the
+  // server-rendered cards in place. Nothing is sent to the server.
+  document.querySelectorAll('[data-catalog-search]').forEach(form => {
+    const input = form.querySelector('[data-catalog-search-input]');
+    const status = form.querySelector('[data-catalog-search-status]');
+    const empty = form.querySelector('[data-catalog-search-empty]');
+    const grid = document.querySelector('[data-catalog-search-results]');
+    if (!input || !grid) return;
+    const cards = Array.from(grid.querySelectorAll('.mp-catalog-card'));
+    const normalize = value => String(value).toLocaleLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+    const cardText = cards.map(card => normalize(card.textContent));
+    const apply = () => {
+      const typed = input.value.trim();
+      const query = normalize(typed);
+      let matches = 0;
+      cards.forEach((card, index) => {
+        const hit = !query || cardText[index].includes(query);
+        card.hidden = !hit;
+        if (hit) matches += 1;
+      });
+      if (status) {
+        status.textContent = query
+          ? `${matches} of ${cards.length} ${cards.length === 1 ? 'result' : 'results'} match “${typed}”`
+          : `Showing all ${cards.length} ${cards.length === 1 ? 'result' : 'results'}`;
+      }
+      if (empty) empty.hidden = !query || matches > 0;
+      grid.hidden = Boolean(query) && matches === 0;
+    };
+    form.addEventListener('submit', event => {
+      event.preventDefault();
+      apply();
+      input.focus();
+    });
+    input.addEventListener('input', apply);
+    input.addEventListener('search', apply);
+  });
 
   window.addEventListener('storage', event => {
     if (themeLocked || serverAppearance || event.key !== 'munpath-dashboard-theme') return;
