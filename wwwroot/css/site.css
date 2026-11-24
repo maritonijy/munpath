@@ -41,35 +41,9 @@
   color: var(--mp-ink);
 }
 
-.mp-status-header {
-  display: flex;
-  align-items: center;
-  min-height: 78px;
-  padding: .75rem clamp(1.25rem, 6vw, 5rem);
-  background: var(--mp-navy-900);
-}
-
-.mp-status-header .mp-logo {
-  display: inline-flex;
-  align-items: center;
-  gap: .65rem;
-  text-decoration: none;
-  font-size: 1.55rem;
-  font-weight: 800;
-}
-
-.mp-status-header .mp-logo__mark {
-  width: 42px;
-  height: 42px;
-  object-fit: contain;
-}
-
-.mp-status-header .mp-logo__mun { color: #7d95ea; }
-.mp-status-header .mp-logo__path { color: #f04452; }
-
 .mp-status-main {
   display: grid;
-  min-height: calc(100vh - 86px);
+  min-height: calc(100vh - 42px);
   place-items: center;
   padding: clamp(1.5rem, 6vw, 5rem) 1.25rem;
 }
@@ -93,7 +67,7 @@
 
 .mp-status-code {
   margin: .5rem 0;
-  color: var(--mp-gold-600);
+  color: #8f6103;
   font-size: clamp(4rem, 15vw, 7rem);
   font-weight: 800;
   line-height: 1.1;
@@ -145,8 +119,26 @@ html[data-dashboard-theme="dark"] .mp-status-page { background: #111827; color: 
 html[data-dashboard-theme="dark"] .mp-status-card { background: #1e293b; border-color: #38465f; }
 html[data-dashboard-theme="dark"] .mp-status-card h1 { color: #f3f5fc; }
 html[data-dashboard-theme="dark"] .mp-status-card > p { color: #c0c9dd; }
+html[data-dashboard-theme="dark"] .mp-status-eyebrow { color: #ffb3ba; }
+html[data-dashboard-theme="dark"] .mp-status-code { color: #f4c667; }
+html[data-dashboard-theme="dark"] .mp-status-request code { color: #e7ecf5; }
+html[data-dashboard-theme="dark"] .mp-status-primary {
+  color: #0f172a;
+  background: #a9b9ed;
+  border-color: #a9b9ed;
+}
+html[data-dashboard-theme="dark"] .mp-status-primary:hover {
+  color: #0f172a;
+  background: #cbd8ff;
+  border-color: #cbd8ff;
+}
 html[data-dashboard-theme="dark"] .mp-status-secondary { color: #f3f5fc; border-color: #8795b5; }
 html[data-dashboard-theme="dark"] .mp-status-secondary:hover { background: #293752; }
+/* Validation and alert text sits on dark cards in dark mode. */
+html[data-dashboard-theme="dark"] .mp-error,
+html[data-dashboard-theme="dark"] .field-validation-error,
+html[data-dashboard-theme="dark"] .validation-summary-errors,
+html[data-dashboard-theme="dark"] .validation-summary-errors ul { color: #ff9aa5; }
 
 @media (max-width: 480px) {
   .mp-status-actions > a { width: 100%; }
@@ -5075,33 +5067,46 @@ button.mp-qchip:hover {
 
 .mp-dash-theme-toggle {
   display: inline-flex;
-  width: 2.4rem;
-  height: 2.4rem;
+  width: 4.3rem;
+  height: 2.5rem;
   align-items: center;
   justify-content: center;
   gap: .45rem;
   padding: 0;
-  color: #e7ecf5;
-  border: 1px solid #475569;
-  border-radius: 9px;
-  background: #263449;
+  color: #fff;
+  border: 2px solid #3d4d8c;
+  border-radius: 999px;
+  background: #1b2b6b;
   font: inherit;
   font-size: .82rem;
   font-weight: 700;
   cursor: pointer;
+  transition: border-color .15s ease, background-color .15s ease;
 }
 
 .mp-dash-theme-toggle svg {
   display: block;
-  width: 21px;
-  height: 21px;
+  width: 24px;
+  height: 24px;
   fill: none;
   stroke: currentColor;
-  stroke-width: 1.7;
+  stroke-width: 2.1;
   stroke-linecap: round;
   stroke-linejoin: round;
   vector-effect: non-scaling-stroke;
 }
+
+/* The toggle carries light and dark icons/labels; only the active theme's are
+   shown, so switching themes never swaps nodes after first paint. */
+.mp-dash-theme-toggle svg.mp-theme-icon--sun,
+.mp-dash-sidebar__theme svg.mp-theme-icon--sun { display: none; }
+.mp-dash-sidebar__theme-label--light { display: none; }
+html[data-dashboard-theme="dark"] .mp-dash-theme-toggle svg.mp-theme-icon--sun,
+html[data-dashboard-theme="dark"] .mp-dash-sidebar__theme svg.mp-theme-icon--sun { display: block; }
+html[data-dashboard-theme="dark"] .mp-dash-theme-toggle svg.mp-theme-icon--moon,
+html[data-dashboard-theme="dark"] .mp-dash-sidebar__theme svg.mp-theme-icon--moon { display: none; }
+html[data-dashboard-theme="dark"] .mp-dash-sidebar__theme-label--light { display: inline; }
+html[data-dashboard-theme="dark"] .mp-dash-sidebar__theme-label--dark { display: none; }
 
 html:not([data-dashboard-theme="dark"]) .mp-dashboard .mp-dash-theme-toggle {
   color: #1b2f7a;
@@ -5186,7 +5191,6 @@ html[data-dashboard-theme="dark"] .mp-dash-match__details li { color: #e7ecf5; b
 html[data-dashboard-theme="dark"] .mp-dash-step { border-color: #334155; background: #1e293b; }
 html[data-dashboard-theme="dark"] .mp-dash-heading-icon { border-color: #334155; background: #263449; }
 html[data-dashboard-theme="dark"] .mp-dash-step__number { color: #dbe6ff; background: #334155; }
-html[data-dashboard-theme="dark"] .mp-dash-theme-toggle { color: #e7ecf5; border-color: #475569; background: #263449; }
 html[data-dashboard-theme="dark"] .mp-dashboard .btn-primary {
   --bs-btn-bg: #1b2f7a;
   --bs-btn-border-color: #1b2f7a;
@@ -5411,17 +5415,13 @@ html[data-dashboard-theme="dark"] .mp-footer {
 }
 html[data-dashboard-theme="dark"] .mp-footer__text,
 html[data-dashboard-theme="dark"] .mp-footer a { color: rgba(255, 255, 255, .82); }
+html[data-dashboard-theme="dark"] .mp-footer hr { border-color: rgba(255, 255, 255, .2); }
 html[data-dashboard-theme="dark"] .mp-page-loading { background: #111827; }
 
 /* Keep login branding navy while allowing its content to follow dark mode. */
 html[data-dashboard-theme="dark"] .mp-login-page .mp-navbar { background: #0f1b4f !important; }
 html[data-dashboard-theme="dark"] .mp-login-page .mp-navbar .navbar-brand,
 html[data-dashboard-theme="dark"] .mp-login-page .mp-navbar .mp-logo__mun { color: #7d95ea !important; }
-html[data-dashboard-theme="dark"] .mp-login-page .mp-navbar .mp-dash-theme-toggle {
-  color: #0f1b4f;
-  border-color: #e7e1d5;
-  background: #faf7f2;
-}
 html[data-dashboard-theme="dark"] .mp-login-page .mp-hero__title { color: #fff; }
 html[data-dashboard-theme="dark"] .mp-login-page .mp-hero__title span { color: #fff; }
 html[data-dashboard-theme="dark"] .mp-login-page .mp-hero__title span::after { background: #ffe08a; opacity: .9; }
@@ -6612,9 +6612,9 @@ body {
 
   .mp-navbar .mp-dash-theme-toggle {
     flex: 0 0 auto;
-    width: 44px;
+    width: 3.6rem;
     height: 44px;
-    border-radius: 10px;
+    border-radius: 999px;
   }
 }
 

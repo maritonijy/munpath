@@ -5,21 +5,15 @@
   const systemQuery = window.matchMedia ? window.matchMedia('(prefers-color-scheme: dark)') : null;
   const themeButtons = document.querySelectorAll('[data-theme-toggle]');
   const isDarkTheme = () => themeRoot.dataset.dashboardTheme === 'dark';
-  const themeIcons = {
-    dark: '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M20.2 15.4A8.5 8.5 0 0 1 8.6 3.8 8.5 8.5 0 1 0 20.2 15.4Z"></path></svg>',
-    light: '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="3.5"></circle><path d="M12 2v2m0 16v2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42M2 12h2m16 0h2M4.93 19.07l1.42-1.42m11.3-11.3 1.42-1.42"></path></svg>'
-  };
+  // Both icons and labels are rendered server-side; CSS shows the one that
+  // matches the active theme, so nothing in the header repaints after load.
   const updateThemeButtons = () => {
     const dark = isDarkTheme();
-    const icon = dark ? themeIcons.light : themeIcons.dark;
     const label = dark ? 'Light Theme' : 'Dark Theme';
     themeButtons.forEach(button => {
       button.setAttribute('aria-pressed', String(dark));
       button.setAttribute('aria-label', `Switch to ${label}`);
       button.title = `Switch to ${label}`;
-      button.innerHTML = button.hasAttribute('data-theme-toggle-label')
-        ? `${icon}<span class="mp-dash-sidebar__theme-label">${label}</span>`
-        : icon;
     });
   };
   const applySystemTheme = () => {
