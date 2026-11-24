@@ -1,0 +1,22 @@
+@model MunPath.Models.Evaluation.EvaluationSubmissionGroups
+@{
+    ViewData["Title"] = "Evaluation submissions";
+    ViewData["ActiveDashboardNav"] = "admin-evaluations";
+    Layout = "_DashboardLearningLayout";
+}
+
+<section class="mp-dash-welcome" aria-labelledby="admin-evaluations-title">
+    <div>
+        <span class="mp-chip mp-chip--sample"><i class="bi bi-clipboard-data" aria-hidden="true"></i> ADMINISTRATION</span>
+        <h1 id="admin-evaluations-title">Evaluation submissions</h1>
+        <p>Review saved feedback from actual users and IT professionals, or download a formatted PDF copy.</p>
+    </div>
+</section>
+
+@if (TempData["EvaluationDeleted"] is string deletedMessage)
+{
+    <div class="alert alert-success mt-4" role="status">@deletedMessage</div>
+}
+
+@await Html.PartialAsync("_SubmissionTable", (Title: "Actual User Results", Items: Model.ActualUsers, Id: "actual-users"))
+@await Html.PartialAsync("_SubmissionTable", (Title: "IT Professional Results", Items: Model.ItProfessionals, Id: "it-professionals"))

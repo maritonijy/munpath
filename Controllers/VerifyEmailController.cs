@@ -1,4 +1,5 @@
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.RateLimiting;
 using MunPath.DTOs.Auth;
 using MunPath.Services.Auth;
 
@@ -27,6 +28,7 @@ namespace MunPath.Controllers
         }
 
         [HttpPost("SendCode")]
+        [EnableRateLimiting("auth-sensitive")]
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> SendCode([FromForm] string email)
         {
@@ -41,6 +43,7 @@ namespace MunPath.Controllers
 
         // POST: /VerifyEmail
         [HttpPost("")]
+        [EnableRateLimiting("auth-sensitive")]
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> VerifyEmail(
             VerifyEmailRequestDto request)

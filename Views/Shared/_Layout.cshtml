@@ -1,9 +1,12 @@
-﻿<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <link rel="icon" type="image/svg+xml" href="~/Images/munpath-logo.svg" asp-append-version="true" />
+    <link rel="icon" type="image/svg+xml" href="~/Images/munpath-logo.svg" sizes="any" asp-append-version="true" />
+    <link rel="icon" type="image/x-icon" href="/favicon.ico" sizes="48x48" />
+    <link rel="icon" type="image/png" href="~/Images/munpath-logo-512.png" sizes="512x512" asp-append-version="true" />
+    <link rel="apple-touch-icon" href="~/Images/munpath-logo-512.png" asp-append-version="true" />
     <title>@ViewData["Title"] | MunPath</title>
     <script type="importmap"></script>
     <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootswatch.min.css" />
@@ -57,7 +60,7 @@
 
     <footer class="border-top footer text-muted">
         <div class="container d-flex flex-wrap justify-content-between gap-2">
-            <span class="small">&copy; 2026 MunPath · Capstone project</span>
+            <span class="small">&copy; 2026 MunPath. All rights reserved.</span>
             <a class="small" asp-controller="Home" asp-action="Privacy">Privacy</a>
         </div>
     </footer>

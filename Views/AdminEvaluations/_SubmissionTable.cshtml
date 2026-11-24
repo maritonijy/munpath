@@ -1,0 +1,54 @@
+@model (string Title, IReadOnlyList<MunPath.Models.Evaluation.EvaluationSubmissionSummary> Items, string Id)
+<section class="mp-dash-section mt-4" aria-labelledby="@Model.Id-title">
+    <div class="mp-dash-section__heading">
+        <div>
+            <span class="mp-dash-eyebrow">SAVED RESPONSES</span>
+            <h2 id="@Model.Id-title">@Model.Title <span class="text-secondary">(@Model.Items.Count)</span></h2>
+        </div>
+        @if (Model.Items.Count > 0)
+        {
+            var respondentType = Model.Id == "actual-users" ? "actual-user" : "it-professional";
+            <a class="btn btn-primary" asp-controller="AdminEvaluations" asp-action="AllPdf" asp-route-type="@respondentType">
+                <i class="bi bi-file-earmark-pdf me-1" aria-hidden="true"></i> Save all as PDF
+            </a>
+        }
+    </div>
+
+    @if (Model.Items.Count == 0)
+    {
+        <p class="mb-0 mt-3">No submissions in this group yet.</p>
+    }
+    else
+    {
+        <div class="table-responsive mt-3" role="region" aria-label="@Model.Title" tabindex="0">
+            <table class="table align-middle">
+                <caption class="visually-hidden">@Model.Title submissions</caption>
+                <thead>
+                    <tr>
+                        <th scope="col">Respondent</th>
+                        <th scope="col">Evaluation date</th>
+                        <th scope="col">Overall mean</th>
+                        <th scope="col">Submitted</th>
+                        <th scope="col"><span class="visually-hidden">Actions</span></th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var item in Model.Items)
+                    {
+                        <tr>
+                            <th scope="row">@item.RespondentName <span class="d-block small text-secondary fw-normal">@item.Position</span></th>
+                            <td>@item.EvaluationDate.ToString("MMM d, yyyy")</td>
+                            <td>@(item.OverallMean?.ToString("0.00") ?? "N/A")</td>
+                            <td>@item.SubmittedAtUtc.ToLocalTime().ToString("MMM d, yyyy h:mm tt")</td>
+                            <td class="text-nowrap">
+                                <a class="btn btn-sm btn-outline-primary" asp-controller="AdminEvaluations" asp-action="Details" asp-route-id="@item.Id">Review</a>
+                                <a class="btn btn-sm btn-primary" asp-controller="AdminEvaluations" asp-action="Pdf" asp-route-id="@item.Id"><i class="bi bi-file-earmark-pdf me-1" aria-hidden="true"></i> Save PDF</a>
+                                <a class="btn btn-sm btn-outline-danger" asp-controller="AdminEvaluations" asp-action="Delete" asp-route-id="@item.Id">Delete</a>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+</section>

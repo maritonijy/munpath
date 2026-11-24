@@ -9,7 +9,10 @@
 <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <link rel="icon" type="image/svg+xml" href="~/Images/munpath-logo.svg" asp-append-version="true" />
+    <link rel="icon" type="image/svg+xml" href="~/Images/munpath-logo.svg" sizes="any" asp-append-version="true" />
+    <link rel="icon" type="image/x-icon" href="/favicon.ico" sizes="48x48" />
+    <link rel="icon" type="image/png" href="~/Images/munpath-logo-512.png" sizes="512x512" asp-append-version="true" />
+    <link rel="apple-touch-icon" href="~/Images/munpath-logo-512.png" asp-append-version="true" />
     <title>@ViewData["Title"] | MunPath</title>
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -55,10 +58,10 @@
             </a>
             <button class="navbar-toggler border-0" type="button" data-bs-toggle="collapse" data-bs-target="#publicNav"
                     aria-controls="publicNav" aria-expanded="false" aria-label="Toggle navigation">
-                <i class="bi bi-list fs-2"></i>
+                <i class="bi bi-list fs-2" aria-hidden="true"></i>
             </button>
             <div class="collapse navbar-collapse" id="publicNav">
-                <ul class="navbar-nav ms-lg-auto me-lg-3 gap-lg-1 mp-signup-nav-links">
+                <ul class="navbar-nav me-lg-auto align-items-lg-center gap-lg-1 mp-signup-nav-links">
                     <li class="nav-item"><a class="nav-link" href="/#how">How it works</a></li>
                     <li class="nav-item"><a class="nav-link" href="/#features">Features</a></li>
                     <li class="nav-item"><a class="nav-link" href="/#about">About</a></li>
@@ -154,7 +157,7 @@
 
                             <div id="signupLoading" class="mp-signup-loading" role="status" aria-live="polite" hidden>
                                 <div class="mp-signup-loading__icon" aria-hidden="true">
-                                    <i class="bi bi-envelope-paper"></i>
+                                    <i class="bi bi-envelope-paper" aria-hidden="true"></i>
                                 </div>
                                 <h2>Preparing your account…</h2>
                                 <p class="mp-muted">This can take a few seconds. Keep this page open.</p>
@@ -183,8 +186,11 @@
                         <span class="mp-logo__word"><span class="mp-logo__mun">Mun</span><span class="mp-logo__path">Path</span></span>
                     </span>
                     <p class="mt-3 mb-0 mp-footer__text">
-                        MunPath is a decision support system that helps Senior High School students in Muntinlupa explore
-                        college programs and institutions. It offers guidance, not guarantees.
+                        MunPath is a decision support system designed for all Senior High School students to explore
+                        suitable college programs based on their interests and assessment results. It provides
+                        recommendations for college institutions located exclusively in Muntinlupa City, based on the
+                        programs offered by each institution. The system serves as a guidance tool to help students make
+                        informed college program decisions, not as a guarantee of admission or academic success.
                     </p>
                 </div>
                 <div class="col-6 col-lg-3 offset-lg-1">
@@ -205,7 +211,7 @@
             </div>
             <hr />
             <div class="container d-flex flex-wrap justify-content-between gap-2">
-            <span class="small">&copy; 2026 MunPath · Capstone project</span>
+            <span class="small">&copy; 2026 MunPath. All rights reserved.</span>
             <a class="small" asp-controller="Home" asp-action="Privacy">Privacy</a>
         </div>
         </div>

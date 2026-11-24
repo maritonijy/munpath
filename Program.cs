@@ -1,3 +1,4 @@
+
 using System.Threading.RateLimiting;
 using System.Security.Claims;
 using Microsoft.AspNetCore.Authentication;
@@ -8,41 +9,47 @@ using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using MunPath.Data;
 using MunPath.Extensions;
+using MunPath.Services.Evaluation;
+using MunPath.Middleware;
+using MunPath.Services.Security;
 
 if (args.Contains("--train"))
 {
     MunPath.Services.Recommendation.ModelTrainer.Run(Directory.GetCurrentDirectory());
     return;
 }
- 
-// Read local secrets before the default configuration providers load. Existing
-// machine or launch-profile variables take precedence over .env values.
+
+// Read local secrets before the default configuration providers load.
 LoadDotEnv(Path.Combine(Directory.GetCurrentDirectory(), ".env"));
 
 var builder = WebApplication.CreateBuilder(args);
 
-// Add services to the container.
+// Add services.
 builder.Services.AddControllersWithViews();
 builder.Services.ApplicationService(builder.Configuration);
+builder.Services.AddSingleton<EvaluationPdfService>();
+builder.Services.AddSingleton<MunPath.Services.Assessment.AssessmentPdfService>();
 
-// Configure Cookie Authentication
+// Register the database-dependent worker only outside Development.
+if (!builder.Environment.IsDevelopment())
+{
+    builder.Services.AddHostedService<SecurityAttackCounterFlushService>();
+}
+
+// Configure Cookie Authentication.
 builder.Services
     .AddAuthentication(CookieAuthenticationDefaults.AuthenticationScheme)
     .AddCookie(options =>
     {
-        // Path to redirect unauthenticated users
         options.LoginPath = "/Login";
-        options.AccessDeniedPath = "/Account/AccessDenied";
-
-        // Cookie lifetime options
+        options.AccessDeniedPath = "/AccessDenied";
         options.ExpireTimeSpan = TimeSpan.FromMinutes(30);
         options.SlidingExpiration = true;
 
-        // Security settings
         options.Cookie.Name = "MunPath.Auth";
-        options.Cookie.HttpOnly = true; // Protects against XSS
-        options.Cookie.SecurePolicy = CookieSecurePolicy.Always; // HTTPS only
-        options.Cookie.SameSite = SameSiteMode.Lax; // Basic CSRF protection
+        options.Cookie.HttpOnly = true;
+        options.Cookie.SecurePolicy = CookieSecurePolicy.Always;
+        options.Cookie.SameSite = SameSiteMode.Lax;
     })
     .AddCookie("MunPath.External", options =>
     {
@@ -55,6 +62,7 @@ builder.Services
 
 var googleClientId = builder.Configuration["Authentication:Google:ClientId"];
 var googleClientSecret = builder.Configuration["Authentication:Google:ClientSecret"];
+
 if (!string.IsNullOrWhiteSpace(googleClientId) &&
     !string.IsNullOrWhiteSpace(googleClientSecret))
 {
@@ -67,6 +75,7 @@ if (!string.IsNullOrWhiteSpace(googleClientId) &&
             options.Scope.Add("email");
             options.Scope.Add("profile");
             options.ClaimActions.MapJsonKey("email_verified", "verified_email");
+
             options.Events.OnCreatingTicket = context =>
             {
                 if (context.Identity is not null &&
@@ -75,19 +84,23 @@ if (!string.IsNullOrWhiteSpace(googleClientId) &&
                     emailClaim.ValueKind == System.Text.Json.JsonValueKind.String &&
                     !string.IsNullOrWhiteSpace(emailClaim.GetString()))
                 {
-                    context.Identity.AddClaim(new Claim(ClaimTypes.Email, emailClaim.GetString()!));
+                    context.Identity.AddClaim(
+                        new Claim(ClaimTypes.Email, emailClaim.GetString()!));
                 }
 
                 var verifiedEmail = TryGetGoogleEmailVerification(context.User);
+
                 if (context.Identity is not null &&
                     verifiedEmail is not null &&
                     !context.Identity.HasClaim(claim => claim.Type == "email_verified"))
                 {
-                    context.Identity.AddClaim(new Claim("email_verified", verifiedEmail));
+                    context.Identity.AddClaim(
+                        new Claim("email_verified", verifiedEmail));
                 }
 
                 return Task.CompletedTask;
             };
+
             options.Events.OnRemoteFailure = context =>
             {
                 context.HandleResponse();
@@ -99,6 +112,7 @@ if (!string.IsNullOrWhiteSpace(googleClientId) &&
 
 var facebookAppId = builder.Configuration["Authentication:Facebook:AppId"];
 var facebookAppSecret = builder.Configuration["Authentication:Facebook:AppSecret"];
+
 if (!string.IsNullOrWhiteSpace(facebookAppId) &&
     !string.IsNullOrWhiteSpace(facebookAppSecret))
 {
@@ -108,6 +122,7 @@ if (!string.IsNullOrWhiteSpace(facebookAppId) &&
             options.AppId = facebookAppId;
             options.AppSecret = facebookAppSecret;
             options.SignInScheme = "MunPath.External";
+
             options.Events.OnRemoteFailure = context =>
             {
                 context.HandleResponse();
@@ -124,50 +139,84 @@ builder.Services.AddGlobalRateLimiting(builder.Environment);
 
 var app = builder.Build();
 
-// Bring the configured database up to the application's current EF schema
-// before controllers can query tables introduced by newer migrations.
-await using (var migrationScope = app.Services.CreateAsyncScope())
+// Apply database migrations only outside Development.
+if (!app.Environment.IsDevelopment())
 {
-    var dbContext = migrationScope.ServiceProvider.GetRequiredService<ApplicationDbContext>();
-    const string assessmentHistoryMigration = "20261118000000_AddAssessmentHistory";
-    var knownMigrations = dbContext.Database.GetMigrations();
-    if (!knownMigrations.Contains(assessmentHistoryMigration, StringComparer.Ordinal))
+    await using (var migrationScope = app.Services.CreateAsyncScope())
     {
-        throw new InvalidOperationException(
-            $"Database migration '{assessmentHistoryMigration}' is missing from this application build. Rebuild and restart MunPath.");
-    }
+        var dbContext = migrationScope.ServiceProvider
+            .GetRequiredService<ApplicationDbContext>();
 
-    var pendingMigrations = await dbContext.Database.GetPendingMigrationsAsync();
-    if (pendingMigrations.Any())
-    {
-        app.Logger.LogInformation("Applying pending database migrations: {Migrations}", string.Join(", ", pendingMigrations));
-    }
+        const string assessmentHistoryMigration =
+            "20261118000000_AddAssessmentHistory";
 
-    await dbContext.Database.MigrateAsync();
-    app.Logger.LogInformation("Database migrations are up to date.");
+        var knownMigrations = dbContext.Database.GetMigrations();
+
+        if (!knownMigrations.Contains(
+            assessmentHistoryMigration, StringComparer.Ordinal))
+        {
+            throw new InvalidOperationException(
+                $"Database migration '{assessmentHistoryMigration}' is missing from this application build. Rebuild and restart MunPath.");
+        }
+
+        var pendingMigrations =
+            await dbContext.Database.GetPendingMigrationsAsync();
+
+        if (pendingMigrations.Any())
+        {
+            app.Logger.LogInformation(
+                "Applying pending database migrations: {Migrations}",
+                string.Join(", ", pendingMigrations));
+        }
+
+        await dbContext.Database.MigrateAsync();
+
+        app.Logger.LogInformation(
+            "Database migrations are up to date.");
+    }
+}
+else
+{
+    app.Logger.LogWarning(
+        "Development UI preview: database migrations skipped.");
 }
 
 // Configure the HTTP request pipeline.
+app.UseExceptionHandler("/Home/Error");
+
 if (!app.Environment.IsDevelopment())
 {
-    app.UseExceptionHandler("/Home/Error");
     app.UseHsts();
 }
 
 app.UseHttpsRedirection();
 
-// Static files should generally come before routing if serving standard assets, 
-// but right after routing is also fine. Let's place it cleanly.
-app.UseRouting();
-app.UseRateLimiter();
+// Security headers.
+app.Use(async (context, next) =>
+{
+    context.Response.Headers["X-Content-Type-Options"] = "nosniff";
+    context.Response.Headers["X-Frame-Options"] = "DENY";
+    context.Response.Headers["Referrer-Policy"] =
+        "strict-origin-when-cross-origin";
+    context.Response.Headers["Permissions-Policy"] =
+        "camera=(), microphone=(), geolocation=()";
+    context.Response.Headers["Content-Security-Policy"] =
+        "base-uri 'self'; object-src 'none'; frame-ancestors 'none'";
 
+    await next();
+});
+
+app.UseStatusCodePagesWithReExecute(
+    "/Home/StatusCode", "?statusCode={0}");
+
+app.UseRouting();
+app.UseMiddleware<AttackSignalDetectionMiddleware>();
+app.UseRateLimiter();
 app.UseStaticFiles();
 
-// Authentication MUST come before Authorization
 app.UseAuthentication();
 app.UseAuthorization();
 
-// Map routes and static assets cleanly without duplication
 app.MapStaticAssets();
 
 app.MapControllerRoute(
@@ -187,6 +236,7 @@ static void LoadDotEnv(string path)
     foreach (var rawLine in File.ReadLines(path))
     {
         var line = rawLine.Trim();
+
         if (line.Length == 0 || line.StartsWith('#'))
         {
             continue;
@@ -198,6 +248,7 @@ static void LoadDotEnv(string path)
         }
 
         var separator = line.IndexOf('=');
+
         if (separator <= 0)
         {
             continue;
@@ -205,6 +256,7 @@ static void LoadDotEnv(string path)
 
         var key = line[..separator].Trim();
         var value = line[(separator + 1)..].Trim();
+
         if (value.Length >= 2 &&
             ((value[0] == '"' && value[^1] == '"') ||
              (value[0] == '\'' && value[^1] == '\'')))
@@ -212,21 +264,21 @@ static void LoadDotEnv(string path)
             value = value[1..^1];
         }
 
-        // Keep values already supplied by the host, shell, or launch profile.
         if (Environment.GetEnvironmentVariable(key) is null)
         {
             Environment.SetEnvironmentVariable(key, value);
         }
     }
-
 }
 
-static string? TryGetGoogleEmailVerification(System.Text.Json.JsonElement user)
+static string? TryGetGoogleEmailVerification(
+    System.Text.Json.JsonElement user)
 {
     foreach (var claimName in new[] { "email_verified", "verified_email" })
     {
         if (user.TryGetProperty(claimName, out var claim) &&
-            claim.ValueKind is System.Text.Json.JsonValueKind.True or System.Text.Json.JsonValueKind.False)
+            claim.ValueKind is System.Text.Json.JsonValueKind.True
+                or System.Text.Json.JsonValueKind.False)
         {
             return claim.ToString();
         }
