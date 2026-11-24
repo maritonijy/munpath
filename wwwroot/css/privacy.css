@@ -157,9 +157,10 @@
   gap: 2rem;
 }
 
+/* Clears the shared public header (42px stripe + navbar) while sticking. */
 .mp-privacy-toc {
   position: sticky;
-  top: 1.5rem;
+  top: 7.5rem;
   display: flex;
   flex-direction: column;
   padding: 1.25rem;
@@ -293,7 +294,7 @@
   gap: .85rem;
   padding: 1.7rem 0;
   border-top: 1px solid var(--mp-line);
-  scroll-margin-top: 1.25rem;
+  scroll-margin-top: 7.5rem;
 }
 
 .mp-privacy-section__number {
@@ -351,7 +352,7 @@
   border-radius: 18px;
   background: var(--mp-navy-900);
   color: #fff;
-  scroll-margin-top: 1.25rem;
+  scroll-margin-top: 7.5rem;
 }
 
 .mp-privacy-contact__icon {
@@ -448,19 +449,6 @@ html[data-dashboard-theme="dark"] .mp-privacy-intro { color: #e7ecf5 !important;
 html[data-dashboard-theme="dark"] .mp-privacy-section { border-color: #334155; }
 html[data-dashboard-theme="dark"] .mp-privacy-section__number { color: #e7ecf5; background: #1e293b; }
 html[data-dashboard-theme="dark"] .mp-privacy-contact { background: #1e293b; }
-html[data-dashboard-theme="dark"] .mp-privacy-page .mp-footer { background: #1e293b; }
-
-.mp-privacy-footer {
-  padding: 1.25rem 0;
-}
-
-.mp-privacy-footer .small {
-  color: rgba(255, 255, 255, .75);
-}
-
-.mp-privacy-footer a:hover {
-  color: var(--mp-gold);
-}
 
 @media (max-width: 991.98px) {
   .mp-privacy-grid {
