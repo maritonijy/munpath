@@ -3,6 +3,9 @@
     ViewData["Title"] = "Explore College Programs";
     ViewData["Description"] = "Browse the 21 college programs in MunPath's catalog and see which colleges and universities in Muntinlupa City list each program.";
     ViewData["ActiveCatalogPage"] = "programs";
+    ViewData["CatalogSearchLabel"] = "Search programs by name, code, or institution";
+    ViewData["CatalogSearchPlaceholder"] = "Search a program name or code";
+    ViewData["CatalogSearchEmpty"] = "No programs match your search. Try a different program name, code, or institution.";
     Layout = "_PublicCatalogLayout";
 }
 
@@ -11,13 +14,14 @@
         <span class="mp-chip mp-chip--sample"><i class="bi bi-mortarboard" aria-hidden="true"></i> PROGRAM DIRECTORY</span>
         <h1>Explore College Programs</h1>
         <p>Browse programs in MunPath’s Muntinlupa catalog and identify the institutions that list each offering.</p>
+        <partial name="_CatalogSearch" />
         <p class="mp-catalog-note mb-0">Program descriptions and duration are general catalog information. Confirm the current curriculum and requirements with each institution.</p>
     </div>
 </section>
 
 <section class="mp-section mp-catalog-content" aria-label="College programs">
     <div class="container">
-        <div class="mp-catalog-grid">
+        <div class="mp-catalog-grid" data-catalog-search-results>
             @foreach (var program in Model)
             {
                 <article class="mp-catalog-card" id="@program.Code">

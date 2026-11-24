@@ -382,6 +382,43 @@
     });
   });
 
+  // Catalog directory search (Local Colleges / College Programs): filters the
+  // server-rendered cards in place. Nothing is sent to the server.
+  document.querySelectorAll('[data-catalog-search]').forEach(form => {
+    const input = form.querySelector('[data-catalog-search-input]');
+    const status = form.querySelector('[data-catalog-search-status]');
+    const empty = form.querySelector('[data-catalog-search-empty]');
+    const grid = document.querySelector('[data-catalog-search-results]');
+    if (!input || !grid) return;
+    const cards = Array.from(grid.querySelectorAll('.mp-catalog-card'));
+    const normalize = value => String(value).toLocaleLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+    const cardText = cards.map(card => normalize(card.textContent));
+    const apply = () => {
+      const typed = input.value.trim();
+      const query = normalize(typed);
+      let matches = 0;
+      cards.forEach((card, index) => {
+        const hit = !query || cardText[index].includes(query);
+        card.hidden = !hit;
+        if (hit) matches += 1;
+      });
+      if (status) {
+        status.textContent = query
+          ? `${matches} of ${cards.length} ${cards.length === 1 ? 'result' : 'results'} match “${typed}”`
+          : `Showing all ${cards.length} ${cards.length === 1 ? 'result' : 'results'}`;
+      }
+      if (empty) empty.hidden = !query || matches > 0;
+      grid.hidden = Boolean(query) && matches === 0;
+    };
+    form.addEventListener('submit', event => {
+      event.preventDefault();
+      apply();
+      input.focus();
+    });
+    input.addEventListener('input', apply);
+    input.addEventListener('search', apply);
+  });
+
   window.addEventListener('storage', event => {
     if (themeLocked || serverAppearance || event.key !== 'munpath-dashboard-theme') return;
     themeRoot.dataset.appearanceTheme = event.newValue === 'dark' ? 'dark' : 'light';
