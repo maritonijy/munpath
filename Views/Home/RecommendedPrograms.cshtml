@@ -1,0 +1,64 @@
+@model IReadOnlyList<MunPath.Services.Recommendation.PublicProgramRecommendation>
+@{
+    ViewData["Title"] = "Explore Recommended Programs";
+    ViewData["ActiveCatalogPage"] = "recommended";
+    Layout = "_PublicCatalogLayout";
+}
+
+<section class="mp-catalog-hero">
+    <div class="container">
+        <span class="mp-chip mp-chip--demo"><i class="bi bi-stars" aria-hidden="true"></i> SAMPLE PREVIEW · NOT PERSONALIZED</span>
+        <h1>Explore Recommended Programs</h1>
+        <p>See an illustrative example of how MunPath can rank programs for a student profile.</p>
+        <div class="mp-catalog-disclaimer" role="note">
+            <i class="bi bi-info-circle" aria-hidden="true"></i>
+            These sample recommendations are generated from an example profile. They are not your assessment results or personalized guidance.
+        </div>
+    </div>
+</section>
+
+<section class="mp-section mp-catalog-content" aria-label="Sample program recommendations">
+    <div class="container">
+        <div class="mp-catalog-explainer mp-preview mb-4">
+            <h2>How recommendations are determined</h2>
+            <p>MunPath considers a student’s interests, Senior High School strand, academic subject performance, and reported skills. Its model compares those inputs with program patterns and ranks the programs that may align. A match is guidance for further exploration, not a guarantee of admission or success.</p>
+            <div class="mp-catalog-sample-profile">
+                <span><strong>Example strand:</strong> STEM</span>
+                <span><strong>Example inputs:</strong> interests, subject scores, and skills</span>
+            </div>
+        </div>
+
+        <div class="mp-catalog-grid">
+            @for (var index = 0; index < Model.Count; index++)
+            {
+                var program = Model[index];
+                <article class="mp-catalog-card mp-recommendation-card">
+                    <div class="mp-catalog-card__heading">
+                        <div>
+                            <span class="mp-chip mp-chip--sample">SAMPLE MATCH @(index + 1)</span>
+                            <h2>@program.Name</h2>
+                        </div>
+                        <strong class="mp-recommendation-score">@Math.Round(program.Score * 100)%</strong>
+                    </div>
+                    <p>@program.Information.MainFocus</p>
+                    <p class="mp-catalog-score-note">Illustrative model score for the example profile only.</p>
+                    <h3>Institutions in the current catalog</h3>
+                    @if (program.Institutions.Count > 0)
+                    {
+                        <ul class="mp-catalog-program-list">
+                            @foreach (var institution in program.Institutions)
+                            {
+                                <li><a href="/DiscoverLocalColleges#@MunPath.Services.Recommendation.PublicCollegeCatalog.ToSlug(institution.School)">@institution.School</a></li>
+                            }
+                        </ul>
+                    }
+                    else
+                    {
+                        <p class="mp-catalog-source mb-0">No institution is listed for this program in the current offering records.</p>
+                    }
+                </article>
+            }
+        </div>
+
+    </div>
+</section>

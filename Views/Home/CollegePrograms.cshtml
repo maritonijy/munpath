@@ -1,0 +1,52 @@
+@model IReadOnlyList<MunPath.Services.Recommendation.PublicProgram>
+@{
+    ViewData["Title"] = "Explore College Programs";
+    ViewData["ActiveCatalogPage"] = "programs";
+    Layout = "_PublicCatalogLayout";
+}
+
+<section class="mp-catalog-hero">
+    <div class="container">
+        <span class="mp-chip mp-chip--sample"><i class="bi bi-mortarboard" aria-hidden="true"></i> PROGRAM DIRECTORY</span>
+        <h1>Explore College Programs</h1>
+        <p>Browse programs in MunPath’s Muntinlupa catalog and identify the institutions that list each offering.</p>
+        <p class="mp-catalog-note mb-0">Program descriptions and duration are general catalog information. Confirm the current curriculum and requirements with each institution.</p>
+    </div>
+</section>
+
+<section class="mp-section mp-catalog-content" aria-label="College programs">
+    <div class="container">
+        <div class="mp-catalog-grid">
+            @foreach (var program in Model)
+            {
+                <article class="mp-catalog-card" id="@program.Code">
+                    <div class="mp-catalog-card__heading">
+                        <div>
+                            <span class="mp-chip mp-chip--code">@program.Code</span>
+                            <h2>@program.Name</h2>
+                        </div>
+                        <span class="mp-catalog-duration">@program.Information.TypicalDuration</span>
+                    </div>
+                    <p>@program.Information.MainFocus</p>
+                    <h3>Institutions listing this program</h3>
+                    @if (program.Institutions.Count == 0)
+                    {
+                        <p class="mp-catalog-source mb-0">No institution is listed for this program in the current offering records.</p>
+                    }
+                    else
+                    {
+                        <ul class="mp-catalog-institution-list">
+                            @foreach (var institution in program.Institutions)
+                            {
+                                <li>
+                                    <a href="/DiscoverLocalColleges#@MunPath.Services.Recommendation.PublicCollegeCatalog.ToSlug(institution.School)">@institution.School</a>
+                                    <span>@institution.Sector</span>
+                                </li>
+                            }
+                        </ul>
+                    }
+                </article>
+            }
+        </div>
+    </div>
+</section>

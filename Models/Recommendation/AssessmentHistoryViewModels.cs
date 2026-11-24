@@ -12,7 +12,7 @@ public sealed record AssessmentHistoryPageViewModel(
 
 public sealed record AssessmentHistoryResultViewModel(
     AssessmentHistoryItemViewModel Assessment,
-    IReadOnlyList<(string Section, string Name, int Score, int Maximum)> AssessmentScores);
+    IReadOnlyList<MunPath.Services.Assessment.AssessmentResponse> AssessmentScores);
 
 public sealed record AssessmentComparisonViewModel(
     AssessmentHistoryItemViewModel Earlier,
