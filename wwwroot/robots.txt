@@ -1,10 +1,6 @@
 # MunPath robots.txt
 # Public pages are open to search engines and AI search crawlers.
-# Signed-in areas are excluded from crawling; they require authentication anyway.
-#
-# Crawlers covered by the rules below include Googlebot, Bingbot, OAI-SearchBot,
-# GPTBot, ChatGPT-User, PerplexityBot, ClaudeBot, Claude-SearchBot, Google-Extended,
-# Applebot, DuckDuckBot and CCBot.
+# Signed-in areas are listed here as a hint; they require authentication anyway.
 
 User-agent: *
 Allow: /

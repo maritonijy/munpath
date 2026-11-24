@@ -94,6 +94,9 @@
                     <li class="nav-item"><a class="nav-link" href="#developer-message">Developer</a></li>
                 </ul>
                 <div class="d-flex flex-column flex-lg-row align-items-lg-center gap-2 mt-3 mt-lg-0 ms-lg-auto">
+                    <button class="mp-dash-theme-toggle" type="button" data-theme-toggle aria-label="Switch to dark mode" title="Switch to dark mode" aria-pressed="false">
+                        <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M20.2 15.4A8.5 8.5 0 0 1 8.6 3.8 8.5 8.5 0 1 0 20.2 15.4Z"></path></svg>
+                    </button>
                     @if (User.Identity?.IsAuthenticated == true)
                     {
                         <form asp-controller="Login" asp-action="Logout" method="post" class="mp-nav-logout">

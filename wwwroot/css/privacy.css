@@ -2,8 +2,11 @@
   background: var(--mp-cream);
 }
 
+/* The privacy header sits in normal flow (the sticky contents list assumes that),
+   so it must not inherit the navbar's sticky offset from site.css. */
 .mp-privacy-nav {
   position: relative;
+  top: 0;
 }
 
 /* Official logo lockup: periwinkle signpost tile + blue/red wordmark. */
