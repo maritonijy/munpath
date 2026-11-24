@@ -5392,6 +5392,12 @@ html[data-dashboard-theme="dark"] .mp-login-page .mp-oauth-btn:hover { border-co
   background: var(--mp-cream);
   font-size: 1.35rem;
 }
+/* The model-level validation summary only matters once it has content; when the
+   form is clean, an empty alert would otherwise paint a stray pink bar. */
+.mp-evaluation-form .alert:empty {
+  display: none;
+}
+
 .mp-evaluation-form .mp-eval-area-heading {
   display: flex;
   flex-wrap: wrap;
