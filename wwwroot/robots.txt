@@ -1,0 +1,21 @@
+# MunPath robots.txt
+# Public pages are open to search engines and AI search crawlers.
+# Signed-in areas are listed here as a hint; they require authentication anyway.
+
+User-agent: *
+Allow: /
+Disallow: /Dashboard
+Disallow: /AssessmentHistory
+Disallow: /Recommendation
+Disallow: /Evaluation
+Disallow: /AdminEvaluations
+Disallow: /AdminSecurity
+Disallow: /VerifyEmail
+Disallow: /Login
+Disallow: /SignUp
+Disallow: /PasswordReset
+Disallow: /AccessDenied
+Disallow: /Home/Error
+Disallow: /Home/StatusCode
+
+Sitemap: https://munpath.runasp.net/sitemap.xml

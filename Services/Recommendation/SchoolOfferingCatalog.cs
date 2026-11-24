@@ -18,7 +18,17 @@ public static class SchoolOfferingCatalog
             ["CS"] = [Public("Pamantasan ng Lungsod ng Muntinlupa (PLMun)"), Private("Lyceum of Alabang"), Private("FEU Alabang"), Private("STI College Alabang"), Private("Samson College of Science and Technology – Alabang")],
             ["IT"] = [Public("Pamantasan ng Lungsod ng Muntinlupa (PLMun)"), Private("Lyceum of Alabang"), Private("FEU Alabang"), Private("Saint Bernadette College of Alabang"), Private("IETI College Alabang"), Private("STI College Alabang")],
             ["POLSCI"] = [Public("Pamantasan ng Lungsod ng Muntinlupa (PLMun)")],
-            ["PSYCH"] = [Public("Pamantasan ng Lungsod ng Muntinlupa (PLMun)"), Private("Lyceum of Alabang"), Private("FEU Alabang"), Private("San Beda College – Alabang")]
+            ["PSYCH"] = [Public("Pamantasan ng Lungsod ng Muntinlupa (PLMun)"), Private("Lyceum of Alabang"), Private("FEU Alabang"), Private("San Beda College – Alabang")],
+            ["ARCH"] = [Public("Colegio de Muntinlupa")],
+            ["CE"] = [Public("Colegio de Muntinlupa")],
+            ["CPE"] = [Public("Colegio de Muntinlupa")],
+            ["EE"] = [Public("Colegio de Muntinlupa")],
+            ["ECE"] = [Public("Colegio de Muntinlupa")],
+            ["ENVE"] = [Public("Colegio de Muntinlupa")],
+            ["IE"] = [Public("Colegio de Muntinlupa")],
+            ["ME"] = [Public("Colegio de Muntinlupa")],
+            ["MICRO"] = [Public("Colegio de Muntinlupa")],
+            ["RAIL"] = [Public("Colegio de Muntinlupa")]
         };
 
     public static IReadOnlyList<SchoolOffering> Get(string programCode) =>
