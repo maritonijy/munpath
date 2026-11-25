@@ -367,6 +367,10 @@ namespace MunPath.Migrations
                         .HasColumnType("character varying(100)")
                         .HasColumnName("password");
 
+                    b.Property<byte[]>("ProfilePicture")
+                        .HasColumnType("bytea")
+                        .HasColumnName("profile_picture");
+
                     b.Property<string>("RoleName")
                         .IsRequired()
                         .HasColumnType("character varying(30)")
