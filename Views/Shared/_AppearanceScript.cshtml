@@ -5,11 +5,23 @@
 <script>
     (() => {
         const choice = '@appearanceTheme';
-        document.documentElement.dataset.appearanceTheme = choice;
-        document.documentElement.dataset.fontSize = '@appearanceFontSize';
+        const root = document.documentElement;
+        root.dataset.appearanceTheme = choice;
+        root.dataset.fontSize = '@appearanceFontSize';
         const prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
         if (choice === 'dark' || (choice === 'system' && prefersDark)) {
-            document.documentElement.dataset.dashboardTheme = 'dark';
+            root.dataset.dashboardTheme = 'dark';
         }
+
+        // Apply persisted dashboard geometry before the stylesheet's first paint.
+        try {
+            if (localStorage.getItem('munpath-sidebar') === 'collapsed') {
+                root.dataset.dashSidebar = 'collapsed';
+            }
+            const savedWidth = Number.parseInt(localStorage.getItem('munpath-sidebar-width'), 10);
+            if (Number.isFinite(savedWidth)) {
+                root.style.setProperty('--mp-sidebar-width', `${Math.min(440, Math.max(200, savedWidth))}px`);
+            }
+        } catch { }
     })();
 </script>

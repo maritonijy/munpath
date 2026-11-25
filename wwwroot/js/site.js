@@ -263,37 +263,90 @@
     });
   }
 
-  // Public header menu opens as a dropdown card; clicking outside it, pressing
-  // Escape, or following a link closes it again.
-  document.querySelectorAll('.mp-navbar .navbar-collapse').forEach(menu => {
-    const toggler = menu.id ? document.querySelector(`[data-bs-target="#${menu.id}"]`) : null;
-    const hideMenu = () => {
-      if (!menu.classList.contains('show')) return;
-      const instance = window.bootstrap && window.bootstrap.Collapse
-        ? window.bootstrap.Collapse.getInstance(menu)
-        : null;
-      if (instance) {
-        instance.hide();
-        return;
-      }
-      menu.classList.remove('show');
-      if (toggler) {
-        toggler.setAttribute('aria-expanded', 'false');
-        toggler.classList.add('collapsed');
-      }
+  // Sidebar resize handle: the divider between the dashboard navigation and the
+  // main column is draggable (or adjustable with the arrow keys). The chosen
+  // width is remembered so it stays the same from page to page.
+  const sidebarResizer = document.querySelector('[data-sidebar-resizer]');
+  const sidebarWidthMin = 200;
+  const sidebarWidthMax = 440;
+  const sidebarWidthDefault = 250;
+  const clampSidebarWidth = value => Math.min(sidebarWidthMax, Math.max(sidebarWidthMin, Math.round(value)));
+  const applySidebarWidth = width => {
+    themeRoot.style.setProperty('--mp-sidebar-width', width + 'px');
+    if (sidebarResizer) sidebarResizer.setAttribute('aria-valuenow', String(width));
+  };
+  const readStoredSidebarWidth = () => {
+    try {
+      const stored = parseInt(localStorage.getItem('munpath-sidebar-width'), 10);
+      return Number.isFinite(stored) ? clampSidebarWidth(stored) : sidebarWidthDefault;
+    } catch {
+      return sidebarWidthDefault;
+    }
+  };
+  if (sidebarResizer && dashboardSidebar) {
+    // The saved value is already applied by the head bootstrap before first
+    // paint; reapply it here to synchronize the handle without moving the page.
+    applySidebarWidth(readStoredSidebarWidth());
+    const mobileSidebarQuery = window.matchMedia ? window.matchMedia('(max-width: 991.98px)') : null;
+    const currentSidebarWidth = () => clampSidebarWidth(dashboardSidebar.getBoundingClientRect().width);
+    const rememberSidebarWidth = width => {
+      applySidebarWidth(width);
+      try { localStorage.setItem('munpath-sidebar-width', String(width)); } catch { }
     };
-    document.addEventListener('click', event => {
-      if (!menu.classList.contains('show')) return;
-      if (menu.contains(event.target) || (toggler && toggler.contains(event.target))) return;
-      hideMenu();
+    let dragStartX = 0;
+    let dragStartWidth = 0;
+    let sidebarDragging = false;
+
+    const finishSidebarDrag = () => {
+      if (!sidebarDragging) return;
+      sidebarDragging = false;
+      sidebarResizer.classList.remove('is-active');
+      themeRoot.classList.remove('mp-sidebar-resizing');
+      rememberSidebarWidth(currentSidebarWidth());
+    };
+
+    sidebarResizer.addEventListener('pointerdown', event => {
+      if (event.button !== 0) return;
+      if (mobileSidebarQuery && mobileSidebarQuery.matches) return;
+      if (themeRoot.dataset.dashSidebar === 'collapsed') return;
+      sidebarDragging = true;
+      dragStartX = event.clientX;
+      dragStartWidth = dashboardSidebar.getBoundingClientRect().width;
+      sidebarResizer.classList.add('is-active');
+      themeRoot.classList.add('mp-sidebar-resizing');
+      if (sidebarResizer.setPointerCapture) {
+        try { sidebarResizer.setPointerCapture(event.pointerId); } catch { }
+      }
+      event.preventDefault();
     });
-    document.addEventListener('keydown', event => {
-      if (event.key === 'Escape') hideMenu();
+
+    sidebarResizer.addEventListener('pointermove', event => {
+      if (!sidebarDragging) return;
+      applySidebarWidth(clampSidebarWidth(dragStartWidth + event.clientX - dragStartX));
     });
-    menu.addEventListener('click', event => {
-      if (event.target.closest('a.nav-link, a.btn')) hideMenu();
+
+    sidebarResizer.addEventListener('pointerup', finishSidebarDrag);
+    sidebarResizer.addEventListener('pointercancel', finishSidebarDrag);
+    sidebarResizer.addEventListener('lostpointercapture', finishSidebarDrag);
+
+    sidebarResizer.addEventListener('keydown', event => {
+      if (themeRoot.dataset.dashSidebar === 'collapsed') return;
+      let width = currentSidebarWidth();
+      if (event.key === 'ArrowLeft') width -= 16;
+      else if (event.key === 'ArrowRight') width += 16;
+      else if (event.key === 'Home') width = sidebarWidthMin;
+      else if (event.key === 'End') width = sidebarWidthMax;
+      else return;
+      event.preventDefault();
+      rememberSidebarWidth(clampSidebarWidth(width));
     });
-  });
+
+    window.addEventListener('storage', event => {
+      if (event.key !== 'munpath-sidebar-width') return;
+      const stored = parseInt(event.newValue, 10);
+      applySidebarWidth(Number.isFinite(stored) ? clampSidebarWidth(stored) : sidebarWidthDefault);
+    });
+  }
 
   // Brand word: "MunPath" is coloured blue/red in page titles only — headings and
   // the logo lockup — never in running text or the footer.

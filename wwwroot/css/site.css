@@ -5276,7 +5276,7 @@ button.mp-qchip:hover {
   font-weight: 700;
   cursor: pointer;
 
-  transition: all .15s ease;
+  transition: color .15s ease, background-color .15s ease, border-color .15s ease;
 }
 
 .mp-dash-theme-toggle svg {
@@ -7285,11 +7285,11 @@ html[data-font-size="large"] {
 
 @media (min-width: 992px) {
   .mp-dash-sidebar {
-    transition: width .2s ease, padding .2s ease;
+    transition: none;
   }
 
   .mp-dash-main {
-    transition: margin-left .2s ease;
+    transition: none;
   }
 
   html[data-dash-sidebar="collapsed"] .mp-dash-sidebar {
@@ -8183,11 +8183,11 @@ html[data-font-size="large"] {
 
 @media (min-width: 992px) {
   .mp-dash-sidebar {
-    transition: width .2s ease, padding .2s ease;
+    transition: none;
   }
 
   .mp-dash-main {
-    transition: margin-left .2s ease;
+    transition: none;
   }
 
   html[data-dash-sidebar="collapsed"] .mp-dash-sidebar {
@@ -9307,27 +9307,127 @@ html[data-dashboard-theme="dark"] .mp-navbar .navbar-toggler {
   }
 }
 
-/* ----------------------------------------------- Sidebar icons: always white */
-/* Applies to the student and administrator navigation in both themes. The
-   active item still gets its gold edge and brighter background. */
-.mp-dash-nav__link i {
-  color: #fff;
+/* Sidebar icons use the same muted-light color for user and admin accounts. */
+.mp-dash-sidebar .mp-dash-nav__link i,
+.mp-dash-sidebar .mp-dash-nav__link:hover i,
+.mp-dash-sidebar .mp-dash-nav__link.is-active i,
+.mp-dash-sidebar .mp-dash-nav__link--pending i,
+.mp-dash-sidebar .mp-dash-sidebar__toggle,
+.mp-dash-sidebar .mp-dash-sidebar__toggle i,
+.mp-dash-sidebar .mp-dash-sidebar__theme svg,
+.mp-dash-sidebar .mp-dash-sidebar__logout button i,
+.mp-dash-sidebar .mp-dash-logout button i {
+  color: #CBCDD1;
+  stroke: #CBCDD1;
 }
 
-.mp-dash-nav__link:hover i,
-.mp-dash-nav__link.is-active i {
-  color: #fff;
+/* ============================================================ SIDEBAR RESIZE
+   The dashboard navigation is fixed to the left edge, so the divider between
+   it and the main column is its own drag handle. --mp-sidebar-width is set by
+   the resize script, which keeps the aside and the main column in step. */
+:root {
+  --mp-sidebar-width: 250px;
 }
 
-.mp-dash-nav__link--pending i {
-  color: #fff;
+.mp-dash-resizer {
+  display: none;
 }
 
-/* Sidebar utility icons (appearance toggle, sign out) match the white nav icons. */
-.mp-dash-sidebar__theme svg {
-  stroke: #fff;
+@media (min-width: 992px) {
+  .mp-dash-sidebar {
+    width: var(--mp-sidebar-width, 250px);
+  }
+
+  .mp-dash-main {
+    margin-left: var(--mp-sidebar-width, 250px);
+  }
+
+  .mp-dash-resizer {
+    position: fixed;
+    top: 0;
+    bottom: 0;
+    left: calc(var(--mp-sidebar-width, 250px) - 6px);
+    z-index: 1030;
+    display: block;
+    width: 12px;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    cursor: col-resize;
+    touch-action: none;
+  }
+
+  /* Subtle grab indicator so the divider is discoverable before any drag. */
+  .mp-dash-resizer::before {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: 3px;
+    height: 46px;
+    border-radius: 999px;
+    background: rgba(244, 182, 63, .5);
+    content: "";
+    transform: translate(-50%, -50%);
+    transition: background-color .15s ease, height .15s ease;
+  }
+
+  .mp-dash-resizer:hover::before,
+  .mp-dash-resizer:focus-visible::before,
+  .mp-dash-resizer.is-active::before {
+    height: 72px;
+    background: #F4B63F;
+  }
+
+  .mp-dash-resizer:focus-visible {
+    outline: 2px solid #F4B63F;
+    outline-offset: -3px;
+  }
+
+  /* The collapsed rail keeps its own fixed width and no drag handle. */
+  html[data-dash-sidebar="collapsed"] .mp-dash-sidebar {
+    width: 84px;
+  }
+
+  html[data-dash-sidebar="collapsed"] .mp-dash-main {
+    margin-left: 84px;
+  }
+
+  html[data-dash-sidebar="collapsed"] .mp-dash-resizer {
+    display: none;
+  }
 }
 
-.mp-dash-logout button i {
-  color: #fff;
+/* Dragging must not animate the resize or select text under the pointer. */
+html.mp-sidebar-resizing,
+html.mp-sidebar-resizing body {
+  cursor: col-resize;
+  user-select: none;
+}
+
+html.mp-sidebar-resizing .mp-dash-sidebar,
+html.mp-sidebar-resizing .mp-dash-main {
+  transition: none;
+}
+
+/* A narrow sidebar wraps long labels instead of pushing its own width out. */
+.mp-dash-nav__link {
+  min-width: 0;
+}
+
+.mp-dash-nav__label {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+/* The bottom of the sidebar carries only its controls: no decorative divider
+   and no full-width hover band behind them. */
+.mp-dash-sidebar__footer {
+  padding-top: .7rem;
+  border-top: 0;
+}
+
+.mp-dash-sidebar .mp-dash-sidebar__theme:hover,
+.mp-dash-sidebar .mp-dash-sidebar__logout button:hover {
+  color: #F4B63F;
+  background: transparent;
 }
