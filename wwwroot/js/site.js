@@ -36,6 +36,17 @@
   }
   applySystemTheme();
   updateThemeButtons();
+  document.querySelectorAll('[data-profile-avatar]').forEach(image => {
+    image.addEventListener('load', () => image.parentElement.classList.add('has-photo'));
+    image.addEventListener('error', () => image.remove());
+  });
+  document.querySelectorAll('[data-profile-picture-input]').forEach(input => {
+    const form = input.closest('form');
+    input.addEventListener('change', () => {
+      const file = input.files && input.files[0];
+      if (file) form.requestSubmit();
+    });
+  });
   const themePreferenceForm = document.getElementById('mp-theme-preference');
   themeButtons.forEach(button => button.addEventListener('click', () => {
     const dark = !isDarkTheme();

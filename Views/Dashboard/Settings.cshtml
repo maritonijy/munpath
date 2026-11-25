@@ -17,53 +17,90 @@
                     <span class="mp-dash-heading-icon" aria-hidden="true"><i class="bi bi-person-vcard" aria-hidden="true"></i></span>
                 </div>
 
-                <div class="mp-preview mp-settings-profile">
-                    <span class="mp-settings-avatar" aria-hidden="true">@(Model.FirstName.FirstOrDefault())@(Model.LastName.FirstOrDefault())</span>
-                    <div class="mp-settings-profile__copy">
-                        <h3>@Model.FirstName @Model.LastName</h3>
-                        <p class="mb-1">@Model.Account.Email</p>
-                            
-                        <p class="text-muted small mb-0">
-                            @Model.Account.RoleName account
-                        </p>
-                    </div>
-                </div>
+                <div class="mp-settings-profile-content">
+                    @if (TempData["SettingsSuccess"] is string settingsSuccess)
+                    {
+                        <div class="alert alert-success" role="status">@settingsSuccess</div>
+                    }
+                    @if (TempData["SettingsError"] is string settingsError)
+                    {
+                        <div class="alert alert-danger" role="alert">@settingsError</div>
+                    }
 
-                <details class="mp-settings-edit mt-3" open="@(ViewBag.OpenProfileEditor is true ? "open" : null)">
-                    <summary class="btn btn-outline-primary"><i class="bi bi-pencil-square me-1" aria-hidden="true"></i> Edit profile</summary>
-                    <form asp-controller="Dashboard" asp-action="UpdateProfile" method="post" class="mp-preview mt-3">
-                        <div asp-validation-summary="All" class="text-danger mb-3" role="alert"></div>
-                        <div class="row g-3">
-                            <div class="col-12 col-sm-6">
-                                <label class="form-label" asp-for="Profile.FirstName">First name</label>
-                                <input class="form-control" asp-for="Profile.FirstName" maxlength="50" autocomplete="given-name" />
-                                <span class="text-danger small" asp-validation-for="Profile.FirstName"></span>
-                            </div>
-                            <div class="col-12 col-sm-6">
-                                <label class="form-label" asp-for="Profile.LastName">Last name</label>
-                                <input class="form-control" asp-for="Profile.LastName" maxlength="50" autocomplete="family-name" />
-                                <span class="text-danger small" asp-validation-for="Profile.LastName"></span>
-                            </div>
-                            <div class="col-12">
-                                <label class="form-label" for="AccountEmail">Email address</label>
-                                <div class="input-group">
-                                    <input class="form-control" id="AccountEmail" value="@Model.Account.Email" readonly aria-describedby="email-help" />
-                                    <span class="input-group-text">
-                                        <span class="mp-chip @(Model.Account.EmailVerified ? "mp-chip--ok" : "") mb-0">@(Model.Account.EmailVerified ? "Verified" : "Not verified")</span>
-                                    </span>
-                                </div>
-                                <p class="text-muted small mb-0 mt-2" id="email-help">
-                                    Your email is your sign-in address. MunPath does not have a verified email-change
-                                    flow yet, so changing it here is not available. Contact your school if your address
-                                    is incorrect.
-                                </p>
+                    <div class="mp-preview mp-settings-profile">
+                        <div class="mp-settings-profile__identity">
+                            @if (Model.HasProfilePicture)
+                            {
+                                <img class="mp-settings-avatar mp-settings-avatar--photo" src="@Url.Action("ProfilePicture", "Dashboard")" alt="Profile photo for @Model.FirstName @Model.LastName" />
+                            }
+                            else
+                            {
+                                <span class="mp-settings-avatar" aria-hidden="true">@(Model.FirstName.FirstOrDefault())@(Model.LastName.FirstOrDefault())</span>
+                            }
+                            <div class="mp-settings-profile__copy">
+                                <h3>@Model.FirstName @Model.LastName</h3>
+                                <p class="mb-1">@Model.Account.Email</p>
+                                <p class="text-muted small mb-0">@Model.Account.RoleName account</p>
                             </div>
                         </div>
-                        <button class="btn btn-primary mt-3" type="submit">
-                            <i class="bi bi-check2 me-1" aria-hidden="true"></i> Save changes
-                        </button>
-                    </form>
-                </details>
+
+                        <div class="mp-profile-photo-tools">
+                            <form asp-controller="Dashboard" asp-action="UploadProfilePicture" method="post" enctype="multipart/form-data" class="mp-profile-picture-form">
+                                <div class="mp-profile-picture-form__input">
+                                    <label class="form-label" for="profilePicture">Add Profile Photo</label>
+                                    <div class="mp-profile-picture-picker">
+                                        <input class="visually-hidden mp-profile-picture-input" id="profilePicture" name="profilePicture" type="file" accept="image/jpeg,image/png,image/webp" required data-profile-picture-input />
+                                        <label class="btn btn-outline-primary" for="profilePicture"><i class="bi bi-image me-1" aria-hidden="true"></i> Choose photo</label>
+                                    </div>
+                                </div>
+                            </form>
+                            @if (Model.HasProfilePicture)
+                            {
+                                <form asp-controller="Dashboard" asp-action="RemoveProfilePicture" method="post" class="mp-profile-picture-remove">
+                                    <button class="btn btn-outline-secondary" type="submit">
+                                        <i class="bi bi-person-x me-1" aria-hidden="true"></i> Remove
+                                    </button>
+                                </form>
+                            }
+                        </div>
+                    </div>
+
+                    <details class="mp-settings-edit mt-3" open="@(ViewBag.OpenProfileEditor is true ? "open" : null)">
+                        <summary class="btn btn-outline-primary"><i class="bi bi-pencil-square me-1" aria-hidden="true"></i> Edit profile</summary>
+                        <form asp-controller="Dashboard" asp-action="UpdateProfile" method="post" class="mp-preview mt-3">
+                            <div asp-validation-summary="All" class="text-danger mb-3" role="alert"></div>
+                            <div class="row g-3">
+                                <div class="col-12 col-sm-6">
+                                    <label class="form-label" asp-for="Profile.FirstName">First name</label>
+                                    <input class="form-control" asp-for="Profile.FirstName" maxlength="50" autocomplete="given-name" />
+                                    <span class="text-danger small" asp-validation-for="Profile.FirstName"></span>
+                                </div>
+                                <div class="col-12 col-sm-6">
+                                    <label class="form-label" asp-for="Profile.LastName">Last name</label>
+                                    <input class="form-control" asp-for="Profile.LastName" maxlength="50" autocomplete="family-name" />
+                                    <span class="text-danger small" asp-validation-for="Profile.LastName"></span>
+                                </div>
+                                <div class="col-12">
+                                    <label class="form-label" for="AccountEmail">Email address</label>
+                                    <div class="input-group">
+                                        <input class="form-control" id="AccountEmail" value="@Model.Account.Email" readonly aria-describedby="email-help" />
+                                        <span class="input-group-text">
+                                            <span class="mp-chip @(Model.Account.EmailVerified ? "mp-chip--ok" : "") mb-0">@(Model.Account.EmailVerified ? "Verified" : "Not verified")</span>
+                                        </span>
+                                    </div>
+                                    <p class="text-muted small mb-0 mt-2" id="email-help">
+                                        Your email is your sign-in address. MunPath does not have a verified email-change
+                                        flow yet, so changing it here is not available. Contact your school if your address
+                                        is incorrect.
+                                    </p>
+                                </div>
+                            </div>
+                            <button class="btn btn-primary mt-3" type="submit">
+                                <i class="bi bi-check2 me-1" aria-hidden="true"></i> Save changes
+                            </button>
+                        </form>
+                    </details>
+                </div>
             </section>
 
             <!-- Account Security section -->
