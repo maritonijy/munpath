@@ -3,11 +3,22 @@
     ViewData["Title"] = Model.Lesson.Title;
     ViewData["ActiveDashboardNav"] = "study";
     Layout = "_DashboardLearningLayout";
+
+    var progressPercent = Model.LessonCount == 0 ? 0 : (int)Math.Round(Model.LessonNumber * 100d / Model.LessonCount);
 }
 
-<nav aria-label="Breadcrumb" class="small mb-3">
-    <a asp-controller="Dashboard" asp-action="Study" asp-route-programCode="@Model.Program.Code">@Model.Program.Code Study Path</a>
-    <span aria-hidden="true"> / </span><span aria-current="page">Lesson @Model.LessonNumber</span>
+@section Styles {
+    <link rel="stylesheet" href="~/css/lesson.css" asp-append-version="true" />
+}
+
+<nav class="mp-lesson-crumbs" aria-label="Breadcrumb">
+    <a asp-controller="Dashboard" asp-action="Study">Study &amp; Practice</a>
+    <span class="mp-lesson-crumbs__sep" aria-hidden="true">/</span>
+    <a asp-controller="Dashboard" asp-action="Study" asp-route-programCode="@Model.Program.Code">
+        <span class="d-none d-sm-inline">@Model.Program.Title</span><span class="d-sm-none">@Model.Program.Code</span>
+    </a>
+    <span class="mp-lesson-crumbs__sep" aria-hidden="true">/</span>
+    <span aria-current="page">Lesson @Model.LessonNumber</span>
 </nav>
 
 @if (ViewBag.LessonPassed is string passedMessage)
@@ -15,20 +26,38 @@
     <div class="alert alert-success" role="status">@passedMessage</div>
 }
 
-<section class="mp-dash-welcome" aria-labelledby="lesson-title">
+<section class="mp-dash-welcome mp-lesson-hero" aria-labelledby="lesson-title">
     <div>
+        <div class="mp-lesson-hero__meta">
+            <span class="mp-chip mp-chip--code">@Model.Program.Code</span>
+            <span class="mp-lesson-hero__step">Lesson @Model.LessonNumber of @Model.LessonCount</span>
+            <span class="mp-lesson-hero__units"><i class="bi bi-book" aria-hidden="true"></i> @Model.Lesson.Units units</span>
+            @if (Model.IsCompleted)
+            {
+                <span class="mp-chip mp-chip--ok"><i class="bi bi-check-circle" aria-hidden="true"></i> Completed</span>
+            }
+        </div>
         <h1 id="lesson-title">@Model.Lesson.Title</h1>
         <p>@Model.Lesson.LearningFocus</p>
+        <span class="mp-lesson-progress" role="progressbar"
+              aria-label="Position in @Model.Program.Title"
+              aria-valuemin="0" aria-valuemax="@Model.LessonCount" aria-valuenow="@Model.LessonNumber"
+              aria-valuetext="Lesson @Model.LessonNumber of @Model.LessonCount">
+            <span style="width:@progressPercent%"></span>
+        </span>
     </div>
 </section>
 
-<article class="mp-dash-section mt-4" aria-labelledby="lesson-notes-title">
-    <span class="mp-dash-eyebrow">DOCUMENTATION</span>
-    <h2 id="lesson-notes-title">Lesson guide</h2>
-    <p>Work through the explanation and example, then try the practice task before taking the mini quiz.</p>
-    <nav class="mp-preview mb-4" aria-label="Lesson contents">
-        <strong>In this lesson</strong>
-        <ul class="mb-0 mt-2">
+<article class="mp-dash-section mp-lesson-body mt-4" aria-labelledby="lesson-notes-title">
+    <header class="mp-lesson-body__head">
+        <span class="mp-dash-eyebrow">DOCUMENTATION</span>
+        <h2 id="lesson-notes-title">Lesson guide</h2>
+        <p class="mp-lesson-body__lead">Work through the explanation and example, then try the practice task before taking the mini quiz.</p>
+    </header>
+
+    <nav class="mp-lesson-toc" aria-label="Lesson contents">
+        <h3 class="mp-lesson-toc__title"><i class="bi bi-list-ul" aria-hidden="true"></i> In this lesson</h3>
+        <ul class="mp-lesson-toc__list">
             <li><a href="#learning-objectives">Learning objectives</a></li>
             <li><a href="#lesson-explanation">Explanation</a></li>
             <li><a href="#worked-example">Worked example</a></li>
@@ -37,8 +66,8 @@
         </ul>
     </nav>
 
-    <section id="learning-objectives" class="mb-4" aria-labelledby="learning-objectives-title">
-        <h3 id="learning-objectives-title" class="h4">Learning objectives</h3>
+    <section id="learning-objectives" aria-labelledby="learning-objectives-title">
+        <h3 id="learning-objectives-title">Learning objectives</h3>
         <p>By the end of this lesson, you should be able to:</p>
         <ul>
             @foreach (var objective in Model.Lesson.LearningObjectives)
@@ -48,8 +77,8 @@
         </ul>
     </section>
 
-    <section id="lesson-explanation" class="mb-4" aria-labelledby="lesson-explanation-title">
-        <h3 id="lesson-explanation-title" class="h4">Explanation</h3>
+    <section id="lesson-explanation" aria-labelledby="lesson-explanation-title">
+        <h3 id="lesson-explanation-title">Explanation</h3>
         @foreach (var paragraph in Model.Lesson.Documentation)
         {
             <p>@paragraph</p>
@@ -58,32 +87,32 @@
             If a term is unfamiliar, write it down, look it up in the linked reading, and return to the example to see how it is used.</p>
     </section>
 
-    <section id="worked-example" class="mb-4" aria-labelledby="worked-example-title">
-        <h3 id="worked-example-title" class="h4">Worked example</h3>
+    <section id="worked-example" aria-labelledby="worked-example-title">
+        <h3 id="worked-example-title">Worked example</h3>
         <p>Follow the steps in order. Notice how the information from one step supports the next.</p>
         <ol>
             @foreach (var step in Model.Lesson.WorkedExample)
             {
-                <li class="mb-2">@step</li>
+                <li>@step</li>
             }
         </ol>
     </section>
 
-    <section id="practice-challenge" class="mb-4" aria-labelledby="practice-challenge-title">
-        <h3 id="practice-challenge-title" class="h4">Try it yourself</h3>
+    <section id="practice-challenge" aria-labelledby="practice-challenge-title">
+        <h3 id="practice-challenge-title">Try it yourself</h3>
         <div class="alert mp-theme-note mb-0" role="note">
             <strong>Practice task:</strong> @Model.Lesson.PracticeChallenge
             <p class="mb-0 mt-2">Write down your answer and reasoning before opening the quiz. If you get stuck, revisit the relevant explanation and try a smaller example first.</p>
         </div>
     </section>
 
-    <section class="mb-4" aria-labelledby="key-takeaway-title">
-        <h3 id="key-takeaway-title" class="h4">Key takeaway</h3>
+    <section aria-labelledby="key-takeaway-title">
+        <h3 id="key-takeaway-title">Key takeaway</h3>
         <p class="mb-0">@Model.Lesson.KeyTakeaway</p>
     </section>
 
     <section id="lesson-references" aria-labelledby="lesson-references-title">
-        <h3 id="lesson-references-title" class="h4">Further reading and references</h3>
+        <h3 id="lesson-references-title">Further reading and references</h3>
         @if (Model.Lesson.References.Count > 0)
         {
             <p>Use this subject-specific resource to explore the ideas in this lesson in more depth:</p>
@@ -112,7 +141,7 @@
     </section>
 </article>
 
-<section class="mp-dash-section mt-4" aria-labelledby="quiz-title">
+<section class="mp-dash-section mp-lesson-quiz mt-4" aria-labelledby="quiz-title">
     <div class="mp-dash-section__heading">
         <div><span class="mp-dash-eyebrow">CHECK YOUR UNDERSTANDING</span><h2 id="quiz-title">Mini quiz</h2></div>
         @if (Model.IsCompleted)
@@ -120,7 +149,7 @@
             <span class="mp-chip mp-chip--ok"><i class="bi bi-check-circle" aria-hidden="true"></i> PASSED</span>
         }
     </div>
-    <p>Answer every question correctly to unlock the next lesson.</p>
+    <p class="mp-lesson-quiz__lead">Answer every question correctly to unlock the next lesson.</p>
 
     @if (Model.QuizSubmitted)
     {
@@ -134,9 +163,9 @@
         {
             var question = Model.Lesson.Quiz[questionIndex];
             var selectedAnswer = questionIndex < Model.SelectedAnswers.Count ? Model.SelectedAnswers[questionIndex] : -1;
-            <fieldset class="mb-4">
-                <legend class="h5">@(questionIndex + 1). @question.Prompt</legend>
-                <div class="d-grid gap-2">
+            <fieldset class="mp-lesson-question">
+                <legend class="mp-lesson-question__prompt">@(questionIndex + 1). @question.Prompt</legend>
+                <div class="mp-lesson-options">
                     @for (var optionIndex = 0; optionIndex < question.Options.Count; optionIndex++)
                     {
                         var inputId = $"question-{questionIndex}-option-{optionIndex}";
@@ -149,7 +178,7 @@
                 @if (Model.QuizSubmitted)
                 {
                     var answerIsCorrect = selectedAnswer == question.CorrectOption;
-                    <p class="small mt-2 mb-0">
+                    <p class="small mt-2 mb-0 mp-lesson-feedback">
                         @if (answerIsCorrect)
                         {
                             <strong class="text-success">Correct.</strong>
@@ -163,7 +192,9 @@
                 }
             </fieldset>
         }
-        <button class="btn btn-primary" type="submit">Submit mini quiz</button>
-        <a class="btn btn-outline-secondary ms-2" asp-controller="Dashboard" asp-action="Study" asp-route-programCode="@Model.Program.Code">Back to lessons</a>
+        <div class="mp-lesson-actions">
+            <button class="btn btn-primary" type="submit">Submit mini quiz</button>
+            <a class="btn btn-outline-secondary" asp-controller="Dashboard" asp-action="Study" asp-route-programCode="@Model.Program.Code">Back to lessons</a>
+        </div>
     </form>
 </section>
