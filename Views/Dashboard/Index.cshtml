@@ -337,23 +337,23 @@
                     type: 'radar',
                     data: { labels: labels, datasets: [{
                         data: labels.map(function (label) { return profile[label]; }),
-                        backgroundColor: 'rgba(255, 255, 255, .12)', borderColor: '#FFFFFF', borderWidth: 2,
-                        pointBackgroundColor: '#F4B63F', pointBorderColor: '#FFFFFF', pointRadius: 4
+                        backgroundColor: 'rgba(27, 47, 122, .16)', borderColor: '#1B2F7A', borderWidth: 2,
+                        pointBackgroundColor: '#F4B63F', pointBorderColor: '#1B2F7A', pointRadius: 4
                     }] },
                     options: {
                         responsive: true, maintainAspectRatio: false,
-                        scales: { r: { min: 0, max: 100, ticks: { stepSize: 25, backdropColor: 'transparent', color: '#FFFFFF' }, grid: { color: 'rgba(255, 255, 255, .8)' }, angleLines: { color: 'rgba(255, 255, 255, .8)' }, pointLabels: { color: '#FFFFFF', font: { family: 'Figtree', size: 12, weight: '600' } } } },
+                        scales: { r: { min: 0, max: 100, ticks: { stepSize: 25, backdropColor: 'transparent', color: '#5B6478' }, grid: { color: '#E1DACB' }, angleLines: { color: '#E1DACB' }, pointLabels: { color: '#5B6478', font: { family: 'Figtree', size: 12, weight: '600' } } } },
                         plugins: { legend: { display: false }, tooltip: { callbacks: { label: function (context) { return context.label + ': ' + context.formattedValue + '%'; } } } }
                     }
                 });
                 var applyChartTheme = function () {
                     var dark = document.documentElement.dataset.dashboardTheme === 'dark';
-                    var lineColor = dark ? '#FFFFFF' : '#1B2F7A';
-                    var gridColor = dark ? 'rgba(255, 255, 255, .8)' : '#E1DACB';
-                    var labelColor = dark ? '#FFFFFF' : '#5B6478';
+                    var lineColor = dark ? '#8FB0FF' : '#1B2F7A';
+                    var gridColor = dark ? 'rgba(148, 163, 184, .18)' : '#E1DACB';
+                    var labelColor = dark ? '#E2E8F0' : '#5B6478';
                     chart.data.datasets[0].borderColor = lineColor;
-                    chart.data.datasets[0].pointBorderColor = lineColor;
-                    chart.data.datasets[0].backgroundColor = dark ? 'rgba(255, 255, 255, .12)' : 'rgba(27, 47, 122, .16)';
+                    chart.data.datasets[0].pointBorderColor = dark ? '#17243A' : lineColor;
+                    chart.data.datasets[0].backgroundColor = dark ? 'rgba(110, 155, 255, .2)' : 'rgba(27, 47, 122, .16)';
                     chart.options.scales.r.grid.color = gridColor;
                     chart.options.scales.r.angleLines.color = gridColor;
                     chart.options.scales.r.ticks.color = labelColor;
