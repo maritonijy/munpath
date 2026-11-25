@@ -37,6 +37,9 @@ namespace MunPath.Models.User
         [Column("email_verified")]
         public bool EmailVerified { get; set; } = false;
 
+        [Column("profile_picture")]
+        public byte[]? ProfilePicture { get; set; }
+
         //foreign key of role
         [Column("role_name")]
         public string RoleName {get; set;} = string.Empty;
