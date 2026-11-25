@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<title>Report preview</title>
+<style>
+  body { margin: 0; background: #3a3a3a; font-family: sans-serif; }
+  #stage { position: relative; overflow: hidden; margin: 0 auto; background: #fff; }
+  canvas { display: block; position: absolute; left: 0; }
+</style>
+</head>
+<body>
+<div id="stage"><canvas id="page"></canvas></div>
+<script type="module">
+import * as pdfjsLib from 'https://cdn.jsdelivr.net/npm/pdfjs-dist@4.6.82/build/pdf.min.mjs';
+pdfjsLib.GlobalWorkerOptions.workerSrc = '/_pdf.worker.mjs';
+const params = new URLSearchParams(location.search);
+const pageNumber = Number(params.get('page') || 1);
+const scale = Number(params.get('scale') || 0.95);
+const cropTop = Number(params.get('top') || 0);
+const cropHeight = Number(params.get('height') || 0);
+const pdf = await pdfjsLib.getDocument('/_report-check.pdf').promise;
+const page = await pdf.getPage(pageNumber);
+const viewport = page.getViewport({ scale });
+const canvas = document.getElementById('page');
+canvas.width = Math.floor(viewport.width);
+canvas.height = Math.floor(viewport.height);
+canvas.style.top = `-${cropTop}px`;
+const stage = document.getElementById('stage');
+stage.style.width = `${Math.floor(viewport.width)}px`;
+stage.style.height = `${cropHeight || Math.floor(viewport.height)}px`;
+try {
+  await page.render({ canvasContext: canvas.getContext('2d'), viewport }).promise;
+  document.title = `page ${pageNumber} of ${pdf.numPages} @${scale}`;
+} catch (error) {
+  document.title = 'render error: ' + error.message;
+  throw error;
+}
+</script>
+</body>
+</html>

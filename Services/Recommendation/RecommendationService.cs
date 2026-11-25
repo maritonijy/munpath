@@ -41,6 +41,8 @@ public class RecommendationService
 
         return scores
             .Select((s, i) => new ProgramScore(_labels[i], s))
+            .Where(result => ProgramDisplayCatalog.IsVisibleToIncomingFirstYear(result.Program))
+            .Where(result => SchoolOfferingCatalog.Get(result.Program).Count > 0)
             .OrderByDescending(x => x.Score)
             .Take(top)
             .ToList();
