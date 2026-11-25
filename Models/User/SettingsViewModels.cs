@@ -23,6 +23,7 @@ public sealed class SettingsPageViewModel
         string.Empty, false, string.Empty, false, null, null, null, 0, null);
     public string FirstName { get; init; } = string.Empty;
     public string LastName { get; init; } = string.Empty;
+    public bool HasProfilePicture { get; init; }
 }
 
 public class SettingsProfileForm
