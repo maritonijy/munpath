@@ -2,6 +2,8 @@
 
 @{
     ViewData["Title"] = "Log in";
+    ViewData["Robots"] = "noindex, nofollow";
+    ViewData["Description"] = "Account access for MunPath, the college program recommendation system for Senior High School students in Muntinlupa City.";
     Layout = null;
 }
 
@@ -16,10 +18,11 @@
     <link rel="icon" type="image/png" href="~/Images/munpath-logo-512.png" sizes="512x512" asp-append-version="true" />
     <link rel="apple-touch-icon" href="~/Images/munpath-logo-512.png" asp-append-version="true" />
     <title>@ViewData["Title"] | MunPath</title>
+    <partial name="_SeoHead" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
-    href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;700;800&family=Figtree:wght@400;500;600;700&display=swap"
+    href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;700;800&family=Figtree:wght@400;500;600;700&display=optional"
     rel="stylesheet" />
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" />
     <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet" />
@@ -76,19 +79,32 @@
                         class="mp-logo__path">Path</span></span>
                     </span>
                 </a>
+            <button class="navbar-toggler border-0" type="button" data-bs-toggle="collapse" data-bs-target="#publicNav"
+                    aria-controls="publicNav" aria-expanded="false" aria-label="Toggle navigation">
+                <svg class="mp-navbar-toggler-icon" viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true" focusable="false"><path d="M4 7h16M4 12h16M4 17h16" /></svg>
+            </button>
+            <div class="collapse navbar-collapse" id="publicNav">
+                <ul class="navbar-nav me-lg-auto align-items-lg-center gap-lg-1">
+                    <li class="nav-item"><a class="nav-link" href="/#how">How it works</a></li>
+                    <li class="nav-item"><a class="nav-link" href="/#features">Features</a></li>
+                    <li class="nav-item"><a class="nav-link" href="/#about">About</a></li>
+                    <li class="nav-item"><a class="nav-link" href="/#faq">FAQ</a></li>
+                    <li class="nav-item"><a class="nav-link" href="/#developer-message">Developer</a></li>
+                </ul>
                 <div class="mp-navbar__actions">
+                    <button class="mp-dash-theme-toggle" type="button" data-theme-toggle aria-label="Switch to dark mode"
+                            title="Switch to dark mode" aria-pressed="false">
+                        <svg class="mp-theme-icon mp-theme-icon--moon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8Z"></path></svg><svg class="mp-theme-icon mp-theme-icon--sun" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="5"></circle><path d="M12 1v2m0 18v2M4.22 4.22l1.42 1.42m12.72 12.72 1.42 1.42M1 12h2m18 0h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42"></path></svg><span class="mp-theme-menu-label mp-theme-menu-label--dark">Switch to Dark Mode</span><span class="mp-theme-menu-label mp-theme-menu-label--light">Switch to Light Mode</span>
+                    </button>
                     <div class="d-flex align-items-center gap-3">
                         <span class="mp-login-nav-note d-none d-sm-inline">New to MunPath?</span>
                         <a class="btn btn-outline-primary mp-login-create-account" asp-controller="SignUp"
-                           asp-action="Index">Create account</a>
+                           asp-action="Index">Create an account</a>
                     </div>
-                    <button class="mp-dash-theme-toggle" type="button" data-theme-toggle aria-label="Switch to dark mode"
-                            title="Switch to dark mode" aria-pressed="false">
-                        <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M20.2 15.4A8.5 8.5 0 0 1 8.6 3.8 8.5 8.5 0 1 0 20.2 15.4Z"></path></svg>
-                    </button>
                 </div>
             </div>
-        </nav>
+        </div>
+    </nav>
 
         <main id="main">
             <section class="mp-hero mp-login-hero">
@@ -128,7 +144,7 @@
                                                 </div>
                                                 <div class="mp-login-step">
                                                     <span class="mp-login-step__number">03</span>
-                                                    <span><strong>The programs on offer</strong><small>11 programs and the Muntinlupa schools offering them</small></span>
+                                                    <span><strong>The programs on offer</strong><small>@(MunPath.Services.Recommendation.ProgramDisplayCatalog.GetAll().Count) programs and the Muntinlupa schools offering them</small></span>
                                                 </div>
                                             </div>
                                                 <p class="mp-login-path__note"><i class="bi bi-info-circle" aria-hidden="true"></i>
@@ -139,8 +155,6 @@
 
                                         <div class="col-lg-6 col-xl-5 offset-xl-1">
                                             <div class="mp-authcard mp-login-card">
-                                                <div class="mp-login-card__eyebrow"><i class="bi bi-person-check" aria-hidden="true"></i>
-                                                    STUDENT PORTAL</div>
                                                     <h2 id="login-form-title">Welcome back</h2>
                                                     <p class="mp-muted mb-4">Log in to continue your MunPath journey.</p>
 
@@ -199,7 +213,12 @@
                                                                     <input type="hidden" name="provider" value="Google" />
                                                                     <button type="submit" class="mp-oauth-btn"
                                                                             disabled="@(ViewBag.GoogleEnabled != true)">
-                                                                        <i class="bi bi-google" aria-hidden="true"></i>
+                                                                        <svg class="mp-google-logo" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+                                                                            <path fill="#4285F4" d="M21.35 12.27c0-.79-.07-1.55-.22-2.27H12v4.3h5.24a4.48 4.48 0 0 1-1.94 2.94v2.45h3.15c1.85-1.7 2.9-4.2 2.9-7.42Z" />
+                                                                            <path fill="#34A853" d="M12 21.5c2.64 0 4.86-.87 6.48-2.36l-3.15-2.45c-.87.58-1.98.92-3.33.92-2.56 0-4.73-1.73-5.51-4.06H3.24v2.53A9.79 9.79 0 0 0 12 21.5Z" />
+                                                                            <path fill="#FBBC05" d="M6.49 13.55a5.89 5.89 0 0 1 0-3.1V7.92H3.24a9.5 9.5 0 0 0 0 8.16l3.25-2.53Z" />
+                                                                            <path fill="#EA4335" d="M12 6.39c1.44 0 2.73.5 3.75 1.48l2.81-2.81C16.85 3.47 14.63 2.5 12 2.5a9.79 9.79 0 0 0-8.76 5.42l3.25 2.53C7.27 8.12 9.44 6.39 12 6.39Z" />
+                                                                        </svg>
                                                                         Continue with Google
                                                                     </button>
                                                                 </form>
@@ -230,12 +249,7 @@
                                             </section>
                                         </main>
 
-                                        <footer class="mp-footer">
-                                            <div class="container d-flex flex-wrap justify-content-between gap-2">
-                                                <span class="small">&copy; 2026 MunPath. All rights reserved.</span>
-                                                <a class="small" asp-controller="Home" asp-action="Privacy">Privacy</a>
-                                            </div>
-                                        </footer>
+                                        <partial name="_PublicFooter" />
 
                                         <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
                                         <script src="~/js/site.js" asp-append-version="true"></script>

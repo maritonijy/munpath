@@ -11,7 +11,6 @@
 
 <section class="mp-dash-welcome" aria-labelledby="evaluation-detail-title">
     <div>
-        <span class="mp-chip mp-chip--sample"><i class="bi bi-clipboard-check" aria-hidden="true"></i> @Model.Instrument.Type.Replace('-', ' ').ToUpperInvariant()</span>
         <h1 id="evaluation-detail-title">Evaluation from @Model.Form.Name</h1>
         <p>Submitted @Model.SubmittedAtUtc.ToLocalTime().ToString("MMMM d, yyyy 'at' h:mm tt") · Submission #@Model.Id</p>
     </div>

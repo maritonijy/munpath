@@ -1,0 +1,19 @@
+@{
+    var searchLabel = ViewData["CatalogSearchLabel"] as string ?? "Search the directory";
+    var searchPlaceholder = ViewData["CatalogSearchPlaceholder"] as string ?? "Search";
+    var searchEmpty = ViewData["CatalogSearchEmpty"] as string ?? "No results match your search. Try a different name.";
+}
+
+<form class="mp-catalog-search" role="search" data-catalog-search>
+    <label class="visually-hidden" for="catalogSearchInput">@searchLabel</label>
+    <div class="mp-catalog-search__bar">
+        <i class="bi bi-search mp-catalog-search__icon" aria-hidden="true"></i>
+        <input id="catalogSearchInput" class="mp-catalog-search__input" type="search" name="q"
+               placeholder="@searchPlaceholder" autocomplete="off" list="catalogSearchSuggestions"
+               data-catalog-search-input />
+        <button class="btn btn-primary mp-catalog-search__button" type="submit">Search</button>
+    </div>
+    <datalist id="catalogSearchSuggestions" data-catalog-search-suggestions></datalist>
+    <p class="mp-catalog-search__status" role="status" aria-live="polite" data-catalog-search-status></p>
+    <p class="mp-catalog-empty" data-catalog-search-empty hidden>@searchEmpty</p>
+</form>

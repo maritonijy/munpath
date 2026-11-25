@@ -1,0 +1,180 @@
+@using System.Text.Json
+@using Microsoft.Extensions.Configuration
+@{
+    var configuration = ViewContext.HttpContext.RequestServices.GetService(typeof(IConfiguration)) as IConfiguration;
+    var baseUrl = (configuration?["Site:BaseUrl"] ?? "https://munpath.runasp.net").TrimEnd('/');
+
+    var requestPath = Context.Request.Path.Value ?? "/";
+    if (requestPath.Length > 1)
+    {
+        requestPath = requestPath.TrimEnd('/');
+    }
+
+    var canonicalUrl = ViewData["CanonicalUrl"] as string ?? baseUrl + requestPath;
+    var pageTitle = ViewData["Title"] as string ?? "MunPath";
+    var socialTitle = ViewData["SocialTitle"] as string ?? pageTitle;
+    var description = ViewData["Description"] as string
+        ?? "MunPath is an analytics-based college program decision support system for Senior High School students in Muntinlupa City, Philippines. It combines a RIASEC interest assessment with the student's SHS strand, subject performance, and skills to recommend college programs and the local institutions that offer them.";
+    var robots = ViewData["Robots"] as string
+        ?? "index, follow, max-snippet:-1, max-image-preview:large";
+    var keywords = ViewData["Keywords"] as string
+        ?? "MunPath, college program recommendation system, college program decision support system Philippines, Muntinlupa City colleges and universities, Senior High School strand matching, RIASEC interest assessment, career assessment Philippines";
+
+    var imageUrl = baseUrl + "/Images/munpath-share.png";
+    var organizationId = baseUrl + "/#organization";
+    var websiteId = baseUrl + "/#website";
+    var applicationId = baseUrl + "/#software";
+
+    var graph = new List<object>
+    {
+        new Dictionary<string, object?>
+        {
+            ["@type"] = "Organization",
+            ["@id"] = organizationId,
+            ["name"] = "MunPath",
+            ["alternateName"] = new[] { "munpath", "MUNPATH", "Mun Path" },
+            ["url"] = baseUrl + "/",
+            ["logo"] = new Dictionary<string, object?>
+            {
+                ["@type"] = "ImageObject",
+                ["url"] = baseUrl + "/Images/munpath-logo-512.png",
+                ["width"] = 512,
+                ["height"] = 512
+            },
+            ["description"] = "MunPath is an analytics-based college program decision support system for Senior High School students in Muntinlupa City, Philippines.",
+            ["areaServed"] = new Dictionary<string, object?>
+            {
+                ["@type"] = "City",
+                ["name"] = "Muntinlupa City",
+                ["address"] = new Dictionary<string, object?>
+                {
+                    ["@type"] = "PostalAddress",
+                    ["addressLocality"] = "Muntinlupa City",
+                    ["addressRegion"] = "Metro Manila",
+                    ["addressCountry"] = "PH"
+                }
+            },
+            ["knowsAbout"] = new[]
+            {
+                "College program selection",
+                "RIASEC interest assessment",
+                "Senior High School strand matching",
+                "College program recommendation",
+                "Decision support systems in education"
+            }
+        },
+        new Dictionary<string, object?>
+        {
+            ["@type"] = "WebSite",
+            ["@id"] = websiteId,
+            ["url"] = baseUrl + "/",
+            ["name"] = "MunPath",
+            ["description"] = "MunPath helps Senior High School students explore college programs and the Muntinlupa City institutions that offer them.",
+            ["publisher"] = new Dictionary<string, object?> { ["@id"] = organizationId },
+            ["inLanguage"] = "en"
+        },
+        new Dictionary<string, object?>
+        {
+            ["@type"] = "WebPage",
+            ["@id"] = canonicalUrl + "#webpage",
+            ["url"] = canonicalUrl,
+            ["name"] = pageTitle,
+            ["description"] = description,
+            ["isPartOf"] = new Dictionary<string, object?> { ["@id"] = websiteId },
+            ["about"] = new Dictionary<string, object?> { ["@id"] = organizationId },
+            ["inLanguage"] = "en"
+        },
+        new Dictionary<string, object?>
+        {
+            ["@type"] = "SoftwareApplication",
+            ["@id"] = applicationId,
+            ["name"] = "MunPath",
+            ["url"] = baseUrl + "/",
+            ["description"] = "MunPath is a free web application that combines a RIASEC-style interest assessment with a student's SHS strand, subject performance, and self-reported skills to rank college programs and the Muntinlupa City institutions that list them.",
+            ["applicationCategory"] = "EducationalApplication",
+            ["applicationSubCategory"] = "College program recommendation and decision support",
+            ["operatingSystem"] = "Web browser",
+            ["isAccessibleForFree"] = true,
+            ["publisher"] = new Dictionary<string, object?> { ["@id"] = organizationId },
+            ["audience"] = new Dictionary<string, object?>
+            {
+                ["@type"] = "EducationalAudience",
+                ["educationalRole"] = "student"
+            },
+            ["offers"] = new Dictionary<string, object?>
+            {
+                ["@type"] = "Offer",
+                ["price"] = "0",
+                ["priceCurrency"] = "PHP"
+            },
+            ["featureList"] = new[]
+            {
+                "RIASEC-style interest assessment",
+                "SHS strand and subject performance matching",
+                "Ranked college program recommendations",
+                "Local college directory for Muntinlupa City",
+                "Printable assessment report"
+            }
+        }
+    };
+
+    if (requestPath != "/")
+    {
+        graph.Add(new Dictionary<string, object?>
+        {
+            ["@type"] = "BreadcrumbList",
+            ["itemListElement"] = new object[]
+            {
+                new Dictionary<string, object?>
+                {
+                    ["@type"] = "ListItem",
+                    ["position"] = 1,
+                    ["name"] = "MunPath",
+                    ["item"] = baseUrl + "/"
+                },
+                new Dictionary<string, object?>
+                {
+                    ["@type"] = "ListItem",
+                    ["position"] = 2,
+                    ["name"] = pageTitle,
+                    ["item"] = canonicalUrl
+                }
+            }
+        });
+    }
+
+    var structuredData = new Dictionary<string, object?>
+    {
+        ["@context"] = "https://schema.org",
+        ["@graph"] = graph.ToArray()
+    };
+
+    // Built here so Razor does not HTML-encode the plus sign in the script MIME type.
+    var structuredDataScript = "<script type=\"application/ld+json\">" +
+        JsonSerializer.Serialize(structuredData) + "</script>";
+}
+<meta name="description" content="@description" />
+<meta name="keywords" content="@keywords" />
+<meta name="robots" content="@robots" />
+<meta name="author" content="MunPath" />
+<link rel="canonical" href="@canonicalUrl" />
+<meta property="og:type" content="website" />
+<meta property="og:site_name" content="MunPath" />
+<meta property="og:url" content="@canonicalUrl" />
+<meta property="og:title" content="@socialTitle" />
+<meta property="og:description" content="@description" />
+<meta property="og:image" content="@imageUrl" />
+<meta property="og:image:type" content="image/png" />
+<meta property="og:image:width" content="1200" />
+<meta property="og:image:height" content="630" />
+<meta property="og:image:alt" content="MunPath — college program recommendation for Muntinlupa City students" />
+<meta property="og:locale" content="en_PH" />
+<meta name="twitter:card" content="summary_large_image" />
+<meta name="twitter:title" content="@socialTitle" />
+<meta name="twitter:description" content="@description" />
+<meta name="twitter:image" content="@imageUrl" />
+<meta name="twitter:image:alt" content="MunPath — college program recommendation for Muntinlupa City students" />
+@if (!robots.StartsWith("noindex", StringComparison.OrdinalIgnoreCase))
+{
+    @Html.Raw(structuredDataScript)
+}

@@ -197,7 +197,10 @@ public sealed class PdfReportDocument
         {
             EnsureSpace(rowHeight);
             var labelTop = _cursorY - 3.5f;
-            DrawTextAt(item.Label, PdfFont.Regular, 9.5f, MarginLeft, labelTop, PdfColor.Ink);
+            // Long program names must not run into the right-aligned value.
+            var valueWidth = MeasureText(item.ValueText, PdfFont.Bold, 9.5f);
+            var label = TruncateToWidth(item.Label, PdfFont.Regular, 9.5f, ContentWidth - valueWidth - 14f);
+            DrawTextAt(label, PdfFont.Regular, 9.5f, MarginLeft, labelTop, PdfColor.Ink);
             DrawTextRightAligned(item.ValueText, PdfFont.Bold, 9.5f, MarginLeft + ContentWidth, labelTop, PdfColor.Ink);
             var barTop = labelTop + 11f;
             FillRect(MarginLeft, barTop, ContentWidth, barHeight, PdfColor.Track);
@@ -416,6 +419,17 @@ public sealed class PdfReportDocument
         }
 
         return lines;
+    }
+
+    private static string TruncateToWidth(string text, PdfFont font, float size, float maxWidth)
+    {
+        if (string.IsNullOrEmpty(text) || MeasureText(text, font, size) <= maxWidth) return text;
+        var shortened = text.TrimEnd();
+        while (shortened.Length > 1 && MeasureText(shortened + "...", font, size) > maxWidth)
+        {
+            shortened = shortened[..^1].TrimEnd();
+        }
+        return shortened + "...";
     }
 
     private static float MeasureText(string text, PdfFont font, float size)

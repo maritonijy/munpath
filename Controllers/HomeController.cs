@@ -29,6 +29,12 @@ public class HomeController : Controller
         return View();
     }
 
+    [HttpGet("/About")]
+    public IActionResult About()
+    {
+        return View();
+    }
+
     [HttpGet("/DiscoverLocalColleges")]
     public IActionResult DiscoverLocalColleges()
     {
@@ -74,6 +80,18 @@ public class HomeController : Controller
             SkillNumeracy = 4,
             SkillCaring = 2,
             ScoreAccounting = 0
+        };
+
+        // RIASEC axes for the radar chart shown on the sample page (display only).
+        // Each RIASEC area is carried by the sample interest that describes it.
+        ViewData["SampleProfileAxes"] = new (string Label, double Value)[]
+        {
+            ("Realistic", sampleInput.IntHandsOn),
+            ("Investigative", sampleInput.IntResearch),
+            ("Artistic", sampleInput.IntCreative),
+            ("Social", sampleInput.IntHelping),
+            ("Enterprising", sampleInput.IntBusiness),
+            ("Conventional", sampleInput.IntOrganized)
         };
 
         var recommendations = recommender.Recommend(sampleInput, top: 3);
