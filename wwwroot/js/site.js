@@ -355,17 +355,28 @@
     });
   });
 
-  // Catalog directory search (Local Colleges / College Programs): filters the
-  // server-rendered cards in place. Nothing is sent to the server.
+  // Catalog directory search (Local Colleges / College Programs): typing only
+  // provides suggestions. Results are committed when Search is submitted.
   document.querySelectorAll('[data-catalog-search]').forEach(form => {
     const input = form.querySelector('[data-catalog-search-input]');
     const status = form.querySelector('[data-catalog-search-status]');
     const empty = form.querySelector('[data-catalog-search-empty]');
+    const suggestions = form.querySelector('[data-catalog-search-suggestions]');
     const grid = document.querySelector('[data-catalog-search-results]');
     if (!input || !grid) return;
     const cards = Array.from(grid.querySelectorAll('.mp-catalog-card'));
     const normalize = value => String(value).toLocaleLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
     const cardText = cards.map(card => normalize(card.textContent));
+    if (suggestions) {
+      const values = [...new Set(cards.flatMap(card =>
+        Array.from(card.querySelectorAll('h2, a')).map(element => element.textContent.trim())
+      ).filter(Boolean))].sort((a, b) => a.localeCompare(b));
+      suggestions.replaceChildren(...values.map(value => {
+        const option = document.createElement('option');
+        option.value = value;
+        return option;
+      }));
+    }
     const apply = () => {
       const typed = input.value.trim();
       const query = normalize(typed);
@@ -388,8 +399,6 @@
       apply();
       input.focus();
     });
-    input.addEventListener('input', apply);
-    input.addEventListener('search', apply);
   });
 
   window.addEventListener('storage', event => {

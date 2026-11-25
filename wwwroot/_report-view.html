@@ -13,7 +13,7 @@
 <div id="stage"><canvas id="page"></canvas></div>
 <script type="module">
 import * as pdfjsLib from 'https://cdn.jsdelivr.net/npm/pdfjs-dist@4.6.82/build/pdf.min.mjs';
-pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdn.jsdelivr.net/npm/pdfjs-dist@4.6.82/build/pdf.worker.min.mjs';
+pdfjsLib.GlobalWorkerOptions.workerSrc = '/_pdf.worker.mjs';
 const params = new URLSearchParams(location.search);
 const pageNumber = Number(params.get('page') || 1);
 const scale = Number(params.get('scale') || 0.95);
