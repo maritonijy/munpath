@@ -7412,3 +7412,64 @@ body {
 .mp-navbar .navbar-collapse.collapsing {
   transition: none !important;
 }
+
+/* Institution contact details and program majors in the public directories. */
+.mp-college-contact {
+  display: grid;
+  gap: .3rem;
+  margin: -.25rem 0 1rem;
+  color: var(--mp-muted);
+  font-size: .86rem;
+}
+
+.mp-college-contact p {
+  display: flex;
+  align-items: flex-start;
+  gap: .45rem;
+  margin: 0;
+}
+
+.mp-college-contact i {
+  margin-top: .15rem;
+  color: var(--mp-gold-600);
+}
+
+.mp-college-contact a {
+  display: inline-flex;
+  align-items: center;
+  gap: .3rem;
+  color: var(--mp-navy);
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.mp-college-contact a:hover {
+  color: var(--mp-crimson);
+  text-decoration: underline;
+}
+
+.mp-college-contact a .bi {
+  margin-top: 0;
+  font-size: .72rem;
+}
+
+.mp-catalog-program-note {
+  display: block;
+  margin-top: .25rem;
+  color: var(--mp-muted);
+  font-size: .78rem;
+  line-height: 1.4;
+}
+
+.mp-catalog-institution {
+  min-width: 0;
+}
+
+html[data-dashboard-theme="dark"] .mp-college-contact,
+html[data-dashboard-theme="dark"] .mp-catalog-program-note {
+  color: #c4cede;
+}
+
+html[data-dashboard-theme="dark"] .mp-college-contact a {
+  color: #dbe6ff;
+}

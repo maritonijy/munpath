@@ -146,7 +146,13 @@
                         <ul class="mp-catalog-program-list">
                             @foreach (var institution in program.Institutions)
                             {
-                                <li><a href="/DiscoverLocalColleges#@MunPath.Services.Recommendation.PublicCollegeCatalog.ToSlug(institution.School)">@institution.School</a></li>
+                                <li>
+                                    <a href="/DiscoverLocalColleges#@MunPath.Services.Recommendation.PublicCollegeCatalog.ToSlug(institution.School)">@institution.School</a>
+                                    @if (!string.IsNullOrWhiteSpace(institution.Detail))
+                                    {
+                                        <span class="mp-catalog-program-note">@institution.Detail</span>
+                                    }
+                                </li>
                             }
                         </ul>
                     }
