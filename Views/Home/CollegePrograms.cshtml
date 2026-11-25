@@ -1,7 +1,8 @@
 @model IReadOnlyList<MunPath.Services.Recommendation.PublicProgram>
 @{
+    var catalogProgramCount = MunPath.Services.Recommendation.ProgramDisplayCatalog.GetAll().Count;
     ViewData["Title"] = "Explore College Programs";
-    ViewData["Description"] = "Browse the 21 college programs in MunPath's catalog and see which colleges and universities in Muntinlupa City list each program.";
+    ViewData["Description"] = $"Browse the {catalogProgramCount} college programs in MunPath's catalog and see which colleges and universities in Muntinlupa City list each program.";
     ViewData["ActiveCatalogPage"] = "programs";
     ViewData["CatalogSearchLabel"] = "Search programs by name, code, or institution";
     ViewData["CatalogSearchPlaceholder"] = "Search a program name or code";
@@ -43,7 +44,13 @@
                             @foreach (var institution in program.Institutions)
                             {
                                 <li>
-                                    <a href="/DiscoverLocalColleges#@MunPath.Services.Recommendation.PublicCollegeCatalog.ToSlug(institution.School)">@institution.School</a>
+                                    <div class="mp-catalog-institution">
+                                        <a href="/DiscoverLocalColleges#@MunPath.Services.Recommendation.PublicCollegeCatalog.ToSlug(institution.School)">@institution.School</a>
+                                        @if (!string.IsNullOrWhiteSpace(institution.Detail))
+                                        {
+                                            <span class="mp-catalog-program-note">@institution.Detail</span>
+                                        }
+                                    </div>
                                     <span>@institution.Sector</span>
                                 </li>
                             }

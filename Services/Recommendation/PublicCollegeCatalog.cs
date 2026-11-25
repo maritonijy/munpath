@@ -2,12 +2,14 @@ using System.Text.RegularExpressions;
 
 namespace MunPath.Services.Recommendation;
 
-public sealed record PublicCollegeProgram(string Code, string Name);
+public sealed record PublicCollegeProgram(string Code, string Name, string? Detail);
 
 public sealed record PublicCollege(
     string Slug,
     string Name,
     string Sector,
+    string? Address,
+    string? Website,
     IReadOnlyList<PublicCollegeProgram> Programs);
 
 public sealed record PublicProgram(
@@ -36,15 +38,24 @@ public static class PublicCollegeCatalog
             }))
             .GroupBy(entry => entry.School.School, StringComparer.OrdinalIgnoreCase)
             .OrderBy(group => group.Key, StringComparer.OrdinalIgnoreCase)
-            .Select(group => new PublicCollege(
-                ToSlug(group.Key),
-                group.Key,
-                group.First().School.Sector,
-                group.Select(entry => entry.ProgramCode)
-                    .Distinct(StringComparer.OrdinalIgnoreCase)
-                    .Select(code => new PublicCollegeProgram(code, ProgramDisplayCatalog.GetName(code)))
-                    .OrderBy(program => program.Name, StringComparer.OrdinalIgnoreCase)
-                    .ToArray()))
+            .Select(group =>
+            {
+                var profile = SchoolProfileCatalog.Get(group.Key);
+                return new PublicCollege(
+                    ToSlug(group.Key),
+                    group.Key,
+                    group.First().School.Sector,
+                    profile?.Address,
+                    profile?.Website,
+                    group.GroupBy(entry => entry.ProgramCode, StringComparer.OrdinalIgnoreCase)
+                        .Select(programGroup => new PublicCollegeProgram(
+                            ProgramDisplayCatalog.Normalize(programGroup.Key),
+                            ProgramDisplayCatalog.GetName(programGroup.Key),
+                            programGroup.Select(entry => entry.School.Detail)
+                                .FirstOrDefault(detail => !string.IsNullOrWhiteSpace(detail))))
+                        .OrderBy(program => program.Name, StringComparer.OrdinalIgnoreCase)
+                        .ToArray());
+            })
             .ToArray();
     }
 
