@@ -31,6 +31,25 @@ namespace MunPath.Extensions
             return services;
         }
 
+        // Stylesheets, scripts, fonts and images must keep loading even when a
+        // visitor is throttled, otherwise the error page itself comes back unstyled.
+        private static bool IsStaticAssetRequest(HttpContext context)
+        {
+            var path = context.Request.Path;
+
+            if (Path.HasExtension(path.Value))
+            {
+                return true;
+            }
+
+            return path.StartsWithSegments("/css")
+                || path.StartsWithSegments("/js")
+                || path.StartsWithSegments("/lib")
+                || path.StartsWithSegments("/Images")
+                || path.StartsWithSegments("/_framework")
+                || path.StartsWithSegments("/_content");
+        }
+
         public static IServiceCollection AddGlobalRateLimiting(
         this IServiceCollection services,
         IWebHostEnvironment environment)
@@ -41,6 +60,8 @@ namespace MunPath.Extensions
                     PartitionedRateLimiter.Create<HttpContext, string>(
                         context => context.Request.Path.Equals("/Home/StatusCode", StringComparison.OrdinalIgnoreCase)
                             ? RateLimitPartition.GetNoLimiter<string>("status-page")
+                            : IsStaticAssetRequest(context)
+                                ? RateLimitPartition.GetNoLimiter<string>("static-asset")
                             : RateLimitPartition.GetFixedWindowLimiter(
                                 context.Connection.RemoteIpAddress?.ToString() ?? "unknown",
                                 _ => new FixedWindowRateLimiterOptions
@@ -73,6 +94,13 @@ namespace MunPath.Extensions
                     var response = context.HttpContext.Response;
                     response.StatusCode = StatusCodes.Status429TooManyRequests;
                     response.Headers.CacheControl = "no-store";
+
+                    // Tell clients how long the limiter expects them to wait.
+                    if (context.Lease.TryGetMetadata(MetadataName.RetryAfter, out var retryAfter))
+                    {
+                        var seconds = Math.Max(1, (int)Math.Ceiling(retryAfter.TotalSeconds));
+                        response.Headers.RetryAfter = seconds.ToString(System.Globalization.CultureInfo.InvariantCulture);
+                    }
                 };
             });
 

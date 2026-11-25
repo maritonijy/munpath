@@ -4,6 +4,9 @@
 }
 <nav class="mp-dash-topbar" aria-label="Dashboard navbar">
     <div class="mp-dash-topbar__identity">
+        <button class="mp-dash-topbar__menu" type="button" data-dash-menu aria-controls="mp-dash-sidebar" aria-expanded="false" aria-label="Open navigation menu" title="Open navigation menu">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true" focusable="false"><path d="M4 7h16M4 12h16M4 17h16" /></svg>
+        </button>
         <a class="mp-dash-topbar__brand" asp-controller="Dashboard" asp-action="Index" aria-label="MunPath dashboard">
             <img class="mp-logo__mark" src="~/Images/munpath-logo.svg" asp-append-version="true" alt="" aria-hidden="true" />
             <span class="mp-logo__word"><span class="mp-logo__mun">Mun</span><span class="mp-logo__path">Path</span></span>
@@ -17,11 +20,5 @@
             </span>
             <span class="mp-dash-user__name">@topbarName</span>
         </div>
-        <button class="mp-dash-theme-toggle" type="button" data-theme-toggle aria-label="Switch to dark mode" title="Switch to dark mode" aria-pressed="false">
-            <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M20.2 15.4A8.5 8.5 0 0 1 8.6 3.8 8.5 8.5 0 1 0 20.2 15.4Z"></path></svg>
-        </button>
-        <form asp-controller="Login" asp-action="Logout" method="post" class="mp-dash-topbar__logout">
-            <button type="submit"><i class="bi bi-box-arrow-left" aria-hidden="true"></i> Log out</button>
-        </form>
     </div>
 </nav>

@@ -42,7 +42,7 @@ public static class ProgramRoadmapCatalog
     private static readonly IReadOnlyDictionary<string, ProgramRoadmap> Programs =
         new Dictionary<string, ProgramRoadmap>(StringComparer.OrdinalIgnoreCase)
         {
-            ["ACT"] = Create("ACT", "Associate in Computer Technology", "Typically 2 years", "Computer fundamentals, programming logic, problem-solving, and digital literacy.", null,
+            ["ACT"] = Create("ACT", "Associate in Computer Technology (ACT)", "Typically 2 years", "Computer fundamentals, programming logic, problem-solving, and digital literacy.", null,
                 [
                     L("computing-intro", "Introduction to Computing", "Understand how computer systems receive, process, store, and share information.",
                         ["A computer system combines hardware and software. Hardware includes physical devices; software provides instructions that tell a device what to do.", "Computers process input according to instructions, then produce output. Storage keeps data available for later use."],
@@ -57,7 +57,7 @@ public static class ProgramRoadmapCatalog
                         Q("Why can the content of a professional elective vary?", "The college selects the track and curriculum", "Electives never teach practical skills", "All colleges use identical elective subjects", 0),
                         Q("What should you do after building a small solution?", "Test whether it meets the intended need", "Assume it works without checking", "Remove the user's requirements", 0))
                 ]),
-            ["BEED"] = Create("BEED", "Bachelor of Elementary Education", "Typically 4 years", "Child development, teaching fundamentals, classroom learning, and educational foundations.", null,
+            ["BEED"] = Create("BEED", "Bachelor of Elementary Education (BEEd)", "Typically 4 years", "Child development, teaching fundamentals, classroom learning, and educational foundations.", null,
                 [
                     L("learners", "Child and Adolescent Learners and Learning Principles", "Connect learner development with classroom planning.",
                         ["Learners differ in their prior knowledge, interests, pace, and needs. Teachers use observation and assessment to understand these differences.", "A lesson is more useful when its activities match the learners' developmental level and help them connect new ideas with what they already know."],
@@ -72,7 +72,7 @@ public static class ProgramRoadmapCatalog
                         Q("Which group can shape a learner's educational experience?", "Learners, families, communities, and schools", "Only the classroom walls", "Only the textbook publisher", 0),
                         Q("Why study the foundations of education?", "To understand the purposes and context of schooling", "To avoid thinking about learning goals", "To replace subject knowledge", 0))
                 ]),
-            ["BSBA"] = Create("BSBA", "Bachelor of Science in Business Administration", "Typically 4 years", "Business operations, management, financial literacy, and decision-making.", "BSBA majors vary by institution and may include Marketing, Financial Management, Human Resource Management, or Operations Management.",
+            ["BSBA"] = Create("BSBA", "Bachelor of Science in Business Administration (BSBA)", "Typically 4 years", "Business operations, management, financial literacy, and decision-making.", "BSBA majors vary by institution and may include Marketing, Financial Management, Human Resource Management, or Operations Management.",
                 [
                     L("business-intro", "Introduction to Business", "Understand how organizations create value and serve customers.",
                         ["A business organizes people and resources to provide products or services. Customers, workers, owners, suppliers, and communities can all be affected by business decisions.", "A basic business analysis asks what need is being served, who the customers are, what resources are required, and how the organization can operate responsibly."],
@@ -91,7 +91,7 @@ public static class ProgramRoadmapCatalog
                         Q("What is 15% of ₱200?", "₱30", "₱15", "₱185", 0),
                         Q("Why check a business calculation against its context?", "To see whether the result is reasonable", "To make the result harder to explain", "To remove the units", 0))
                 ]),
-            ["BSED"] = Create("BSED", "Bachelor of Secondary Education", "Typically 4 years", "Teaching methods, adolescent development, classroom instruction, and educational foundations.", "BSED majors may include English, Mathematics, Science, Filipino, Social Studies, and other specializations.",
+            ["BSED"] = Create("BSED", "Bachelor of Secondary Education (BSEd)", "Typically 4 years", "Teaching methods, adolescent development, classroom instruction, and educational foundations.", "BSEd majors may include English, Mathematics, Science, Filipino, Social Studies, and other specializations.",
                 [
                     L("learners", "Child and Adolescent Learners and Learning Principles", "Plan instruction with adolescent development and learner differences in mind.",
                         ["Adolescent learners develop in different ways and bring varied experiences to class. Teachers use respectful observation and assessment to adapt instruction.", "Learner-centered teaching connects objectives, activities, and assessment so students can actively build understanding."],
@@ -110,7 +110,7 @@ public static class ProgramRoadmapCatalog
                         Q("What is a feature of learner-centered instruction?", "Students actively practice toward clear objectives", "Students only copy notes for the entire class", "Assessment is unrelated to the lesson goal", 0),
                         Q("What should a teacher do when checks show confusion?", "Adjust instruction or provide additional support", "Ignore the results", "Move on without considering the learning goal", 0))
                 ]),
-            ["COMM"] = Create("COMM", "Bachelor of Arts in Communication", "Typically 4 years", "Media literacy, communication principles, writing, public communication, and mass media.", null,
+            ["COMM"] = Create("COMM", "Bachelor of Arts in Communication (BA Communication)", "Typically 4 years", "Media literacy, communication principles, writing, public communication, and mass media.", null,
                 [
                     L("communication-intro", "Introduction to Communication", "Understand how people create and interpret messages.",
                         ["Communication involves a sender, a message, a channel, a receiver, and feedback. Context affects how a message is understood.", "Effective communication considers the audience and purpose, then uses a suitable channel and clear language."],
@@ -148,7 +148,7 @@ public static class ProgramRoadmapCatalog
                         Q("What is a core goal of an investigation?", "Establish facts through lawful, documented inquiry", "Confirm an initial assumption at any cost", "Change evidence to fit a theory", 0),
                         Q("Why document how evidence was handled?", "To support its integrity and later review", "To make it impossible to examine", "To replace the evidence itself", 0))
                 ]),
-            ["CS"] = Create("CS", "Bachelor of Science in Computer Science", "Typically 4 years", "Programming, computational thinking, mathematical reasoning, and problem-solving.", "CS emphasizes computation, algorithms, and computing theory; the exact curriculum varies by institution.",
+            ["CS"] = Create("CS", "Bachelor of Science in Computer Science (BSCS)", "Typically 4 years", "Programming, computational thinking, mathematical reasoning, and problem-solving.", "BSCS emphasizes computation, algorithms, and computing theory; the exact curriculum varies by institution.",
                 [
                     L("computing-intro", "Introduction to Computing", "Describe how information is represented and processed.",
                         ["Computing systems represent information, follow instructions, and produce results. Understanding input, processing, output, and storage helps explain how programs work.", "An algorithm is a finite sequence of steps for solving a problem. It should be clear enough that each step can be followed."],
@@ -163,7 +163,7 @@ public static class ProgramRoadmapCatalog
                         Q("What is a proposition in logic?", "A statement that is either true or false", "A question with no truth value", "A computer's storage device", 0),
                         Q("What can a graph represent in discrete mathematics?", "Objects and relationships between them", "Only a bar chart of business revenue", "A sequence of spoken instructions", 0))
                 ]),
-            ["IT"] = Create("IT", "Bachelor of Science in Information Technology", "Typically 4 years", "Computer hardware, software, programming, information systems, and technology fundamentals.", "IT focuses on applying and managing technology; the exact curriculum varies by institution.",
+            ["IT"] = Create("IT", "Bachelor of Science in Information Technology (BSIT)", "Typically 4 years", "Computer hardware, software, programming, information systems, and technology fundamentals.", "BSIT focuses on applying and managing technology; the exact curriculum varies by institution.",
                 [
                     L("computing-intro", "Introduction to Computing", "Recognize the parts and purpose of an information system.",
                         ["An information system combines people, processes, data, and technology to support work. A computer is one component of a wider system.", "Understanding a user's need helps determine what information should be collected, processed, stored, and protected."],
@@ -178,7 +178,7 @@ public static class ProgramRoadmapCatalog
                         Q("Which component temporarily holds data and instructions in active use?", "Memory (RAM)", "A printer", "A monitor stand", 0),
                         Q("Why change one troubleshooting variable at a time?", "It helps identify which change affected the result", "It guarantees the first guess is correct", "It prevents observations", 0))
                 ]),
-            ["POLSCI"] = Create("POLSCI", "Bachelor of Arts in Political Science", "Typically 4 years", "Government systems, political institutions, public policy, political ideas, and citizenship.", null,
+            ["POLSCI"] = Create("POLSCI", "Bachelor of Arts in Political Science (BA Political Science)", "Typically 4 years", "Government systems, political institutions, public policy, political ideas, and citizenship.", null,
                 [
                     L("political-science", "Introduction to Political Science", "Study power, institutions, political behavior, and public decisions.",
                         ["Political science examines how power is organized and used, how institutions operate, and how people participate in collective decisions.", "A careful analysis distinguishes evidence from opinion and considers how institutions and groups affect outcomes."],
@@ -197,7 +197,7 @@ public static class ProgramRoadmapCatalog
                         Q("What is one role of a constitution?", "Set a framework for government powers and rights", "Replace every statute and regulation", "Give every office unlimited authority", 0),
                         Q("What should a constitutional analysis consider?", "Text, relevant interpretations, and facts", "Only a personal opinion", "Only the title of a news article", 0))
                 ]),
-            ["PSYCH"] = Create("PSYCH", "Bachelor of Science / Arts in Psychology", "Typically 4 years", "Human behavior, mental processes, psychological foundations, and basic research.", "The degree title and curriculum may be Bachelor of Science or Bachelor of Arts depending on the institution.",
+            ["PSYCH"] = Create("PSYCH", "Psychology (BA Psychology / BS Psychology)", "Typically 4 years", "Human behavior, mental processes, psychological foundations, and basic research.", "The degree title and curriculum may be Bachelor of Science or Bachelor of Arts depending on the institution.",
                 [
                     L("intro-psychology", "Introduction to Psychology", "Explore the scientific study of behavior and mental processes.",
                         ["Psychology studies behavior and mental processes using systematic observation and research. It includes many perspectives and areas of application.", "Psychological claims should be evaluated using evidence, methods, and limitations rather than stereotypes or isolated anecdotes."],

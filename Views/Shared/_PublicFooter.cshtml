@@ -1,0 +1,34 @@
+@* Shared footer for every page a visitor can reach before signing in. *@
+<footer class="mp-footer">
+    <div class="container">
+        <div class="row gy-4 align-items-start">
+            <div class="col-lg-5">
+                <h2 class="mp-footer__h">MunPath</h2>
+                <p class="mb-0 mp-footer__text">
+                    MunPath is a college program recommendation system. It helps you discover college programs in
+                    Muntinlupa that match your interests, skills, and academic strengths.
+                </p>
+            </div>
+            <div class="col-6 col-lg-3 offset-lg-1">
+                <h2 class="mp-footer__h">Explore</h2>
+                <ul class="list-unstyled mb-0 mp-footer__explore-list">
+                    <li><a class="mp-footer__explore-link" href="/DiscoverLocalColleges">Discover Local Colleges</a></li>
+                    <li><a class="mp-footer__explore-link" href="/About">About MunPath</a></li>
+                    <li><a class="mp-footer__explore-link" href="mailto:munpathproject@gmail.com">Contact Us</a></li>
+                </ul>
+            </div>
+            <div class="col-6 col-lg-3">
+                <h2 class="mp-footer__h">Account</h2>
+                <ul class="list-unstyled mb-0">
+                    <li><a href="/Login/Index">Log in</a></li>
+                    <li><a href="/SignUp">Create an account</a></li>
+                </ul>
+            </div>
+        </div>
+        <hr />
+        <div class="d-flex flex-wrap justify-content-between gap-2">
+            <span class="small">&copy; 2026 MunPath. All rights reserved.</span>
+            <a class="small" asp-controller="Home" asp-action="Privacy">Privacy</a>
+        </div>
+    </div>
+</footer>

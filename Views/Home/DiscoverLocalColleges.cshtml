@@ -1,22 +1,26 @@
 @model IReadOnlyList<MunPath.Services.Recommendation.PublicCollege>
 @{
     ViewData["Title"] = "Discover Local Colleges";
+    ViewData["Description"] = "Browse colleges and universities in Muntinlupa City and the college programs MunPath's catalog lists for each institution.";
     ViewData["ActiveCatalogPage"] = "colleges";
+    ViewData["CatalogSearchLabel"] = "Search colleges by name or program";
+    ViewData["CatalogSearchPlaceholder"] = "Search a college or program";
+    ViewData["CatalogSearchEmpty"] = "No colleges match your search. Try a different college name or program.";
     Layout = "_PublicCatalogLayout";
 }
 
 <section class="mp-catalog-hero">
     <div class="container">
-        <span class="mp-chip mp-chip--sample"><i class="bi bi-buildings" aria-hidden="true"></i> MUNTINLUPA INSTITUTIONS</span>
         <h1>Discover Local Colleges</h1>
         <p>Browse institutions in Muntinlupa City and see which college programs are listed for each one.</p>
-        <p class="mp-catalog-note mb-0">This directory uses the current MunPath program-offering records. It lists institution names and sector where available; addresses and contact details are not included in the source data.</p>
+        <partial name="_CatalogSearch" />
+        <p class="mp-catalog-note mb-0">Addresses and website links come from each institution's published information. Program availability can change, so confirm details with the school before applying.</p>
     </div>
 </section>
 
 <section class="mp-section mp-catalog-content" aria-label="College directory">
     <div class="container">
-        <div class="mp-catalog-grid">
+        <div class="mp-catalog-grid" data-catalog-search-results>
             @foreach (var college in Model)
             {
                 <article class="mp-catalog-card" id="@college.Slug">
@@ -27,11 +31,30 @@
                         </div>
                         <span class="mp-catalog-count">@college.Programs.Count @(college.Programs.Count == 1 ? "program" : "programs")</span>
                     </div>
+                    @if (!string.IsNullOrWhiteSpace(college.Address) || !string.IsNullOrWhiteSpace(college.Website))
+                    {
+                        <div class="mp-college-contact">
+                            @if (!string.IsNullOrWhiteSpace(college.Address))
+                            {
+                                <p><i class="bi bi-geo-alt-fill" aria-hidden="true"></i><span>@college.Address</span></p>
+                            }
+                            @if (!string.IsNullOrWhiteSpace(college.Website))
+                            {
+                                <p><i class="bi bi-globe2" aria-hidden="true"></i><a href="@college.Website" target="_blank" rel="noopener noreferrer">@(new Uri(college.Website).Host)<i class="bi bi-box-arrow-up-right" aria-hidden="true"></i></a></p>
+                            }
+                        </div>
+                    }
                     <h3>Programs listed</h3>
                     <ul class="mp-catalog-program-list">
                         @foreach (var program in college.Programs)
                         {
-                            <li><a href="/CollegePrograms#@program.Code">@program.Name</a></li>
+                            <li>
+                                <a href="/CollegePrograms#@program.Code">@program.Name</a>
+                                @if (!string.IsNullOrWhiteSpace(program.Detail))
+                                {
+                                    <span class="mp-catalog-program-note">@program.Detail</span>
+                                }
+                            </li>
                         }
                     </ul>
                 </article>

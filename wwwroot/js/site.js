@@ -5,15 +5,15 @@
   const systemQuery = window.matchMedia ? window.matchMedia('(prefers-color-scheme: dark)') : null;
   const themeButtons = document.querySelectorAll('[data-theme-toggle]');
   const isDarkTheme = () => themeRoot.dataset.dashboardTheme === 'dark';
+  // Both icons and labels are rendered server-side; CSS shows the one that
+  // matches the active theme, so nothing in the header repaints after load.
   const updateThemeButtons = () => {
     const dark = isDarkTheme();
+    const label = dark ? 'Light Theme' : 'Dark Theme';
     themeButtons.forEach(button => {
       button.setAttribute('aria-pressed', String(dark));
-      button.setAttribute('aria-label', dark ? 'Switch to light mode' : 'Switch to dark mode');
-      button.title = dark ? 'Switch to light mode' : 'Switch to dark mode';
-      button.innerHTML = dark
-        ? '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="3.5"></circle><path d="M12 2v2m0 16v2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42M2 12h2m16 0h2M4.93 19.07l1.42-1.42m11.3-11.3 1.42-1.42"></path></svg>'
-        : '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M20.2 15.4A8.5 8.5 0 0 1 8.6 3.8 8.5 8.5 0 1 0 20.2 15.4Z"></path></svg>';
+      button.setAttribute('aria-label', `Switch to ${label}`);
+      button.title = `Switch to ${label}`;
     });
   };
   const applySystemTheme = () => {
@@ -167,144 +167,25 @@
     });
   });
 
-  if (window.__mpPageLoadingInitialized) return;
-  window.__mpPageLoadingInitialized = true;
-
-  let pendingNavigationStart = 0;
-  try {
-    const pendingLoading = sessionStorage.getItem('mp-page-loading-started') || '';
-    const pendingMatch = pendingLoading.match(/^flow:(\d+)$/);
-    pendingNavigationStart = pendingMatch ? Number(pendingMatch[1]) : 0;
-    sessionStorage.removeItem('mp-page-loading-started');
-  } catch { }
-
-  const overlay = document.createElement('div');
-  overlay.className = 'mp-page-loading';
-  overlay.setAttribute('aria-hidden', 'true');
-  overlay.setAttribute('role', 'status');
-  overlay.setAttribute('aria-live', 'polite');
-  overlay.innerHTML = `
-    <span class="mp-page-loading__sr-only">Loading page</span>
-    <div class="mp-page-loading__content">
-      <div class="mp-page-loading__brand" aria-label="MunPath">
-        <svg class="mp-page-loading__mark" viewBox="2 9 60 66" aria-hidden="true" focusable="false"><use href="#mp-mark"></use></svg>
-        <div class="mp-page-loading__word" aria-hidden="true"><span>Mun</span><span>Path</span></div>
-      </div>
-      <p class="mp-page-loading__message" aria-live="polite" aria-atomic="true">Finding your path...</p>
-      <div class="mp-page-loading__dots" aria-hidden="true"><span></span><span></span><span></span></div>
-      <p class="mp-page-loading__note">Please wait while we prepare your experience.</p>
-    </div>`;
-  document.body.appendChild(overlay);
-
-  let hideTimer;
-  let slowMessageTimer;
-  let longMessageTimer;
-  let messageSwapTimer;
-  let startedAt = 0;
-  let visibleAt = 0;
-  let navigating = false;
-  const minimumLoadingDuration = 1500;
-  const message = overlay.querySelector('.mp-page-loading__message');
-  const loadingMotionQuery = window.matchMedia('(prefers-reduced-motion: reduce)');
-  const setMessage = text => {
-    window.clearTimeout(messageSwapTimer);
-    if (loadingMotionQuery.matches) {
-      message.textContent = text;
-      return;
-    }
-    message.classList.add('is-changing');
-    messageSwapTimer = window.setTimeout(() => {
-      message.textContent = text;
-      message.classList.remove('is-changing');
-    }, 250);
-  };
-  const elapsedMessage = () => {
-    const elapsed = Date.now() - startedAt;
-    if (navigator.onLine === false) return 'No internet connection. Please check your network.';
-    if (elapsed >= 12000) return 'Almost there! Thank you for your patience.';
-    if (elapsed >= 5000) return 'Your connection is a little slow. Please wait...';
-    return 'Finding your path...';
-  };
-  const clearLoadingTimers = () => {
-    window.clearTimeout(slowMessageTimer);
-    window.clearTimeout(longMessageTimer);
-    window.clearTimeout(messageSwapTimer);
-  };
-  const beginLoading = (startTime = Date.now()) => {
-    if (navigating) return;
-    navigating = true;
-    startedAt = startTime;
-    message.textContent = elapsedMessage();
-    clearLoadingTimers();
-    slowMessageTimer = window.setTimeout(() => setMessage(elapsedMessage()), 5000);
-    longMessageTimer = window.setTimeout(() => setMessage(elapsedMessage()), 12000);
-    const reveal = () => {
-      visibleAt = Date.now();
-      overlay.classList.remove('is-exiting');
-      overlay.classList.add('is-visible');
-      overlay.setAttribute('aria-hidden', 'false');
-    };
-    reveal();
-  };
-  const show = () => {
-    if (navigating) return;
-    navigating = true;
-    try { sessionStorage.setItem('mp-page-loading-started', `flow:${Date.now()}`); } catch { }
-  };
-
-  document.addEventListener('submit', event => {
-    if (event.defaultPrevented || !event.target.matches('form[data-page-loading]')) return;
-    show();
-  });
-
-  window.addEventListener('offline', () => {
-    if (navigating) setMessage('No internet connection. Please check your network.');
-  });
-  window.addEventListener('online', () => {
-    if (navigating) setMessage(elapsedMessage());
-  });
-
-  const navigationEntry = performance.getEntriesByType('navigation')[0];
-  const destinationWasCached = navigationEntry?.transferSize === 0;
-  if (pendingNavigationStart && !destinationWasCached && Date.now() - pendingNavigationStart >= 120 && Date.now() - pendingNavigationStart < 120000) {
-    beginLoading(pendingNavigationStart);
-  }
-
-  window.addEventListener('pageshow', () => {
-    try { sessionStorage.removeItem('mp-page-loading-started'); } catch { }
-    if (!themeLocked && !serverAppearance) {
-      try {
-        const savedTheme = sessionStorage.getItem('munpath-dashboard-theme');
-        if (savedTheme !== null) {
-          themeRoot.dataset.dashboardTheme = savedTheme === 'dark' ? 'dark' : 'light';
-          updateThemeButtons();
-        }
-      } catch { }
-    }
-    clearLoadingTimers();
-    if (overlay.classList.contains('is-visible')) {
-      const finishLoading = () => {
-        navigating = false;
-        overlay.classList.add('is-exiting');
-        overlay.setAttribute('aria-hidden', 'true');
-        window.setTimeout(() => overlay.classList.remove('is-visible', 'is-exiting'), loadingMotionQuery.matches ? 0 : 380);
-      };
-      const remainingDuration = Math.max(0, minimumLoadingDuration - (Date.now() - visibleAt));
-      window.clearTimeout(hideTimer);
-      if (remainingDuration > 0) hideTimer = window.setTimeout(finishLoading, remainingDuration);
-      else finishLoading();
-    } else {
-      navigating = false;
-      overlay.classList.remove('is-visible', 'is-exiting');
-      overlay.setAttribute('aria-hidden', 'true');
-    }
-  });
-
   const dashboardSidebar = document.getElementById('mp-dash-sidebar');
   const dashboardSidebarToggle = document.querySelector('[data-sidebar-toggle]');
   if (dashboardSidebar && dashboardSidebarToggle) {
     const sidebarToggleIcon = dashboardSidebarToggle.querySelector('i');
+    const drawerButton = document.querySelector('[data-dash-menu]');
+    const drawerScrim = document.querySelector('[data-dash-scrim]');
+    const mobileSidebarQuery = window.matchMedia ? window.matchMedia('(max-width: 991.98px)') : null;
+    const drawerIsOpen = () => dashboardSidebar.classList.contains('is-mobile-open');
+
     const syncSidebarToggle = () => {
+      if (mobileSidebarQuery && mobileSidebarQuery.matches) {
+        const open = drawerIsOpen();
+        const label = open ? 'Close navigation menu' : 'Open navigation menu';
+        dashboardSidebarToggle.setAttribute('aria-expanded', String(open));
+        dashboardSidebarToggle.setAttribute('aria-label', label);
+        dashboardSidebarToggle.title = label;
+        if (sidebarToggleIcon) sidebarToggleIcon.className = 'bi ' + (open ? 'bi-x-lg' : 'bi-list');
+        return;
+      }
       const collapsed = themeRoot.dataset.dashSidebar === 'collapsed';
       const label = collapsed ? 'Show sidebar menu' : 'Hide sidebar menu';
       dashboardSidebarToggle.setAttribute('aria-expanded', String(!collapsed));
@@ -312,15 +193,107 @@
       dashboardSidebarToggle.title = label;
       if (sidebarToggleIcon) sidebarToggleIcon.className = 'bi ' + (collapsed ? 'bi-layout-sidebar' : 'bi-layout-sidebar-inset');
     };
+
+    const openMobileSidebar = () => {
+      dashboardSidebar.classList.add('is-mobile-open');
+      if (drawerScrim) drawerScrim.classList.add('is-visible');
+      document.body.classList.add('mp-dash-drawer-open');
+      if (drawerButton) drawerButton.setAttribute('aria-expanded', 'true');
+      syncSidebarToggle();
+      const firstLink = dashboardSidebar.querySelector('.mp-dash-nav__link');
+      // The drawer is hidden until it slides in, so wait for that before focusing.
+      if (firstLink) window.setTimeout(() => firstLink.focus({ preventScroll: true }), 280);
+    };
+
+    const closeMobileSidebar = restoreFocus => {
+      if (!drawerIsOpen()) return;
+      dashboardSidebar.classList.remove('is-mobile-open');
+      if (drawerScrim) drawerScrim.classList.remove('is-visible');
+      document.body.classList.remove('mp-dash-drawer-open');
+      if (drawerButton) drawerButton.setAttribute('aria-expanded', 'false');
+      syncSidebarToggle();
+      if (restoreFocus && drawerButton) drawerButton.focus({ preventScroll: true });
+    };
+
     syncSidebarToggle();
+
+    if (drawerButton) {
+      drawerButton.addEventListener('click', () => {
+        if (drawerIsOpen()) closeMobileSidebar(true);
+        else openMobileSidebar();
+      });
+    }
+
+    if (drawerScrim) {
+      drawerScrim.addEventListener('click', () => closeMobileSidebar(true));
+    }
+
     dashboardSidebarToggle.addEventListener('click', () => {
+      if (mobileSidebarQuery && mobileSidebarQuery.matches) {
+        closeMobileSidebar(true);
+        return;
+      }
       const collapsed = themeRoot.dataset.dashSidebar !== 'collapsed';
       if (collapsed) themeRoot.dataset.dashSidebar = 'collapsed';
       else delete themeRoot.dataset.dashSidebar;
       try { localStorage.setItem('munpath-sidebar', collapsed ? 'collapsed' : 'expanded'); } catch { }
       syncSidebarToggle();
     });
+
+    if (mobileSidebarQuery) {
+      const onViewportChange = () => {
+        if (!mobileSidebarQuery.matches) {
+          dashboardSidebar.classList.remove('is-mobile-open');
+          if (drawerScrim) drawerScrim.classList.remove('is-visible');
+          document.body.classList.remove('mp-dash-drawer-open');
+          if (drawerButton) drawerButton.setAttribute('aria-expanded', 'false');
+        }
+        syncSidebarToggle();
+      };
+      if (mobileSidebarQuery.addEventListener) mobileSidebarQuery.addEventListener('change', onViewportChange);
+      else if (mobileSidebarQuery.addListener) mobileSidebarQuery.addListener(onViewportChange);
+    }
+
+    document.addEventListener('keydown', event => {
+      if (event.key === 'Escape') closeMobileSidebar(true);
+    });
+
+    dashboardSidebar.querySelectorAll('.mp-dash-nav__link').forEach(link => {
+      link.addEventListener('click', () => closeMobileSidebar(false));
+    });
   }
+
+  // Public header menu opens as a dropdown card; clicking outside it, pressing
+  // Escape, or following a link closes it again.
+  document.querySelectorAll('.mp-navbar .navbar-collapse').forEach(menu => {
+    const toggler = menu.id ? document.querySelector(`[data-bs-target="#${menu.id}"]`) : null;
+    const hideMenu = () => {
+      if (!menu.classList.contains('show')) return;
+      const instance = window.bootstrap && window.bootstrap.Collapse
+        ? window.bootstrap.Collapse.getInstance(menu)
+        : null;
+      if (instance) {
+        instance.hide();
+        return;
+      }
+      menu.classList.remove('show');
+      if (toggler) {
+        toggler.setAttribute('aria-expanded', 'false');
+        toggler.classList.add('collapsed');
+      }
+    };
+    document.addEventListener('click', event => {
+      if (!menu.classList.contains('show')) return;
+      if (menu.contains(event.target) || (toggler && toggler.contains(event.target))) return;
+      hideMenu();
+    });
+    document.addEventListener('keydown', event => {
+      if (event.key === 'Escape') hideMenu();
+    });
+    menu.addEventListener('click', event => {
+      if (event.target.closest('a.nav-link, a.btn')) hideMenu();
+    });
+  });
 
   // Brand word: "MunPath" is coloured blue/red in page titles only — headings and
   // the logo lockup — never in running text or the footer.
@@ -365,6 +338,79 @@
     });
   };
   brandify(document.body);
+
+  // Public navigation: the collapsed menu is an overlay on small screens, so a
+  // tap outside it or the Escape key should close it.
+  document.querySelectorAll('.mp-navbar .navbar-collapse[id]').forEach(menu => {
+    const toggler = document.querySelector(`[data-bs-target="#${menu.id}"]`);
+    const collapse = window.bootstrap ? window.bootstrap.Collapse.getOrCreateInstance(menu) : null;
+    const isOpen = () => menu.classList.contains('show');
+    const close = () => {
+      if (collapse) collapse.hide();
+      else menu.classList.remove('show');
+    };
+    document.addEventListener('pointerdown', event => {
+      if (!isOpen() || !window.matchMedia('(max-width: 991.98px)').matches) return;
+      const target = event.target;
+      if (!(target instanceof Element)) return;
+      if (toggler && toggler.contains(target)) return;
+      // Links and buttons inside the panel keep it open; every other tap —
+      // the bar around the hamburger, the panel padding, the page — closes it.
+      if (menu.contains(target) && target.closest('a, button, input, select, textarea, label')) return;
+      close();
+    });
+    document.addEventListener('keydown', event => {
+      if (event.key !== 'Escape' || !isOpen()) return;
+      close();
+      if (toggler) toggler.focus();
+    });
+  });
+
+  // Catalog directory search (Local Colleges / College Programs): typing only
+  // provides suggestions. Results are committed when Search is submitted.
+  document.querySelectorAll('[data-catalog-search]').forEach(form => {
+    const input = form.querySelector('[data-catalog-search-input]');
+    const status = form.querySelector('[data-catalog-search-status]');
+    const empty = form.querySelector('[data-catalog-search-empty]');
+    const suggestions = form.querySelector('[data-catalog-search-suggestions]');
+    const grid = document.querySelector('[data-catalog-search-results]');
+    if (!input || !grid) return;
+    const cards = Array.from(grid.querySelectorAll('.mp-catalog-card'));
+    const normalize = value => String(value).toLocaleLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+    const cardText = cards.map(card => normalize(card.textContent));
+    if (suggestions) {
+      const values = [...new Set(cards.flatMap(card =>
+        Array.from(card.querySelectorAll('h2, a')).map(element => element.textContent.trim())
+      ).filter(Boolean))].sort((a, b) => a.localeCompare(b));
+      suggestions.replaceChildren(...values.map(value => {
+        const option = document.createElement('option');
+        option.value = value;
+        return option;
+      }));
+    }
+    const apply = () => {
+      const typed = input.value.trim();
+      const query = normalize(typed);
+      let matches = 0;
+      cards.forEach((card, index) => {
+        const hit = !query || cardText[index].includes(query);
+        card.hidden = !hit;
+        if (hit) matches += 1;
+      });
+      if (status) {
+        status.textContent = query
+          ? `${matches} of ${cards.length} ${cards.length === 1 ? 'result' : 'results'} match “${typed}”`
+          : `Showing all ${cards.length} ${cards.length === 1 ? 'result' : 'results'}`;
+      }
+      if (empty) empty.hidden = !query || matches > 0;
+      grid.hidden = Boolean(query) && matches === 0;
+    };
+    form.addEventListener('submit', event => {
+      event.preventDefault();
+      apply();
+      input.focus();
+    });
+  });
 
   window.addEventListener('storage', event => {
     if (themeLocked || serverAppearance || event.key !== 'munpath-dashboard-theme') return;

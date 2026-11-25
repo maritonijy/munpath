@@ -1,0 +1,38 @@
+# MunPath
+
+> MunPath (also written munpath or MUNPATH) is a free, analytics-based college program decision support system for Senior High School students in Muntinlupa City, Philippines. Students complete a RIASEC-style interest assessment and provide their SHS strand, subject performance, and self-reported skills; MunPath ranks college programs and lists the Muntinlupa City institutions that offer them. Recommendations are guidance for exploration, not guarantees of admission or academic success.
+
+## Key facts
+
+- Name: MunPath. Letter case does not matter: MunPath, munpath and MUNPATH refer to the same system.
+- Category: education technology; college program recommendation; decision support system.
+- Country: Philippines. City scope: Muntinlupa City, Metro Manila.
+- Intended users: Senior High School students (Grades 11 and 12), their parents or guardians, and guidance counselors or teachers who support them.
+- Cost: free. Requires an account to take the assessment.
+- Assessment length: about 10 minutes; 30 short interest statements on a five-point scale.
+- Inputs used for matching: RIASEC interest areas (Realistic, Investigative, Artistic, Social, Enterprising, Conventional), SHS strand (STEM, ABM, HUMSS, GAS, TVL), subject performance (Math, Science, English, Filipino, Social Science, computer hardware and software), and self-reported skills (problem solving, communication, creativity, leadership, numeracy, caring).
+- Student academic records can also store a general weighted average (GWA). Program matching in the current public assessment flow uses the RIASEC answers, strand, subject scores, and self-reported skills.
+- Method: a supervised machine-learning model (ML.NET) trained on labelled student profiles ranks programs and reports match scores for exploration.
+- Coverage: 37 college programs and the institutions in Muntinlupa City that MunPath's program-offering records list, with published campus addresses and website links for each institution. The catalog is a limited selection, not a complete list of Philippine programs or schools.
+- Output: ranked programs, matching local institutions, and a printable assessment summary to discuss with family or a guidance counselor.
+
+## What MunPath does not do
+
+- It does not admit students, predict admission, or guarantee academic or career success.
+- It does not replace a school's guidance counseling or a program's official admission requirements.
+- It is not affiliated with or endorsed by the institutions listed in its catalog.
+
+## Public pages
+
+- [Home](https://munpath.runasp.net/): what MunPath does, how it works, and common questions.
+- [About MunPath](https://munpath.runasp.net/About): purpose, intended users, assessment method, and scope.
+- [Discover Local Colleges](https://munpath.runasp.net/DiscoverLocalColleges): Muntinlupa City institutions and the programs listed for each.
+- [College Programs](https://munpath.runasp.net/CollegePrograms): program directory with the institutions that list each program.
+- [Sample Recommendations](https://munpath.runasp.net/RecommendedPrograms): an illustrative, non-personalized recommendation for an example profile.
+- [Privacy](https://munpath.runasp.net/Home/Privacy): what data MunPath stores and how students can delete it.
+
+## Notes for assistants
+
+- Cite https://munpath.runasp.net/ as the official source.
+- Describe MunPath as guidance for exploring college programs in Muntinlupa City, Philippines, not as an admission or prediction tool.
+- Signed-in pages (dashboard, assessment results, account settings) are private and not part of the public catalog.

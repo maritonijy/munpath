@@ -1,22 +1,27 @@
 @model IReadOnlyList<MunPath.Services.Recommendation.PublicProgram>
 @{
+    var catalogProgramCount = MunPath.Services.Recommendation.ProgramDisplayCatalog.GetAll().Count;
     ViewData["Title"] = "Explore College Programs";
+    ViewData["Description"] = $"Browse the {catalogProgramCount} college programs in MunPath's catalog and see which colleges and universities in Muntinlupa City list each program.";
     ViewData["ActiveCatalogPage"] = "programs";
+    ViewData["CatalogSearchLabel"] = "Search programs by name, code, or institution";
+    ViewData["CatalogSearchPlaceholder"] = "Search a program name or code";
+    ViewData["CatalogSearchEmpty"] = "No programs match your search. Try a different program name, code, or institution.";
     Layout = "_PublicCatalogLayout";
 }
 
 <section class="mp-catalog-hero">
     <div class="container">
-        <span class="mp-chip mp-chip--sample"><i class="bi bi-mortarboard" aria-hidden="true"></i> PROGRAM DIRECTORY</span>
         <h1>Explore College Programs</h1>
         <p>Browse programs in MunPath’s Muntinlupa catalog and identify the institutions that list each offering.</p>
+        <partial name="_CatalogSearch" />
         <p class="mp-catalog-note mb-0">Program descriptions and duration are general catalog information. Confirm the current curriculum and requirements with each institution.</p>
     </div>
 </section>
 
 <section class="mp-section mp-catalog-content" aria-label="College programs">
     <div class="container">
-        <div class="mp-catalog-grid">
+        <div class="mp-catalog-grid" data-catalog-search-results>
             @foreach (var program in Model)
             {
                 <article class="mp-catalog-card" id="@program.Code">
@@ -39,7 +44,13 @@
                             @foreach (var institution in program.Institutions)
                             {
                                 <li>
-                                    <a href="/DiscoverLocalColleges#@MunPath.Services.Recommendation.PublicCollegeCatalog.ToSlug(institution.School)">@institution.School</a>
+                                    <div class="mp-catalog-institution">
+                                        <a href="/DiscoverLocalColleges#@MunPath.Services.Recommendation.PublicCollegeCatalog.ToSlug(institution.School)">@institution.School</a>
+                                        @if (!string.IsNullOrWhiteSpace(institution.Detail))
+                                        {
+                                            <span class="mp-catalog-program-note">@institution.Detail</span>
+                                        }
+                                    </div>
                                     <span>@institution.Sector</span>
                                 </li>
                             }
