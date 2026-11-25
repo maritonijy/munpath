@@ -16,159 +16,172 @@
 <div class="mp-study">
     <section class="mp-study-hero" aria-labelledby="study-title">
         <div class="mp-study-hero__copy">
-            <span class="mp-study-hero__eyebrow"><i class="bi bi-journal-bookmark-fill" aria-hidden="true"></i> Lesson library</span>
             <h1 id="study-title">Study &amp; Practice</h1>
             <p>Pick a path, read a lesson, pass the quiz.</p>
         </div>
-        @if (Model.Programs.Count > 0)
-        {
-            <ul class="mp-study-hero__stats" aria-label="Study overview">
-                <li>
-                    <span class="mp-study-hero__value">@Model.Programs.Count</span>
-                    <span class="mp-study-hero__label">Paths</span>
-                </li>
-                <li>
-                    <span class="mp-study-hero__value">@passedLessons</span>
-                    <span class="mp-study-hero__label">Passed</span>
-                </li>
-                <li>
-                    <span class="mp-study-hero__value">@overallPercent%</span>
-                    <span class="mp-study-hero__label">Progress</span>
-                </li>
-            </ul>
-        }
+        <div class="mp-study-hero__art" aria-hidden="true">
+            <img src="~/Images/mp_school.png" alt="" width="150" height="150" />
+        </div>
+                @if (Model.Programs.Count > 0)
+                {
+                    <ul class="mp-study-hero__stats" aria-label="Study overview">
+                        <li>
+                            <span class="mp-study-hero__value">@Model.Programs.Count</span>
+                            <span class="mp-study-hero__label">Paths</span>
+                        </li>
+                        <li>
+                            <span class="mp-study-hero__value">@passedLessons</span>
+                            <span class="mp-study-hero__label">Passed</span>
+                        </li>
+                        <li>
+                            <span class="mp-study-hero__value">@overallPercent%</span>
+                            <span class="mp-study-hero__label">Progress</span>
+                        </li>
+                    </ul>
+                }
     </section>
 
-    @if (Model.JustCompletedRoadmap)
-    {
-        <div class="mp-study-flash" role="status">
-            <i class="bi bi-trophy-fill" aria-hidden="true"></i>
-            <span>@(TempData["RoadmapCompleted"] as string ?? "Roadmap complete! You passed every lesson quiz for this program.")</span>
-        </div>
-    }
-    else if (Model.AllLessonsComplete)
-    {
-        <div class="mp-study-flash" role="status">
-            <i class="bi bi-check-circle-fill" aria-hidden="true"></i>
-            <span>You have completed this roadmap. You can revisit any lesson to practice again.</span>
-        </div>
-    }
+            @if (Model.JustCompletedRoadmap)
+            {
+                <div class="mp-study-flash" role="status">
+                    <i class="bi bi-trophy-fill" aria-hidden="true"></i>
+                    <span>@(TempData["RoadmapCompleted"] as string ?? "Roadmap complete! You passed every lesson quiz for this program.")</span>
+                </div>
+            }
+            else if (Model.AllLessonsComplete)
+            {
+                <div class="mp-study-flash" role="status">
+                    <i class="bi bi-check-circle-fill" aria-hidden="true"></i>
+                    <span>You have completed this roadmap. You can revisit any lesson to practice again.</span>
+                </div>
+            }
 
-    <p class="mp-study-note" role="note">
-        <i class="bi bi-info-circle-fill" aria-hidden="true"></i>
-        <span>Major subjects from the first-semester outline only. Names vary by school — check your official curriculum.</span>
-    </p>
+            <p class="mp-study-note" role="note">
+                <i class="bi bi-info-circle-fill" aria-hidden="true"></i>
+                <span>Major subjects from the first-semester outline only. Names vary by school — check your official
+                    curriculum.</span>
+                </p>
 
-    @if (Model.Programs.Count == 0)
-    {
-        <section class="mp-study-empty" aria-labelledby="study-empty-title">
-            <span class="mp-study-empty__icon"><i class="bi bi-compass" aria-hidden="true"></i></span>
-            <h2 id="study-empty-title">No program matches yet</h2>
-            <p>Complete the assessment to get your top three programs and open a study path.</p>
-            <a class="mp-study-cta" asp-controller="Recommendation" asp-action="Index">
-                Start assessment <i class="bi bi-arrow-right" aria-hidden="true"></i>
-            </a>
-        </section>
-    }
-    else
-    {
-        <section class="mp-study-block" aria-labelledby="choose-program-title">
-            <div class="mp-study-block__head">
-                <h2 id="choose-program-title">Choose a study path</h2>
-                <span class="mp-study-block__aside">Your top matches</span>
-            </div>
-            <div class="mp-study-paths">
-                @foreach (var item in Model.Programs)
+                @if (Model.Programs.Count == 0)
                 {
-                    var complete = item.CompletedLessonCount == item.Roadmap.Lessons.Count;
-                    var programPercent = item.Roadmap.Lessons.Count == 0 ? 0 : (int)Math.Round(item.CompletedLessonCount * 100d / item.Roadmap.Lessons.Count);
-                    <article class="mp-study-path @(complete ? "is-complete" : "")">
-                        <div class="mp-study-path__top">
-                            <span class="mp-study-path__code">@item.Roadmap.Code</span>
-                            <span class="mp-study-path__match">@item.MatchPercent% match</span>
-                        </div>
-                        <h3>@item.Roadmap.Title</h3>
-                        <p class="mp-study-path__focus">@item.Roadmap.LearningFocus</p>
-                        <div class="mp-study-path__progress">
-                            <div class="mp-study-bar" role="progressbar" aria-label="Lessons passed in @item.Roadmap.Title" aria-valuemin="0" aria-valuemax="@item.Roadmap.Lessons.Count" aria-valuenow="@item.CompletedLessonCount">
-                                <span style="width:@programPercent%"></span>
-                            </div>
-                            <span class="mp-study-path__count">@item.CompletedLessonCount of @item.Roadmap.Lessons.Count lessons passed</span>
-                        </div>
-                        <a class="mp-study-path__link" asp-controller="Dashboard" asp-action="Study" asp-route-programCode="@item.Roadmap.Code" asp-fragment="lesson-path">
-                            @(complete ? "Review lessons" : item.CompletedLessonCount > 0 ? "Continue studying" : "View lessons")
-                            <i class="bi bi-arrow-right" aria-hidden="true"></i>
+                    <section class="mp-study-empty" aria-labelledby="study-empty-title">
+                        <span class="mp-study-empty__icon"><i class="bi bi-compass" aria-hidden="true"></i></span>
+                        <h2 id="study-empty-title">No program matches yet</h2>
+                        <p>Complete the assessment to get your top three programs and open a study path.</p>
+                        <a class="mp-study-cta" asp-controller="Recommendation" asp-action="Index">
+                            Start assessment <i class="bi bi-arrow-right" aria-hidden="true"></i>
                         </a>
-                    </article>
+                    </section>
                 }
-            </div>
-        </section>
-
-        @if (Model.SelectedProgram is not null)
-        {
-            var selectedPassed = Model.Lessons.Count(lesson => lesson.IsCompleted);
-            var selectedPercent = Model.Lessons.Count == 0 ? 0 : (int)Math.Round(selectedPassed * 100d / Model.Lessons.Count);
-            <section class="mp-study-block mp-study-panel" id="lesson-path" aria-labelledby="lesson-path-title">
-                <div class="mp-study-panel__head">
-                    <div>
-                        <span class="mp-study-panel__code">@Model.SelectedProgram.Code</span>
-                        <h2 id="lesson-path-title">@Model.SelectedProgram.Title</h2>
-                        <p>@selectedPassed of @Model.SelectedProgram.Lessons.Count lessons passed</p>
-                    </div>
-                    <div class="mp-study-panel__meter">
-                        <span class="mp-study-panel__value">@selectedPercent<span>%</span></span>
-                        <span class="mp-study-panel__label">complete</span>
-                    </div>
-                </div>
-                <div class="mp-study-bar mp-study-bar--lg" role="progressbar" aria-label="Lessons passed in this path" aria-valuemin="0" aria-valuemax="@Model.SelectedProgram.Lessons.Count" aria-valuenow="@selectedPassed">
-                    <span style="width:@selectedPercent%"></span>
-                </div>
-                <ol class="mp-study-lessons">
-                    @foreach (var lesson in Model.Lessons)
-                    {
-                        var stateClass = lesson.IsCompleted ? "is-completed" : lesson.IsUnlocked ? "is-next" : "is-locked";
-                        var stateLabel = lesson.IsCompleted ? "Completed" : lesson.IsUnlocked ? "Next up" : "Locked";
-                        <li class="mp-study-lesson @stateClass">
-                            <span class="mp-study-lesson__mark" aria-hidden="true">
-                                @if (lesson.IsCompleted)
-                                {
-                                    <i class="bi bi-check-lg"></i>
+                else
+                {
+                    <section class="mp-study-block" aria-labelledby="choose-program-title">
+                        <div class="mp-study-block__head">
+                            <h2 id="choose-program-title">Choose a study path</h2>
+                            <span class="mp-study-block__aside">Your top matches</span>
+                        </div>
+                        <div class="mp-study-paths">
+                            @foreach (var item in Model.Programs)
+                            {
+                                var complete = item.CompletedLessonCount == item.Roadmap.Lessons.Count;
+                                var programPercent = item.Roadmap.Lessons.Count == 0 ? 0 : (int)Math.Round(item.CompletedLessonCount * 100d
+                        / item.Roadmap.Lessons.Count);
+                                <article class="mp-study-path @(complete ? "is-complete" : "")">
+                                    <div class="mp-study-path__top">
+                                        <span class="mp-study-path__code">@item.Roadmap.Code</span>
+                                        <span class="mp-study-path__match">@item.MatchPercent% match</span>
+                                    </div>
+                                    <h3>@item.Roadmap.Title</h3>
+                                    <p class="mp-study-path__focus">@item.Roadmap.LearningFocus</p>
+                                    <div class="mp-study-path__progress">
+                                        <div class="mp-study-bar" role="progressbar" aria-label="Lessons passed in @item.Roadmap.Title"
+                                             aria-valuemin="0" aria-valuemax="@item.Roadmap.Lessons.Count"
+                                             aria-valuenow="@item.CompletedLessonCount">
+                                            <span style="width:@programPercent%"></span>
+                                        </div>
+                                        <span class="mp-study-path__count">@item.CompletedLessonCount of @item.Roadmap.Lessons.Count lessons
+                                            passed</span>
+                                        </div>
+                                        <a class="mp-study-path__link" asp-controller="Dashboard" asp-action="Study"
+                                           asp-route-programCode="@item.Roadmap.Code" asp-fragment="lesson-path">
+                                            @(complete ? "Review lessons" : item.CompletedLessonCount > 0 ? "Continue studying" : "View lessons")
+                                            <i class="bi bi-arrow-right" aria-hidden="true"></i>
+                                        </a>
+                                    </article>
                                 }
-                                else if (lesson.IsUnlocked)
-                                {
-                                    @lesson.Number
-                                }
-                                else
-                                {
-                                    <i class="bi bi-lock-fill"></i>
-                                }
-                            </span>
-                            <div class="mp-study-lesson__body">
-                                <div class="mp-study-lesson__meta">
-                                    <span>Lesson @lesson.Number</span>
-                                    <span aria-hidden="true">·</span>
-                                    <span>@lesson.Lesson.Units units</span>
-                                    <span class="mp-study-lesson__state">@stateLabel</span>
-                                </div>
-                                <h3 class="mp-study-lesson__title">@lesson.Lesson.Title</h3>
                             </div>
-                            @if (lesson.IsUnlocked)
-                            {
-                                <a class="mp-study-lesson__action" asp-controller="Dashboard" asp-action="Lesson" asp-route-programCode="@Model.SelectedProgram.Code" asp-route-lessonId="@lesson.Lesson.Id">
-                                    @(lesson.IsCompleted ? "Review" : "Start") <i class="bi bi-chevron-right" aria-hidden="true"></i>
-                                </a>
+                        </section>
+
+                        @if (Model.SelectedProgram is not null)
+                        {
+                            var selectedPassed = Model.Lessons.Count(lesson => lesson.IsCompleted);
+                            var selectedPercent = Model.Lessons.Count == 0 ? 0 : (int)Math.Round(selectedPassed * 100d / Model.Lessons.Count);
+                            <section class="mp-study-block mp-study-panel" id="lesson-path" aria-labelledby="lesson-path-title">
+                                <div class="mp-study-panel__head">
+                                    <div>
+                                        <span class="mp-study-panel__code">@Model.SelectedProgram.Code</span>
+                                        <h2 id="lesson-path-title">@Model.SelectedProgram.Title</h2>
+                                        <p>@selectedPassed of @Model.SelectedProgram.Lessons.Count lessons passed</p>
+                                    </div>
+                                    <div class="mp-study-panel__meter">
+                                        <span class="mp-study-panel__value">@selectedPercent<span>%</span></span>
+                                        <span class="mp-study-panel__label">complete</span>
+                                    </div>
+                                </div>
+                                <div class="mp-study-bar mp-study-bar--lg" role="progressbar" aria-label="Lessons passed in this path"
+                                     aria-valuemin="0" aria-valuemax="@Model.SelectedProgram.Lessons.Count" aria-valuenow="@selectedPassed">
+                                    <span style="width:@selectedPercent%"></span>
+                                </div>
+                                <ol class="mp-study-lessons">
+                                    @foreach (var lesson in Model.Lessons)
+                                    {
+                                        var stateClass = lesson.IsCompleted ? "is-completed" : lesson.IsUnlocked ? "is-next" : "is-locked";
+                                        var stateLabel = lesson.IsCompleted ? "Completed" : lesson.IsUnlocked ? "Next up" : "Locked";
+                                        <li class="mp-study-lesson @stateClass">
+                                            <span class="mp-study-lesson__mark" aria-hidden="true">
+                                                @if (lesson.IsCompleted)
+                                                {
+                                                    <i class="bi bi-check-lg"></i>
+                                                }
+                                                else if (lesson.IsUnlocked)
+                                                {
+                                                    @lesson.Number
+                                                }
+                                                else
+                                                {
+                                                    <i class="bi bi-lock-fill"></i>
+                                                }
+                                            </span>
+                                            <div class="mp-study-lesson__body">
+                                                <div class="mp-study-lesson__meta">
+                                                    <span>Lesson @lesson.Number</span>
+                                                    <span aria-hidden="true">·</span>
+                                                    <span>@lesson.Lesson.Units units</span>
+                                                    <span class="mp-study-lesson__state">@stateLabel</span>
+                                                </div>
+                                                <h3 class="mp-study-lesson__title">@lesson.Lesson.Title</h3>
+                                            </div>
+                                            @if (lesson.IsUnlocked)
+                                            {
+                                                <a class="mp-study-lesson__action" asp-controller="Dashboard" asp-action="Lesson"
+                                                   asp-route-programCode="@Model.SelectedProgram.Code" asp-route-lessonId="@lesson.Lesson.Id">
+                                                    @(lesson.IsCompleted ? "Review" : "Start") <i class="bi bi-chevron-right" aria-hidden="true"></i>
+                                                </a>
+                                            }
+                                            else
+                                            {
+                                                <button class="mp-study-lesson__action mp-study-lesson__action--locked" type="button" disabled>
+                                                    <i class="bi bi-lock" aria-hidden="true"></i> Locked
+                                                </button>
+                                            }
+                                        </li>
+                                    }
+                                </ol>
+                                <p class="mp-study-panel__hint"><i class="bi bi-lightbulb" aria-hidden="true"></i> Score 100% on a quiz to
+                                    unlock the next lesson.</p>
+                                </section>
                             }
-                            else
-                            {
-                                <button class="mp-study-lesson__action mp-study-lesson__action--locked" type="button" disabled>
-                                    <i class="bi bi-lock" aria-hidden="true"></i> Locked
-                                </button>
-                            }
-                        </li>
-                    }
-                </ol>
-                <p class="mp-study-panel__hint"><i class="bi bi-lightbulb" aria-hidden="true"></i> Score 100% on a quiz to unlock the next lesson.</p>
-            </section>
-        }
-    }
-</div>
+                        }
+                    </div>
+
+                    <script src="~/js/site.js" asp-append-version="true"></script>
