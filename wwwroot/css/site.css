@@ -915,6 +915,10 @@ a {
   scroll-margin-top: 7.25rem;
 }
 
+.mp-home-anchor .mp-section__head {
+  max-width: 100%;
+}
+
 .mp-developer-avatar {
   width: 64px;
   height: 64px;
@@ -1370,6 +1374,10 @@ a {
 
 .mp-college-card .mp-college-contact p {
   color: #536174;
+}
+
+.mp-college-card .mp-college-contact p > i:first-child {
+  margin-right: .25rem;
 }
 
 .mp-college-card .mp-college-contact i.bi-geo-alt-fill {
@@ -2129,6 +2137,15 @@ html[data-dashboard-theme="dark"] .mp-catalog-disclaimer {
   .mp-login-intro__line {
     white-space: nowrap;
   }
+}
+
+/* Evaluation details do not need the decorative school illustration. */
+.mp-dashboard:not(.mp-dashboard--settings):not(.mp-dashboard--home) .mp-dash-content > .mp-dash-welcome.mp-dash-welcome--no-art::after {
+  display: none;
+}
+
+.mp-dashboard:not(.mp-dashboard--settings):not(.mp-dashboard--home) .mp-dash-content > .mp-dash-welcome.mp-dash-welcome--no-art > div:first-child {
+  width: 100%;
 }
 
 .mp-login-intro__place {
@@ -4302,6 +4319,7 @@ button.mp-qchip:hover {
   width: 250px;
   padding: 3.2rem 1.1rem 1.2rem;
   overflow-y: auto;
+  overflow-x: hidden;
   overscroll-behavior: contain;
   color: #fff;
   background: #0f1b4f;
@@ -6731,7 +6749,7 @@ html[data-dashboard-theme="dark"] .mp-dash-topbar__menu:hover {
 
 #profile>.mp-dash-section__heading,
 .mp-settings-profile-content {
-  width: min(100%, 980px);
+  width: 100%;
 }
 
 .mp-settings-profile-content>.alert {
@@ -7298,8 +7316,8 @@ html[data-font-size="large"] {
     padding-left: .7rem;
   }
 
-  /* Collapsed rail hides the logo entirely and centres the toggle icon. */
-  html[data-dash-sidebar="collapsed"] .mp-dash-brand,
+  /* Collapsed rail keeps only the white logo mark, which still toggles. */
+  html[data-dash-sidebar="collapsed"] .mp-dash-brand__word,
   html[data-dash-sidebar="collapsed"] .mp-dash-sidebar__caption,
   html[data-dash-sidebar="collapsed"] .mp-dash-sidebar__theme-label,
   html[data-dash-sidebar="collapsed"] .mp-dash-sidebar__logout-label,
@@ -8196,8 +8214,8 @@ html[data-font-size="large"] {
     padding-left: .7rem;
   }
 
-  /* Collapsed rail hides the logo entirely and centres the toggle icon. */
-  html[data-dash-sidebar="collapsed"] .mp-dash-brand,
+  /* Collapsed rail keeps only the white logo mark, which still toggles. */
+  html[data-dash-sidebar="collapsed"] .mp-dash-brand__word,
   html[data-dash-sidebar="collapsed"] .mp-dash-sidebar__caption,
   html[data-dash-sidebar="collapsed"] .mp-dash-sidebar__note,
   html[data-dash-sidebar="collapsed"] .mp-dash-nav__label {
@@ -9430,4 +9448,81 @@ html.mp-sidebar-resizing .mp-dash-main {
 .mp-dash-sidebar .mp-dash-sidebar__logout button:hover {
   color: #F4B63F;
   background: transparent;
+}
+
+/* ============================================================ SIDEBAR BRAND
+   The MunPath logo is the sidebar toggle, as in the ChatGPT rail: expanded it
+   shows the white lockup at the top-left, collapsed it leaves only the mark. */
+.mp-dash-brand {
+  display: inline-flex;
+  max-width: 100%;
+  align-items: center;
+  gap: .55rem;
+  margin-left: -.45rem;
+  padding: .4rem .45rem;
+  color: #fff;
+  border: 0;
+  border-radius: 10px;
+  background: transparent;
+  font: inherit;
+  cursor: pointer;
+  text-align: left;
+  transition: background-color .15s ease, color .15s ease;
+}
+
+.mp-dash-brand:hover,
+.mp-dash-brand:hover .mp-dash-brand__word {
+  color: #fff;
+  background: rgba(255, 255, 255, .1);
+}
+
+.mp-dash-brand:focus-visible {
+  outline: 3px solid var(--mp-gold);
+  outline-offset: 2px;
+}
+
+.mp-dash-brand__mark {
+  display: block;
+  width: 30px;
+  height: 34px;
+  flex: 0 0 auto;
+  object-fit: contain;
+}
+
+.mp-dash-brand__word {
+  color: #fff;
+  font-family: var(--mp-display);
+  font-size: 1.5rem;
+  font-weight: 800;
+  letter-spacing: -.025em;
+  line-height: 1;
+  white-space: nowrap;
+}
+
+.mp-dash-brand__mun {
+  color: #7d95ea;
+}
+
+.mp-dash-brand__path {
+  color: #f04452;
+}
+
+/* Keep the brand and sidebar toggle on the same row. */
+.mp-dash-sidebar__header {
+  justify-content: space-between;
+}
+
+@media (min-width: 992px) {
+  html[data-dash-sidebar="collapsed"] .mp-dash-sidebar__header {
+    justify-content: center;
+  }
+
+  html[data-dash-sidebar="collapsed"] .mp-dash-brand {
+    display: none;
+  }
+
+  html[data-dash-sidebar="collapsed"] .mp-dash-sidebar__toggle {
+    display: inline-flex;
+    margin-inline: auto;
+  }
 }

@@ -7,6 +7,8 @@ using MunPath.Data;
 using MunPath.DTOs.Recommendation;
 using MunPath.Models.Recommendation;
 using MunPath.Services.Recommendation;
+using MunPath.Models.Admin;
+using MunPath.Services.Admin;
 using MunPathProject.Models;
 
 namespace MunPath.Controllers;

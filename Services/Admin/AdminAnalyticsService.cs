@@ -1,0 +1,548 @@
+using System.Globalization;
+using System.Text.Json;
+using Microsoft.EntityFrameworkCore;
+using MunPath.Data;
+using MunPath.DTOs.Recommendation;
+using MunPath.Services.Recommendation;
+
+namespace MunPath.Services.Admin;
+
+/// <summary>
+/// The dashboard filter. Every value is optional; an empty filter means "all records".
+/// </summary>
+public sealed record AdminFilterState(
+    int? SchoolId = null,
+    string? Strand = null,
+    string? ProgramCode = null,
+    DateOnly? From = null,
+    DateOnly? To = null)
+{
+    public bool HasAny =>
+        SchoolId.HasValue || !string.IsNullOrWhiteSpace(Strand) ||
+        !string.IsNullOrWhiteSpace(ProgramCode) || From.HasValue || To.HasValue;
+}
+
+public sealed record AdminSchoolOption(int Id, string Name, string Sector, bool IsActive);
+
+public sealed record AdminLabelCount(string Label, string? Code, int Count);
+
+public sealed record AdminMonthPoint(string Label, int Count);
+
+public sealed record AdminSchoolSummary(
+    int SchoolId,
+    string School,
+    string Sector,
+    int Students,
+    int Assessments,
+    int CompletedStudents,
+    double CompletionRate,
+    string? TopProgram,
+    int TopProgramCount);
+
+public sealed record AdminProgramRankShare(string Program, int Rank1, int Rank2, int Rank3);
+
+public sealed record AdminSchoolTopProgram(int SchoolId, string School, string Program, int Count, int Students);
+
+public sealed record AdminSubjectAverage(string Subject, double? AveragePercent, int SampleSize);
+
+public sealed record AdminSchoolAcademic(
+    int SchoolId,
+    string School,
+    int AcademicRecords,
+    double? AveragePercent,
+    IReadOnlyList<AdminSubjectAverage> Subjects);
+
+public sealed record AdminProgramAcademic(
+    string Program,
+    int AcademicRecords,
+    double? AveragePercent,
+    int TopRecommendationCount);
+
+public sealed record AdminSchoolProgramCount(int SchoolId, string School, int Students, int TopProgramCount);
+
+public sealed record AdminActivityItem(
+    string Category,
+    string Action,
+    string Description,
+    string Actor,
+    DateTime CreatedAtUtc);
+
+/// <summary>
+/// Everything the analytics pages render. Counts always describe the very same
+/// filtered population; sample sizes travel with every average so small groups are
+/// never presented as population-wide conclusions.
+/// </summary>
+public sealed record AdminDashboardData(
+    AdminFilterState Filter,
+    string FilterSummary,
+    IReadOnlyList<AdminSchoolOption> SchoolOptions,
+    IReadOnlyList<AdminLabelCount> ProgramOptions,
+    int TotalStudents,
+    int StudentsWithAssessment,
+    int StudentsWithoutSchool,
+    int TotalAssessments,
+    int ParticipatingSchools,
+    int TotalPrograms,
+    int RecentSubmissions,
+    IReadOnlyList<AdminSchoolSummary> Schools,
+    IReadOnlyList<AdminMonthPoint> RegistrationTrend,
+    IReadOnlyList<AdminLabelCount> StrandDistribution,
+    IReadOnlyList<AdminLabelCount> TopPrograms,
+    IReadOnlyList<AdminProgramRankShare> TopThreeDistribution,
+    IReadOnlyList<AdminSchoolTopProgram> SchoolTopPrograms,
+    IReadOnlyList<AdminSchoolProgramCount> SelectedProgramSchools,
+    IReadOnlyList<AdminSubjectAverage> SubjectAverages,
+    IReadOnlyList<AdminSchoolAcademic> SchoolAcademics,
+    IReadOnlyList<AdminProgramAcademic> ProgramAcademics,
+    IReadOnlyList<AdminActivityItem> RecentActivity,
+    string? SelectedProgramName);
+
+/// <summary>
+/// Read-only aggregation over the operational tables. Academic scores come from the
+/// stored subject answers; program figures come from the stored recommendation
+/// snapshot. Confidence scores are never treated as academic performance or as a
+/// student's stated preference.
+/// </summary>
+public sealed class AdminAnalyticsService
+{
+    private static readonly (string Subject, Func<RecommendationRequestDto, int> Score)[] Subjects =
+    [
+        ("Mathematics", r => r.ScoreMath),
+        ("Science", r => r.ScoreScience),
+        ("English", r => r.ScoreEnglish),
+        ("Filipino", r => r.ScoreFilipino),
+        ("Social sciences", r => r.ScoreSocialSci),
+        ("Hardware", r => r.ScoreHardware),
+        ("Software", r => r.ScoreSoftware),
+        ("Accounting", r => r.ScoreAccounting)
+    ];
+
+    private readonly ApplicationDbContext _db;
+
+    public AdminAnalyticsService(ApplicationDbContext db)
+    {
+        _db = db;
+    }
+
+    public async Task<IReadOnlyList<AdminSchoolOption>> GetSchoolOptionsAsync(CancellationToken cancellationToken = default) =>
+        await _db.Schools.AsNoTracking()
+            .OrderBy(school => school.Name)
+            .Select(school => new AdminSchoolOption(school.Id, school.Name, school.Sector, school.IsActive))
+            .ToListAsync(cancellationToken);
+
+    public async Task<IReadOnlyList<AdminLabelCount>> GetProgramOptionsAsync(CancellationToken cancellationToken = default)
+    {
+        var counts = await _db.ProgramProfiles.AsNoTracking().CountAsync(cancellationToken);
+        if (counts > 0)
+        {
+            var codes = await _db.ProgramProfiles.AsNoTracking()
+                .Select(profile => profile.ProgramCode)
+                .ToListAsync(cancellationToken);
+            return codes
+                .Select(code => new AdminLabelCount(ProgramDisplayCatalog.GetName(code), code, 0))
+                .OrderBy(item => item.Label, StringComparer.OrdinalIgnoreCase)
+                .ToList();
+        }
+
+        return ProgramDisplayCatalog.GetAll()
+            .Select(program => new AdminLabelCount(program.Value, program.Key, 0))
+            .ToList();
+    }
+
+    public async Task<AdminDashboardData> LoadAsync(AdminFilterState filter, CancellationToken cancellationToken = default)
+    {
+        var schoolOptions = await GetSchoolOptionsAsync(cancellationToken);
+        var programOptions = await GetProgramOptionsAsync(cancellationToken);
+        var now = DateTime.UtcNow;
+        var fromUtc = filter.From?.ToDateTime(TimeOnly.MinValue, DateTimeKind.Utc);
+        var toUtc = filter.To?.ToDateTime(TimeOnly.MaxValue, DateTimeKind.Utc);
+
+        var studentQuery = _db.Users.AsNoTracking()
+            .Where(user => user.RoleName == "Student");
+
+        if (filter.SchoolId is int schoolId)
+        {
+            studentQuery = studentQuery.Where(user => user.SchoolId == schoolId);
+        }
+
+        if (!string.IsNullOrWhiteSpace(filter.Strand))
+        {
+            var strand = filter.Strand;
+            studentQuery = studentQuery.Where(user =>
+                _db.studentAcademicRecords.Any(record => record.UserId == user.Id && record.Strand == strand));
+        }
+
+        var students = await studentQuery
+            .Select(user => new StudentRow(
+                user.Id,
+                user.FirstName,
+                user.LastName,
+                user.Email,
+                user.SchoolId,
+                user.School != null ? user.School.Name : null,
+                user.CreatedAtUtc,
+                user.IsActive))
+            .ToListAsync(cancellationToken);
+
+        var strandByUser = await _db.studentAcademicRecords.AsNoTracking()
+            .Where(record => record.Strand != null)
+            .Select(record => new { record.UserId, record.Strand })
+            .ToDictionaryAsync(record => record.UserId, record => record.Strand!, cancellationToken);
+
+        var studentIds = students.Select(student => student.Id).ToHashSet();
+        var assessments = await _db.AssessmentHistory.AsNoTracking()
+            .Where(item => studentIds.Contains(item.UserId))
+            .Where(item => fromUtc == null || item.CompletedAtUtc >= fromUtc)
+            .Where(item => toUtc == null || item.CompletedAtUtc <= toUtc)
+            .Select(item => new AssessmentRow(
+                item.Id,
+                item.UserId,
+                item.CompletedAtUtc,
+                item.AnswersJson,
+                item.RecommendationsJson))
+            .ToListAsync(cancellationToken);
+
+        var selectedProgram = string.IsNullOrWhiteSpace(filter.ProgramCode)
+            ? null
+            : ProgramDisplayCatalog.Normalize(filter.ProgramCode);
+
+        var latestByUser = assessments
+            .GroupBy(item => item.UserId)
+            .ToDictionary(group => group.Key, group => group.OrderByDescending(item => item.CompletedAtUtc).First());
+
+        if (selectedProgram is not null)
+        {
+            var included = latestByUser
+                .Where(pair => string.Equals(TopProgramCode(pair.Value), selectedProgram, StringComparison.OrdinalIgnoreCase))
+                .Select(pair => pair.Key)
+                .ToHashSet();
+            students = students.Where(student => included.Contains(student.Id)).ToList();
+            studentIds = students.Select(student => student.Id).ToHashSet();
+            latestByUser = latestByUser
+                .Where(pair => included.Contains(pair.Key))
+                .ToDictionary(pair => pair.Key, pair => pair.Value);
+            assessments = assessments.Where(item => studentIds.Contains(item.UserId)).ToList();
+        }
+
+        var schoolById = schoolOptions.ToDictionary(school => school.Id);
+
+        var assessmentsByUser = assessments
+            .GroupBy(item => item.UserId)
+            .ToDictionary(group => group.Key, group => group.Count());
+
+        var perSchool = students
+            .GroupBy(student => student.SchoolId)
+            .Select(group =>
+            {
+                var members = group.ToList();
+                var schoolName = group.Key is int id && schoolById.TryGetValue(id, out var option)
+                    ? option.Name
+                    : "No school recorded";
+                var sector = group.Key is int sid && schoolById.TryGetValue(sid, out var s) ? s.Sector : "Unknown";
+                var completed = members.Count(student => assessmentsByUser.ContainsKey(student.Id));
+                var topProgram = members
+                    .Select(student => latestByUser.TryGetValue(student.Id, out var assessment) ? TopProgramCode(assessment) : null)
+                    .Where(code => !string.IsNullOrWhiteSpace(code))
+                    .GroupBy(code => code!, StringComparer.OrdinalIgnoreCase)
+                    .OrderByDescending(entry => entry.Count())
+                    .ThenBy(entry => entry.Key, StringComparer.OrdinalIgnoreCase)
+                    .FirstOrDefault();
+
+                return new AdminSchoolSummary(
+                    group.Key ?? 0,
+                    schoolName,
+                    sector,
+                    members.Count,
+                    members.Sum(student => assessmentsByUser.GetValueOrDefault(student.Id)),
+                    completed,
+                    members.Count == 0 ? 0 : Math.Round(completed * 100d / members.Count, 1),
+                    topProgram is null ? null : ProgramDisplayCatalog.GetName(topProgram.Key),
+                    topProgram?.Count() ?? 0);
+            })
+            .OrderByDescending(entry => entry.Students)
+            .ThenBy(entry => entry.School, StringComparer.OrdinalIgnoreCase)
+            .ToList();
+
+        var registrationTrend = students
+            .Where(student => student.CreatedAtUtc.Year > 2000 && student.CreatedAtUtc >= now.AddMonths(-11))
+            .GroupBy(student => new { student.CreatedAtUtc.Year, student.CreatedAtUtc.Month })
+            .OrderBy(group => group.Key.Year).ThenBy(group => group.Key.Month)
+            .Select(group => new AdminMonthPoint(
+                new DateTime(group.Key.Year, group.Key.Month, 1).ToString("MMM yyyy", CultureInfo.InvariantCulture),
+                group.Count()))
+            .ToList();
+
+        var strandDistribution = students
+            .Select(student => strandByUser.TryGetValue(student.Id, out var strand) ? strand : "Not recorded")
+            .GroupBy(strand => strand, StringComparer.OrdinalIgnoreCase)
+            .Select(group => new AdminLabelCount(group.Key, null, group.Count()))
+            .OrderByDescending(item => item.Count)
+            .ToList();
+
+        var topPrograms = latestByUser.Values
+            .Select(TopProgramCode)
+            .Where(code => !string.IsNullOrWhiteSpace(code))
+            .GroupBy(code => code!, StringComparer.OrdinalIgnoreCase)
+            .Select(group => new AdminLabelCount(
+                ProgramDisplayCatalog.GetName(group.Key),
+                ProgramDisplayCatalog.Normalize(group.Key),
+                group.Count()))
+            .OrderByDescending(item => item.Count)
+            .ThenBy(item => item.Label, StringComparer.OrdinalIgnoreCase)
+            .ToList();
+
+        var ranks = latestByUser.Values
+            .Select(RankedPrograms)
+            .ToList();
+        var rankShares = ranks
+            .SelectMany(ranked => ranked.Select((code, index) => new { code, rank = index + 1 }))
+            .Where(item => item.rank <= 3)
+            .GroupBy(item => ProgramDisplayCatalog.Normalize(item.code), StringComparer.OrdinalIgnoreCase)
+            .Select(group => new AdminProgramRankShare(
+                ProgramDisplayCatalog.GetName(group.Key),
+                group.Count(item => item.rank == 1),
+                group.Count(item => item.rank == 2),
+                group.Count(item => item.rank == 3)))
+            .OrderByDescending(item => item.Rank1)
+            .ThenByDescending(item => item.Rank2)
+            .ToList();
+
+        var schoolTopPrograms = perSchool
+            .Where(entry => entry.TopProgram is not null)
+            .Select(entry => new AdminSchoolTopProgram(
+                entry.SchoolId,
+                entry.School,
+                entry.TopProgram!,
+                entry.TopProgramCount,
+                entry.Students))
+            .ToList();
+
+        var selectedProgramSchools = selectedProgram is null
+            ? []
+            : perSchool
+                .Select(entry => new AdminSchoolProgramCount(
+                    entry.SchoolId,
+                    entry.School,
+                    entry.Students,
+                    students.Where(student => (student.SchoolId ?? 0) == entry.SchoolId)
+                        .Count(student => latestByUser.TryGetValue(student.Id, out var latest) &&
+                            string.Equals(TopProgramCode(latest), selectedProgram, StringComparison.OrdinalIgnoreCase))))
+                .Where(entry => entry.TopProgramCount > 0)
+                .OrderByDescending(entry => entry.TopProgramCount)
+                .ThenBy(entry => entry.School, StringComparer.OrdinalIgnoreCase)
+                .ToList();
+
+        var latestAnswers = latestByUser.Values
+            .Select(item => DeserializeAnswers(item.AnswersJson))
+            .Where(request => request is not null)
+            .Cast<RecommendationRequestDto>()
+            .ToList();
+
+        var subjectAverages = Subjects
+            .Select(subject => new AdminSubjectAverage(
+                subject.Subject,
+                latestAnswers.Count == 0
+                    ? null
+                    : Math.Round(latestAnswers.Average(request => subject.Score(request) * 100d / 2), 1),
+                latestAnswers.Count))
+            .ToList();
+
+        var schoolAcademics = students
+            .GroupBy(student => student.SchoolId)
+            .Select(group =>
+            {
+                var schoolName = group.Key is int id && schoolById.TryGetValue(id, out var option)
+                    ? option.Name
+                    : "No school recorded";
+                var answers = group
+                    .Select(student => latestByUser.TryGetValue(student.Id, out var latest) ? DeserializeAnswers(latest.AnswersJson) : null)
+                    .Where(request => request is not null)
+                    .Cast<RecommendationRequestDto>()
+                    .ToList();
+                return new AdminSchoolAcademic(
+                    group.Key ?? 0,
+                    schoolName,
+                    answers.Count,
+                    answers.Count == 0
+                        ? null
+                        : Math.Round(answers.Average(request => OverallAcademic(request)), 1),
+                    Subjects.Select(subject => new AdminSubjectAverage(
+                        subject.Subject,
+                        answers.Count == 0 ? null : Math.Round(answers.Average(request => subject.Score(request) * 100d / 2), 1),
+                        answers.Count)).ToList());
+            })
+            .OrderByDescending(entry => entry.AcademicRecords)
+            .ThenBy(entry => entry.School, StringComparer.OrdinalIgnoreCase)
+            .ToList();
+
+        var programAcademics = latestByUser
+            .Select(pair => new
+            {
+                Code = TopProgramCode(pair.Value),
+                Answers = DeserializeAnswers(pair.Value.AnswersJson)
+            })
+            .Where(item => !string.IsNullOrWhiteSpace(item.Code) && item.Answers is not null)
+            .GroupBy(item => ProgramDisplayCatalog.Normalize(item.Code!), StringComparer.OrdinalIgnoreCase)
+            .Select(group => new AdminProgramAcademic(
+                ProgramDisplayCatalog.GetName(group.Key),
+                group.Count(),
+                Math.Round(group.Average(item => OverallAcademic(item.Answers!)), 1),
+                group.Count()))
+            .OrderByDescending(item => item.TopRecommendationCount)
+            .ToList();
+
+        var recentStudents = students
+            .Where(student => student.CreatedAtUtc.Year > 2000)
+            .OrderByDescending(student => student.CreatedAtUtc)
+            .Take(6)
+            .Select(student => new AdminActivityItem(
+                "Registration",
+                "Student registered",
+                $"{student.FirstName} {student.LastName} registered",
+                student.School ?? "No school recorded",
+                student.CreatedAtUtc));
+
+        var recentAssessments = assessments
+            .OrderByDescending(item => item.CompletedAtUtc)
+            .Take(6)
+            .Select(item =>
+            {
+                var student = students.FirstOrDefault(candidate => candidate.Id == item.UserId);
+                return new AdminActivityItem(
+                    "Assessment",
+                    "Assessment completed",
+                    $"{student?.FirstName} {student?.LastName}".Trim() + " completed an assessment",
+                    student?.School ?? "No school recorded",
+                    item.CompletedAtUtc);
+            });
+
+        var recentAdmin = await _db.AdminActivityLogs.AsNoTracking()
+            .OrderByDescending(log => log.CreatedAtUtc)
+            .Take(8)
+            .Select(log => new AdminActivityItem(
+                log.Category,
+                log.Action,
+                log.Description,
+                log.ActorName,
+                log.CreatedAtUtc))
+            .ToListAsync(cancellationToken);
+
+        var recentActivity = recentStudents
+            .Concat(recentAssessments)
+            .Concat(recentAdmin)
+            .OrderByDescending(item => item.CreatedAtUtc)
+            .Take(12)
+            .ToList();
+
+        var filterSummary = BuildFilterSummary(filter, schoolOptions, selectedProgram);
+        var recentCutoff = now.AddDays(-30);
+
+        return new AdminDashboardData(
+            filter,
+            filterSummary,
+            schoolOptions,
+            programOptions,
+            students.Count,
+            students.Count(student => assessmentsByUser.ContainsKey(student.Id)),
+            students.Count(student => student.SchoolId is null),
+            assessments.Count,
+            students.Where(student => student.SchoolId.HasValue).Select(student => student.SchoolId).Distinct().Count(),
+            programOptions.Count,
+            assessments.Count(item => item.CompletedAtUtc >= recentCutoff),
+            perSchool,
+            registrationTrend,
+            strandDistribution,
+            topPrograms,
+            rankShares,
+            schoolTopPrograms,
+            selectedProgramSchools,
+            subjectAverages,
+            schoolAcademics,
+            programAcademics,
+            recentActivity,
+            selectedProgram is null ? null : ProgramDisplayCatalog.GetName(selectedProgram));
+    }
+
+    public static string BuildFilterSummary(
+        AdminFilterState filter,
+        IReadOnlyList<AdminSchoolOption> schools,
+        string? programCode)
+    {
+        var parts = new List<string>();
+        if (filter.SchoolId is int schoolId)
+        {
+            parts.Add(schools.FirstOrDefault(school => school.Id == schoolId)?.Name ?? "Selected school");
+        }
+
+        if (!string.IsNullOrWhiteSpace(filter.Strand)) parts.Add($"{filter.Strand} strand");
+        if (programCode is not null) parts.Add($"{ProgramDisplayCatalog.GetName(programCode)} as top recommendation");
+        if (filter.From is not null || filter.To is not null)
+        {
+            var from = filter.From?.ToString("MMM d, yyyy", CultureInfo.InvariantCulture) ?? "first record";
+            var to = filter.To?.ToString("MMM d, yyyy", CultureInfo.InvariantCulture) ?? "today";
+            parts.Add($"{from} – {to}");
+        }
+
+        return parts.Count == 0 ? "All students and assessments" : string.Join(" · ", parts);
+    }
+
+    public static double OverallAcademic(RecommendationRequestDto request) =>
+        Subjects.Average(subject => subject.Score(request) * 100d / 2);
+
+    public static string? TopProgramCode(AssessmentRow row)
+    {
+        var recommendations = DeserializeRecommendations(row.RecommendationsJson);
+        return recommendations
+            .OrderByDescending(item => item.Score)
+            .ThenBy(item => item.Program, StringComparer.OrdinalIgnoreCase)
+            .FirstOrDefault()?.Program;
+    }
+
+    private static IReadOnlyList<string> RankedPrograms(AssessmentRow row) =>
+        DeserializeRecommendations(row.RecommendationsJson)
+            .OrderByDescending(item => item.Score)
+            .ThenBy(item => item.Program, StringComparer.OrdinalIgnoreCase)
+            .Select(item => item.Program)
+            .ToList();
+
+    public static RecommendationRequestDto? DeserializeAnswers(string json)
+    {
+        try
+        {
+            return JsonSerializer.Deserialize<RecommendationRequestDto>(json);
+        }
+        catch (JsonException)
+        {
+            return null;
+        }
+    }
+
+    public static IReadOnlyList<ProgramScore> DeserializeRecommendations(string json)
+    {
+        try
+        {
+            return JsonSerializer.Deserialize<List<ProgramScore>>(json) ?? [];
+        }
+        catch (JsonException)
+        {
+            return [];
+        }
+    }
+
+    public sealed record StudentRow(
+        int Id,
+        string FirstName,
+        string LastName,
+        string Email,
+        int? SchoolId,
+        string? School,
+        DateTime CreatedAtUtc,
+        bool IsActive);
+
+    public sealed record AssessmentRow(
+        int Id,
+        int UserId,
+        DateTime CompletedAtUtc,
+        string AnswersJson,
+        string RecommendationsJson);
+}

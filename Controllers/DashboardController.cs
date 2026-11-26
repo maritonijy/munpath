@@ -33,6 +33,12 @@ public class DashboardController : Controller
 
     public async Task<IActionResult> Index()
     {
+        // The dashboard home is student-oriented; administrators get their own.
+        if (User.IsInRole("Admin"))
+        {
+            return RedirectToAction("Index", "AdminDashboard");
+        }
+
         var userIdValue = User.FindFirstValue(ClaimTypes.NameIdentifier);
         if (!int.TryParse(userIdValue, out var userId))
         {

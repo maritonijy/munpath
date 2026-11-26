@@ -21,6 +21,9 @@
             const savedWidth = Number.parseInt(localStorage.getItem('munpath-sidebar-width'), 10);
             if (Number.isFinite(savedWidth)) {
                 root.style.setProperty('--mp-sidebar-width', `${Math.min(440, Math.max(200, savedWidth))}px`);
+                if (savedWidth <= 200 && localStorage.getItem('munpath-sidebar') !== 'expanded') {
+                    root.dataset.dashSidebar = 'collapsed';
+                }
             }
         } catch { }
     })();

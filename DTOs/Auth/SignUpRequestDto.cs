@@ -17,6 +17,10 @@ namespace MunPath.DTOs.Auth
         [StringLength(50)]
         public string LastName { get; set; } = string.Empty;
 
+        [Required(ErrorMessage = "Select your school.")]
+        [StringLength(160)]
+        public string SchoolName { get; set; } = string.Empty;
+
         [Required]
         [EmailAddress]
         [StringLength(254)]

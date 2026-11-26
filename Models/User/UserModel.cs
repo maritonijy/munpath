@@ -47,6 +47,19 @@ namespace MunPath.Models.User
         [ForeignKey(nameof(RoleName))]
 
         public RoleModel Role {get; set;} = null!;
+        /// <summary>Administrators can deactivate an account without deleting its records.</summary>
+        [Column("created_at_utc")]
+        public DateTime CreatedAtUtc { get; set; } = DateTime.UtcNow;
+
+        [Column("is_active")]
+        public bool IsActive { get; set; } = true;
+
+        /// <summary>The school named by the student at registration. Null for older accounts.</summary>
+        [Column("school_id")]
+        public int? SchoolId { get; set; }
+
+        [ForeignKey(nameof(SchoolId))]
+        public MunPath.Models.Admin.SchoolModel? School { get; set; }
         
 
         

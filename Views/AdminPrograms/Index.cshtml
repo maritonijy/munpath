@@ -1,0 +1,77 @@
+@model MunPath.Controllers.AdminProgramsPageModel
+@{
+    ViewData["Title"] = "Program management";
+    ViewData["ActiveDashboardNav"] = "admin-programs";
+    Layout = "_DashboardLearningLayout";
+}
+
+<section class="mp-admin-head">
+    <div>
+        <span class="mp-admin-eyebrow">Academic management</span>
+        <h1>Program management</h1>
+        <p>Descriptions, durations and career paths for the program labels produced by the recommendation model. Labels, weights and model inputs are fixed and cannot be renamed here.</p>
+    </div>
+</section>
+
+<p class="mp-admin-note">
+    These program codes are model output labels. Only the descriptive information is editable; adding, removing or renaming a label requires a validated model integration.
+</p>
+
+<form method="get" asp-action="Index" class="mp-admin-filter" role="search" aria-label="Program filters">
+    <div>
+        <label for="q">Search</label>
+        <input id="q" type="search" name="q" class="form-control" value="@Model.Query" placeholder="Program name or code" />
+    </div>
+    <div class="mp-admin-filter__actions">
+        <button type="submit" class="btn btn-primary">Search</button>
+        <a class="btn btn-outline-secondary" asp-action="Index">Reset</a>
+    </div>
+</form>
+
+<section class="mp-admin-card" aria-labelledby="program-table-title">
+    <div class="mp-admin-card__head">
+        <h2 id="program-table-title">@Model.Rows.Count program@(Model.Rows.Count == 1 ? string.Empty : "s")</h2>
+        <p>@Model.TotalStudents registered students in the system</p>
+    </div>
+    @if (Model.Rows.Count == 0)
+    {
+        <div class="mp-admin-empty">No program matches this search.</div>
+    }
+    else
+    {
+        <div class="mp-admin-scroll">
+            <table class="mp-admin-table">
+                <caption>Program labels and their descriptive information</caption>
+                <thead>
+                    <tr>
+                        <th scope="col">Program</th>
+                        <th scope="col">Code</th>
+                        <th scope="col">Focus</th>
+                        <th scope="col">Duration</th>
+                        <th scope="col" class="is-numeric">Students with this top recommendation</th>
+                        <th scope="col" class="is-numeric">Institutions offering it</th>
+                        <th scope="col">Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                @foreach (var row in Model.Rows)
+                {
+                    <tr>
+                        <td>@row.Name</td>
+                        <td><span class="mp-admin-pill">@row.Code</span></td>
+                        <td>@(string.IsNullOrWhiteSpace(row.Description) ? "—" : row.Description)</td>
+                        <td>@(row.TypicalDuration ?? "—")</td>
+                        <td class="is-numeric">@row.TopRecommendationCount</td>
+                        <td class="is-numeric">@row.OfferingCount</td>
+                        <td><a class="btn btn-sm btn-outline-secondary" asp-action="Edit" asp-route-code="@row.Code">Edit</a></td>
+                    </tr>
+                }
+                </tbody>
+            </table>
+        </div>
+    }
+</section>
+
+<p class="mp-admin-note mt-3">
+    Counts describe students whose <strong>top model recommendation</strong> is the program. They are not enrolment counts or stated student choices.
+</p>

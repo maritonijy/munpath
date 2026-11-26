@@ -170,6 +170,8 @@ await using (var migrationScope = app.Services.CreateAsyncScope())
 
     await dbContext.Database.MigrateAsync();
 
+    await MunPath.Services.Admin.AdminSeeder.SeedAsync(dbContext);
+
     app.Logger.LogInformation(
         "Database migrations are up to date.");
 }

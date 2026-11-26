@@ -175,27 +175,15 @@
                                                     </div>
 
                                                     <div class="col-12">
-                                                        <label for="SchoolName" class="form-label">School Name</label>
-                                                        <select id="SchoolName" name="SchoolName" class="form-select" required
-                                                                aria-describedby="SchoolName-error">
+                                                        <label asp-for="SchoolName" class="form-label">School Name</label>
+                                                        <select asp-for="SchoolName" class="form-select" aria-describedby="SchoolName-error">
                                                             <option value="">Select your school</option>
-                                                            <option>APEC Schools</option>
-                                                            <option>Christ the King College of Science and Technology</option>
-                                                            <option>Cupang Senior High School</option>
-                                                            <option>De La Salle Santiago Zobel</option>
-                                                            <option>Lyceum of Alabang</option>
-                                                            <option>Muntinlupa National High School</option>
-                                                            <option>Muntinlupa Science High School</option>
-                                                            <option>PAREF Southridge School</option>
-                                                            <option>PAREF Woodrose School</option>
-                                                            <option>San Beda College Alabang</option>
-                                                            <option>Santo Niño School of Muntinlupa</option>
-                                                            <option>South Crest School</option>
-                                                            <option>STI College Alabang</option>
-                                                            <option>Sucat Senior High School</option>
-                                                            <option>Tunasan National High School</option>
-                                                            <option>Other School (Outside Muntinlupa City)</option>
+                                                            @foreach (var schoolName in (IEnumerable<string>)(ViewBag.SchoolOptions ?? Array.Empty<string>()))
+                                                            {
+                                                                <option value="@schoolName">@schoolName</option>
+                                                            }
                                                         </select>
+                                                        <span asp-validation-for="SchoolName" class="mp-error" id="SchoolName-error" role="alert"></span>
                                                     </div>
 
                                                     <div class="col-sm-6">

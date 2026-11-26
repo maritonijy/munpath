@@ -182,7 +182,7 @@
         const label = open ? 'Close navigation menu' : 'Open navigation menu';
         dashboardSidebarToggle.setAttribute('aria-expanded', String(open));
         dashboardSidebarToggle.setAttribute('aria-label', label);
-        dashboardSidebarToggle.title = label;
+        dashboardSidebarToggle.title = 'Toggle sidebar';
         if (sidebarToggleIcon) sidebarToggleIcon.className = 'bi ' + (open ? 'bi-x-lg' : 'bi-list');
         return;
       }
@@ -190,7 +190,7 @@
       const label = collapsed ? 'Show sidebar menu' : 'Hide sidebar menu';
       dashboardSidebarToggle.setAttribute('aria-expanded', String(!collapsed));
       dashboardSidebarToggle.setAttribute('aria-label', label);
-      dashboardSidebarToggle.title = label;
+      dashboardSidebarToggle.title = 'Toggle sidebar';
       if (sidebarToggleIcon) sidebarToggleIcon.className = 'bi ' + (collapsed ? 'bi-layout-sidebar' : 'bi-layout-sidebar-inset');
     };
 
@@ -293,6 +293,18 @@
       applySidebarWidth(width);
       try { localStorage.setItem('munpath-sidebar-width', String(width)); } catch { }
     };
+    const collapseSidebarRail = () => {
+      themeRoot.dataset.dashSidebar = 'collapsed';
+      try { localStorage.setItem('munpath-sidebar', 'collapsed'); } catch { }
+      const toggle = document.querySelector('[data-sidebar-toggle]');
+      if (toggle) {
+        toggle.setAttribute('aria-expanded', 'false');
+        toggle.setAttribute('aria-label', 'Show sidebar menu');
+        toggle.title = 'Toggle sidebar';
+        const icon = toggle.querySelector('i');
+        if (icon) icon.className = 'bi bi-layout-sidebar';
+      }
+    };
     let dragStartX = 0;
     let dragStartWidth = 0;
     let sidebarDragging = false;
@@ -302,7 +314,9 @@
       sidebarDragging = false;
       sidebarResizer.classList.remove('is-active');
       themeRoot.classList.remove('mp-sidebar-resizing');
-      rememberSidebarWidth(currentSidebarWidth());
+      const width = currentSidebarWidth();
+      rememberSidebarWidth(width);
+      if (width === sidebarWidthMin) collapseSidebarRail();
     };
 
     sidebarResizer.addEventListener('pointerdown', event => {
@@ -338,7 +352,9 @@
       else if (event.key === 'End') width = sidebarWidthMax;
       else return;
       event.preventDefault();
-      rememberSidebarWidth(clampSidebarWidth(width));
+      const nextWidth = clampSidebarWidth(width);
+      rememberSidebarWidth(nextWidth);
+      if (nextWidth === sidebarWidthMin) collapseSidebarRail();
     });
 
     window.addEventListener('storage', event => {

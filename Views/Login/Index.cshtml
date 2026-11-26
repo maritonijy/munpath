@@ -96,11 +96,6 @@
                             title="Switch to dark mode" aria-pressed="false">
                         <svg class="mp-theme-icon mp-theme-icon--moon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8Z"></path></svg><svg class="mp-theme-icon mp-theme-icon--sun" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="5"></circle><path d="M12 1v2m0 18v2M4.22 4.22l1.42 1.42m12.72 12.72 1.42 1.42M1 12h2m18 0h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42"></path></svg><span class="mp-theme-menu-label mp-theme-menu-label--dark">Switch to Dark Mode</span><span class="mp-theme-menu-label mp-theme-menu-label--light">Switch to Light Mode</span>
                     </button>
-                    <div class="d-flex align-items-center gap-3">
-                        <span class="mp-login-nav-note d-none d-sm-inline">New to MunPath?</span>
-                        <a class="btn btn-outline-primary mp-login-create-account" asp-controller="SignUp"
-                           asp-action="Index">Create an account</a>
-                    </div>
                 </div>
             </div>
         </div>
@@ -186,10 +181,14 @@
             
                                                             <div class="mb-2">
                                                                 <label asp-for="Password" class="form-label">Password</label>
-                                                                <div class="mp-login-input">
+                                                                <div class="mp-login-input mp-password-field">
                                                                     <i class="bi bi-lock" aria-hidden="true"></i>
                                                                     <input asp-for="Password" type="password" class="form-control"
                                                                            autocomplete="current-password" aria-describedby="Password-error" />
+                                                                    <button class="mp-password-field__toggle" type="button" data-password-toggle
+                                                                            data-password-target="Password" aria-label="Show password" aria-pressed="false">
+                                                                        <i class="bi bi-eye" aria-hidden="true"></i>
+                                                                    </button>
                                                                 </div>
                                                                 <span asp-validation-for="Password" class="mp-error" id="Password-error"
                                                                       role="alert"></span>
