@@ -1,6 +1,8 @@
 @{
     var activeDashboardNav = ViewData["ActiveDashboardNav"] as string;
     var isAdmin = User.IsInRole("Admin");
+    var accountName = User.Identity?.Name ?? "Admin";
+    var accountInitial = string.IsNullOrWhiteSpace(accountName) ? "A" : accountName.Trim()[..1].ToUpperInvariant();
 }
 <aside class="mp-dash-sidebar" id="mp-dash-sidebar" aria-label="Dashboard navigation">
     <div class="mp-dash-sidebar__header">
@@ -109,9 +111,27 @@
             <svg class="mp-theme-icon mp-theme-icon--moon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8Z"></path></svg><svg class="mp-theme-icon mp-theme-icon--sun" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="5"></circle><path d="M12 1v2m0 18v2M4.22 4.22l1.42 1.42m12.72 12.72 1.42 1.42M1 12h2m18 0h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42"></path></svg>
             <span class="mp-dash-sidebar__theme-label">Theme</span>
         </button>
-        <form asp-controller="Login" asp-action="Logout" method="post" class="mp-dash-sidebar__logout">
-            <button type="submit" title="Log out" aria-label="Log out"><i class="bi bi-box-arrow-right" aria-hidden="true"></i> <span class="mp-dash-sidebar__logout-label">Log out</span></button>
-        </form>
+        @if (isAdmin)
+        {
+            <div class="mp-dash-sidebar__account">
+                <a class="mp-dash-sidebar__account-link" asp-controller="Dashboard" asp-action="Settings" aria-label="Open admin profile">
+                    <span class="mp-dash-sidebar__account-avatar" aria-hidden="true">@accountInitial</span>
+                    <span class="mp-dash-sidebar__account-copy">
+                        <strong>@accountName</strong>
+                        <small>ADMIN</small>
+                    </span>
+                </a>
+                <form asp-controller="Login" asp-action="Logout" method="post" class="mp-dash-sidebar__account-logout">
+                    <button type="submit" title="Log out" aria-label="Log out"><i class="bi bi-box-arrow-right" aria-hidden="true"></i></button>
+                </form>
+            </div>
+        }
+        else
+        {
+            <form asp-controller="Login" asp-action="Logout" method="post" class="mp-dash-sidebar__logout">
+                <button type="submit" title="Log out" aria-label="Log out"><i class="bi bi-box-arrow-right" aria-hidden="true"></i> <span class="mp-dash-sidebar__logout-label">Log out</span></button>
+            </form>
+        }
         </div>
     </div>
     <div class="mp-dash-resizer" data-sidebar-resizer role="separator" tabindex="0"

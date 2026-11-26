@@ -302,7 +302,7 @@ namespace MunPathProject.Controllers
             return View("Index", model);
         }
 
-            if (!await SignInUserAsync(user))
+            if (!await SignInUserAsync(user, model.RememberMe))
             {
                 ModelState.AddModelError("", "This account has been deactivated. Contact an administrator.");
                 SetExternalProviderAvailability();
@@ -322,7 +322,7 @@ namespace MunPathProject.Controllers
                 !string.IsNullOrWhiteSpace(_configuration["Authentication:Facebook:AppSecret"]);
         }
 
-        private async Task<bool> SignInUserAsync(UserModel user)
+        private async Task<bool> SignInUserAsync(UserModel user, bool rememberMe = false)
         {
             if (!user.IsActive)
             {
@@ -343,9 +343,19 @@ namespace MunPathProject.Controllers
                 claims,
                 CookieAuthenticationDefaults.AuthenticationScheme);
 
+            // "Remember me" keeps the cookie after the browser closes for 14 days;
+            // otherwise it is a session cookie that still expires after the inactivity timeout.
+            var properties = new AuthenticationProperties();
+            if (rememberMe)
+            {
+                properties.IsPersistent = true;
+                properties.ExpiresUtc = DateTimeOffset.UtcNow.AddDays(14);
+            }
+
             await HttpContext.SignInAsync(
                 CookieAuthenticationDefaults.AuthenticationScheme,
-                new ClaimsPrincipal(claimsIdentity));
+                new ClaimsPrincipal(claimsIdentity),
+                properties);
 
             return true;
         }

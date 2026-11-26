@@ -12,18 +12,18 @@
     var trendValues = Model.RegistrationTrend.Select(point => point.Count).ToList();
     var strandLabels = Model.StrandDistribution.Select(item => item.Label).ToList();
     var strandValues = Model.StrandDistribution.Select(item => item.Count).ToList();
-    var topPrograms = Model.TopPrograms.Take(8).ToList();
-    var rankShares = Model.TopThreeDistribution.Take(8).ToList();
-    var subjectLabels = Model.SubjectAverages.Select(item => item.Subject).ToList();
-    var subjectValues = Model.SubjectAverages.Select(item => item.AveragePercent is null ? 0 : Math.Round(item.AveragePercent.Value, 1)).ToList();
+    var recentActivity = Model.RecentActivity.Take(6).ToList();
 }
 
 <section class="mp-admin-head">
     <div>
-        <span class="mp-admin-eyebrow">Administrator analytics</span>
-        <h1>Program monitoring overview</h1>
-        <p>Live figures from registered students and saved assessment records. Academic results and model recommendation confidence are reported separately.</p>
+        <span class="mp-admin-eyebrow">Dashboard</span>
+        <h1>Dashboard overview</h1>
+        <p>Welcome back, @User.Identity?.Name. Here is the current picture of students, assessments and schools.</p>
     </div>
+    <a class="btn btn-outline-primary" asp-controller="AdminAnalytics" asp-action="Index">
+        <i class="bi bi-bar-chart-line me-1" aria-hidden="true"></i> View analytics
+    </a>
 </section>
 
 <form method="get" asp-controller="AdminDashboard" asp-action="Index" class="mp-admin-filter" role="search" aria-label="Dashboard filters">
@@ -71,6 +71,49 @@
     </div>
 </form>
 
+<div class="mp-stat-grid">
+    <article class="mp-stat mp-stat--green">
+        <div class="mp-stat__body">
+            <span class="mp-stat__label">Registered students</span>
+            <span class="mp-stat__value">@Model.TotalStudents</span>
+            <span class="mp-stat__note">@Model.StudentsWithAssessment completed an assessment</span>
+        </div>
+        <span class="mp-stat__icon" aria-hidden="true"><i class="bi bi-people-fill"></i></span>
+    </article>
+    <article class="mp-stat mp-stat--blue">
+        <div class="mp-stat__body">
+            <span class="mp-stat__label">Completed assessments</span>
+            <span class="mp-stat__value">@Model.TotalAssessments</span>
+            <span class="mp-stat__note">Saved results in this scope</span>
+        </div>
+        <span class="mp-stat__icon" aria-hidden="true"><i class="bi bi-clipboard2-check-fill"></i></span>
+    </article>
+    <article class="mp-stat mp-stat--amber">
+        <div class="mp-stat__body">
+            <span class="mp-stat__label">Participating schools</span>
+            <span class="mp-stat__value">@Model.ParticipatingSchools</span>
+            <span class="mp-stat__note">@Model.SchoolOptions.Count(school => school.IsActive) active in the directory</span>
+        </div>
+        <span class="mp-stat__icon" aria-hidden="true"><i class="bi bi-building-fill"></i></span>
+    </article>
+    <article class="mp-stat mp-stat--crimson">
+        <div class="mp-stat__body">
+            <span class="mp-stat__label">Recent submissions</span>
+            <span class="mp-stat__value">@Model.RecentSubmissions</span>
+            <span class="mp-stat__note">Last 30 days</span>
+        </div>
+        <span class="mp-stat__icon" aria-hidden="true"><i class="bi bi-activity"></i></span>
+    </article>
+    <article class="mp-stat mp-stat--slate">
+        <div class="mp-stat__body">
+            <span class="mp-stat__label">Available programs</span>
+            <span class="mp-stat__value">@Model.TotalPrograms</span>
+            <span class="mp-stat__note">Programs with descriptions</span>
+        </div>
+        <span class="mp-stat__icon" aria-hidden="true"><i class="bi bi-collection-fill"></i></span>
+    </article>
+</div>
+
 <p class="mp-admin-note">
     <strong>Active scope:</strong> @Model.FilterSummary.
     @if (Model.TotalStudents == 0)
@@ -79,120 +122,36 @@
     }
 </p>
 
-<div class="mp-kpi-grid">
-    <article class="mp-kpi mp-kpi--accent">
-        <span class="mp-kpi__label">Registered students</span>
-        <span class="mp-kpi__value">@Model.TotalStudents</span>
-        <span class="mp-kpi__note">@Model.StudentsWithAssessment completed an assessment · @Model.StudentsWithoutSchool without a recorded school</span>
-    </article>
-    <article class="mp-kpi">
-        <span class="mp-kpi__label">Completed assessments</span>
-        <span class="mp-kpi__value">@Model.TotalAssessments</span>
-        <span class="mp-kpi__note">Saved snapshots in this scope, never recomputed</span>
-    </article>
-    <article class="mp-kpi">
-        <span class="mp-kpi__label">Participating schools</span>
-        <span class="mp-kpi__value">@Model.ParticipatingSchools</span>
-        <span class="mp-kpi__note">@Model.SchoolOptions.Count(school => school.IsActive) active in the directory</span>
-    </article>
-    <article class="mp-kpi">
-        <span class="mp-kpi__label">Available programs</span>
-        <span class="mp-kpi__value">@Model.TotalPrograms</span>
-        <span class="mp-kpi__note">Model labels with editable descriptions</span>
-    </article>
-    <article class="mp-kpi">
-        <span class="mp-kpi__label">Recent submissions</span>
-        <span class="mp-kpi__value">@Model.RecentSubmissions</span>
-        <span class="mp-kpi__note">Last 30 days</span>
-    </article>
-</div>
-
 <div class="mp-admin-grid">
     <section class="mp-admin-card mp-admin-card--wide" aria-labelledby="students-per-school-title">
         <div class="mp-admin-card__head">
-            <h2 id="students-per-school-title">Students and completed assessments per school</h2>
-            <p>Click a school to open its student list</p>
+            <h2 id="students-per-school-title">Students per school</h2>
+            <p>Registered students and completed assessments</p>
         </div>
-        <div class="mp-admin-chart" style="min-height: 260px;">
-            <canvas data-chart-type="bar"
-                    data-chart-labels="@Html.Raw(AdminChartData.Attr(schoolLabels))"
-                    data-chart-datasets="@Html.Raw(AdminChartData.Attr(new[] {
-                        new { label = "Registered students", data = schoolStudents },
-                        new { label = "Students with an assessment", data = schoolCompleted }
-                    }))"></canvas>
-        </div>
-        <ul class="mp-admin-legend">
-            <li><span style="--mp-legend-color:#1B2F7A"></span>Registered students</li>
-            <li><span style="--mp-legend-color:#F4B63F"></span>Students with at least one assessment</li>
-        </ul>
-        <div class="mp-admin-scroll mt-3">
-            <table class="mp-admin-table">
-                <caption>Students per school and their assessment completion</caption>
-                <thead>
-                    <tr>
-                        <th scope="col">School</th>
-                        <th scope="col">Sector</th>
-                        <th scope="col" class="is-numeric">Students</th>
-                        <th scope="col" class="is-numeric">Assessments</th>
-                        <th scope="col">Completion</th>
-                    </tr>
-                </thead>
-                <tbody>
-                @foreach (var school in Model.Schools)
-                {
-                    <tr>
-                        <td>
-                            @if (school.SchoolId > 0)
-                            {
-                                <a asp-controller="AdminStudents" asp-action="Index" asp-route-schoolId="@school.SchoolId">@school.School</a>
-                            }
-                            else
-                            {
-                                @school.School
-                            }
-                        </td>
-                        <td>@school.Sector</td>
-                        <td class="is-numeric">@school.Students</td>
-                        <td class="is-numeric">@school.Assessments</td>
-                        <td>
-                            <span class="mp-admin-progress" title="@school.CompletionRate% of students completed an assessment">
-                                <span class="mp-admin-progress__track"><span class="mp-admin-progress__bar" style="width:@(Math.Clamp(school.CompletionRate, 0, 100))%"></span></span>
-                                <span>@school.CompletionRate.ToString("0.0")%</span>
-                            </span>
-                        </td>
-                    </tr>
-                }
-                @if (Model.Schools.Count == 0)
-                {
-                    <tr><td colspan="5">No students match the selected filters.</td></tr>
-                }
-                </tbody>
-            </table>
-        </div>
-    </section>
-
-    <section class="mp-admin-card" aria-labelledby="trend-title">
-        <div class="mp-admin-card__head">
-            <h2 id="trend-title">Registration trend</h2>
-            <p>Accounts created per month</p>
-        </div>
-        @if (Model.RegistrationTrend.Count == 0)
+        @if (Model.Schools.Count == 0)
         {
-            <div class="mp-admin-empty">No registration dates recorded in the last 12 months. Accounts created before dates were stored are excluded.</div>
+            <div class="mp-admin-empty">No students match the selected filters.</div>
         }
         else
         {
-            <div class="mp-admin-chart">
-                <canvas data-chart-type="line"
-                        data-chart-labels="@Html.Raw(AdminChartData.Attr(trendLabels))"
-                        data-chart-datasets="@Html.Raw(AdminChartData.Attr(new[] { new { label = "Registrations", data = trendValues } }))"></canvas>
+            <div class="mp-admin-chart" style="min-height: 260px;">
+                <canvas data-chart-type="bar"
+                        data-chart-labels="@Html.Raw(AdminChartData.Attr(schoolLabels))"
+                        data-chart-datasets="@Html.Raw(AdminChartData.Attr(new[] {
+                            new { label = "Registered students", data = schoolStudents },
+                            new { label = "Students with an assessment", data = schoolCompleted }
+                        }))"></canvas>
             </div>
+            <ul class="mp-admin-legend">
+                <li><span style="--mp-legend-color:#1B2F7A"></span>Registered students</li>
+                <li><span style="--mp-legend-color:#F4B63F"></span>Students with at least one assessment</li>
+            </ul>
         }
     </section>
 
     <section class="mp-admin-card" aria-labelledby="strand-title">
         <div class="mp-admin-card__head">
-            <h2 id="strand-title">Students by SHS strand</h2>
+            <h2 id="strand-title">Students by strand</h2>
             <p>From the latest saved academic record</p>
         </div>
         @if (Model.StrandDistribution.Count == 0)
@@ -208,141 +167,22 @@
             </div>
         }
     </section>
-</div>
 
-<div class="mp-admin-grid">
-    <section class="mp-admin-card" aria-labelledby="top-programs-title">
+    <section class="mp-admin-card" aria-labelledby="trend-title">
         <div class="mp-admin-card__head">
-            <h2 id="top-programs-title">Top model recommendations</h2>
-            <p>Students whose first recommendation is each program</p>
+            <h2 id="trend-title">Registration trend</h2>
+            <p>Accounts created per month</p>
         </div>
-        @if (topPrograms.Count == 0)
+        @if (Model.RegistrationTrend.Count == 0)
         {
-            <div class="mp-admin-empty">No saved recommendations in this scope.</div>
-        }
-        else
-        {
-            <div class="mp-admin-chart" style="min-height: 280px;">
-                <canvas data-chart-type="bar" data-chart-horizontal
-                        data-chart-labels="@Html.Raw(AdminChartData.Attr(topPrograms.Select(item => item.Label).ToList()))"
-                        data-chart-datasets="@Html.Raw(AdminChartData.Attr(new[] { new { label = "Students", data = topPrograms.Select(item => item.Count).ToList() } }))"></canvas>
-            </div>
-            <div class="mp-admin-scroll mt-3">
-                <table class="mp-admin-table">
-                    <caption>Students per top recommendation. These are model outputs, not enrolment.</caption>
-                    <thead>
-                        <tr><th scope="col">Program</th><th scope="col" class="is-numeric">Students</th><th scope="col">Detail</th></tr>
-                    </thead>
-                    <tbody>
-                    @foreach (var program in topPrograms)
-                    {
-                        <tr>
-                            <td>@program.Label</td>
-                            <td class="is-numeric">@program.Count</td>
-                            <td>
-                                <a asp-controller="AdminAnalytics" asp-action="Index" asp-route-program="@program.Code">Analyse</a>
-                            </td>
-                        </tr>
-                    }
-                    </tbody>
-                </table>
-            </div>
-        }
-    </section>
-
-    <section class="mp-admin-card" aria-labelledby="rank-title">
-        <div class="mp-admin-card__head">
-            <h2 id="rank-title">Top three recommendation distribution</h2>
-            <p>Ranked positions per program</p>
-        </div>
-        @if (rankShares.Count == 0)
-        {
-            <div class="mp-admin-empty">No saved recommendations in this scope.</div>
-        }
-        else
-        {
-            <div class="mp-admin-chart" style="min-height: 260px;">
-                <canvas data-chart-type="bar" data-chart-stacked
-                        data-chart-labels="@Html.Raw(AdminChartData.Attr(rankShares.Select(item => item.Program).ToList()))"
-                        data-chart-datasets="@Html.Raw(AdminChartData.Attr(new[] {
-                            new { label = "Rank 1", data = rankShares.Select(item => item.Rank1).ToList() },
-                            new { label = "Rank 2", data = rankShares.Select(item => item.Rank2).ToList() },
-                            new { label = "Rank 3", data = rankShares.Select(item => item.Rank3).ToList() }
-                        }))"></canvas>
-            </div>
-        }
-    </section>
-
-    <section class="mp-admin-card" aria-labelledby="academic-title">
-        <div class="mp-admin-card__head">
-            <h2 id="academic-title">Academic assessment results</h2>
-            <p>Average subject result, latest assessment per student</p>
-        </div>
-        @if (Model.SubjectAverages.All(item => item.AveragePercent is null))
-        {
-            <div class="mp-admin-empty">No academic answers recorded in this scope.</div>
+            <div class="mp-admin-empty">No registration dates recorded in the last 12 months.</div>
         }
         else
         {
             <div class="mp-admin-chart">
-                <canvas data-chart-type="bar"
-                        data-chart-labels="@Html.Raw(AdminChartData.Attr(subjectLabels))"
-                        data-chart-datasets="@Html.Raw(AdminChartData.Attr(new[] { new { label = "Average result %", data = subjectValues } }))"></canvas>
-            </div>
-            <p class="mp-admin-card__head mt-2"><span class="mp-admin-pill mp-admin-pill--info">n = @(Model.SubjectAverages.FirstOrDefault()?.SampleSize ?? 0) students</span></p>
-        }
-    </section>
-</div>
-
-<div class="mp-admin-grid">
-    <section class="mp-admin-card" aria-labelledby="school-top-title">
-        <div class="mp-admin-card__head">
-            <h2 id="school-top-title">Most recommended program per school</h2>
-            <p>Highest count of students with that top recommendation</p>
-        </div>
-        @if (Model.SchoolTopPrograms.Count == 0)
-        {
-            <div class="mp-admin-empty">No recommendations recorded per school yet.</div>
-        }
-        else
-        {
-            <div class="mp-admin-scroll">
-                <table class="mp-admin-table">
-                    <caption>Top model recommendation per school</caption>
-                    <thead>
-                        <tr><th scope="col">School</th><th scope="col">Program</th><th scope="col" class="is-numeric">Students</th><th scope="col" class="is-numeric">School total</th></tr>
-                    </thead>
-                    <tbody>
-                    @foreach (var entry in Model.SchoolTopPrograms)
-                    {
-                        <tr>
-                            <td>@entry.School</td>
-                            <td>@entry.Program</td>
-                            <td class="is-numeric">@entry.Count</td>
-                            <td class="is-numeric">@entry.Students</td>
-                        </tr>
-                    }
-                    </tbody>
-                </table>
-            </div>
-        }
-    </section>
-
-    <section class="mp-admin-card" aria-labelledby="selected-program-title">
-        <div class="mp-admin-card__head">
-            <h2 id="selected-program-title">Schools for the selected program</h2>
-            <p>@(Model.SelectedProgramName ?? "Choose a college program in the filter")</p>
-        </div>
-        @if (Model.SelectedProgramSchools.Count == 0)
-        {
-            <div class="mp-admin-empty">@(Model.SelectedProgramName is null ? "Select a program to rank schools by its top recommendations." : "No school has a student whose top recommendation is this program.")</div>
-        }
-        else
-        {
-            <div class="mp-admin-chart" style="min-height: 240px;">
-                <canvas data-chart-type="bar" data-chart-horizontal
-                        data-chart-labels="@Html.Raw(AdminChartData.Attr(Model.SelectedProgramSchools.Select(item => item.School).ToList()))"
-                        data-chart-datasets="@Html.Raw(AdminChartData.Attr(new[] { new { label = "Students with this top recommendation", data = Model.SelectedProgramSchools.Select(item => item.TopProgramCount).ToList() } }))"></canvas>
+                <canvas data-chart-type="line"
+                        data-chart-labels="@Html.Raw(AdminChartData.Attr(trendLabels))"
+                        data-chart-datasets="@Html.Raw(AdminChartData.Attr(new[] { new { label = "Registrations", data = trendValues } }))"></canvas>
             </div>
         }
     </section>
@@ -353,36 +193,30 @@
         <h2 id="recent-title">Recent activity</h2>
         <p>Registrations, completed assessments and administrative actions</p>
     </div>
-    @if (Model.RecentActivity.Count == 0)
+    @if (recentActivity.Count == 0)
     {
         <div class="mp-admin-empty">No activity recorded yet.</div>
     }
     else
     {
-        <div class="mp-admin-scroll">
-            <table class="mp-admin-table">
-                <caption>Recent registrations, assessment submissions and administrative actions</caption>
-                <thead>
-                    <tr><th scope="col">When (UTC)</th><th scope="col">Category</th><th scope="col">Activity</th><th scope="col">Actor / source</th></tr>
-                </thead>
-                <tbody>
-                @foreach (var item in Model.RecentActivity)
-                {
-                    <tr>
-                        <td>@item.CreatedAtUtc.ToString("MMM d, yyyy HH:mm")</td>
-                        <td><span class="mp-admin-pill">@item.Category</span></td>
-                        <td>@item.Description</td>
-                        <td>@item.Actor</td>
-                    </tr>
-                }
-                </tbody>
-            </table>
-        </div>
+        <ul class="mp-activity-list">
+            @foreach (var item in recentActivity)
+            {
+                <li class="mp-activity-list__item">
+                    <span class="mp-activity-list__icon" aria-hidden="true"><i class="bi bi-dot"></i></span>
+                    <span class="mp-activity-list__copy">
+                        <strong>@item.Description</strong>
+                        <small>@item.Category · @item.Actor</small>
+                    </span>
+                    <time datetime="@item.CreatedAtUtc.ToString("O")">@item.CreatedAtUtc.ToString("MMM d, HH:mm")</time>
+                </li>
+            }
+        </ul>
     }
 </section>
 
 <p class="mp-admin-note mt-3">
-    Recommendation confidence is the model's score for a program. It is not an academic grade, an admission probability, or a record of what a student prefers or enrols in. MunPath does not collect enrolment or stated program preference, so every program figure here describes <strong>model recommendations</strong>.
+    Program figures describe model recommendations, not enrolment, stated preference or admission outcomes.
 </p>
 
 @section Scripts {

@@ -451,3 +451,129 @@ html[data-dashboard-theme="dark"] .mp-admin-pill--info {
     grid-template-columns: 1fr;
   }
 }
+
+/* ------------------------------------------------- Simple overview stat cards */
+.mp-stat-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+  gap: .9rem;
+  margin-bottom: 1.1rem;
+}
+
+.mp-stat {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: .75rem;
+  padding: 1rem 1.1rem;
+  border-radius: 14px;
+  color: #fff;
+  box-shadow: 0 14px 26px -20px rgba(15, 27, 79, .6);
+}
+
+.mp-stat--green {
+  background: #15803D;
+}
+
+.mp-stat--blue {
+  background: #1D4ED8;
+}
+
+.mp-stat--amber {
+  background: #A16207;
+}
+
+.mp-stat--crimson {
+  background: #B91C1C;
+}
+
+.mp-stat--slate {
+  background: #475569;
+}
+
+.mp-stat__body {
+  display: grid;
+  gap: .1rem;
+  min-width: 0;
+}
+
+.mp-stat__label {
+  color: rgba(255, 255, 255, .88);
+  font-size: .7rem;
+  font-weight: 700;
+  letter-spacing: .08em;
+  text-transform: uppercase;
+}
+
+.mp-stat__value {
+  font-family: var(--mp-display);
+  font-size: 1.75rem;
+  font-weight: 800;
+  line-height: 1.1;
+}
+
+.mp-stat__note {
+  color: rgba(255, 255, 255, .85);
+  font-size: .78rem;
+}
+
+.mp-stat__icon {
+  display: inline-flex;
+  flex: 0 0 auto;
+  align-items: center;
+  justify-content: center;
+  width: 2.5rem;
+  height: 2.5rem;
+  border-radius: 12px;
+  background: rgba(255, 255, 255, .18);
+  font-size: 1.1rem;
+}
+
+/* ------------------------------------------------- Recent activity list */
+.mp-activity-list {
+  display: grid;
+  gap: .1rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.mp-activity-list__item {
+  display: flex;
+  align-items: center;
+  gap: .5rem;
+  padding: .55rem 0;
+  border-bottom: 1px solid var(--mp-admin-border);
+}
+
+.mp-activity-list__item:last-child {
+  border-bottom: 0;
+}
+
+.mp-activity-list__icon {
+  display: inline-flex;
+  color: var(--mp-admin-muted);
+}
+
+.mp-activity-list__copy {
+  display: grid;
+  min-width: 0;
+}
+
+.mp-activity-list__copy strong {
+  color: var(--mp-admin-ink);
+  font-size: .9rem;
+  font-weight: 600;
+}
+
+.mp-activity-list__copy small {
+  color: var(--mp-admin-muted);
+  font-size: .78rem;
+}
+
+.mp-activity-list__item time {
+  margin-left: auto;
+  color: var(--mp-admin-muted);
+  font-size: .78rem;
+  white-space: nowrap;
+}

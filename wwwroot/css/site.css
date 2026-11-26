@@ -1107,22 +1107,11 @@ a {
   margin-top: 1.25rem;
 }
 
-/* Landing hero intro matches the About section paragraph size and column width. */
+/* Landing hero intro reads slightly larger than body copy so the hero is not sparse. */
 .mp-home-hero .mp-hero__lead {
-  font-size: 1rem;
-  line-height: 1.6;
+  font-size: 1.1rem;
+  line-height: 1.7;
   max-width: none;
-}
-
-.mp-hero__note {
-  color: var(--mp-muted);
-  font-size: .92rem;
-  margin: 1.25rem 0 0;
-}
-
-.mp-hero__note i {
-  color: var(--mp-gold-600);
-  margin-right: .25rem;
 }
 
 .mp-hero-stickers {
@@ -4542,6 +4531,126 @@ button.mp-qchip:hover {
   background: rgba(27, 47, 122, .8);
 }
 
+.mp-dash-sidebar__account {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  gap: .45rem;
+  padding: .35rem .25rem 0;
+  border-top: 1px solid rgba(255, 255, 255, .12);
+}
+
+.mp-dash-sidebar__account-link {
+  display: flex;
+  min-width: 0;
+  flex: 1 1 auto;
+  align-items: center;
+  gap: .65rem;
+  padding: .35rem .25rem;
+  color: #e9ebf7;
+  border-radius: 8px;
+  text-decoration: none;
+}
+
+.mp-dash-sidebar__account-link:hover {
+  color: #fff;
+  background: rgba(27, 47, 122, .8);
+}
+
+.mp-dash-sidebar__account-link:focus-visible,
+.mp-dash-sidebar__account-logout button:focus-visible {
+  outline: 3px solid var(--mp-gold);
+  outline-offset: 2px;
+}
+
+.mp-dash-sidebar__account-avatar {
+  display: inline-flex;
+  width: 2rem;
+  height: 2rem;
+  flex: 0 0 2rem;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  color: #fff;
+  background: #245be8;
+  font-size: .82rem;
+  font-weight: 800;
+}
+
+.mp-dash-sidebar__account-copy {
+  display: grid;
+  min-width: 0;
+  line-height: 1.2;
+}
+
+.mp-dash-sidebar__account-copy strong,
+.mp-dash-sidebar__account-copy small {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.mp-dash-sidebar__account-copy strong {
+  color: #fff;
+  font-size: .78rem;
+}
+
+.mp-dash-sidebar__account-copy small {
+  margin-top: .15rem;
+  color: #9fb3d7;
+  font-size: .65rem;
+  font-weight: 700;
+  letter-spacing: .08em;
+}
+
+.mp-dash-sidebar__account-logout {
+  flex: 0 0 auto;
+  margin: 0;
+}
+
+.mp-dash-sidebar__account-logout button {
+  display: inline-flex;
+  width: 2rem;
+  height: 2rem;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  color: #9fb3d7;
+  border: 0;
+  border-radius: 7px;
+  background: transparent;
+  cursor: pointer;
+}
+
+.mp-dash-sidebar__account-logout button:hover {
+  color: #fff;
+  background: rgba(27, 47, 122, .8);
+}
+
+.mp-dash-sidebar__account-logout button i {
+  font-size: 1rem;
+}
+
+@media (min-width: 992px) {
+  html[data-dash-sidebar="collapsed"] .mp-dash-sidebar__account {
+    justify-content: center;
+    gap: .2rem;
+    padding-right: 0;
+    padding-left: 0;
+  }
+
+  html[data-dash-sidebar="collapsed"] .mp-dash-sidebar__account-link {
+    flex: 0 0 auto;
+    justify-content: center;
+    padding-right: 0;
+    padding-left: 0;
+  }
+
+  html[data-dash-sidebar="collapsed"] .mp-dash-sidebar__account-copy {
+    display: none;
+  }
+}
+
 .mp-dash-sidebar__theme:focus-visible,
 .mp-dash-sidebar__logout button:focus-visible {
   outline: 3px solid var(--mp-gold);
@@ -5963,10 +6072,6 @@ html[data-dashboard-theme="dark"] .mp-home-hero a.btn-outline-primary {
 
 html[data-dashboard-theme="dark"] .mp-login-intro__marks i:nth-child(2) {
   background: #ffe08a;
-}
-
-html[data-dashboard-theme="dark"] .mp-home-hero .mp-hero__note {
-  color: #fff;
 }
 
 html[data-dashboard-theme="dark"] .mp-login-page .mp-login-path,
@@ -9525,4 +9630,92 @@ html.mp-sidebar-resizing .mp-dash-main {
     display: inline-flex;
     margin-inline: auto;
   }
+}
+
+/* ------------------------------------------------- Login options: remember me, terms */
+.mp-login-options {
+  margin: 0 0 1.15rem;
+}
+
+.mp-login-options .form-check {
+  margin: 0;
+}
+
+.mp-login-options .form-check + .form-check {
+  margin-top: .4rem;
+}
+
+.mp-login-options .form-check-label {
+  font-size: .95rem;
+}
+
+.mp-terms-trigger {
+  display: inline;
+  border: 0;
+  padding: 0;
+  background: none;
+  font: inherit;
+  font-size: .95rem;
+  color: var(--mp-navy);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+  border-radius: .2rem;
+}
+
+.mp-terms-trigger:hover {
+  color: var(--mp-crimson);
+}
+
+.mp-terms-trigger:focus-visible {
+  outline: 2px solid var(--mp-navy);
+  outline-offset: 2px;
+}
+
+html[data-dashboard-theme="dark"] .mp-terms-trigger {
+  color: #9DB4E8;
+}
+
+html[data-dashboard-theme="dark"] .mp-terms-trigger:hover {
+  color: #FFD166;
+}
+
+html[data-dashboard-theme="dark"] .mp-terms-trigger:focus-visible {
+  outline-color: #FFD166;
+}
+
+/* ------------------------------------------------- Terms and Conditions dialog */
+.mp-terms {
+  font-size: .95rem;
+  line-height: 1.6;
+}
+
+.mp-terms__meta {
+  color: var(--mp-muted);
+}
+
+.mp-terms h3 {
+  font-size: 1rem;
+  font-weight: 700;
+  margin: 1.15rem 0 .35rem;
+}
+
+.mp-terms ul {
+  padding-left: 1.25rem;
+  margin-bottom: .5rem;
+}
+
+.mp-terms li + li {
+  margin-top: .2rem;
+}
+
+.mp-terms a {
+  color: var(--mp-navy);
+}
+
+html[data-dashboard-theme="dark"] .mp-terms__meta {
+  color: var(--mp-dk-muted);
+}
+
+html[data-dashboard-theme="dark"] .mp-terms a {
+  color: #9DB4E8;
 }

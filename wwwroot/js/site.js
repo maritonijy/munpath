@@ -169,13 +169,38 @@
 
   const dashboardSidebar = document.getElementById('mp-dash-sidebar');
   const dashboardSidebarToggle = document.querySelector('[data-sidebar-toggle]');
+  const sidebarScrollStorageKey = 'munpath-sidebar-scroll-top';
+  const isMobileDashboard = () => window.matchMedia && window.matchMedia('(max-width: 991.98px)').matches;
+  let rememberedSidebarScrollTop = 0;
+
+  try {
+    const storedScrollTop = Number.parseInt(localStorage.getItem(sidebarScrollStorageKey), 10);
+    if (Number.isFinite(storedScrollTop)) rememberedSidebarScrollTop = Math.max(0, storedScrollTop);
+  } catch { }
+
+  const rememberSidebarScroll = () => {
+    if (isMobileDashboard()) return;
+    if (themeRoot.dataset.dashSidebar === 'collapsed') return;
+    rememberedSidebarScrollTop = dashboardSidebar ? dashboardSidebar.scrollTop : 0;
+    try { localStorage.setItem(sidebarScrollStorageKey, String(rememberedSidebarScrollTop)); } catch { }
+  };
+
+  const restoreSidebarScroll = () => {
+    if (!dashboardSidebar || isMobileDashboard()) return;
+    window.requestAnimationFrame(() => {
+      window.requestAnimationFrame(() => {
+        const maxScrollTop = Math.max(0, dashboardSidebar.scrollHeight - dashboardSidebar.clientHeight);
+        dashboardSidebar.scrollTop = Math.min(rememberedSidebarScrollTop, maxScrollTop);
+      });
+    });
+  };
+
   if (dashboardSidebar && dashboardSidebarToggle) {
     const sidebarToggleIcon = dashboardSidebarToggle.querySelector('i');
     const drawerButton = document.querySelector('[data-dash-menu]');
     const drawerScrim = document.querySelector('[data-dash-scrim]');
     const mobileSidebarQuery = window.matchMedia ? window.matchMedia('(max-width: 991.98px)') : null;
     const drawerIsOpen = () => dashboardSidebar.classList.contains('is-mobile-open');
-
     const syncSidebarToggle = () => {
       if (mobileSidebarQuery && mobileSidebarQuery.matches) {
         const open = drawerIsOpen();
@@ -216,6 +241,9 @@
     };
 
     syncSidebarToggle();
+    restoreSidebarScroll();
+
+    dashboardSidebar.addEventListener('scroll', rememberSidebarScroll, { passive: true });
 
     if (drawerButton) {
       drawerButton.addEventListener('click', () => {
@@ -233,11 +261,13 @@
         closeMobileSidebar(true);
         return;
       }
+      rememberSidebarScroll();
       const collapsed = themeRoot.dataset.dashSidebar !== 'collapsed';
       if (collapsed) themeRoot.dataset.dashSidebar = 'collapsed';
       else delete themeRoot.dataset.dashSidebar;
       try { localStorage.setItem('munpath-sidebar', collapsed ? 'collapsed' : 'expanded'); } catch { }
       syncSidebarToggle();
+      if (!collapsed) restoreSidebarScroll();
     });
 
     if (mobileSidebarQuery) {
@@ -294,6 +324,7 @@
       try { localStorage.setItem('munpath-sidebar-width', String(width)); } catch { }
     };
     const collapseSidebarRail = () => {
+      rememberSidebarScroll();
       themeRoot.dataset.dashSidebar = 'collapsed';
       try { localStorage.setItem('munpath-sidebar', 'collapsed'); } catch { }
       const toggle = document.querySelector('[data-sidebar-toggle]');

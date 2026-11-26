@@ -15,5 +15,11 @@ namespace MunPath.DTOs.Auth
         [Required]
         [DataType(DataType.Password)]
         public string Password { get; set; } = string.Empty;
+
+        public bool RememberMe { get; set; }
+
+        [Range(typeof(bool), "true", "true",
+            ErrorMessage = "You must accept the Terms and Conditions to log in.")]
+        public bool AcceptTerms { get; set; }
     }
 }
