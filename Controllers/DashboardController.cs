@@ -19,6 +19,7 @@ namespace MunPath.Controllers;
 [Authorize]
 public class DashboardController : Controller
 {
+    private const long MaxProfilePictureBytes = 5 * 1024 * 1024;
     private readonly ApplicationDbContext _dbContext;
     private readonly PasswordHasher<UserModel> _passwordHasher;
 
@@ -32,6 +33,12 @@ public class DashboardController : Controller
 
     public async Task<IActionResult> Index()
     {
+        // The dashboard home is student-oriented; administrators get their own.
+        if (User.IsInRole("Admin"))
+        {
+            return RedirectToAction("Index", "AdminDashboard");
+        }
+
         var userIdValue = User.FindFirstValue(ClaimTypes.NameIdentifier);
         if (!int.TryParse(userIdValue, out var userId))
         {
@@ -121,6 +128,84 @@ public class DashboardController : Controller
 
         TempData["SettingsSuccess"] = "Your profile details were updated.";
         return RedirectToAction(nameof(Settings));
+    }
+
+    [HttpPost]
+    [ValidateAntiForgeryToken]
+    [RequestSizeLimit(MaxProfilePictureBytes + 64 * 1024)]
+    public async Task<IActionResult> UploadProfilePicture(IFormFile? profilePicture, CancellationToken cancellationToken)
+    {
+        if (!TryGetCurrentUserId(out var userId)) return Forbid();
+
+        if (profilePicture is null || profilePicture.Length == 0)
+        {
+            TempData["SettingsError"] = "Choose a photo to upload.";
+            return RedirectToAction(nameof(Settings), new { section = "profile" });
+        }
+
+        if (profilePicture.Length > MaxProfilePictureBytes)
+        {
+            TempData["SettingsError"] = "Choose a photo smaller than 5 MB.";
+            return RedirectToAction(nameof(Settings), new { section = "profile" });
+        }
+
+        await using var stream = new MemoryStream();
+        await profilePicture.CopyToAsync(stream, cancellationToken);
+        var image = stream.ToArray();
+        if (GetProfilePictureContentType(image) is null)
+        {
+            TempData["SettingsError"] = "Use a JPEG, PNG, or WebP image.";
+            return RedirectToAction(nameof(Settings), new { section = "profile" });
+        }
+
+        var user = await _dbContext.Users.SingleOrDefaultAsync(candidate => candidate.Id == userId, cancellationToken);
+        if (user is null) return NotFound();
+
+        user.ProfilePicture = image;
+        await _dbContext.SaveChangesAsync(cancellationToken);
+        TempData["SettingsSuccess"] = "Your profile photo was updated.";
+        return RedirectToAction(nameof(Settings), new { section = "profile" });
+    }
+
+    [HttpPost]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> RemoveProfilePicture(CancellationToken cancellationToken)
+    {
+        if (!TryGetCurrentUserId(out var userId)) return Forbid();
+
+        var user = await _dbContext.Users.SingleOrDefaultAsync(candidate => candidate.Id == userId, cancellationToken);
+        if (user is null) return NotFound();
+
+        user.ProfilePicture = null;
+        await _dbContext.SaveChangesAsync(cancellationToken);
+        TempData["SettingsSuccess"] = "Your profile photo was removed.";
+        return RedirectToAction(nameof(Settings), new { section = "profile" });
+    }
+
+    [HttpGet]
+    public async Task<IActionResult> ProfilePicture(CancellationToken cancellationToken)
+    {
+        if (!TryGetCurrentUserId(out var userId)) return Forbid();
+
+        var image = await _dbContext.Users.AsNoTracking()
+            .Where(candidate => candidate.Id == userId)
+            .Select(candidate => candidate.ProfilePicture)
+            .SingleOrDefaultAsync(cancellationToken);
+        if (image is null) return NotFound();
+
+        Response.Headers.CacheControl = "no-store";
+        return File(image, GetProfilePictureContentType(image) ?? "application/octet-stream");
+    }
+
+    private static string? GetProfilePictureContentType(byte[] image)
+    {
+        if (image.Length >= 8 && image.AsSpan(0, 8).SequenceEqual(new byte[] { 0x89, 0x50, 0x4E, 0x47, 0x0D, 0x0A, 0x1A, 0x0A }))
+            return "image/png";
+        if (image.Length >= 3 && image[0] == 0xFF && image[1] == 0xD8 && image[2] == 0xFF)
+            return "image/jpeg";
+        if (image.Length >= 12 && image.AsSpan(0, 4).SequenceEqual("RIFF"u8) && image.AsSpan(8, 4).SequenceEqual("WEBP"u8))
+            return "image/webp";
+        return null;
     }
 
     [HttpPost]
@@ -360,7 +445,17 @@ public class DashboardController : Controller
     private async Task<IActionResult> SettingsViewAsync(int userId, SettingsProfileForm? profile = null)
     {
         var user = await _dbContext.Users.AsNoTracking()
-            .SingleOrDefaultAsync(candidate => candidate.Id == userId);
+            .Where(candidate => candidate.Id == userId)
+            .Select(candidate => new
+            {
+                candidate.FirstName,
+                candidate.LastName,
+                candidate.Email,
+                candidate.EmailVerified,
+                candidate.RoleName,
+                HasProfilePicture = candidate.ProfilePicture != null
+            })
+            .SingleOrDefaultAsync();
         if (user is null) return NotFound();
 
         var assessmentCount = await _dbContext.AssessmentHistory
@@ -376,6 +471,7 @@ public class DashboardController : Controller
             },
             FirstName = user.FirstName,
             LastName = user.LastName,
+            HasProfilePicture = user.HasProfilePicture,
             Account = new SettingsAccountSummary(
                 user.Email,
                 user.EmailVerified,
@@ -409,12 +505,16 @@ public class DashboardController : Controller
             .Select(item => ProgressKey(item.ProgramCode, item.LessonId))
             .ToHashSet(StringComparer.OrdinalIgnoreCase);
         var programsTemp = matches
-            .Select(match => ProgramRoadmapCatalog.Get(match.ProgramCode))
-            .Where(roadmap => roadmap != null)
-            .Select(roadmap => new RoadmapProgramCard(
-                roadmap!,
-                (int)Math.Round(matches.First(match => string.Equals(match.ProgramCode, roadmap!.Code, StringComparison.OrdinalIgnoreCase)).Score * 100),
-                roadmap!.Lessons.Count(lesson => completedLessons.Contains(ProgressKey(roadmap.Code, lesson.Id)))));
+            .Select(match => new
+            {
+                Match = match,
+                Roadmap = ProgramRoadmapCatalog.Get(match.ProgramCode)
+            })
+            .Where(item => item.Roadmap != null)
+            .Select(item => new RoadmapProgramCard(
+                item.Roadmap!,
+                (int)Math.Round(item.Match.Score * 100),
+                item.Roadmap!.Lessons.Count(lesson => completedLessons.Contains(ProgressKey(item.Roadmap.Code, lesson.Id)))));
 
         var programs = programsTemp.ToList();
 
@@ -424,7 +524,8 @@ public class DashboardController : Controller
     private static int FindLessonIndex(ProgramRoadmap program, string lessonId) =>
         program.Lessons.ToList().FindIndex(lesson => string.Equals(lesson.Id, lessonId, StringComparison.OrdinalIgnoreCase));
 
-    private static string ProgressKey(string programCode, string lessonId) => $"${programCode}:{lessonId}";
+    private static string ProgressKey(string programCode, string lessonId) =>
+        $"${ProgramDisplayCatalog.Normalize(programCode)}:{lessonId}";
 
     private static RoadmapLessonPageViewModel BuildLessonPage(ProgramRoadmap program, int lessonIndex, bool completed) =>
         new(program, program.Lessons[lessonIndex], lessonIndex + 1, program.Lessons.Count, completed, false, null, []);

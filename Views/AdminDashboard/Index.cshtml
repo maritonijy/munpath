@@ -1,0 +1,225 @@
+@model MunPath.Services.Admin.AdminDashboardData
+@using MunPath.Services.Admin
+@{
+    ViewData["Title"] = "Admin dashboard";
+    ViewData["ActiveDashboardNav"] = "admin-dashboard";
+    Layout = "_DashboardLearningLayout";
+
+    var schoolLabels = Model.Schools.Select(school => school.School).ToList();
+    var schoolStudents = Model.Schools.Select(school => school.Students).ToList();
+    var schoolCompleted = Model.Schools.Select(school => school.CompletedStudents).ToList();
+    var trendLabels = Model.RegistrationTrend.Select(point => point.Label).ToList();
+    var trendValues = Model.RegistrationTrend.Select(point => point.Count).ToList();
+    var strandLabels = Model.StrandDistribution.Select(item => item.Label).ToList();
+    var strandValues = Model.StrandDistribution.Select(item => item.Count).ToList();
+    var recentActivity = Model.RecentActivity.Take(6).ToList();
+}
+
+<section class="mp-admin-head">
+    <div>
+        <span class="mp-admin-eyebrow">Dashboard</span>
+        <h1>Dashboard overview</h1>
+        <p>Welcome back, @User.Identity?.Name. Here is the current picture of students, assessments and schools.</p>
+    </div>
+    <a class="btn btn-outline-primary" asp-controller="AdminAnalytics" asp-action="Index">
+        <i class="bi bi-bar-chart-line me-1" aria-hidden="true"></i> View analytics
+    </a>
+</section>
+
+<form method="get" asp-controller="AdminDashboard" asp-action="Index" class="mp-admin-filter" role="search" aria-label="Dashboard filters">
+    <div>
+        <label for="schoolId">School</label>
+        <select id="schoolId" name="schoolId" class="form-select">
+            <option value="">All schools</option>
+            @foreach (var school in Model.SchoolOptions)
+            {
+                <option value="@school.Id" selected="@(Model.Filter.SchoolId == school.Id)">@school.Name</option>
+            }
+        </select>
+    </div>
+    <div>
+        <label for="strand">SHS strand</label>
+        <select id="strand" name="strand" class="form-select">
+            <option value="">All strands</option>
+            @foreach (var strand in new[] { "STEM", "ABM", "HUMSS", "GAS", "TVL" })
+            {
+                <option value="@strand" selected="@(Model.Filter.Strand == strand)">@strand</option>
+            }
+        </select>
+    </div>
+    <div>
+        <label for="program">College program</label>
+        <select id="program" name="program" class="form-select">
+            <option value="">All programs</option>
+            @foreach (var program in Model.ProgramOptions)
+            {
+                <option value="@program.Code" selected="@(Model.Filter.ProgramCode == program.Code)">@program.Label</option>
+            }
+        </select>
+    </div>
+    <div>
+        <label for="from">From</label>
+        <input id="from" type="date" name="from" class="form-control" value="@(Model.Filter.From?.ToString("yyyy-MM-dd"))" />
+    </div>
+    <div>
+        <label for="to">To</label>
+        <input id="to" type="date" name="to" class="form-control" value="@(Model.Filter.To?.ToString("yyyy-MM-dd"))" />
+    </div>
+    <div class="mp-admin-filter__actions">
+        <button type="submit" class="btn btn-primary">Apply</button>
+        <a class="btn btn-outline-secondary" asp-controller="AdminDashboard" asp-action="Index">Reset</a>
+    </div>
+</form>
+
+<div class="mp-stat-grid">
+    <article class="mp-stat mp-stat--green">
+        <div class="mp-stat__body">
+            <span class="mp-stat__label">Registered students</span>
+            <span class="mp-stat__value">@Model.TotalStudents</span>
+            <span class="mp-stat__note">@Model.StudentsWithAssessment completed an assessment</span>
+        </div>
+        <span class="mp-stat__icon" aria-hidden="true"><i class="bi bi-people-fill"></i></span>
+    </article>
+    <article class="mp-stat mp-stat--blue">
+        <div class="mp-stat__body">
+            <span class="mp-stat__label">Completed assessments</span>
+            <span class="mp-stat__value">@Model.TotalAssessments</span>
+            <span class="mp-stat__note">Saved results in this scope</span>
+        </div>
+        <span class="mp-stat__icon" aria-hidden="true"><i class="bi bi-clipboard2-check-fill"></i></span>
+    </article>
+    <article class="mp-stat mp-stat--amber">
+        <div class="mp-stat__body">
+            <span class="mp-stat__label">Participating schools</span>
+            <span class="mp-stat__value">@Model.ParticipatingSchools</span>
+            <span class="mp-stat__note">@Model.SchoolOptions.Count(school => school.IsActive) active in the directory</span>
+        </div>
+        <span class="mp-stat__icon" aria-hidden="true"><i class="bi bi-building-fill"></i></span>
+    </article>
+    <article class="mp-stat mp-stat--crimson">
+        <div class="mp-stat__body">
+            <span class="mp-stat__label">Recent submissions</span>
+            <span class="mp-stat__value">@Model.RecentSubmissions</span>
+            <span class="mp-stat__note">Last 30 days</span>
+        </div>
+        <span class="mp-stat__icon" aria-hidden="true"><i class="bi bi-activity"></i></span>
+    </article>
+    <article class="mp-stat mp-stat--slate">
+        <div class="mp-stat__body">
+            <span class="mp-stat__label">Available programs</span>
+            <span class="mp-stat__value">@Model.TotalPrograms</span>
+            <span class="mp-stat__note">Programs with descriptions</span>
+        </div>
+        <span class="mp-stat__icon" aria-hidden="true"><i class="bi bi-collection-fill"></i></span>
+    </article>
+</div>
+
+<p class="mp-admin-note">
+    <strong>Active scope:</strong> @Model.FilterSummary.
+    @if (Model.TotalStudents == 0)
+    {
+        <span>No student matches this filter.</span>
+    }
+</p>
+
+<div class="mp-admin-grid">
+    <section class="mp-admin-card mp-admin-card--wide" aria-labelledby="students-per-school-title">
+        <div class="mp-admin-card__head">
+            <h2 id="students-per-school-title">Students per school</h2>
+            <p>Registered students and completed assessments</p>
+        </div>
+        @if (Model.Schools.Count == 0)
+        {
+            <div class="mp-admin-empty">No students match the selected filters.</div>
+        }
+        else
+        {
+            <div class="mp-admin-chart" style="min-height: 260px;">
+                <canvas data-chart-type="bar"
+                        data-chart-labels="@Html.Raw(AdminChartData.Attr(schoolLabels))"
+                        data-chart-datasets="@Html.Raw(AdminChartData.Attr(new[] {
+                            new { label = "Registered students", data = schoolStudents },
+                            new { label = "Students with an assessment", data = schoolCompleted }
+                        }))"></canvas>
+            </div>
+            <ul class="mp-admin-legend">
+                <li><span style="--mp-legend-color:#1B2F7A"></span>Registered students</li>
+                <li><span style="--mp-legend-color:#F4B63F"></span>Students with at least one assessment</li>
+            </ul>
+        }
+    </section>
+
+    <section class="mp-admin-card" aria-labelledby="strand-title">
+        <div class="mp-admin-card__head">
+            <h2 id="strand-title">Students by strand</h2>
+            <p>From the latest saved academic record</p>
+        </div>
+        @if (Model.StrandDistribution.Count == 0)
+        {
+            <div class="mp-admin-empty">No strand information recorded for this scope.</div>
+        }
+        else
+        {
+            <div class="mp-admin-chart">
+                <canvas data-chart-type="doughnut"
+                        data-chart-labels="@Html.Raw(AdminChartData.Attr(strandLabels))"
+                        data-chart-datasets="@Html.Raw(AdminChartData.Attr(new[] { new { label = "Students", data = strandValues } }))"></canvas>
+            </div>
+        }
+    </section>
+
+    <section class="mp-admin-card" aria-labelledby="trend-title">
+        <div class="mp-admin-card__head">
+            <h2 id="trend-title">Registration trend</h2>
+            <p>Accounts created per month</p>
+        </div>
+        @if (Model.RegistrationTrend.Count == 0)
+        {
+            <div class="mp-admin-empty">No registration dates recorded in the last 12 months.</div>
+        }
+        else
+        {
+            <div class="mp-admin-chart">
+                <canvas data-chart-type="line"
+                        data-chart-labels="@Html.Raw(AdminChartData.Attr(trendLabels))"
+                        data-chart-datasets="@Html.Raw(AdminChartData.Attr(new[] { new { label = "Registrations", data = trendValues } }))"></canvas>
+            </div>
+        }
+    </section>
+</div>
+
+<section class="mp-admin-card" aria-labelledby="recent-title">
+    <div class="mp-admin-card__head">
+        <h2 id="recent-title">Recent activity</h2>
+        <p>Registrations, completed assessments and administrative actions</p>
+    </div>
+    @if (recentActivity.Count == 0)
+    {
+        <div class="mp-admin-empty">No activity recorded yet.</div>
+    }
+    else
+    {
+        <ul class="mp-activity-list">
+            @foreach (var item in recentActivity)
+            {
+                <li class="mp-activity-list__item">
+                    <span class="mp-activity-list__icon" aria-hidden="true"><i class="bi bi-dot"></i></span>
+                    <span class="mp-activity-list__copy">
+                        <strong>@item.Description</strong>
+                        <small>@item.Category · @item.Actor</small>
+                    </span>
+                    <time datetime="@item.CreatedAtUtc.ToString("O")">@item.CreatedAtUtc.ToString("MMM d, HH:mm")</time>
+                </li>
+            }
+        </ul>
+    }
+</section>
+
+<p class="mp-admin-note mt-3">
+    Program figures describe model recommendations, not enrolment, stated preference or admission outcomes.
+</p>
+
+@section Scripts {
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
+    <script src="~/js/admin-charts.js" asp-append-version="true"></script>
+}

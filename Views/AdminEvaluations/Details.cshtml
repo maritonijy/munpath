@@ -9,7 +9,7 @@
     <a asp-action="Index">Evaluation submissions</a> <span aria-hidden="true">/</span> <span aria-current="page">Submission #@Model.Id</span>
 </nav>
 
-<section class="mp-dash-welcome" aria-labelledby="evaluation-detail-title">
+<section class="mp-dash-welcome mp-dash-welcome--no-art" aria-labelledby="evaluation-detail-title">
     <div>
         <h1 id="evaluation-detail-title">Evaluation from @Model.Form.Name</h1>
         <p>Submitted @Model.SubmittedAtUtc.ToLocalTime().ToString("MMMM d, yyyy 'at' h:mm tt") · Submission #@Model.Id</p>

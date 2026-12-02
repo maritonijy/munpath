@@ -1,0 +1,92 @@
+@model MunPath.Controllers.AdminLessonPreview
+@{
+    ViewData["Title"] = Model.Lesson.Title;
+    ViewData["ActiveDashboardNav"] = "admin-lessons";
+    Layout = "_DashboardLearningLayout";
+    var lesson = Model.Lesson;
+}
+
+<section class="mp-admin-head">
+    <div>
+        <span class="mp-admin-eyebrow">Student-view preview</span>
+        <h1>@lesson.Title</h1>
+        <p>@Model.Roadmap.Title · lesson @lesson.Id · @lesson.Units units</p>
+    </div>
+    <a class="btn btn-outline-secondary" asp-action="Index" asp-route-program="@Model.Roadmap.Code">Back to lessons</a>
+</section>
+
+<div class="mp-admin-grid">
+    <section class="mp-admin-card" aria-labelledby="content-title">
+        <div class="mp-admin-card__head">
+            <h2 id="content-title">Learning content</h2>
+            <p>Shown to students before the quiz</p>
+        </div>
+        <p><strong>Focus:</strong> @lesson.LearningFocus</p>
+
+        <h3 class="h6 mt-3">Learning objectives</h3>
+        <ul>
+            @foreach (var objective in lesson.LearningObjectives)
+            {
+                <li>@objective</li>
+            }
+        </ul>
+
+        <h3 class="h6 mt-3">Documentation</h3>
+        @foreach (var paragraph in lesson.Documentation)
+        {
+            <p>@paragraph</p>
+        }
+
+        <h3 class="h6 mt-3">Worked example</h3>
+        @foreach (var paragraph in lesson.WorkedExample)
+        {
+            <p>@paragraph</p>
+        }
+
+        <h3 class="h6 mt-3">Practice challenge</h3>
+        <p>@lesson.PracticeChallenge</p>
+
+        <h3 class="h6 mt-3">Key takeaway</h3>
+        <p>@lesson.KeyTakeaway</p>
+
+        @if (lesson.References.Count > 0)
+        {
+            <h3 class="h6 mt-3">References</h3>
+            <ul>
+                @foreach (var reference in lesson.References)
+                {
+                    <li><a href="@reference.Url" target="_blank" rel="noopener noreferrer">@reference.Title</a></li>
+                }
+            </ul>
+        }
+    </section>
+
+    <section class="mp-admin-card" aria-labelledby="quiz-title">
+        <div class="mp-admin-card__head">
+            <h2 id="quiz-title">Quiz</h2>
+            <p>@lesson.Quiz.Count questions · passing requires a perfect score</p>
+        </div>
+        @for (var index = 0; index < lesson.Quiz.Count; index++)
+        {
+            var question = lesson.Quiz[index];
+            <div class="mp-admin-question">
+                <p class="mp-admin-question__prompt">@(index + 1). @question.Prompt</p>
+                @for (var option = 0; option < question.Options.Count; option++)
+                {
+                    <div class="mp-admin-option">
+                        <span>@((char)('A' + option)).</span>
+                        <span>@question.Options[option]</span>
+                        @if (option == question.CorrectOption)
+                        {
+                            <span class="mp-admin-pill mp-admin-pill--ok">Correct</span>
+                        }
+                    </div>
+                }
+                <p class="mp-admin-note mt-2 mb-0">@question.Explanation</p>
+            </div>
+        }
+        <p class="mp-admin-note mt-3 mb-0">
+            Passing all questions awards +50 XP and unlocks the next lesson. This preview shows the answer key and is visible to administrators only.
+        </p>
+    </section>
+</div>

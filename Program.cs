@@ -139,46 +139,41 @@ builder.Services.AddGlobalRateLimiting(builder.Environment);
 
 var app = builder.Build();
 
-// Apply database migrations only outside Development.
-if (!app.Environment.IsDevelopment())
+// Keep the database schema in sync in every environment. The dashboard and
+// other pages query tables and columns introduced by recent migrations.
+await using (var migrationScope = app.Services.CreateAsyncScope())
 {
-    await using (var migrationScope = app.Services.CreateAsyncScope())
+    var dbContext = migrationScope.ServiceProvider
+        .GetRequiredService<ApplicationDbContext>();
+
+    const string assessmentHistoryMigration =
+        "20261118000000_AddAssessmentHistory";
+
+    var knownMigrations = dbContext.Database.GetMigrations();
+
+    if (!knownMigrations.Contains(
+        assessmentHistoryMigration, StringComparer.Ordinal))
     {
-        var dbContext = migrationScope.ServiceProvider
-            .GetRequiredService<ApplicationDbContext>();
-
-        const string assessmentHistoryMigration =
-            "20261118000000_AddAssessmentHistory";
-
-        var knownMigrations = dbContext.Database.GetMigrations();
-
-        if (!knownMigrations.Contains(
-            assessmentHistoryMigration, StringComparer.Ordinal))
-        {
-            throw new InvalidOperationException(
-                $"Database migration '{assessmentHistoryMigration}' is missing from this application build. Rebuild and restart MunPath.");
-        }
-
-        var pendingMigrations =
-            await dbContext.Database.GetPendingMigrationsAsync();
-
-        if (pendingMigrations.Any())
-        {
-            app.Logger.LogInformation(
-                "Applying pending database migrations: {Migrations}",
-                string.Join(", ", pendingMigrations));
-        }
-
-        await dbContext.Database.MigrateAsync();
-
-        app.Logger.LogInformation(
-            "Database migrations are up to date.");
+        throw new InvalidOperationException(
+            $"Database migration '{assessmentHistoryMigration}' is missing from this application build. Rebuild and restart MunPath.");
     }
-}
-else
-{
-    app.Logger.LogWarning(
-        "Development UI preview: database migrations skipped.");
+
+    var pendingMigrations =
+        await dbContext.Database.GetPendingMigrationsAsync();
+
+    if (pendingMigrations.Any())
+    {
+        app.Logger.LogInformation(
+            "Applying pending database migrations: {Migrations}",
+            string.Join(", ", pendingMigrations));
+    }
+
+    await dbContext.Database.MigrateAsync();
+
+    await MunPath.Services.Admin.AdminSeeder.SeedAsync(dbContext);
+
+    app.Logger.LogInformation(
+        "Database migrations are up to date.");
 }
 
 // Configure the HTTP request pipeline.

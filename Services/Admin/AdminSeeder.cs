@@ -1,0 +1,79 @@
+using Microsoft.EntityFrameworkCore;
+using MunPath.Data;
+using MunPath.Models.Admin;
+using MunPath.Services.Recommendation;
+
+namespace MunPath.Services.Admin;
+
+/// <summary>
+/// Puts the published Muntinlupa school list and the baseline descriptive program
+/// information into the database once. Nothing is overwritten: an administrator's
+/// later edits survive every restart.
+/// </summary>
+public static class AdminSeeder
+{
+    private static readonly (string Name, string Sector)[] Schools =
+    [
+        ("APEC Schools", "Private"),
+        ("Christ the King College of Science and Technology", "Private"),
+        ("Cupang Senior High School", "Public"),
+        ("De La Salle Santiago Zobel", "Private"),
+        ("Lyceum of Alabang", "Private"),
+        ("Muntinlupa National High School", "Public"),
+        ("Muntinlupa Science High School", "Public"),
+        ("PAREF Southridge School", "Private"),
+        ("PAREF Woodrose School", "Private"),
+        ("San Beda College Alabang", "Private"),
+        ("Santo Niño School of Muntinlupa", "Private"),
+        ("South Crest School", "Private"),
+        ("STI College Alabang", "Private"),
+        ("Sucat Senior High School", "Public"),
+        ("Tunasan National High School", "Public"),
+        ("Other School (Outside Muntinlupa City)", "Other")
+    ];
+
+    public static async Task SeedAsync(ApplicationDbContext db, CancellationToken cancellationToken = default)
+    {
+        var existingSchools = await db.Schools
+            .Select(school => school.Name)
+            .ToListAsync(cancellationToken);
+        var known = existingSchools.ToHashSet(StringComparer.OrdinalIgnoreCase);
+
+        foreach (var (name, sector) in Schools)
+        {
+            if (known.Contains(name)) continue;
+            var profile = SchoolProfileCatalog.Get(name);
+            db.Schools.Add(new SchoolModel
+            {
+                Name = name,
+                Sector = sector,
+                Address = profile?.Address,
+                Website = profile?.Website,
+                IsActive = true,
+                CreatedAtUtc = DateTime.UtcNow,
+                UpdatedAtUtc = DateTime.UtcNow
+            });
+        }
+
+        var existingProfiles = await db.ProgramProfiles
+            .Select(profile => profile.ProgramCode)
+            .ToListAsync(cancellationToken);
+        var knownPrograms = existingProfiles.ToHashSet(StringComparer.OrdinalIgnoreCase);
+
+        foreach (var program in ProgramDisplayCatalog.GetAll())
+        {
+            if (knownPrograms.Contains(program.Key)) continue;
+            var information = ProgramInformationCatalog.Get(program.Key);
+            db.ProgramProfiles.Add(new ProgramProfileModel
+            {
+                ProgramCode = program.Key,
+                Description = information.MainFocus,
+                TypicalDuration = information.TypicalDuration,
+                CareerPaths = string.Join(Environment.NewLine, information.CareerPaths),
+                UpdatedAtUtc = DateTime.UtcNow
+            });
+        }
+
+        await db.SaveChangesAsync(cancellationToken);
+    }
+}

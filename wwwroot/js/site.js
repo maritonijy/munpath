@@ -36,6 +36,17 @@
   }
   applySystemTheme();
   updateThemeButtons();
+  document.querySelectorAll('[data-profile-avatar]').forEach(image => {
+    image.addEventListener('load', () => image.parentElement.classList.add('has-photo'));
+    image.addEventListener('error', () => image.remove());
+  });
+  document.querySelectorAll('[data-profile-picture-input]').forEach(input => {
+    const form = input.closest('form');
+    input.addEventListener('change', () => {
+      const file = input.files && input.files[0];
+      if (file) form.requestSubmit();
+    });
+  });
   const themePreferenceForm = document.getElementById('mp-theme-preference');
   themeButtons.forEach(button => button.addEventListener('click', () => {
     const dark = !isDarkTheme();
@@ -156,158 +167,231 @@
     });
   });
 
-  if (window.__mpPageLoadingInitialized) return;
-  window.__mpPageLoadingInitialized = true;
-
-  let pendingNavigationStart = 0;
-  try {
-    const pendingLoading = sessionStorage.getItem('mp-page-loading-started') || '';
-    const pendingMatch = pendingLoading.match(/^flow:(\d+)$/);
-    pendingNavigationStart = pendingMatch ? Number(pendingMatch[1]) : 0;
-    sessionStorage.removeItem('mp-page-loading-started');
-  } catch { }
-
-  const overlay = document.createElement('div');
-  overlay.className = 'mp-page-loading';
-  overlay.setAttribute('aria-hidden', 'true');
-  overlay.setAttribute('role', 'status');
-  overlay.setAttribute('aria-live', 'polite');
-  overlay.innerHTML = `
-    <span class="mp-page-loading__sr-only">Loading page</span>
-    <div class="mp-page-loading__content">
-      <div class="mp-page-loading__brand" aria-label="MunPath">
-        <svg class="mp-page-loading__mark" viewBox="2 9 60 66" aria-hidden="true" focusable="false"><use href="#mp-mark"></use></svg>
-        <div class="mp-page-loading__word" aria-hidden="true"><span>Mun</span><span>Path</span></div>
-      </div>
-      <p class="mp-page-loading__message" aria-live="polite" aria-atomic="true">Finding your path...</p>
-      <div class="mp-page-loading__dots" aria-hidden="true"><span></span><span></span><span></span></div>
-      <p class="mp-page-loading__note">Please wait while we prepare your experience.</p>
-    </div>`;
-  document.body.appendChild(overlay);
-
-  let hideTimer;
-  let slowMessageTimer;
-  let longMessageTimer;
-  let messageSwapTimer;
-  let startedAt = 0;
-  let visibleAt = 0;
-  let navigating = false;
-  const minimumLoadingDuration = 1500;
-  const message = overlay.querySelector('.mp-page-loading__message');
-  const loadingMotionQuery = window.matchMedia('(prefers-reduced-motion: reduce)');
-  const setMessage = text => {
-    window.clearTimeout(messageSwapTimer);
-    if (loadingMotionQuery.matches) {
-      message.textContent = text;
-      return;
-    }
-    message.classList.add('is-changing');
-    messageSwapTimer = window.setTimeout(() => {
-      message.textContent = text;
-      message.classList.remove('is-changing');
-    }, 250);
-  };
-  const elapsedMessage = () => {
-    const elapsed = Date.now() - startedAt;
-    if (navigator.onLine === false) return 'No internet connection. Please check your network.';
-    if (elapsed >= 12000) return 'Almost there! Thank you for your patience.';
-    if (elapsed >= 5000) return 'Your connection is a little slow. Please wait...';
-    return 'Finding your path...';
-  };
-  const clearLoadingTimers = () => {
-    window.clearTimeout(slowMessageTimer);
-    window.clearTimeout(longMessageTimer);
-    window.clearTimeout(messageSwapTimer);
-  };
-  const beginLoading = (startTime = Date.now()) => {
-    if (navigating) return;
-    navigating = true;
-    startedAt = startTime;
-    message.textContent = elapsedMessage();
-    clearLoadingTimers();
-    slowMessageTimer = window.setTimeout(() => setMessage(elapsedMessage()), 5000);
-    longMessageTimer = window.setTimeout(() => setMessage(elapsedMessage()), 12000);
-    const reveal = () => {
-      visibleAt = Date.now();
-      overlay.classList.remove('is-exiting');
-      overlay.classList.add('is-visible');
-      overlay.setAttribute('aria-hidden', 'false');
-    };
-    reveal();
-  };
-  const show = () => {
-    if (navigating) return;
-    navigating = true;
-    try { sessionStorage.setItem('mp-page-loading-started', `flow:${Date.now()}`); } catch { }
-  };
-
-  document.addEventListener('submit', event => {
-    if (event.defaultPrevented || !event.target.matches('form[data-page-loading]')) return;
-    show();
-  });
-
-  window.addEventListener('offline', () => {
-    if (navigating) setMessage('No internet connection. Please check your network.');
-  });
-  window.addEventListener('online', () => {
-    if (navigating) setMessage(elapsedMessage());
-  });
-
-  const navigationEntry = performance.getEntriesByType('navigation')[0];
-  const destinationWasCached = navigationEntry?.transferSize === 0;
-  if (pendingNavigationStart && !destinationWasCached && Date.now() - pendingNavigationStart >= 120 && Date.now() - pendingNavigationStart < 120000) {
-    beginLoading(pendingNavigationStart);
-  }
-
-  window.addEventListener('pageshow', () => {
-    try { sessionStorage.removeItem('mp-page-loading-started'); } catch { }
-    if (!themeLocked && !serverAppearance) {
-      try {
-        const savedTheme = sessionStorage.getItem('munpath-dashboard-theme');
-        if (savedTheme !== null) {
-          themeRoot.dataset.dashboardTheme = savedTheme === 'dark' ? 'dark' : 'light';
-          updateThemeButtons();
-        }
-      } catch { }
-    }
-    clearLoadingTimers();
-    if (overlay.classList.contains('is-visible')) {
-      const finishLoading = () => {
-        navigating = false;
-        overlay.classList.add('is-exiting');
-        overlay.setAttribute('aria-hidden', 'true');
-        window.setTimeout(() => overlay.classList.remove('is-visible', 'is-exiting'), loadingMotionQuery.matches ? 0 : 380);
-      };
-      const remainingDuration = Math.max(0, minimumLoadingDuration - (Date.now() - visibleAt));
-      window.clearTimeout(hideTimer);
-      if (remainingDuration > 0) hideTimer = window.setTimeout(finishLoading, remainingDuration);
-      else finishLoading();
-    } else {
-      navigating = false;
-      overlay.classList.remove('is-visible', 'is-exiting');
-      overlay.setAttribute('aria-hidden', 'true');
-    }
-  });
-
   const dashboardSidebar = document.getElementById('mp-dash-sidebar');
   const dashboardSidebarToggle = document.querySelector('[data-sidebar-toggle]');
+  const sidebarScrollStorageKey = 'munpath-sidebar-scroll-top';
+  const isMobileDashboard = () => window.matchMedia && window.matchMedia('(max-width: 991.98px)').matches;
+  let rememberedSidebarScrollTop = 0;
+
+  try {
+    const storedScrollTop = Number.parseInt(localStorage.getItem(sidebarScrollStorageKey), 10);
+    if (Number.isFinite(storedScrollTop)) rememberedSidebarScrollTop = Math.max(0, storedScrollTop);
+  } catch { }
+
+  const rememberSidebarScroll = () => {
+    if (isMobileDashboard()) return;
+    if (themeRoot.dataset.dashSidebar === 'collapsed') return;
+    rememberedSidebarScrollTop = dashboardSidebar ? dashboardSidebar.scrollTop : 0;
+    try { localStorage.setItem(sidebarScrollStorageKey, String(rememberedSidebarScrollTop)); } catch { }
+  };
+
+  const restoreSidebarScroll = () => {
+    if (!dashboardSidebar || isMobileDashboard()) return;
+    window.requestAnimationFrame(() => {
+      window.requestAnimationFrame(() => {
+        const maxScrollTop = Math.max(0, dashboardSidebar.scrollHeight - dashboardSidebar.clientHeight);
+        dashboardSidebar.scrollTop = Math.min(rememberedSidebarScrollTop, maxScrollTop);
+      });
+    });
+  };
+
   if (dashboardSidebar && dashboardSidebarToggle) {
     const sidebarToggleIcon = dashboardSidebarToggle.querySelector('i');
+    const drawerButton = document.querySelector('[data-dash-menu]');
+    const drawerScrim = document.querySelector('[data-dash-scrim]');
+    const mobileSidebarQuery = window.matchMedia ? window.matchMedia('(max-width: 991.98px)') : null;
+    const drawerIsOpen = () => dashboardSidebar.classList.contains('is-mobile-open');
     const syncSidebarToggle = () => {
+      if (mobileSidebarQuery && mobileSidebarQuery.matches) {
+        const open = drawerIsOpen();
+        const label = open ? 'Close navigation menu' : 'Open navigation menu';
+        dashboardSidebarToggle.setAttribute('aria-expanded', String(open));
+        dashboardSidebarToggle.setAttribute('aria-label', label);
+        dashboardSidebarToggle.title = 'Toggle sidebar';
+        if (sidebarToggleIcon) sidebarToggleIcon.className = 'bi ' + (open ? 'bi-x-lg' : 'bi-list');
+        return;
+      }
       const collapsed = themeRoot.dataset.dashSidebar === 'collapsed';
       const label = collapsed ? 'Show sidebar menu' : 'Hide sidebar menu';
       dashboardSidebarToggle.setAttribute('aria-expanded', String(!collapsed));
       dashboardSidebarToggle.setAttribute('aria-label', label);
-      dashboardSidebarToggle.title = label;
+      dashboardSidebarToggle.title = 'Toggle sidebar';
       if (sidebarToggleIcon) sidebarToggleIcon.className = 'bi ' + (collapsed ? 'bi-layout-sidebar' : 'bi-layout-sidebar-inset');
     };
+
+    const openMobileSidebar = () => {
+      dashboardSidebar.classList.add('is-mobile-open');
+      if (drawerScrim) drawerScrim.classList.add('is-visible');
+      document.body.classList.add('mp-dash-drawer-open');
+      if (drawerButton) drawerButton.setAttribute('aria-expanded', 'true');
+      syncSidebarToggle();
+      const firstLink = dashboardSidebar.querySelector('.mp-dash-nav__link');
+      // The drawer is hidden until it slides in, so wait for that before focusing.
+      if (firstLink) window.setTimeout(() => firstLink.focus({ preventScroll: true }), 280);
+    };
+
+    const closeMobileSidebar = restoreFocus => {
+      if (!drawerIsOpen()) return;
+      dashboardSidebar.classList.remove('is-mobile-open');
+      if (drawerScrim) drawerScrim.classList.remove('is-visible');
+      document.body.classList.remove('mp-dash-drawer-open');
+      if (drawerButton) drawerButton.setAttribute('aria-expanded', 'false');
+      syncSidebarToggle();
+      if (restoreFocus && drawerButton) drawerButton.focus({ preventScroll: true });
+    };
+
     syncSidebarToggle();
+    restoreSidebarScroll();
+
+    dashboardSidebar.addEventListener('scroll', rememberSidebarScroll, { passive: true });
+
+    if (drawerButton) {
+      drawerButton.addEventListener('click', () => {
+        if (drawerIsOpen()) closeMobileSidebar(true);
+        else openMobileSidebar();
+      });
+    }
+
+    if (drawerScrim) {
+      drawerScrim.addEventListener('click', () => closeMobileSidebar(true));
+    }
+
     dashboardSidebarToggle.addEventListener('click', () => {
+      if (mobileSidebarQuery && mobileSidebarQuery.matches) {
+        closeMobileSidebar(true);
+        return;
+      }
+      rememberSidebarScroll();
       const collapsed = themeRoot.dataset.dashSidebar !== 'collapsed';
       if (collapsed) themeRoot.dataset.dashSidebar = 'collapsed';
       else delete themeRoot.dataset.dashSidebar;
       try { localStorage.setItem('munpath-sidebar', collapsed ? 'collapsed' : 'expanded'); } catch { }
       syncSidebarToggle();
+      if (!collapsed) restoreSidebarScroll();
+    });
+
+    if (mobileSidebarQuery) {
+      const onViewportChange = () => {
+        if (!mobileSidebarQuery.matches) {
+          dashboardSidebar.classList.remove('is-mobile-open');
+          if (drawerScrim) drawerScrim.classList.remove('is-visible');
+          document.body.classList.remove('mp-dash-drawer-open');
+          if (drawerButton) drawerButton.setAttribute('aria-expanded', 'false');
+        }
+        syncSidebarToggle();
+      };
+      if (mobileSidebarQuery.addEventListener) mobileSidebarQuery.addEventListener('change', onViewportChange);
+      else if (mobileSidebarQuery.addListener) mobileSidebarQuery.addListener(onViewportChange);
+    }
+
+    document.addEventListener('keydown', event => {
+      if (event.key === 'Escape') closeMobileSidebar(true);
+    });
+
+    dashboardSidebar.querySelectorAll('.mp-dash-nav__link').forEach(link => {
+      link.addEventListener('click', () => closeMobileSidebar(false));
+    });
+  }
+
+  // Sidebar resize handle: the divider between the dashboard navigation and the
+  // main column is draggable (or adjustable with the arrow keys). The chosen
+  // width is remembered so it stays the same from page to page.
+  const sidebarResizer = document.querySelector('[data-sidebar-resizer]');
+  const sidebarWidthMin = 200;
+  const sidebarWidthMax = 440;
+  const sidebarWidthDefault = 250;
+  const clampSidebarWidth = value => Math.min(sidebarWidthMax, Math.max(sidebarWidthMin, Math.round(value)));
+  const applySidebarWidth = width => {
+    themeRoot.style.setProperty('--mp-sidebar-width', width + 'px');
+    if (sidebarResizer) sidebarResizer.setAttribute('aria-valuenow', String(width));
+  };
+  const readStoredSidebarWidth = () => {
+    try {
+      const stored = parseInt(localStorage.getItem('munpath-sidebar-width'), 10);
+      return Number.isFinite(stored) ? clampSidebarWidth(stored) : sidebarWidthDefault;
+    } catch {
+      return sidebarWidthDefault;
+    }
+  };
+  if (sidebarResizer && dashboardSidebar) {
+    // The saved value is already applied by the head bootstrap before first
+    // paint; reapply it here to synchronize the handle without moving the page.
+    applySidebarWidth(readStoredSidebarWidth());
+    const mobileSidebarQuery = window.matchMedia ? window.matchMedia('(max-width: 991.98px)') : null;
+    const currentSidebarWidth = () => clampSidebarWidth(dashboardSidebar.getBoundingClientRect().width);
+    const rememberSidebarWidth = width => {
+      applySidebarWidth(width);
+      try { localStorage.setItem('munpath-sidebar-width', String(width)); } catch { }
+    };
+    const collapseSidebarRail = () => {
+      rememberSidebarScroll();
+      themeRoot.dataset.dashSidebar = 'collapsed';
+      try { localStorage.setItem('munpath-sidebar', 'collapsed'); } catch { }
+      const toggle = document.querySelector('[data-sidebar-toggle]');
+      if (toggle) {
+        toggle.setAttribute('aria-expanded', 'false');
+        toggle.setAttribute('aria-label', 'Show sidebar menu');
+        toggle.title = 'Toggle sidebar';
+        const icon = toggle.querySelector('i');
+        if (icon) icon.className = 'bi bi-layout-sidebar';
+      }
+    };
+    let dragStartX = 0;
+    let dragStartWidth = 0;
+    let sidebarDragging = false;
+
+    const finishSidebarDrag = () => {
+      if (!sidebarDragging) return;
+      sidebarDragging = false;
+      sidebarResizer.classList.remove('is-active');
+      themeRoot.classList.remove('mp-sidebar-resizing');
+      const width = currentSidebarWidth();
+      rememberSidebarWidth(width);
+      if (width === sidebarWidthMin) collapseSidebarRail();
+    };
+
+    sidebarResizer.addEventListener('pointerdown', event => {
+      if (event.button !== 0) return;
+      if (mobileSidebarQuery && mobileSidebarQuery.matches) return;
+      if (themeRoot.dataset.dashSidebar === 'collapsed') return;
+      sidebarDragging = true;
+      dragStartX = event.clientX;
+      dragStartWidth = dashboardSidebar.getBoundingClientRect().width;
+      sidebarResizer.classList.add('is-active');
+      themeRoot.classList.add('mp-sidebar-resizing');
+      if (sidebarResizer.setPointerCapture) {
+        try { sidebarResizer.setPointerCapture(event.pointerId); } catch { }
+      }
+      event.preventDefault();
+    });
+
+    sidebarResizer.addEventListener('pointermove', event => {
+      if (!sidebarDragging) return;
+      applySidebarWidth(clampSidebarWidth(dragStartWidth + event.clientX - dragStartX));
+    });
+
+    sidebarResizer.addEventListener('pointerup', finishSidebarDrag);
+    sidebarResizer.addEventListener('pointercancel', finishSidebarDrag);
+    sidebarResizer.addEventListener('lostpointercapture', finishSidebarDrag);
+
+    sidebarResizer.addEventListener('keydown', event => {
+      if (themeRoot.dataset.dashSidebar === 'collapsed') return;
+      let width = currentSidebarWidth();
+      if (event.key === 'ArrowLeft') width -= 16;
+      else if (event.key === 'ArrowRight') width += 16;
+      else if (event.key === 'Home') width = sidebarWidthMin;
+      else if (event.key === 'End') width = sidebarWidthMax;
+      else return;
+      event.preventDefault();
+      const nextWidth = clampSidebarWidth(width);
+      rememberSidebarWidth(nextWidth);
+      if (nextWidth === sidebarWidthMin) collapseSidebarRail();
+    });
+
+    window.addEventListener('storage', event => {
+      if (event.key !== 'munpath-sidebar-width') return;
+      const stored = parseInt(event.newValue, 10);
+      applySidebarWidth(Number.isFinite(stored) ? clampSidebarWidth(stored) : sidebarWidthDefault);
     });
   }
 
@@ -382,17 +466,28 @@
     });
   });
 
-  // Catalog directory search (Local Colleges / College Programs): filters the
-  // server-rendered cards in place. Nothing is sent to the server.
+  // Catalog directory search (Local Colleges / College Programs): typing only
+  // provides suggestions. Results are committed when Search is submitted.
   document.querySelectorAll('[data-catalog-search]').forEach(form => {
     const input = form.querySelector('[data-catalog-search-input]');
     const status = form.querySelector('[data-catalog-search-status]');
     const empty = form.querySelector('[data-catalog-search-empty]');
+    const suggestions = form.querySelector('[data-catalog-search-suggestions]');
     const grid = document.querySelector('[data-catalog-search-results]');
     if (!input || !grid) return;
     const cards = Array.from(grid.querySelectorAll('.mp-catalog-card'));
     const normalize = value => String(value).toLocaleLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
     const cardText = cards.map(card => normalize(card.textContent));
+    if (suggestions) {
+      const values = [...new Set(cards.flatMap(card =>
+        Array.from(card.querySelectorAll('h2, a')).map(element => element.textContent.trim())
+      ).filter(Boolean))].sort((a, b) => a.localeCompare(b));
+      suggestions.replaceChildren(...values.map(value => {
+        const option = document.createElement('option');
+        option.value = value;
+        return option;
+      }));
+    }
     const apply = () => {
       const typed = input.value.trim();
       const query = normalize(typed);
@@ -415,8 +510,6 @@
       apply();
       input.focus();
     });
-    input.addEventListener('input', apply);
-    input.addEventListener('search', apply);
   });
 
   window.addEventListener('storage', event => {

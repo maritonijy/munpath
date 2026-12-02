@@ -1,0 +1,175 @@
+@model MunPath.Services.Admin.AdminRecordDetail
+@{
+    ViewData["Title"] = $"Assessment record #{Model.Id}";
+    ViewData["ActiveDashboardNav"] = "admin-records";
+    Layout = "_DashboardLearningLayout";
+}
+
+<section class="mp-admin-head">
+    <div>
+        <span class="mp-admin-eyebrow">Assessment record #@Model.Id</span>
+        <h1>@Model.Student</h1>
+        <p>@Model.Email · @(Model.School ?? "No school recorded") · @(Model.Strand ?? "Strand not recorded")</p>
+    </div>
+    <div class="mp-admin-actions">
+        <a class="btn btn-outline-secondary" asp-action="Index">Back to records</a>
+        <a class="btn btn-outline-secondary" asp-controller="AdminStudents" asp-action="Details" asp-route-id="@Model.StudentId">Student profile</a>
+        <a class="btn btn-primary" asp-action="ExportPdf" asp-route-id="@Model.Id">Export PDF</a>
+    </div>
+</section>
+
+<div class="mp-kpi-grid">
+    <article class="mp-kpi">
+        <span class="mp-kpi__label">Submitted</span>
+        <span class="mp-kpi__value" style="font-size:1.15rem;">@Model.CompletedAtUtc.ToString("MMM d, yyyy")</span>
+        <span class="mp-kpi__note">@Model.CompletedAtUtc.ToString("HH:mm") UTC · @Model.AssessmentType</span>
+    </article>
+    <article class="mp-kpi">
+        <span class="mp-kpi__label">Academic result</span>
+        <span class="mp-kpi__value">@(Model.AcademicPercent?.ToString("0.0") ?? "—")@(Model.AcademicPercent is null ? "" : "%")</span>
+        <span class="mp-kpi__note">From stored subject answers</span>
+    </article>
+    <article class="mp-kpi">
+        <span class="mp-kpi__label">Skills result</span>
+        <span class="mp-kpi__value">@(Model.SkillsPercent?.ToString("0.0") ?? "—")@(Model.SkillsPercent is null ? "" : "%")</span>
+        <span class="mp-kpi__note">Self-rated skills section</span>
+    </article>
+    <article class="mp-kpi">
+        <span class="mp-kpi__label">Top recommendation</span>
+        <span class="mp-kpi__value" style="font-size:1.05rem;">@(Model.Recommendations.FirstOrDefault()?.Program ?? "—")</span>
+        <span class="mp-kpi__note">Model confidence @((Model.Recommendations.FirstOrDefault()?.Percent ?? 0).ToString("0.0"))%</span>
+    </article>
+</div>
+
+@if (Model.History.Count > 1)
+{
+    <section class="mp-admin-card mb-3" aria-labelledby="history-title">
+        <div class="mp-admin-card__head">
+            <h2 id="history-title">Historical comparisons</h2>
+            <p>This student has @Model.History.Count saved assessments</p>
+        </div>
+        <div class="mp-admin-actions">
+            @if (Model.EarlierAssessmentId is int earlierId)
+            {
+                <a class="btn btn-sm btn-outline-secondary" asp-action="Compare" asp-route-earlierId="@earlierId" asp-route-laterId="@Model.Id">Compare with earlier assessment</a>
+            }
+            @if (Model.LaterAssessmentId is int laterId)
+            {
+                <a class="btn btn-sm btn-outline-secondary" asp-action="Compare" asp-route-earlierId="@Model.Id" asp-route-laterId="@laterId">Compare with later assessment</a>
+            }
+        </div>
+    </section>
+}
+
+<div class="mp-admin-grid">
+    <section class="mp-admin-card" aria-labelledby="academic-title">
+        <div class="mp-admin-card__head">
+            <h2 id="academic-title">Academic assessment</h2>
+            <p>Subject answers</p>
+        </div>
+        <table class="mp-admin-table">
+            <caption>Stored subject answers, maximum 2 points each</caption>
+            <thead><tr><th scope="col">Subject</th><th scope="col" class="is-numeric">Score</th><th scope="col" class="is-numeric">Maximum</th><th scope="col" class="is-numeric">Result %</th></tr></thead>
+            <tbody>
+            @foreach (var line in Model.AcademicAnswers)
+            {
+                <tr>
+                    <td>@line.Name</td>
+                    <td class="is-numeric">@line.Score</td>
+                    <td class="is-numeric">@line.Maximum</td>
+                    <td class="is-numeric">@line.Percent.ToString("0")%</td>
+                </tr>
+            }
+            </tbody>
+        </table>
+    </section>
+
+    <section class="mp-admin-card" aria-labelledby="riasec-title">
+        <div class="mp-admin-card__head">
+            <h2 id="riasec-title">RIASEC profile</h2>
+            <p>Interest profile stored with this assessment</p>
+        </div>
+        @if (Model.InterestProfile.Count == 0)
+        {
+            <div class="mp-admin-empty">No interest profile stored for this record.</div>
+        }
+        else
+        {
+            <table class="mp-admin-table">
+                <caption>RIASEC interest profile, 0–100</caption>
+                <thead><tr><th scope="col">Theme</th><th scope="col" class="is-numeric">Score</th></tr></thead>
+                <tbody>
+                @foreach (var theme in Model.InterestProfile.OrderByDescending(entry => entry.Value))
+                {
+                    <tr><td>@theme.Key</td><td class="is-numeric">@theme.Value</td></tr>
+                }
+                </tbody>
+            </table>
+        }
+    </section>
+
+    <section class="mp-admin-card" aria-labelledby="skills-title">
+        <div class="mp-admin-card__head">
+            <h2 id="skills-title">Skills and situational sections</h2>
+            <p>Self-rated skills; situational answers are shown per question</p>
+        </div>
+        <table class="mp-admin-table">
+            <caption>Self-rated skills, 1–5</caption>
+            <thead><tr><th scope="col">Skill</th><th scope="col" class="is-numeric">Rating</th></tr></thead>
+            <tbody>
+            @foreach (var line in Model.SkillAnswers)
+            {
+                <tr><td>@line.Name</td><td class="is-numeric">@line.Score / @line.Maximum</td></tr>
+            }
+            </tbody>
+        </table>
+        <p class="mp-admin-note mt-3 mb-0">MunPath's validated instrument does not include a scored situational section, so no situational score is reported.</p>
+    </section>
+
+    <section class="mp-admin-card" aria-labelledby="recommendation-title">
+        <div class="mp-admin-card__head">
+            <h2 id="recommendation-title">Top recommendations</h2>
+            <p>Stored model snapshot</p>
+        </div>
+        @if (Model.Recommendations.Count == 0)
+        {
+            <div class="mp-admin-empty">No recommendation snapshot stored.</div>
+        }
+        else
+        {
+            <table class="mp-admin-table">
+                <caption>Program recommendations and model confidence</caption>
+                <thead><tr><th scope="col">Program</th><th scope="col" class="is-numeric">Model confidence %</th></tr></thead>
+                <tbody>
+                @foreach (var recommendation in Model.Recommendations.Take(6))
+                {
+                    <tr>
+                        <td>@recommendation.Program</td>
+                        <td class="is-numeric">@recommendation.Percent.ToString("0.0")%</td>
+                    </tr>
+                }
+                </tbody>
+            </table>
+        }
+        <p class="mp-admin-note mt-3 mb-0">Confidence is the model score for a program. It is not an academic result, admission probability or record of student preference.</p>
+    </section>
+</div>
+
+<section class="mp-admin-card" aria-labelledby="interest-answers-title">
+    <div class="mp-admin-card__head">
+        <h2 id="interest-answers-title">Interest answers</h2>
+        <p>Raw ratings behind the RIASEC profile</p>
+    </div>
+    <div class="mp-admin-scroll">
+        <table class="mp-admin-table">
+            <caption>Interest ratings, 1–5</caption>
+            <thead><tr><th scope="col">Dimension</th><th scope="col" class="is-numeric">Rating</th><th scope="col" class="is-numeric">Maximum</th></tr></thead>
+            <tbody>
+            @foreach (var line in Model.InterestAnswers)
+            {
+                <tr><td>@line.Name</td><td class="is-numeric">@line.Score</td><td class="is-numeric">@line.Maximum</td></tr>
+            }
+            </tbody>
+        </table>
+    </div>
+</section>

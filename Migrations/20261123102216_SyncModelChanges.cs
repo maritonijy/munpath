@@ -11,36 +11,14 @@ namespace MunPath.Migrations
         /// <inheritdoc />
         protected override void Up(MigrationBuilder migrationBuilder)
         {
-            migrationBuilder.DropTable(
-                name: "user_preferences");
+            // Keep the existing table and its data. It may still be used by
+            // databases upgraded from builds that included user preferences.
         }
 
         /// <inheritdoc />
         protected override void Down(MigrationBuilder migrationBuilder)
         {
-            migrationBuilder.CreateTable(
-                name: "user_preferences",
-                columns: table => new
-                {
-                    user_id = table.Column<int>(type: "integer", nullable: false),
-                    font_size = table.Column<string>(type: "character varying(10)", maxLength: 10, nullable: false, defaultValue: "default"),
-                    notify_assessment_reminders = table.Column<bool>(type: "boolean", nullable: false, defaultValue: true),
-                    notify_learning_updates = table.Column<bool>(type: "boolean", nullable: false, defaultValue: true),
-                    notify_lesson_unlocked = table.Column<bool>(type: "boolean", nullable: false, defaultValue: true),
-                    notify_roadmap_progress = table.Column<bool>(type: "boolean", nullable: false, defaultValue: true),
-                    theme = table.Column<string>(type: "character varying(10)", maxLength: 10, nullable: false, defaultValue: "system"),
-                    updated_at_utc = table.Column<DateTime>(type: "timestamp with time zone", nullable: false)
-                },
-                constraints: table =>
-                {
-                    table.PrimaryKey("PK_user_preferences", x => x.user_id);
-                    table.ForeignKey(
-                        name: "FK_user_preferences_User_user_id",
-                        column: x => x.user_id,
-                        principalTable: "User",
-                        principalColumn: "Id",
-                        onDelete: ReferentialAction.Cascade);
-                });
+            // Up did not change the database, so there is nothing to undo.
         }
     }
 }

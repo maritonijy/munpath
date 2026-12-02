@@ -1,310 +1,226 @@
-@model MunPath.DTOs.Recommendation.RecommendationRequestDto
+@model MunPath.Models.Recommendation.AssessmentFormViewModel
 @{
     ViewData["Title"] = "Assessment";
     ViewData["ActiveDashboardNav"] = "assessment";
     Layout = "_DashboardLearningLayout";
 
-    var strands = new[] { "ABM", "GAS", "HUMSS", "STEM", "TVL" };
-
-    var interests = new (string Field, string Label, string Prompt)[]
-    {
-        ("IntHandsOn", "Hands-on work", "How much do you enjoy building, repairing, or working with physical materials?"),
-        ("IntResearch", "Research and investigation", "How interested are you in asking questions and finding evidence-based answers?"),
-        ("IntCreative", "Creative work", "How much do you enjoy creating original ideas, designs, stories, or media?"),
-        ("IntHelping", "Helping people", "How interested are you in supporting people with their needs or challenges?"),
-        ("IntBusiness", "Business and money", "How interested are you in business, selling, budgeting, or managing money?"),
-        ("IntOrganized", "Organizing and planning", "How much do you enjoy planning tasks, schedules, or events?"),
-        ("IntLaw", "Law and rules", "How interested are you in laws, rights, and how rules are applied?"),
-        ("IntCivic", "Community and civic issues", "How interested are you in local issues and improving your community?"),
-        ("IntTech", "Technology", "How interested are you in learning about and using new technology?"),
-        ("IntMind", "Understanding people", "How interested are you in understanding people's thoughts, feelings, and behavior?")
-    };
-
-    var skills = new (string Field, string Label, string Prompt)[]
-    {
-        ("SkillProblemSolving", "Problem solving", "How confident are you when breaking a difficult problem into smaller steps?"),
-        ("SkillCommunication", "Communication", "How confident are you when explaining your ideas clearly to others?"),
-        ("SkillCreativity", "Creativity", "How confident are you when coming up with original ideas or solutions?"),
-        ("SkillLeadership", "Leadership", "How confident are you when helping a group stay focused on a shared goal?"),
-        ("SkillNumeracy", "Working with numbers", "How confident are you when interpreting numbers, graphs, or basic calculations?"),
-        ("SkillCaring", "Caring for others", "How confident are you when listening to someone and responding with care?")
-    };
-
-    var quizQuestions = new (string Field, string Subject, string Prompt, string[] Options, int CorrectOption)[]
-    {
-        ("AccountingQ1", "Accounting / BSA", "A business has assets of 80,000 pesos and liabilities of 30,000 pesos. What is its owner's equity?", new[] { "30,000 pesos", "50,000 pesos", "80,000 pesos", "110,000 pesos" }, 1),
-        ("AccountingQ2", "Accounting / BSA", "A business earns 12,000 pesos in revenue and has 8,500 pesos in expenses. What is its net income?", new[] { "3,500 pesos", "8,500 pesos", "12,000 pesos", "20,500 pesos" }, 0),
-        ("MathQ1", "Math", "Solve for x: 2x + 5 = 17.", new[] { "x = 5", "x = 6", "x = 7", "x = 11" }, 1),
-        ("MathQ2", "Math", "A school bag costs ₱1,200 and is discounted by 25%. What is the sale price?", new[] { "₱900", "₱925", "₱1,000", "₱1,175" }, 0),
-        ("ScienceQ1", "Science", "Which cell structure carries out most photosynthesis in a plant cell?", new[] { "Nucleus", "Chloroplast", "Cell membrane", "Mitochondrion" }, 1),
-        ("ScienceQ2", "Science", "A 2 kg object accelerates at 3 m/s². What is the net force on it?", new[] { "1.5 N", "5 N", "6 N", "9 N" }, 2),
-        ("EnglishQ1", "English", "Choose the grammatically correct sentence.", new[] { "The students was ready for the presentation.", "The students were ready for the presentation.", "The students is ready for the presentation.", "The students be ready for the presentation." }, 1),
-        ("EnglishQ2", "English", "Read: “Mara reviewed her notes each evening and asked questions in class. Her test scores improved.” What most likely helped Mara improve?", new[] { "She stopped attending class.", "She studied regularly and participated.", "The tests became shorter.", "She changed subjects." }, 1),
-        ("FilipinoQ1", "Filipino", "Ano ang pangunahing layunin ng tekstong impormatibo?", new[] { "Magpatawa ng mambabasa", "Magbigay ng malinaw na impormasyon", "Maglahad ng kathang-isip na tauhan", "Manghikayat bumili ng produkto" }, 1),
-        ("FilipinoQ2", "Filipino", "Alin ang pinakamalapit na kahulugan ng salitang “masigasig”?", new[] { "Masipag at pursigido", "Tahimik at mahiyain", "Mabilis magalit", "Madalas malito" }, 0),
-        ("SocialSciQ1", "Social Science", "In the Philippine government, which branch interprets laws?", new[] { "Executive", "Legislative", "Judicial", "Local government" }, 2),
-        ("SocialSciQ2", "Social Science", "When prices rise faster than income, what usually happens to a consumer's purchasing power?", new[] { "The same income can buy more goods.", "The same income can buy fewer goods.", "The value of money does not change.", "More goods are available in every store." }, 1),
-        ("HardwareQ1", "Hardware / electronics", "Which computer component primarily executes program instructions?", new[] { "CPU", "Keyboard", "Monitor", "Power cable" }, 0),
-        ("HardwareQ2", "Hardware / electronics", "What is the main purpose of RAM while a computer is running?", new[] { "To permanently store files without power", "To temporarily hold data currently in use", "To display images on the monitor", "To connect the computer to the internet" }, 1),
-        ("SoftwareQ1", "Software / programming", "In programming, when is an if/else statement commonly used?", new[] { "To choose an action based on a condition", "To add physical memory to a computer", "To charge a computer", "To replace a keyboard" }, 0),
-        ("SoftwareQ2", "Software / programming", "What does this code display: x = 4; if x > 2, print('Yes'), otherwise print('No')?", new[] { "No", "Yes", "4", "Nothing" }, 1)
-    };
-
-    var totalSteps = 1 + quizQuestions.Length + interests.Length + skills.Length;
-    var step = 0;
+    var sectionIndex = 0;
+    var stepIndex = 0;
 }
 
-<section class="mp-dash-welcome" aria-labelledby="assessment-title">
-    <div>
-        <h1 id="assessment-title">Find a college path that fits you.</h1>
-        <p>Answer one question at a time. Your responses help us suggest college programs that may fit your strengths and interests.</p>
-    </div>
-</section>
+@section Styles {
+    <link rel="stylesheet" href="~/css/assessment.css" asp-append-version="true" />
+}
 
-<section class="mp-dash-section mt-3" aria-labelledby="assessment-questions-title">
-    <div class="mp-dash-section__heading">
+<form id="assessment-form" class="mp-assess" asp-controller="Recommendation" asp-action="Index" method="post"
+      data-draft-key="@Model.DraftKey" aria-label="College discovery assessment">
+
+    <section class="mp-assess__hero" aria-labelledby="assessment-title">
         <div>
-            <span class="mp-dash-eyebrow">YOUR ANSWERS</span>
-            <h2 id="assessment-questions-title">Assessment questions</h2>
-            <p>There is no timer. Think about what you enjoy and answer honestly.</p>
-        </div>
-        <span class="mp-dash-heading-icon" aria-hidden="true"><i class="bi bi-ui-checks" aria-hidden="true"></i></span>
-    </div>
-    <div class="mp-assessment-flow">
-        <div class="mp-preview">
-          <div asp-validation-summary="ModelOnly" class="text-danger mb-3" role="alert" aria-live="assertive"></div>
-
-          <div class="mb-4">
-        <div class="d-flex justify-content-between small text-muted mb-1">
-            <span id="question-count" aria-live="polite" aria-atomic="true">Question 1 of @totalSteps</span>
-            <span id="question-percent">0%</span>
-        </div>
-        <div class="progress" role="progressbar" aria-label="Questionnaire progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
-            <div id="question-progress" class="progress-bar" style="width: 0%"></div>
-        </div>
-          </div>
-
-    <form asp-controller="Recommendation" asp-action="Index" method="post" id="recommendation-form" aria-label="Program recommendation assessment" data-page-loading>
-        <input type="hidden" id="selected-strand" name="SHSStrand" value="" />
-        <input type="hidden" name="ScoreMath" value="@Model.ScoreMath" />
-        <input type="hidden" name="ScoreScience" value="@Model.ScoreScience" />
-        <input type="hidden" name="ScoreEnglish" value="@Model.ScoreEnglish" />
-        <input type="hidden" name="ScoreFilipino" value="@Model.ScoreFilipino" />
-        <input type="hidden" name="ScoreSocialSci" value="@Model.ScoreSocialSci" />
-        <input type="hidden" name="ScoreHardware" value="@Model.ScoreHardware" />
-        <input type="hidden" name="ScoreSoftware" value="@Model.ScoreSoftware" />
-        <input type="hidden" name="ScoreAccounting" value="@Model.ScoreAccounting" />
-
-        <section class="question-step mp-card" data-step="@step">
-            <div class="card-body p-4">
-                <span class="badge text-bg-primary mb-3">About you</span>
-                <fieldset>
-                <legend class="h4" tabindex="-1">Which senior high school strand are you taking?</legend>
-                    <div class="d-grid gap-2 mt-3">
-                        @foreach (var strand in strands)
-                        {
-                            <label class="mp-card mp-answer-option">
-                                <input class="form-check-input" type="radio" name="SHSStrandChoice" value="@strand" />
-                                <span>@strand</span>
-                            </label>
-                        }
-                    </div>
-                </fieldset>
+            <span class="mp-assess__eyebrow"><i class="bi bi-signpost-2" aria-hidden="true"></i> College discovery</span>
+            <h1 id="assessment-title">Find a college path that fits you.</h1>
+            <p>
+                Six short sections, one question at a time. You will look at your strand, your subjects,
+                what you enjoy, how you think, what you can already do, and how you respond to school
+                situations. Your progress is saved in this browser as you go.
+            </p>
+            <div class="mp-assess__facts">
+                <span class="mp-assess__fact"><i class="bi bi-list-ol" aria-hidden="true"></i> @Model.TotalQuestions questions</span>
+                <span class="mp-assess__fact"><i class="bi bi-collection" aria-hidden="true"></i> @Model.SectionCount sections</span>
+                <span class="mp-assess__fact"><i class="bi bi-clock-history" aria-hidden="true"></i> No timer</span>
+                <span class="mp-assess__fact"><i class="bi bi-arrow-repeat" aria-hidden="true"></i> Pause anytime</span>
             </div>
-        </section>
-  
-
-
-        @foreach (var interest in interests)
-        {
-            <section class="question-step mp-card d-none" data-step="@step">
-                <div class="card-body p-4">
-                    <span class="badge text-bg-primary mb-3">Interest · @interest.Label</span>
-                    <fieldset>
-                        <legend class="h4" tabindex="-1">@interest.Prompt</legend>
-                        <p class="text-muted">Choose from 1 (not interested) to 5 (very interested).</p>
-                        <div class="d-flex flex-wrap gap-3 mt-3">
-                            @for (var rating = 1; rating <= 5; rating++)
-                            {
-                                <label class="mp-card mp-answer-option mp-answer-option--rating">
-                                    <input class="form-check-input" type="radio" name="@interest.Field" value="@rating" />
-                                    <span>@rating</span>
-                                </label>
-                            }
-                        </div>
-                    </fieldset>
-                </div>
-            </section>
-            step++;
-        }
-
-        @foreach (var skill in skills)
-        {
-            <section class="question-step mp-card d-none" data-step="@step">
-                <div class="card-body p-4">
-                    <span class="badge text-bg-primary mb-3">Skill · @skill.Label</span>
-                    <fieldset>
-                        <legend class="h4" tabindex="-1">@skill.Prompt</legend>
-                        <p class="text-muted">Choose from 1 (not confident yet) to 5 (very confident).</p>
-                        <div class="d-flex flex-wrap gap-3 mt-3">
-                            @for (var rating = 1; rating <= 5; rating++)
-                            {
-                                <label class="mp-card mp-answer-option mp-answer-option--rating">
-                                    <input class="form-check-input" type="radio" name="@skill.Field" value="@rating" />
-                                    <span>@rating</span>
-                                </label>
-                            }
-                        </div>
-                    </fieldset>
-                </div>
-            </section>
-            step++;
-        }
-
-         @foreach (var question in quizQuestions)
-        {
-            <section class="question-step mp-card d-none" data-step="@step">
-                <div class="card-body p-4">
-                    <span class="badge text-bg-primary mb-3">@question.Subject</span>
-                    <fieldset>
-                        <legend class="h4" tabindex="-1">@question.Prompt</legend>
-                        <div class="d-grid gap-2 mt-3">
-                            @for (var optionIndex = 0; optionIndex < question.Options.Length; optionIndex++)
-                            {
-                                <label class="mp-card mp-answer-option">
-                                    <input class="form-check-input quiz-answer"
-                                           type="radio"
-                                           name="@question.Field"
-                                           value="@optionIndex"
-                                           data-subject="@question.Subject"
-                                           data-correct="@(optionIndex == question.CorrectOption ? "true" : "false")" />
-                                    <span>@question.Options[optionIndex]</span>
-                                </label>
-                            }
-                        </div>
-                    </fieldset>
-                </div>
-            </section>
-            step++;
-        }
-
-        <p id="answer-error" class="mp-error mt-3" role="alert" hidden>Please choose an answer before continuing.</p>
-        <div class="d-flex justify-content-between mt-3">
-            <button type="button" class="btn btn-outline-secondary" id="previous-question" disabled>Previous</button>
-            <button type="button" class="btn btn-outline-secondary" id="skip-strand">Skip strand</button>
-            <button type="button" class="btn btn-primary" id="next-question">Next</button>
-            <button type="submit" class="btn btn-primary d-none" id="submit-answers">See my recommendations</button>
         </div>
-            </form>
-        </div>
-        <div class="mt-4">
-            <partial name="_ProgramScopeNotice" />
+    </section>
+
+    <div class="mp-assess__note mp-assess__resume" data-resume-banner hidden>
+        <i class="bi bi-cloud-check" aria-hidden="true"></i>
+        <div>
+            <b>We restored the progress you saved on this device</b> (<span data-resume-time>earlier</span>).
+            You can keep going, or
+            <button type="button" class="btn btn-link btn-sm p-0 align-baseline" data-resume-clear>start over</button>.
         </div>
     </div>
-</section>
+
+    <div class="mp-assess__shell">
+        <aside class="mp-assess__rail" aria-label="Assessment sections">
+            <p class="mp-assess__railtitle">Your journey</p>
+            <ol class="mp-assess__raillist">
+                @foreach (var part in Model.Sections)
+                {
+                    var railSectionIndex = sectionIndex;
+                    <li>
+                        <button type="button" class="mp-assess__railbtn" data-goto-section="@railSectionIndex">
+                            <span class="mp-assess__railnum" aria-hidden="true">@(railSectionIndex + 1)</span>
+                            <span class="mp-assess__railcopy">
+                                <span>@part.Title</span>
+                                <small data-section-count>0/@part.Steps.Count answered</small>
+                            </span>
+                        </button>
+                    </li>
+                    sectionIndex++;
+                }
+            </ol>
+        </aside>
+
+        <div class="mp-assess__stage">
+            <div class="mp-assess__meter">
+                <div class="mp-assess__meterrow">
+                    <span id="assessment-position">Section 1 of @Model.SectionCount · Question 1 of @(Model.Sections[0].Steps.Count)</span>
+                    <span id="assessment-percent">0%</span>
+                </div>
+                <div class="mp-assess__track" role="progressbar" aria-label="Assessment progress"
+                     aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+                    <div class="mp-assess__fill" id="assessment-fill"></div>
+                </div>
+                <div class="mp-assess__meterrow mt-2 mb-0">
+                    <span id="assessment-remaining">Answer a question to get started.</span>
+                </div>
+            </div>
+
+            <div class="mp-assess__feedback" id="assessment-feedback" role="status" aria-live="polite" hidden></div>
+
+            <div id="assessment-stage">
+                <div asp-validation-summary="ModelOnly" class="text-danger mb-3" role="alert"></div>
+
+                <input type="hidden" id="assessment-strand" name="SHSStrand" value="" />
+
+                @{
+                    sectionIndex = 0;
+                }
+                @foreach (var part in Model.Sections)
+                {
+                    var currentSection = sectionIndex;
+
+                    <section class="mp-assess__section" data-section="@currentSection" data-title="@part.Title" hidden>
+                        <header class="mp-assess__head" style="--acc:@part.Accent">
+                            <span class="mp-assess__headicon" aria-hidden="true"><i class="bi @part.Icon"></i></span>
+                            <div>
+                                <span class="mp-assess__eyebrow">@part.Eyebrow</span>
+                                <h2>@part.Title</h2>
+                                <p>@part.Intro</p>
+                            </div>
+                        </header>
+
+                        @foreach (var step in part.Steps)
+                        {
+                            var currentStep = stepIndex;
+
+                            <article class="mp-assess__step" data-step="@currentStep" data-step-id="@step.Id" hidden>
+                                <div class="mp-assess__card">
+                                    <span class="mp-assess__badge">@step.Badge</span>
+                                    <fieldset class="border-0 p-0 m-0">
+                                        <legend class="mp-assess__prompt" data-prompt tabindex="-1">@step.Prompt</legend>
+                                        @if (!string.IsNullOrEmpty(step.Help))
+                                        {
+                                            <p class="mp-assess__help">@step.Help</p>
+                                        }
+                                        <div class="mp-assess__options @(step.IsCompact || step.Kind == "interest" ? "mp-assess__options--inline" : null)">
+                                            @foreach (var option in step.Options)
+                                            {
+                                                var isLetter = !string.IsNullOrEmpty(option.Icon) && !option.Icon.StartsWith("bi-", StringComparison.Ordinal);
+                                                <label class="mp-assess__option @(isLetter ? "mp-assess__option--letter" : null)">
+                                                    <input type="radio" name="@step.FieldName" value="@option.Value"
+                                                           checked="@(step.SelectedValue == option.Value)" />
+                                                    @if (isLetter)
+                                                    {
+                                                        <span class="mp-assess__letter" aria-hidden="true">@option.Icon</span>
+                                                    }
+                                                    else if (!string.IsNullOrEmpty(option.Icon))
+                                                    {
+                                                        <i class="bi @option.Icon mp-assess__optionicon" aria-hidden="true"></i>
+                                                    }
+                                                    else
+                                                    {
+                                                        <span class="mp-assess__marker" aria-hidden="true"></span>
+                                                    }
+                                                    <span class="mp-assess__optionbody">
+                                                        <span class="mp-assess__optionlabel">@option.Label</span>
+                                                        @if (!string.IsNullOrEmpty(option.Description))
+                                                        {
+                                                            <span class="mp-assess__optionhint">@option.Description</span>
+                                                        }
+                                                    </span>
+                                                </label>
+                                            }
+                                        </div>
+                                    </fieldset>
+                                </div>
+                            </article>
+
+                            stepIndex++;
+                        }
+
+                        @if (!string.IsNullOrEmpty(part.Note))
+                        {
+                            <div class="mp-assess__note">
+                                <i class="bi bi-info-circle" aria-hidden="true"></i>
+                                <div>@part.Note</div>
+                            </div>
+                        }
+                    </section>
+
+                    sectionIndex++;
+                }
+
+                <p id="assessment-inline-error" class="mp-error mt-3" role="alert" hidden></p>
+
+                <div class="mp-assess__nav">
+                    <button type="button" class="btn btn-outline-secondary" id="assessment-prev" disabled>
+                        <i class="bi bi-arrow-left me-1" aria-hidden="true"></i> Previous
+                    </button>
+                    <button type="button" class="btn btn-link text-decoration-none" id="assessment-skip" hidden>
+                        Skip this question
+                    </button>
+                    <span class="mp-assess__spacer"></span>
+                    <button type="button" class="btn btn-primary" id="assessment-next">
+                        Next <i class="bi bi-arrow-right ms-1" aria-hidden="true"></i>
+                    </button>
+                    <button type="button" class="btn btn-primary" id="assessment-review-btn" hidden>
+                        Review answers <i class="bi bi-list-check ms-1" aria-hidden="true"></i>
+                    </button>
+                </div>
+            </div>
+
+            <div class="mp-assess__review" id="assessment-review" hidden>
+                <h2>Review your answers</h2>
+                <p id="assessment-review-status" tabindex="-1">
+                    Check each section below. Anything unanswered is marked in red and can be opened with one click.
+                </p>
+                <ul class="mp-assess__reviewlist" id="assessment-review-list"></ul>
+                <div class="mp-assess__nav">
+                    <button type="button" class="btn btn-outline-secondary" id="assessment-back">
+                        <i class="bi bi-arrow-left me-1" aria-hidden="true"></i> Back to questions
+                    </button>
+                    <button type="button" class="btn btn-link text-decoration-none" id="assessment-pause">
+                        Save and finish later
+                    </button>
+                    <span class="mp-assess__spacer"></span>
+                    <button type="button" class="btn btn-primary" id="assessment-submit">
+                        Submit assessment
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <partial name="_ProgramScopeNotice" />
+</form>
+
+<dialog class="mp-assess__dialog" id="assessment-dialog" aria-labelledby="assessment-dialog-title">
+    <div class="mp-assess__dialogbody">
+        <h2 id="assessment-dialog-title">Submit your assessment?</h2>
+        <p>
+            You are about to send your answers and see your results. Your previous recommendations will be
+            replaced, and this attempt is saved to your assessment history.
+        </p>
+        <div class="mp-assess__dialogactions">
+            <button type="button" class="btn btn-outline-secondary" id="assessment-cancel">Keep reviewing</button>
+            <button type="button" class="btn btn-primary" id="assessment-confirm">Yes, show my results</button>
+        </div>
+    </div>
+</dialog>
 
 @section Scripts {
-    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
-    <script>
-        (() => {
-            const form = document.getElementById("recommendation-form");
-            const steps = Array.from(form.querySelectorAll(".question-step"));
-            const previousButton = document.getElementById("previous-question");
-            const nextButton = document.getElementById("next-question");
-            const submitButton = document.getElementById("submit-answers");
-            const skipStrandButton = document.getElementById("skip-strand");
-            const selectedStrandField = document.getElementById("selected-strand");
-            const errorMessage = document.getElementById("answer-error");
-            const countLabel = document.getElementById("question-count");
-            const percentLabel = document.getElementById("question-percent");
-            const progress = document.getElementById("question-progress");
-            const progressBar = progress.parentElement;
-            const scoreFields = {
-                "Math": "ScoreMath",
-                "Science": "ScoreScience",
-                "English": "ScoreEnglish",
-                "Filipino": "ScoreFilipino",
-                "Social Science": "ScoreSocialSci",
-                "Hardware / electronics": "ScoreHardware",
-                "Software / programming": "ScoreSoftware",
-                "Accounting / BSA": "ScoreAccounting"
-            };
-            let currentStep = 0;
-
-            function selectedAnswer(stepIndex) {
-                if (stepIndex === 0 && selectedStrandField.value === "UNSPECIFIED") {
-                    return selectedStrandField;
-                }
-                return steps[stepIndex].querySelector('input[type="radio"]:checked');
-            }
-
-            function showStep(stepIndex, moveFocus = true) {
-                currentStep = stepIndex;
-                steps.forEach((card, index) => card.classList.toggle("d-none", index !== currentStep));
-                previousButton.disabled = currentStep === 0;
-                skipStrandButton.classList.toggle("d-none", currentStep !== 0);
-                nextButton.classList.toggle("d-none", currentStep === steps.length - 1);
-                submitButton.classList.toggle("d-none", currentStep !== steps.length - 1);
-                countLabel.textContent = `Question ${currentStep + 1} of ${steps.length}`;
-                if (moveFocus) steps[currentStep].querySelector("legend")?.focus();
-
-                const percent = Math.round((currentStep / steps.length) * 100);
-                percentLabel.textContent = `${percent}%`;
-                progress.style.width = `${percent}%`;
-                progressBar.setAttribute("aria-valuenow", percent);
-                errorMessage.hidden = true;
-            }
-
-            function allAnswersSelected() {
-                const firstMissingStep = steps.findIndex((_, index) => !selectedAnswer(index));
-                if (firstMissingStep >= 0) {
-                    showStep(firstMissingStep);
-                    errorMessage.hidden = false;
-                    return false;
-                }
-                return true;
-            }
-
-            nextButton.addEventListener("click", () => {
-                if (!selectedAnswer(currentStep)) {
-                    errorMessage.hidden = false;
-                    return;
-                }
-                showStep(currentStep + 1);
-            });
-
-            previousButton.addEventListener("click", () => showStep(currentStep - 1));
-
-            skipStrandButton.addEventListener("click", () => {
-                selectedStrandField.value = "UNSPECIFIED";
-                showStep(currentStep + 1);
-            });
-
-            form.addEventListener("change", event => {
-                if (event.target.matches('input[name="SHSStrandChoice"]')) {
-                    selectedStrandField.value = event.target.value;
-                }
-                errorMessage.hidden = true;
-            });
-
-            form.addEventListener("submit", event => {
-                if (!allAnswersSelected()) {
-                    event.preventDefault();
-                    return;
-                }
-
-                Object.entries(scoreFields).forEach(([subject, fieldName]) => {
-                    const correctAnswers = form.querySelectorAll(
-                        `.quiz-answer[data-subject="${subject}"]:checked[data-correct="true"]`
-                    ).length;
-                    form.querySelector(`[name="${fieldName}"]`).value = correctAnswers;
-                });
-                const chosenStrand = form.querySelector('input[name="SHSStrandChoice"]:checked');
-                if (chosenStrand) selectedStrandField.value = chosenStrand.value;
-                else if (!selectedStrandField.value) selectedStrandField.value = "UNSPECIFIED";
-            });
-
-            showStep(0, false);
-        })();
-    </script>
+    <script src="~/js/assessment.js" asp-append-version="true"></script>
 }

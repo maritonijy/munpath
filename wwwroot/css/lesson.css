@@ -1,0 +1,373 @@
+/* ================================================== LESSON READING VIEW
+   Styles for Study & Practice → Start / Review lessons. Scoped to
+   .mp-lesson-* classes so the shared dashboard layout and other pages keep
+   their existing look. Reuses the dashboard cards, chips and answer options. */
+
+.mp-lesson-crumbs {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: .3rem .4rem;
+  margin-bottom: .9rem;
+  color: var(--mp-muted);
+  font-size: .82rem;
+  line-height: 1.4;
+}
+
+.mp-lesson-crumbs a {
+  color: var(--mp-navy);
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.mp-lesson-crumbs a:hover {
+  color: var(--mp-crimson);
+  text-decoration: underline;
+}
+
+.mp-lesson-crumbs__sep {
+  opacity: .55;
+}
+
+.mp-lesson-crumbs [aria-current="page"] {
+  font-weight: 600;
+}
+
+/* Hero: the shared .mp-dash-welcome card without its decorative art, so the
+   lesson title and focus get the full width at every breakpoint. */
+.mp-dash-welcome.mp-lesson-hero {
+  min-height: 0;
+  align-items: flex-start;
+  padding: clamp(1.35rem, 3vw, 2rem);
+}
+
+.mp-dashboard .mp-dash-content > .mp-dash-welcome.mp-lesson-hero::after {
+  display: none;
+  content: none;
+}
+
+.mp-dashboard .mp-dash-content > .mp-dash-welcome.mp-lesson-hero > div:first-child {
+  width: 100%;
+  max-width: 820px;
+}
+
+.mp-lesson-hero__meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: .45rem .8rem;
+}
+
+.mp-lesson-hero__step {
+  color: var(--mp-muted);
+  font-size: .73rem;
+  font-weight: 700;
+  letter-spacing: .09em;
+  text-transform: uppercase;
+}
+
+.mp-lesson-hero__units {
+  display: inline-flex;
+  align-items: center;
+  gap: .3rem;
+  color: var(--mp-muted);
+  font-size: .82rem;
+}
+
+.mp-dash-welcome.mp-lesson-hero h1 {
+  margin: .7rem 0 .45rem;
+  font-size: clamp(1.7rem, 1.25rem + 1.6vw, 2.45rem);
+  line-height: 1.16;
+  overflow-wrap: anywhere;
+}
+
+.mp-dash-welcome.mp-lesson-hero p {
+  max-width: 62ch;
+  font-size: 1rem;
+  line-height: 1.6;
+}
+
+.mp-lesson-progress {
+  display: block;
+  height: 6px;
+  max-width: 420px;
+  margin-top: 1.1rem;
+  overflow: hidden;
+  border-radius: 999px;
+  background: rgba(15, 27, 79, .1);
+}
+
+.mp-lesson-progress span {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: linear-gradient(90deg, var(--mp-navy), var(--mp-blue));
+}
+
+/* Reading card */
+.mp-lesson-body {
+  padding: clamp(1.25rem, 2.6vw, 2rem);
+}
+
+.mp-lesson-body__head {
+  margin-bottom: 1.25rem;
+}
+
+.mp-lesson-body__head h2 {
+  margin: 0 0 .4rem;
+  color: var(--mp-navy-900);
+  font-size: clamp(1.35rem, 1.1rem + .7vw, 1.6rem);
+  line-height: 1.3;
+}
+
+.mp-lesson-body__lead {
+  max-width: 68ch;
+  margin: 0;
+  color: var(--mp-muted);
+  font-size: .95rem;
+}
+
+.mp-lesson-toc {
+  margin: 0 0 1.75rem;
+  padding: 1rem 1.15rem;
+  border: 1px solid var(--mp-line);
+  border-radius: 14px;
+  background: var(--mp-cream);
+}
+
+.mp-lesson-toc__title {
+  display: flex;
+  align-items: center;
+  gap: .4rem;
+  margin: 0 0 .7rem;
+  font-size: .95rem;
+  font-weight: 700;
+}
+
+.mp-lesson-toc__list {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: .25rem .75rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.mp-lesson-toc__list a {
+  display: flex;
+  align-items: center;
+  gap: .55rem;
+  padding: .5rem .6rem;
+  border-radius: 9px;
+  color: var(--mp-navy);
+  font-size: .9rem;
+  font-weight: 600;
+  line-height: 1.35;
+  text-decoration: none;
+}
+
+.mp-lesson-toc__list li + li {
+  margin-top: 0;
+}
+
+.mp-lesson-toc__list a::before {
+  content: "";
+  flex: 0 0 auto;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--mp-gold-600);
+}
+
+.mp-lesson-toc__list a:hover {
+  color: var(--mp-crimson);
+  background: #fff;
+}
+
+.mp-lesson-body > section {
+  margin-bottom: 1.9rem !important;
+}
+
+/* Anchor targets land below the sticky dashboard topbar. */
+.mp-lesson-body section[id] {
+  scroll-margin-top: 6.5rem;
+}
+
+.mp-lesson-body > section:last-child {
+  margin-bottom: 0 !important;
+}
+
+.mp-lesson-body h3 {
+  margin: 0 0 .55rem;
+  font-size: 1.05rem;
+  font-weight: 700;
+  line-height: 1.35;
+}
+
+.mp-lesson-body p,
+.mp-lesson-body li {
+  line-height: 1.72;
+}
+
+.mp-lesson-body p {
+  max-width: 72ch;
+}
+
+.mp-lesson-body ul,
+.mp-lesson-body ol {
+  max-width: 72ch;
+  padding-left: 1.2rem;
+}
+
+.mp-lesson-body li + li {
+  margin-top: .35rem;
+}
+
+.mp-lesson-body .mp-theme-note p {
+  max-width: none;
+}
+
+.mp-lesson-body .mp-theme-note strong {
+  display: inline;
+}
+
+/* Quiz card */
+.mp-lesson-quiz {
+  padding: clamp(1.25rem, 2.6vw, 2rem);
+}
+
+.mp-lesson-quiz .mp-dash-section__heading {
+  align-items: flex-start;
+  margin: 0 0 .85rem;
+}
+
+.mp-lesson-quiz__lead {
+  max-width: 60ch;
+  margin-bottom: 1.5rem;
+  color: var(--mp-muted);
+  font-size: .95rem;
+}
+
+.mp-lesson-question {
+  min-width: 0;
+  margin: 0 0 1.6rem;
+  padding: 0;
+  border: 0;
+}
+
+.mp-lesson-question:last-of-type {
+  margin-bottom: .25rem;
+}
+
+.mp-lesson-question__prompt {
+  float: none;
+  width: 100%;
+  margin: 0 0 .7rem;
+  font-size: 1.02rem;
+  font-weight: 700;
+  line-height: 1.45;
+}
+
+.mp-lesson-options {
+  display: grid;
+  gap: .5rem;
+}
+
+.mp-lesson-options .mp-answer-option {
+  align-items: flex-start;
+}
+
+.mp-lesson-options .mp-answer-option .form-check-input {
+  margin-top: .18rem;
+}
+
+.mp-lesson-options .mp-answer-option span {
+  line-height: 1.5;
+}
+
+.mp-lesson-feedback {
+  max-width: 72ch;
+  line-height: 1.6;
+}
+
+.mp-lesson-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: .6rem;
+  margin-top: 1.4rem;
+}
+
+.mp-lesson-actions .btn {
+  margin: 0 !important;
+}
+
+@media (max-width: 575.98px) {
+  .mp-lesson-toc {
+    padding: .9rem 1rem;
+  }
+
+  .mp-lesson-toc__list {
+    grid-template-columns: 1fr;
+    gap: 0;
+    margin-top: .2rem;
+  }
+
+  .mp-lesson-toc__list a {
+    padding: .45rem .5rem;
+  }
+
+  .mp-lesson-actions .btn {
+    flex: 1 1 100%;
+  }
+}
+
+/* Dark theme follows the dashboard palette. */
+html[data-dashboard-theme="dark"] .mp-lesson-crumbs,
+html[data-dashboard-theme="dark"] .mp-lesson-hero__step,
+html[data-dashboard-theme="dark"] .mp-lesson-hero__units {
+  color: #94A3B8;
+}
+
+html[data-dashboard-theme="dark"] .mp-lesson-crumbs a {
+  color: #a9b9ed;
+}
+
+html[data-dashboard-theme="dark"] .mp-lesson-progress {
+  background: rgba(255, 255, 255, .14);
+}
+
+html[data-dashboard-theme="dark"] .mp-lesson-progress span {
+  background: linear-gradient(90deg, var(--mp-gold-600), var(--mp-gold));
+}
+
+html[data-dashboard-theme="dark"] .mp-lesson-body__head h2 {
+  color: #fff;
+}
+
+html[data-dashboard-theme="dark"] .mp-lesson-body__lead,
+html[data-dashboard-theme="dark"] .mp-lesson-quiz__lead {
+  color: #94A3B8;
+}
+
+html[data-dashboard-theme="dark"] .mp-lesson-body .mp-dash-eyebrow {
+  color: #94A3B8;
+}
+
+html[data-dashboard-theme="dark"] .mp-lesson-quiz .mp-dash-eyebrow {
+  color: var(--mp-gold);
+}
+
+html[data-dashboard-theme="dark"] .mp-lesson-toc {
+  border-color: #2B3A52;
+  background: #172033;
+}
+
+html[data-dashboard-theme="dark"] .mp-lesson-toc__list a {
+  color: #a9b9ed;
+}
+
+html[data-dashboard-theme="dark"] .mp-lesson-toc__list a:hover {
+  color: #f4c667;
+  background: #22304a;
+}

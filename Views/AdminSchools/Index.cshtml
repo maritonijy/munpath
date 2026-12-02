@@ -1,0 +1,133 @@
+@model MunPath.Controllers.AdminSchoolsPageModel
+@{
+    ViewData["Title"] = "School management";
+    ViewData["ActiveDashboardNav"] = "admin-schools";
+    Layout = "_DashboardLearningLayout";
+}
+
+<section class="mp-admin-head">
+    <div>
+        <span class="mp-admin-eyebrow">Institution directory</span>
+        <h1>School management</h1>
+        <p>Participating Muntinlupa schools, their students and assessment coverage. Inactive schools are no longer offered at registration.</p>
+    </div>
+    <a class="btn btn-primary" asp-action="Create">Add school</a>
+</section>
+
+@if (TempData["AdminSchoolSuccess"] is string success)
+{
+    <div class="alert alert-success" role="status">@success</div>
+}
+
+<div class="mp-kpi-grid">
+    <article class="mp-kpi">
+        <span class="mp-kpi__label">Active schools</span>
+        <span class="mp-kpi__value">@Model.ActiveSchools</span>
+        <span class="mp-kpi__note">Offered at registration</span>
+    </article>
+    <article class="mp-kpi">
+        <span class="mp-kpi__label">Students</span>
+        <span class="mp-kpi__value">@Model.TotalStudents</span>
+        <span class="mp-kpi__note">Linked to a school</span>
+    </article>
+    <article class="mp-kpi">
+        <span class="mp-kpi__label">Assessments</span>
+        <span class="mp-kpi__value">@Model.TotalAssessments</span>
+        <span class="mp-kpi__note">Saved submissions in all schools</span>
+    </article>
+</div>
+
+<form method="get" asp-action="Index" class="mp-admin-filter" role="search" aria-label="School filters">
+    <div>
+        <label for="q">Search</label>
+        <input id="q" type="search" name="q" class="form-control" value="@Model.Query" placeholder="School name" />
+    </div>
+    <div>
+        <label for="status">Status</label>
+        <select id="status" name="status" class="form-select">
+            <option value="">All schools</option>
+            <option value="active" selected="@(Model.Status == "active")">Active</option>
+            <option value="inactive" selected="@(Model.Status == "inactive")">Inactive</option>
+        </select>
+    </div>
+    <div class="mp-admin-filter__actions">
+        <button type="submit" class="btn btn-primary">Apply</button>
+        <a class="btn btn-outline-secondary" asp-action="Index">Reset</a>
+    </div>
+</form>
+
+<section class="mp-admin-card" aria-labelledby="school-table-title">
+    <div class="mp-admin-card__head">
+        <h2 id="school-table-title">@Model.Rows.Count school@(Model.Rows.Count == 1 ? string.Empty : "s")</h2>
+        <p>Select a row to edit details</p>
+    </div>
+    @if (Model.Rows.Count == 0)
+    {
+        <div class="mp-admin-empty">No school matches these filters.</div>
+    }
+    else
+    {
+        <div class="mp-admin-scroll">
+            <table class="mp-admin-table">
+                <caption>Schools, student counts, assessment completion and the most frequent top recommendation</caption>
+                <thead>
+                    <tr>
+                        <th scope="col">School</th>
+                        <th scope="col">Sector</th>
+                        <th scope="col" class="is-numeric">Students</th>
+                        <th scope="col" class="is-numeric">Assessments</th>
+                        <th scope="col">Completion</th>
+                        <th scope="col">Most frequent top recommendation</th>
+                        <th scope="col">Status</th>
+                        <th scope="col">Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                @foreach (var row in Model.Rows)
+                {
+                    <tr>
+                        <td>@row.Name</td>
+                        <td>@row.Sector</td>
+                        <td class="is-numeric">@row.Students</td>
+                        <td class="is-numeric">@row.Assessments</td>
+                        <td>
+                            <span class="mp-admin-progress">
+                                <span class="mp-admin-progress__track"><span class="mp-admin-progress__bar" style="width:@(Math.Clamp(row.CompletionRate, 0, 100))%"></span></span>
+                                <span>@row.CompletionRate.ToString("0.0")%</span>
+                            </span>
+                        </td>
+                        <td>@(row.TopProgram is null ? "—" : $"{row.TopProgram} ({row.TopProgramCount})")</td>
+                        <td>
+                            @if (row.IsActive)
+                            {
+                                <span class="mp-admin-pill mp-admin-pill--ok">Active</span>
+                            }
+                            else
+                            {
+                                <span class="mp-admin-pill mp-admin-pill--off">Inactive</span>
+                            }
+                        </td>
+                        <td>
+                            <div class="mp-admin-actions">
+                                <a class="btn btn-sm btn-outline-secondary" asp-action="Edit" asp-route-id="@row.Id">Edit</a>
+                                <form asp-action="Toggle" asp-route-id="@row.Id" method="post" class="d-inline"
+                                      onsubmit="return confirm('@(row.IsActive ? "Deactivate" : "Activate") @row.Name?');">
+                                    @Html.AntiForgeryToken()
+                                    <input type="hidden" name="active" value="@(row.IsActive ? "false" : "true")" />
+                                    <button type="submit" class="btn btn-sm @(row.IsActive ? "btn-outline-danger" : "btn-outline-success")">
+                                        @(row.IsActive ? "Deactivate" : "Activate")
+                                    </button>
+                                </form>
+                            </div>
+                        </td>
+                    </tr>
+                }
+                </tbody>
+            </table>
+        </div>
+    }
+</section>
+
+<p class="mp-admin-note mt-3">
+    The seeded list follows the published Muntinlupa school scope used at registration. Address and website remain blank when the institution has not published a verifiable value.
+</p>

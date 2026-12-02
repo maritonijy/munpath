@@ -1,9 +1,38 @@
 @model IReadOnlyList<MunPath.Services.Recommendation.PublicProgramRecommendation>
+@using System.Globalization
 @{
     ViewData["Title"] = "Explore Recommended Programs";
     ViewData["Description"] = "See an illustrative example of how MunPath ranks college programs for a sample Senior High School profile. Sample output, not personalized guidance.";
     ViewData["ActiveCatalogPage"] = "recommended";
     Layout = "_PublicCatalogLayout";
+}
+@{
+    // Radar (spider) chart geometry for the example profile's interest spread.
+    var radarAxes = ViewData["SampleProfileAxes"] as (string Label, double Value)[] ?? Array.Empty<(string Label, double Value)>();
+    const double radarMax = 5;
+    const double radarCx = 230;
+    const double radarCy = 190;
+    const double radarRadius = 112;
+    const double radarLabelRadius = 134;
+
+    string RadarNum(double value) => value.ToString("0.##", CultureInfo.InvariantCulture);
+    double radarAngle(int index) => -Math.PI / 2 + (2 * Math.PI * index) / radarAxes.Length;
+    double radarX(double angle, double radius) => radarCx + radius * Math.Cos(angle);
+    double radarY(double angle, double radius) => radarCy + radius * Math.Sin(angle);
+    string radarPolygon(double factor) => string.Join(" ", Enumerable.Range(0, radarAxes.Length)
+        .Select(index => RadarNum(radarX(radarAngle(index), radarRadius * factor)) + "," + RadarNum(radarY(radarAngle(index), radarRadius * factor))));
+    string radarSummary() => string.Join(", ", radarAxes.Select(axis => $"{axis.Label} {axis.Value:0.#} of 5"));
+
+    // Short explanation of each RIASEC area, shown beside the chart.
+    var radarDescriptions = new Dictionary<string, string>
+    {
+        ["Realistic"] = "hands-on and technology",
+        ["Investigative"] = "research and understanding people",
+        ["Artistic"] = "creative work",
+        ["Social"] = "helping people and community",
+        ["Enterprising"] = "business and money",
+        ["Conventional"] = "organization and rules"
+    };
 }
 
 <section class="mp-catalog-hero">
@@ -27,6 +56,60 @@
                 <span><strong>Example inputs:</strong> interests, subject scores, and skills</span>
             </div>
         </div>
+
+        @if (radarAxes.Length >= 3)
+        {
+            <div class="mp-catalog-explainer mp-preview mp-radar mb-4">
+                <div class="mp-radar__layout">
+                    <div class="mp-radar__intro">
+                        <h2>Sample Student Profile</h2>
+                        <p>Here is a snapshot of a sample student’s RIASEC interests. MunPath pairs these results with your SHS strand, skills, and subject strengths to recommend matching college programs in Muntinlupa City.</p>
+                    </div>
+                    <div class="mp-radar__body">
+                    <div class="mp-radar__figure">
+                    <svg class="mp-radar__chart" viewBox="0 0 460 400" role="img" aria-labelledby="mp-radar-title mp-radar-desc" focusable="false">
+                        <title id="mp-radar-title">Radar chart of the sample student’s RIASEC interests</title>
+                        <desc id="mp-radar-desc">RIASEC interest strengths out of 5 — @radarSummary().</desc>
+                        @for (var ring = 1; ring <= 4; ring++)
+                        {
+                            <polygon class="mp-radar__ring" points="@radarPolygon(ring / 4d)"></polygon>
+                        }
+                        @for (var index = 0; index < radarAxes.Length; index++)
+                        {
+                            var spokeAngle = radarAngle(index);
+                            <line class="mp-radar__spoke" x1="@RadarNum(radarCx)" y1="@RadarNum(radarCy)" x2="@RadarNum(radarX(spokeAngle, radarRadius))" y2="@RadarNum(radarY(spokeAngle, radarRadius))"></line>
+                        }
+                        <polygon class="mp-radar__area" points="@string.Join(" ", radarAxes.Select((axis, index) => RadarNum(radarX(radarAngle(index), radarRadius * (Math.Clamp(axis.Value, 0, radarMax) / radarMax))) + "," + RadarNum(radarY(radarAngle(index), radarRadius * (Math.Clamp(axis.Value, 0, radarMax) / radarMax)))))"></polygon>
+                        @for (var index = 0; index < radarAxes.Length; index++)
+                        {
+                            var axis = radarAxes[index];
+                            var labelAngle = radarAngle(index);
+                            var valueRadius = radarRadius * (Math.Clamp(axis.Value, 0, radarMax) / radarMax);
+                            var anchor = Math.Cos(labelAngle) > 0.2 ? "start" : Math.Cos(labelAngle) < -0.2 ? "end" : "middle";
+                            <circle class="mp-radar__dot" cx="@RadarNum(radarX(labelAngle, valueRadius))" cy="@RadarNum(radarY(labelAngle, valueRadius))" r="3.8"></circle>
+                            // Razor reserves the literal <text> tag, so the SVG label is emitted as raw markup.
+                            var labelMarkup = "<text class=\"mp-radar__label\" x=\"" + RadarNum(radarX(labelAngle, radarLabelRadius))
+                                + "\" y=\"" + RadarNum(radarY(labelAngle, radarLabelRadius) + 4)
+                                + "\" text-anchor=\"" + anchor + "\">" + Html.Encode(axis.Label) + "</text>";
+                            @Html.Raw(labelMarkup)
+                        }
+                    </svg>
+                    </div>
+                    <dl class="mp-radar__areas">
+                        @foreach (var axis in radarAxes)
+                        {
+                            var description = radarDescriptions.TryGetValue(axis.Label, out var areaText) ? areaText : "";
+                            <div class="mp-radar__area">
+                                <dt>@axis.Label</dt>
+                                <dd>@description</dd>
+                            </div>
+                        }
+                    </dl>
+                    </div>
+                    <p class="mp-radar__note">How to read this chart: Each point represents an interest area, and each ring marks 1 point on a 0–5 scale. The further the shaded shape stretches outward, the stronger your alignment with that field.</p>
+                </div>
+            </div>
+        }
 
         <div class="mp-catalog-explainer mp-preview mb-4">
             <h2>Sample match overview</h2>
@@ -63,7 +146,13 @@
                         <ul class="mp-catalog-program-list">
                             @foreach (var institution in program.Institutions)
                             {
-                                <li><a href="/DiscoverLocalColleges#@MunPath.Services.Recommendation.PublicCollegeCatalog.ToSlug(institution.School)">@institution.School</a></li>
+                                <li>
+                                    <a href="/DiscoverLocalColleges#@MunPath.Services.Recommendation.PublicCollegeCatalog.ToSlug(institution.School)">@institution.School</a>
+                                    @if (!string.IsNullOrWhiteSpace(institution.Detail))
+                                    {
+                                        <span class="mp-catalog-program-note">@institution.Detail</span>
+                                    }
+                                </li>
                             }
                         </ul>
                     }

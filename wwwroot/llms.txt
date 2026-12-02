@@ -13,7 +13,7 @@
 - Inputs used for matching: RIASEC interest areas (Realistic, Investigative, Artistic, Social, Enterprising, Conventional), SHS strand (STEM, ABM, HUMSS, GAS, TVL), subject performance (Math, Science, English, Filipino, Social Science, computer hardware and software), and self-reported skills (problem solving, communication, creativity, leadership, numeracy, caring).
 - Student academic records can also store a general weighted average (GWA). Program matching in the current public assessment flow uses the RIASEC answers, strand, subject scores, and self-reported skills.
 - Method: a supervised machine-learning model (ML.NET) trained on labelled student profiles ranks programs and reports match scores for exploration.
-- Coverage: 21 college programs and the institutions in Muntinlupa City that MunPath's program-offering records list. The catalog is a limited selection, not a complete list of Philippine programs or schools.
+- Coverage: 37 college programs and the institutions in Muntinlupa City that MunPath's program-offering records list, with published campus addresses and website links for each institution. The catalog is a limited selection, not a complete list of Philippine programs or schools.
 - Output: ranked programs, matching local institutions, and a printable assessment summary to discuss with family or a guidance counselor.
 
 ## What MunPath does not do

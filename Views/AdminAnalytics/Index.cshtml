@@ -1,0 +1,275 @@
+@model MunPath.Services.Admin.AdminDashboardData
+@using MunPath.Services.Admin
+@{
+    ViewData["Title"] = "School & program analytics";
+    ViewData["ActiveDashboardNav"] = "admin-analytics";
+    Layout = "_DashboardLearningLayout";
+
+    var rankedSchools = Model.Schools.OrderByDescending(school => school.Students).ToList();
+    var subjectLabels = Model.SubjectAverages.Select(item => item.Subject).ToList();
+    var academicSchools = Model.SchoolAcademics.Where(school => school.AcademicRecords > 0).ToList();
+    var selectedProgramSchools = Model.SelectedProgramSchools;
+}
+
+<section class="mp-admin-head">
+    <div>
+        <span class="mp-admin-eyebrow">Analytics workspace</span>
+        <h1>School and program analysis</h1>
+        <p>Compare participation, model recommendations and academic results across schools. Every average states how many students it covers.</p>
+    </div>
+</section>
+
+<form method="get" asp-controller="AdminAnalytics" asp-action="Index" class="mp-admin-filter" role="search" aria-label="Analytics filters">
+    <div>
+        <label for="schoolId">School</label>
+        <select id="schoolId" name="schoolId" class="form-select">
+            <option value="">All schools</option>
+            @foreach (var school in Model.SchoolOptions)
+            {
+                <option value="@school.Id" selected="@(Model.Filter.SchoolId == school.Id)">@school.Name</option>
+            }
+        </select>
+    </div>
+    <div>
+        <label for="program">College program</label>
+        <select id="program" name="program" class="form-select">
+            <option value="">All programs</option>
+            @foreach (var program in Model.ProgramOptions)
+            {
+                <option value="@program.Code" selected="@(Model.Filter.ProgramCode == program.Code)">@program.Label</option>
+            }
+        </select>
+    </div>
+    <div>
+        <label for="strand">SHS strand</label>
+        <select id="strand" name="strand" class="form-select">
+            <option value="">All strands</option>
+            @foreach (var strand in new[] { "STEM", "ABM", "HUMSS", "GAS", "TVL" })
+            {
+                <option value="@strand" selected="@(Model.Filter.Strand == strand)">@strand</option>
+            }
+        </select>
+    </div>
+    <div>
+        <label for="from">From</label>
+        <input id="from" type="date" name="from" class="form-control" value="@(Model.Filter.From?.ToString("yyyy-MM-dd"))" />
+    </div>
+    <div>
+        <label for="to">To</label>
+        <input id="to" type="date" name="to" class="form-control" value="@(Model.Filter.To?.ToString("yyyy-MM-dd"))" />
+    </div>
+    <div class="mp-admin-filter__actions">
+        <button type="submit" class="btn btn-primary">Apply</button>
+        <a class="btn btn-outline-secondary" asp-controller="AdminAnalytics" asp-action="Index">Reset</a>
+    </div>
+</form>
+
+<p class="mp-admin-note"><strong>Active scope:</strong> @Model.FilterSummary · @Model.TotalStudents students · @Model.TotalAssessments saved assessments.</p>
+
+<div class="mp-kpi-grid">
+    <article class="mp-kpi">
+        <span class="mp-kpi__label">Schools in scope</span>
+        <span class="mp-kpi__value">@Model.ParticipatingSchools</span>
+        <span class="mp-kpi__note">Schools linked to at least one student</span>
+    </article>
+    <article class="mp-kpi">
+        <span class="mp-kpi__label">Students</span>
+        <span class="mp-kpi__value">@Model.TotalStudents</span>
+        <span class="mp-kpi__note">Filters applied</span>
+    </article>
+    <article class="mp-kpi">
+        <span class="mp-kpi__label">Assessment coverage</span>
+        <span class="mp-kpi__value">@(Model.TotalStudents == 0 ? "0%" : Math.Round(Model.StudentsWithAssessment * 100d / Model.TotalStudents, 1).ToString("0.0") + "%")</span>
+        <span class="mp-kpi__note">@Model.StudentsWithAssessment of @Model.TotalStudents students</span>
+    </article>
+</div>
+
+<section class="mp-admin-card mp-admin-card--wide" aria-labelledby="school-comparison-title">
+    <div class="mp-admin-card__head">
+        <h2 id="school-comparison-title">School comparison</h2>
+        <p>Registered students, completed assessments and completion rate</p>
+    </div>
+    <div class="mp-admin-scroll">
+        <table class="mp-admin-table">
+            <caption>School participation in the active scope</caption>
+            <thead>
+                <tr>
+                    <th scope="col">School</th>
+                    <th scope="col">Sector</th>
+                    <th scope="col" class="is-numeric">Registered</th>
+                    <th scope="col" class="is-numeric">Assessments</th>
+                    <th scope="col" class="is-numeric">Students assessed</th>
+                    <th scope="col">Completion rate</th>
+                    <th scope="col">Most frequent top recommendation</th>
+                </tr>
+            </thead>
+            <tbody>
+            @foreach (var school in rankedSchools)
+            {
+                <tr>
+                    <td>@school.School</td>
+                    <td>@school.Sector</td>
+                    <td class="is-numeric">@school.Students</td>
+                    <td class="is-numeric">@school.Assessments</td>
+                    <td class="is-numeric">@school.CompletedStudents</td>
+                    <td>
+                        <span class="mp-admin-progress">
+                            <span class="mp-admin-progress__track"><span class="mp-admin-progress__bar" style="width:@(Math.Clamp(school.CompletionRate, 0, 100))%"></span></span>
+                            <span>@school.CompletionRate.ToString("0.0")%</span>
+                        </span>
+                    </td>
+                    <td>@(school.TopProgram ?? "—") @if (school.TopProgram is not null) { <span class="mp-admin-pill">@school.TopProgramCount</span> }</td>
+                </tr>
+            }
+            @if (rankedSchools.Count == 0)
+            {
+                <tr><td colspan="7">No school records in this scope.</td></tr>
+            }
+            </tbody>
+        </table>
+    </div>
+</section>
+
+<div class="mp-admin-grid">
+    <section class="mp-admin-card" aria-labelledby="program-demand-title">
+        <div class="mp-admin-card__head">
+            <h2 id="program-demand-title">Students per top recommendation</h2>
+            <p>Model output, not stated preference</p>
+        </div>
+        @if (Model.TopPrograms.Count == 0)
+        {
+            <div class="mp-admin-empty">No recommendations in this scope.</div>
+        }
+        else
+        {
+            <div class="mp-admin-chart">
+                <canvas data-chart-type="bar" data-chart-horizontal
+                        data-chart-labels="@Html.Raw(AdminChartData.Attr(Model.TopPrograms.Take(10).Select(item => item.Label).ToList()))"
+                        data-chart-datasets="@Html.Raw(AdminChartData.Attr(new[] { new { label = "Students", data = Model.TopPrograms.Take(10).Select(item => item.Count).ToList() } }))"></canvas>
+            </div>
+        }
+    </section>
+
+    <section class="mp-admin-card" aria-labelledby="selected-program-schools-title">
+        <div class="mp-admin-card__head">
+            <h2 id="selected-program-schools-title">Schools with the selected program as top recommendation</h2>
+            <p>@(Model.SelectedProgramName ?? "Select a program to rank schools")</p>
+        </div>
+        @if (selectedProgramSchools.Count == 0)
+        {
+            <div class="mp-admin-empty">@(Model.SelectedProgramName is null ? "Choose a college program above." : "No student in this scope has this program as their top recommendation.")</div>
+        }
+        else
+        {
+            <div class="mp-admin-chart" style="min-height: 240px;">
+                <canvas data-chart-type="bar" data-chart-horizontal
+                        data-chart-labels="@Html.Raw(AdminChartData.Attr(selectedProgramSchools.Select(item => item.School).ToList()))"
+                        data-chart-datasets="@Html.Raw(AdminChartData.Attr(new[] { new { label = "Students", data = selectedProgramSchools.Select(item => item.TopProgramCount).ToList() } }))"></canvas>
+            </div>
+            <table class="mp-admin-table mt-3">
+                <caption>Ranked schools for the selected top recommendation</caption>
+                <thead><tr><th scope="col">School</th><th scope="col" class="is-numeric">Students with this top recommendation</th><th scope="col" class="is-numeric">School students</th></tr></thead>
+                <tbody>
+                @foreach (var entry in selectedProgramSchools)
+                {
+                    <tr>
+                        <td>@entry.School</td>
+                        <td class="is-numeric">@entry.TopProgramCount</td>
+                        <td class="is-numeric">@entry.Students</td>
+                    </tr>
+                }
+                </tbody>
+            </table>
+        }
+    </section>
+</div>
+
+<section class="mp-admin-card mp-admin-card--wide" aria-labelledby="academic-by-school-title">
+    <div class="mp-admin-card__head">
+        <h2 id="academic-by-school-title">Academic results by school</h2>
+        <p>Average subject result from the latest assessment per student</p>
+    </div>
+    @if (academicSchools.Count == 0)
+    {
+        <div class="mp-admin-empty">No academic answers recorded in this scope.</div>
+    }
+    else
+    {
+        <div class="mp-admin-scroll">
+            <table class="mp-admin-table">
+                <caption>Average academic result and subject scores per school</caption>
+                <thead>
+                    <tr>
+                        <th scope="col">School</th>
+                        <th scope="col" class="is-numeric">Students</th>
+                        <th scope="col" class="is-numeric">Average result %</th>
+                        @foreach (var subject in subjectLabels)
+                        {
+                            <th scope="col" class="is-numeric">@subject</th>
+                        }
+                    </tr>
+                </thead>
+                <tbody>
+                @foreach (var school in academicSchools)
+                {
+                    <tr>
+                        <td>@school.School</td>
+                        <td class="is-numeric">@school.AcademicRecords</td>
+                        <td class="is-numeric">@(school.AveragePercent?.ToString("0.0") ?? "—")</td>
+                        @foreach (var subject in school.Subjects)
+                        {
+                            <td class="is-numeric">@(subject.AveragePercent?.ToString("0.0") ?? "—")</td>
+                        }
+                    </tr>
+                }
+                </tbody>
+            </table>
+        </div>
+        <p class="mp-admin-note mt-3">
+            @if (academicSchools.Any(school => school.AcademicRecords < 5))
+            {
+                <span>Some schools have fewer than five assessed students; treat their averages as indicative only.</span>
+            }
+            A dash means no student from that school has an academic answer in the active filter.
+        </p>
+    }
+</section>
+
+<section class="mp-admin-card" aria-labelledby="academic-by-program-title">
+    <div class="mp-admin-card__head">
+        <h2 id="academic-by-program-title">Academic results by top recommendation</h2>
+        <p>Average result among students whose top recommendation is the program</p>
+    </div>
+    @if (Model.ProgramAcademics.Count == 0)
+    {
+        <div class="mp-admin-empty">No academic results grouped by recommendation in this scope.</div>
+    }
+    else
+    {
+        <div class="mp-admin-scroll">
+            <table class="mp-admin-table">
+                <caption>Average academic result per model recommendation</caption>
+                <thead><tr><th scope="col">Program</th><th scope="col" class="is-numeric">Students</th><th scope="col" class="is-numeric">Average result %</th></tr></thead>
+                <tbody>
+                @foreach (var program in Model.ProgramAcademics)
+                {
+                    <tr>
+                        <td>@program.Program</td>
+                        <td class="is-numeric">@program.AcademicRecords</td>
+                        <td class="is-numeric">@(program.AveragePercent?.ToString("0.0") ?? "—")</td>
+                    </tr>
+                }
+                </tbody>
+            </table>
+        </div>
+    }
+</section>
+
+<p class="mp-admin-note mt-3">
+    Recommendation confidence is reported separately from academic results throughout this page. MunPath does not record students' stated program preference or enrolment; program figures are <strong>model recommendations</strong>.
+</p>
+
+@section Scripts {
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
+    <script src="~/js/admin-charts.js" asp-append-version="true"></script>
+}

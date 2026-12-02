@@ -1,0 +1,113 @@
+@model MunPath.Controllers.AdminLessonsPageModel
+@{
+    ViewData["Title"] = "Roadmap & lesson management";
+    ViewData["ActiveDashboardNav"] = "admin-lessons";
+    Layout = "_DashboardLearningLayout";
+    var program = Model.SelectedProgram is null
+        ? null
+        : Model.Programs.FirstOrDefault(entry => entry.Code == Model.SelectedProgram.Code);
+}
+
+<section class="mp-admin-head">
+    <div>
+        <span class="mp-admin-eyebrow">Academic management</span>
+        <h1>Roadmap &amp; lesson management</h1>
+        <p>@Model.TotalLessons validated lessons across @Model.Programs.Count programs, with completion counts and a student-view preview for each lesson.</p>
+    </div>
+</section>
+
+<p class="mp-admin-note">
+    Lesson content, quiz answer keys, unlocking order and XP awards ship with the validated curriculum release. Editing them requires a curriculum version because lesson order controls unlocking and quiz passing controls XP. This page reports the live lessons and their completion so content changes can be planned against real usage.
+</p>
+
+<form method="get" asp-action="Index" class="mp-admin-filter" aria-label="Program filter">
+    <div>
+        <label for="program">Program</label>
+        <select id="program" name="program" class="form-select" onchange="this.form.submit()">
+            @foreach (var program in Model.Programs)
+            {
+                <option value="@program.Code" selected="@(Model.SelectedProgramCode == program.Code)">@program.Title</option>
+            }
+        </select>
+    </div>
+    <noscript><button type="submit" class="btn btn-primary">Show</button></noscript>
+</form>
+
+<section class="mp-admin-card" aria-labelledby="lesson-table-title">
+    <div class="mp-admin-card__head">
+        <h2 id="lesson-table-title">@(Model.SelectedProgram?.Title ?? "Lessons")</h2>
+        <p>@Model.Programs.Count programs · @Model.TotalLessons lessons in total</p>
+    </div>
+
+    @if (program is null)
+    {
+        <div class="mp-admin-empty">No program roadmap is available.</div>
+    }
+    else
+    {
+        <p class="mp-admin-metadata">
+            <span><strong>Duration:</strong> @program.Duration</span>
+            <span><strong>Lessons:</strong> @program.LessonCount</span>
+            <span><strong>Students whose top recommendation is this program:</strong> @program.Lessons.FirstOrDefault()?.Audience</span>
+        </p>
+        <div class="mp-admin-scroll">
+            <table class="mp-admin-table">
+                <caption>Lessons in curriculum order with quiz count and completions</caption>
+                <thead>
+                    <tr>
+                        <th scope="col" class="is-numeric">#</th>
+                        <th scope="col">Lesson</th>
+                        <th scope="col" class="is-numeric">Units</th>
+                        <th scope="col" class="is-numeric">Quiz questions</th>
+                        <th scope="col" class="is-numeric">Completions</th>
+                        <th scope="col">Preview</th>
+                    </tr>
+                </thead>
+                <tbody>
+                @for (var index = 0; index < program.Lessons.Count; index++)
+                {
+                    var lesson = program.Lessons[index];
+                    <tr>
+                        <td class="is-numeric">@(index + 1)</td>
+                        <td>@lesson.Title</td>
+                        <td class="is-numeric">@lesson.Units</td>
+                        <td class="is-numeric">@lesson.QuizQuestions</td>
+                        <td class="is-numeric">@lesson.Completions</td>
+                        <td>
+                            <a class="btn btn-sm btn-outline-secondary"
+                               asp-action="Preview" asp-route-programCode="@program.Code" asp-route-lessonId="@lesson.Id">Preview</a>
+                        </td>
+                    </tr>
+                }
+                </tbody>
+            </table>
+        </div>
+    }
+</section>
+
+<section class="mp-admin-card mt-3" aria-labelledby="all-programs-title">
+    <div class="mp-admin-card__head">
+        <h2 id="all-programs-title">All programs</h2>
+        <p>Lesson counts and completions per program</p>
+    </div>
+    <div class="mp-admin-scroll">
+        <table class="mp-admin-table">
+            <caption>Roadmaps in the curriculum</caption>
+            <thead>
+                <tr><th scope="col">Program</th><th scope="col">Duration</th><th scope="col" class="is-numeric">Lessons</th><th scope="col" class="is-numeric">Total completions</th><th scope="col">Open</th></tr>
+            </thead>
+            <tbody>
+            @foreach (var roadmap in Model.Programs)
+            {
+                <tr>
+                    <td>@roadmap.Title</td>
+                    <td>@roadmap.Duration</td>
+                    <td class="is-numeric">@roadmap.LessonCount</td>
+                    <td class="is-numeric">@roadmap.Lessons.Sum(lesson => lesson.Completions)</td>
+                    <td><a asp-action="Index" asp-route-program="@roadmap.Code">Manage</a></td>
+                </tr>
+            }
+            </tbody>
+        </table>
+    </div>
+</section>

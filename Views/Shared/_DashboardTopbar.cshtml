@@ -4,15 +4,24 @@
 }
 <nav class="mp-dash-topbar" aria-label="Dashboard navbar">
     <div class="mp-dash-topbar__identity">
+        <button class="mp-dash-topbar__menu" type="button" data-dash-menu aria-controls="mp-dash-sidebar" aria-expanded="false" aria-label="Open navigation menu" title="Open navigation menu">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true" focusable="false"><path d="M4 7h16M4 12h16M4 17h16" /></svg>
+        </button>
         <a class="mp-dash-topbar__brand" asp-controller="Dashboard" asp-action="Index" aria-label="MunPath dashboard">
             <img class="mp-logo__mark" src="~/Images/munpath-logo.svg" asp-append-version="true" alt="" aria-hidden="true" />
             <span class="mp-logo__word"><span class="mp-logo__mun">Mun</span><span class="mp-logo__path">Path</span></span>
         </a>
     </div>
-    <div class="mp-dash-topbar__actions">
-        <div class="mp-dash-user">
-            <span class="mp-dash-user__avatar" aria-hidden="true">@topbarInitial</span>
-            <span class="mp-dash-user__name">@topbarName</span>
+    @if (!User.IsInRole("Admin"))
+    {
+        <div class="mp-dash-topbar__actions">
+            <div class="mp-dash-user">
+                <span class="mp-dash-user__avatar" aria-hidden="true">
+                    <img src="@Url.Action("ProfilePicture", "Dashboard")" alt="" data-profile-avatar />
+                    <span>@topbarInitial</span>
+                </span>
+                <span class="mp-dash-user__name">@topbarName</span>
+            </div>
         </div>
-    </div>
+    }
 </nav>

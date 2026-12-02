@@ -1,0 +1,77 @@
+@model MunPath.Controllers.AdminProgramForm
+@{
+    ViewData["Title"] = "Edit program";
+    ViewData["ActiveDashboardNav"] = "admin-programs";
+    Layout = "_DashboardLearningLayout";
+}
+
+<section class="mp-admin-head">
+    <div>
+        <span class="mp-admin-eyebrow">Academic management</span>
+        <h1>@Model.Name</h1>
+        <p>Model label <span class="mp-admin-pill">@Model.ProgramCode</span> — this code cannot be renamed.</p>
+    </div>
+    <a class="btn btn-outline-secondary" asp-action="Index">Back to programs</a>
+</section>
+
+@if (TempData["AdminProgramSuccess"] is string success)
+{
+    <div class="alert alert-success" role="status">@success</div>
+}
+
+<div class="row g-3">
+    <div class="col-lg-8">
+        <form asp-action="Edit" asp-route-code="@Model.ProgramCode" method="post" class="mp-admin-card mp-admin-form">
+            @Html.AntiForgeryToken()
+            <input type="hidden" name="ProgramCode" value="@Model.ProgramCode" />
+            <div asp-validation-summary="ModelOnly" class="text-danger" role="alert"></div>
+
+            <div class="mb-3">
+                <label asp-for="Description" class="form-label">Description</label>
+                <textarea asp-for="Description" class="form-control" rows="4"></textarea>
+                <span asp-validation-for="Description" class="text-danger"></span>
+            </div>
+            <div class="mb-3">
+                <label asp-for="TypicalDuration" class="form-label">Typical duration</label>
+                <input asp-for="TypicalDuration" class="form-control" />
+                <span asp-validation-for="TypicalDuration" class="text-danger"></span>
+            </div>
+            <div class="mb-3">
+                <label asp-for="CareerPaths" class="form-label">Career opportunities <span class="text-muted">(one per line)</span></label>
+                <textarea asp-for="CareerPaths" class="form-control" rows="6"></textarea>
+                <span asp-validation-for="CareerPaths" class="text-danger"></span>
+            </div>
+
+            <div class="mp-admin-actions">
+                <button type="submit" class="btn btn-primary">Save description</button>
+                <a class="btn btn-outline-secondary" asp-action="Index">Cancel</a>
+            </div>
+        </form>
+    </div>
+    <div class="col-lg-4">
+        <section class="mp-admin-card" aria-labelledby="institutions-title">
+            <div class="mp-admin-card__head">
+                <h2 id="institutions-title">Institutions offering this program</h2>
+                <p>From the published Muntinlupa offering list</p>
+            </div>
+            @if (Model.Institutions.Count == 0)
+            {
+                <div class="mp-admin-empty">No institution in the published list currently offers this program.</div>
+            }
+            else
+            {
+                <ul class="mb-0">
+                    @foreach (var institution in Model.Institutions)
+                    {
+                        <li>@institution</li>
+                    }
+                </ul>
+            }
+            <p class="mp-admin-note mt-3 mb-0">Institution associations are derived from the validated offering catalog. Edit them there through a content release.</p>
+        </section>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

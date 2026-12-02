@@ -1,0 +1,65 @@
+@model MunPath.Models.Admin.AssessmentQuestionModel
+@{
+    ViewData["Title"] = "Question preview";
+    ViewData["ActiveDashboardNav"] = "admin-questions";
+    Layout = "_DashboardLearningLayout";
+    var options = Model.Options.OrderBy(option => option.OrderIndex).ToList();
+    var requiresCorrectAnswer = Model.Section is MunPath.Models.Admin.AssessmentQuestionModel.Academic
+        or MunPath.Models.Admin.AssessmentQuestionModel.Situational;
+}
+
+<section class="mp-admin-head">
+    <div>
+        <span class="mp-admin-eyebrow">Preview as a student</span>
+        <h1>@Model.Section assessment · v@Model.Version</h1>
+        <p>@Model.Category · maximum score @Model.MaxScore · weight @Model.Weight (model input, read-only)</p>
+    </div>
+    <div class="mp-admin-actions">
+        <a class="btn btn-outline-secondary" asp-action="Index">Back to questions</a>
+        @if (!Model.IsArchived)
+        {
+            <a class="btn btn-primary" asp-action="Edit" asp-route-id="@Model.Id">Edit question</a>
+        }
+    </div>
+</section>
+
+<section class="mp-admin-card" aria-labelledby="preview-title">
+    <div class="mp-admin-card__head">
+        <h2 id="preview-title">Question @Model.OrderIndex</h2>
+        <span class="mp-admin-pill">Question key @Model.QuestionKey</span>
+    </div>
+
+    @if (!string.IsNullOrWhiteSpace(Model.Instructions))
+    {
+        <p class="mp-admin-note">@Model.Instructions</p>
+    }
+
+    <fieldset>
+        <legend class="mp-admin-question__prompt h5">@Model.Prompt</legend>
+        @if (requiresCorrectAnswer)
+        {
+            <p class="text-muted small">Choose one answer.</p>
+        }
+        else
+        {
+            <p class="text-muted small">Rate the statement from 1 to 5.</p>
+        }
+
+        @foreach (var option in options)
+        {
+            <label class="mp-admin-option">
+                <input type="radio" name="preview" disabled />
+                <span>@option.Label</span>
+                <span class="mp-admin-pill">value @option.Value</span>
+                @if (option.IsCorrect)
+                {
+                    <span class="mp-admin-pill mp-admin-pill--ok">Correct</span>
+                }
+            </label>
+        }
+    </fieldset>
+
+    <p class="mp-admin-note mt-3 mb-0">
+        This preview marks the scoring configuration. Students see the question without the value and correct-answer markers.
+    </p>
+</section>

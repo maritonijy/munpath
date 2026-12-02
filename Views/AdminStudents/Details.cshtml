@@ -1,0 +1,119 @@
+@model MunPath.Controllers.AdminStudentDetailsModel
+@{
+    ViewData["Title"] = Model.Profile.Name;
+    ViewData["ActiveDashboardNav"] = "admin-students";
+    Layout = "_DashboardLearningLayout";
+    var profile = Model.Profile;
+}
+
+<section class="mp-admin-head">
+    <div>
+        <span class="mp-admin-eyebrow">Student profile</span>
+        <h1>@profile.Name</h1>
+        <p>@profile.Email · @(profile.EmailVerified ? "Email verified" : "Email not verified")</p>
+    </div>
+    <div class="mp-admin-actions">
+        <a class="btn btn-outline-secondary" asp-action="Index">Back to students</a>
+        <form asp-action="ToggleActive" asp-route-id="@profile.Id" method="post" class="d-inline"
+              onsubmit="return confirm('@(profile.IsActive ? "Deactivate" : "Reactivate") this student account?');">
+            @Html.AntiForgeryToken()
+            <input type="hidden" name="active" value="@(profile.IsActive ? "false" : "true")" />
+            <button type="submit" class="btn @(profile.IsActive ? "btn-outline-danger" : "btn-outline-success")">
+                @(profile.IsActive ? "Deactivate account" : "Reactivate account")
+            </button>
+        </form>
+    </div>
+</section>
+
+@if (TempData["AdminStudentSuccess"] is string success)
+{
+    <div class="alert alert-success" role="status">@success</div>
+}
+@if (TempData["AdminStudentError"] is string error)
+{
+    <div class="alert alert-danger" role="alert">@error</div>
+}
+
+<div class="mp-kpi-grid">
+    <article class="mp-kpi">
+        <span class="mp-kpi__label">Account</span>
+        <span class="mp-kpi__value" style="font-size:1.3rem;">@(profile.IsActive ? "Active" : "Deactivated")</span>
+        <span class="mp-kpi__note">@(profile.RegisteredAtUtc.Year > 2000 ? $"Registered {profile.RegisteredAtUtc:MMM d, yyyy}" : "Registration date not recorded")</span>
+    </article>
+    <article class="mp-kpi">
+        <span class="mp-kpi__label">Assessments</span>
+        <span class="mp-kpi__value">@profile.AssessmentCount</span>
+        <span class="mp-kpi__note">@(profile.LastAssessmentUtc is null ? "None submitted" : "Latest " + profile.LastAssessmentUtc.Value.ToString("MMM d, yyyy"))</span>
+    </article>
+    <article class="mp-kpi">
+        <span class="mp-kpi__label">SHS strand</span>
+        <span class="mp-kpi__value" style="font-size:1.3rem;">@(profile.Strand ?? "Not recorded")</span>
+        <span class="mp-kpi__note">From the latest academic record</span>
+    </article>
+    <article class="mp-kpi">
+        <span class="mp-kpi__label">Academic result</span>
+        <span class="mp-kpi__value">@(profile.AcademicPercent?.ToString("0.0") ?? "—")@(profile.AcademicPercent is null ? "" : "%")</span>
+        <span class="mp-kpi__note">Latest assessment; separate from recommendation confidence</span>
+    </article>
+</div>
+
+<section class="mp-admin-card" aria-labelledby="school-link-title">
+    <div class="mp-admin-card__head">
+        <h2 id="school-link-title">School association</h2>
+        <p>Links this student to a participating school for school-level reporting</p>
+    </div>
+    <form asp-action="UpdateSchool" asp-route-id="@profile.Id" method="post" class="row g-2 align-items-end">
+        @Html.AntiForgeryToken()
+        <div class="col-md-8">
+            <label class="form-label" for="schoolId">School</label>
+            <select id="schoolId" name="schoolId" class="form-select">
+                <option value="">No school recorded</option>
+                @foreach (var school in Model.Schools)
+                {
+                    <option value="@school.Id" selected="@(profile.SchoolId == school.Id)">@school.Name@(school.IsActive ? "" : " (inactive)")</option>
+                }
+            </select>
+        </div>
+        <div class="col-md-4">
+            <button type="submit" class="btn btn-primary">Save school</button>
+        </div>
+    </form>
+</section>
+
+<section class="mp-admin-card mt-3" aria-labelledby="history-title">
+    <div class="mp-admin-card__head">
+        <h2 id="history-title">Assessment history</h2>
+        <p>Every saved submission is kept; newer results never overwrite older ones</p>
+    </div>
+    @if (profile.Assessments.Count == 0)
+    {
+        <div class="mp-admin-empty">This student has not completed an assessment.</div>
+    }
+    else
+    {
+        <div class="mp-admin-scroll">
+            <table class="mp-admin-table">
+                <caption>Saved assessment submissions for @profile.Name</caption>
+                <thead>
+                    <tr><th scope="col">Submitted (UTC)</th><th scope="col" class="is-numeric">Academic result %</th><th scope="col">Top recommendation</th><th scope="col" class="is-numeric">Model confidence %</th><th scope="col">Record</th></tr>
+                </thead>
+                <tbody>
+                @foreach (var assessment in profile.Assessments)
+                {
+                    <tr>
+                        <td>@assessment.CompletedAtUtc.ToString("MMM d, yyyy HH:mm")</td>
+                        <td class="is-numeric">@(assessment.AcademicPercent?.ToString("0.0") ?? "—")</td>
+                        <td>@(assessment.TopProgram ?? "—")</td>
+                        <td class="is-numeric">@(assessment.TopConfidence is null ? "—" : (assessment.TopConfidence.Value * 100).ToString("0.0"))</td>
+                        <td><a asp-controller="AdminRecords" asp-action="Details" asp-route-id="@assessment.Id">Open</a></td>
+                    </tr>
+                }
+                </tbody>
+            </table>
+        </div>
+    }
+</section>
+
+<p class="mp-admin-note mt-3">
+    Model confidence is the recommendation score, not an academic grade or admission probability. MunPath does not record enrolment or stated program preference.
+</p>
