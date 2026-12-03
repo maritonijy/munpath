@@ -1,0 +1,122 @@
+@model MunPath.Controllers.AdminReportsPageModel
+@using MunPath.Services.Admin
+@{
+    ViewData["Title"] = "Report generation";
+    ViewData["ActiveDashboardNav"] = "admin-reports";
+    Layout = "_DashboardLearningLayout";
+    var filter = Model.Data.Filter;
+}
+
+<section class="mp-admin-head">
+    <div>
+        <span class="mp-admin-eyebrow">Analytics &amp; reports</span>
+        <h1>Report generation</h1>
+        <p>Download reports built from live records. The active filter is applied to the exported data and printed inside the file.</p>
+    </div>
+</section>
+
+<form method="get" asp-action="Index" class="mp-admin-filter" role="search" aria-label="Report filters">
+    <div>
+        <label for="schoolId">School</label>
+        <select id="schoolId" name="schoolId" class="form-select">
+            <option value="">All schools</option>
+            @foreach (var school in Model.Data.SchoolOptions)
+            {
+                <option value="@school.Id" selected="@(filter.SchoolId == school.Id)">@school.Name</option>
+            }
+        </select>
+    </div>
+    <div>
+        <label for="program">College program</label>
+        <select id="program" name="program" class="form-select">
+            <option value="">All programs</option>
+            @foreach (var program in Model.Data.ProgramOptions)
+            {
+                <option value="@program.Code" selected="@(filter.ProgramCode == program.Code)">@program.Label</option>
+            }
+        </select>
+    </div>
+    <div>
+        <label for="strand">SHS strand</label>
+        <select id="strand" name="strand" class="form-select">
+            <option value="">All strands</option>
+            @foreach (var strand in new[] { "STEM", "ABM", "HUMSS", "GAS", "TVL" })
+            {
+                <option value="@strand" selected="@(Model.Strand == strand)">@strand</option>
+            }
+        </select>
+    </div>
+    <div>
+        <label for="from">From</label>
+        <input id="from" type="date" name="from" class="form-control" value="@(filter.From?.ToString("yyyy-MM-dd"))" />
+    </div>
+    <div>
+        <label for="to">To</label>
+        <input id="to" type="date" name="to" class="form-control" value="@(filter.To?.ToString("yyyy-MM-dd"))" />
+    </div>
+    <div class="mp-admin-filter__actions">
+        <button type="submit" class="btn btn-primary">Apply filter</button>
+        <a class="btn btn-outline-secondary" asp-action="Index">Reset</a>
+    </div>
+</form>
+
+<p class="mp-admin-note"><strong>Active scope:</strong> @Model.Data.FilterSummary · @Model.Data.TotalStudents students · @Model.Data.TotalAssessments assessments.</p>
+
+<section class="mp-admin-card" aria-labelledby="reports-title">
+    <div class="mp-admin-card__head">
+        <h2 id="reports-title">Available reports</h2>
+        <p>PDF or spreadsheet (CSV, opens in Excel)</p>
+    </div>
+
+    <div class="mp-admin-scroll">
+        <table class="mp-admin-table">
+            <caption>Reports available to administrators</caption>
+            <thead>
+                <tr>
+                    <th scope="col">Report</th>
+                    <th scope="col">Contents</th>
+                    <th scope="col" class="is-numeric">Records in scope</th>
+                    <th scope="col">Download</th>
+                </tr>
+            </thead>
+            <tbody>
+            @foreach (var definition in Model.Definitions)
+            {
+                var count = definition.Key switch
+                {
+                    "registration" or "participation" or "completion" => Model.Data.TotalStudents,
+                    "results" => Model.Data.StudentsWithAssessment,
+                    "recommendation" => Model.Data.TopThreeDistribution.Sum(item => item.Rank1),
+                    "school-program" => Model.Data.SchoolTopPrograms.Count,
+                    _ => Model.Data.SubjectAverages.FirstOrDefault()?.SampleSize ?? 0
+                };
+                <tr>
+                    <td>@definition.Title</td>
+                    <td>@definition.Description</td>
+                    <td class="is-numeric">@count</td>
+                    <td>
+                        <div class="mp-admin-actions">
+                            <a class="btn btn-sm btn-primary"
+                               asp-action="Download" asp-route-kind="@definition.Key" asp-route-format="pdf"
+                               asp-route-schoolId="@filter.SchoolId" asp-route-strand="@Model.Strand"
+                               asp-route-program="@Model.Program"
+                               asp-route-from="@filter.From?.ToString("yyyy-MM-dd")"
+                               asp-route-to="@filter.To?.ToString("yyyy-MM-dd")">PDF</a>
+                            <a class="btn btn-sm btn-outline-secondary"
+                               asp-action="Download" asp-route-kind="@definition.Key" asp-route-format="csv"
+                               asp-route-schoolId="@filter.SchoolId" asp-route-strand="@Model.Strand"
+                               asp-route-program="@Model.Program"
+                               asp-route-from="@filter.From?.ToString("yyyy-MM-dd")"
+                               asp-route-to="@filter.To?.ToString("yyyy-MM-dd")">Excel (CSV)</a>
+                        </div>
+                    </td>
+                </tr>
+            }
+            </tbody>
+        </table>
+    </div>
+
+    <p class="mp-admin-note mt-3 mb-0">
+        Every export records the generating administrator in the activity log. Program figures describe model recommendations, not enrolment or stated student preference.
+    </p>
+</section>

@@ -1,0 +1,150 @@
+@model MunPath.Controllers.AdminRecordsPageModel
+@{
+    ViewData["Title"] = "Assessment records";
+    ViewData["ActiveDashboardNav"] = "admin-records";
+    Layout = "_DashboardLearningLayout";
+
+    string PageUrl(int page) => Url.Action("Index", "AdminRecords", new
+    {
+        q = Model.Query,
+        schoolId = Model.SchoolId,
+        strand = Model.Strand,
+        program = Model.Program,
+        from = Model.From?.ToString("yyyy-MM-dd"),
+        to = Model.To?.ToString("yyyy-MM-dd"),
+        sort = Model.Sort,
+        page
+    })!;
+}
+
+<section class="mp-admin-head">
+    <div>
+        <span class="mp-admin-eyebrow">Assessment management</span>
+        <h1>Assessment records</h1>
+        <p>Every saved submission, with its answers and the recommendation snapshot produced at that time. Older records are never replaced.</p>
+    </div>
+</section>
+
+<form method="get" asp-action="Index" class="mp-admin-filter" role="search" aria-label="Assessment record filters">
+    <div>
+        <label for="q">Student</label>
+        <input id="q" type="search" name="q" class="form-control" value="@Model.Query" placeholder="Name or email" />
+    </div>
+    <div>
+        <label for="schoolId">School</label>
+        <select id="schoolId" name="schoolId" class="form-select">
+            <option value="">All schools</option>
+            @foreach (var school in Model.Schools)
+            {
+                <option value="@school.Id" selected="@(Model.SchoolId == school.Id)">@school.Name</option>
+            }
+        </select>
+    </div>
+    <div>
+        <label for="program">Top recommendation</label>
+        <select id="program" name="program" class="form-select">
+            <option value="">Any program</option>
+            @foreach (var program in Model.Programs)
+            {
+                <option value="@program.Code" selected="@(Model.Program == program.Code)">@program.Label</option>
+            }
+        </select>
+    </div>
+    <div>
+        <label for="strand">Strand</label>
+        <select id="strand" name="strand" class="form-select">
+            <option value="">All strands</option>
+            @foreach (var strand in new[] { "STEM", "ABM", "HUMSS", "GAS", "TVL" })
+            {
+                <option value="@strand" selected="@(Model.Strand == strand)">@strand</option>
+            }
+        </select>
+    </div>
+    <div>
+        <label for="from">From</label>
+        <input id="from" type="date" name="from" class="form-control" value="@(Model.From?.ToString("yyyy-MM-dd"))" />
+    </div>
+    <div>
+        <label for="to">To</label>
+        <input id="to" type="date" name="to" class="form-control" value="@(Model.To?.ToString("yyyy-MM-dd"))" />
+    </div>
+    <div class="mp-admin-filter__actions">
+        <button type="submit" class="btn btn-primary">Apply</button>
+        <a class="btn btn-outline-secondary" asp-action="Index">Reset</a>
+    </div>
+</form>
+
+<section class="mp-admin-card" aria-labelledby="records-title">
+    <div class="mp-admin-card__head">
+        <h2 id="records-title">@Model.Page.Total submission@(Model.Page.Total == 1 ? string.Empty : "s")</h2>
+        <p>Page @Model.Page.Page of @Math.Max(Model.Page.PageCount, 1)</p>
+    </div>
+    @if (Model.Page.Rows.Count == 0)
+    {
+        <div class="mp-admin-empty">No assessment record matches these filters.</div>
+    }
+    else
+    {
+        <div class="mp-admin-scroll">
+            <table class="mp-admin-table">
+                <caption>Saved assessment submissions in the active filter</caption>
+                <thead>
+                    <tr>
+                        <th scope="col">Student</th>
+                        <th scope="col">School</th>
+                        <th scope="col">Strand</th>
+                        <th scope="col"><a asp-action="Index" asp-route-sort="@(Model.Sort == "date_desc" ? "date_asc" : "date_desc")" asp-route-q="@Model.Query" asp-route-schoolId="@Model.SchoolId" asp-route-strand="@Model.Strand" asp-route-program="@Model.Program">Submitted</a></th>
+                        <th scope="col" class="is-numeric">Academic result %</th>
+                        <th scope="col">Top recommendation</th>
+                        <th scope="col" class="is-numeric">Model confidence %</th>
+                        <th scope="col">Record</th>
+                    </tr>
+                </thead>
+                <tbody>
+                @foreach (var row in Model.Page.Rows)
+                {
+                    <tr>
+                        <td><a asp-action="Details" asp-route-id="@row.Id">@row.Student</a></td>
+                        <td>@(row.School ?? "—")</td>
+                        <td>@(row.Strand ?? "—")</td>
+                        <td>@row.CompletedAtUtc.ToString("MMM d, yyyy HH:mm")</td>
+                        <td class="is-numeric">@(row.AcademicPercent?.ToString("0.0") ?? "—")</td>
+                        <td>@(row.TopProgram ?? "—")</td>
+                        <td class="is-numeric">@(row.TopConfidence is null ? "—" : (row.TopConfidence.Value * 100).ToString("0.0"))</td>
+                        <td><a class="btn btn-sm btn-outline-secondary" asp-action="Details" asp-route-id="@row.Id">Open</a></td>
+                    </tr>
+                }
+                </tbody>
+            </table>
+        </div>
+
+        <nav class="mp-admin-pagination" aria-label="Assessment record pages">
+            <span>Showing @(((Model.Page.Page - 1) * Model.Page.PageSize) + 1)–@Math.Min(Model.Page.Page * Model.Page.PageSize, Model.Page.Total) of @Model.Page.Total</span>
+            <span class="mp-admin-pagination__links">
+                @if (Model.Page.Page > 1)
+                {
+                    <a href="@PageUrl(Model.Page.Page - 1)">Previous</a>
+                }
+                @for (var pageNumber = Math.Max(1, Model.Page.Page - 2); pageNumber <= Math.Min(Model.Page.PageCount, Model.Page.Page + 2); pageNumber++)
+                {
+                    if (pageNumber == Model.Page.Page)
+                    {
+                        <span aria-current="page">@pageNumber</span>
+                    }
+                    else
+                    {
+                        <a href="@PageUrl(pageNumber)">@pageNumber</a>
+                    }
+                }
+                @if (Model.Page.Page < Model.Page.PageCount)
+                {
+                    <a href="@PageUrl(Model.Page.Page + 1)">Next</a>
+                }
+            </span>
+        </nav>
+    }
+</section>
+
+<p class="mp-admin-note mt-3">
+    Academic result % is computed from the stored subject answers. Model confidence % is the recommendation score and is never treated as an academic grade or admission probability.
+</p>

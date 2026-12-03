@@ -19,6 +19,7 @@
     <link rel="icon" type="image/png" href="/Images/munpath-logo-512.png" sizes="512x512" />
     <link rel="apple-touch-icon" href="/Images/munpath-logo-512.png" />
     <title>@ViewData["Title"]</title>
+    <script>(() => { try { if (sessionStorage.getItem('munpath-dashboard-theme') === 'dark') document.documentElement.dataset.dashboardTheme = 'dark'; } catch { } })();</script>
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
@@ -30,7 +31,6 @@
     <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet" />
 
     <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
-    <script>(() => { try { if (sessionStorage.getItem('munpath-dashboard-theme') === 'dark') document.documentElement.dataset.dashboardTheme = 'dark'; } catch { } })();</script>
 </head>
 
 <body class="mp-home-page">
@@ -151,16 +151,16 @@
                                 <a class="btn btn-primary btn-lg" href="/Login/Index">Take the assessment</a>
                                 <a class="btn btn-outline-primary btn-lg" href="#how">Learn more</a>
                             </div>
-                            <p class="mp-hero__note">
-                                <i class="bi bi-clock" aria-hidden="true"></i> About 10 minutes, 30 short statements. Your
-                                results are
-                                guidance, not guarantees.
-                            </p>
                         </div>
 
                         <div class="col-lg-6">
-                            <div class="mp-hero-stickers"><img src="~/Images/mp_school.png"
-                                                                   alt="Campus with graduation cap, direction signpost, books, and leaves" /></div>
+                            <div class="mp-hero-stickers">
+                                <picture>
+                                    <source srcset="/Images/mp_school.webp" type="image/webp" />
+                                    <img src="~/Images/mp_school.png" width="1536" height="1024" decoding="async"
+                                         alt="Campus with graduation cap, direction signpost, books, and leaves" />
+                                </picture>
+                            </div>
                             </div>
                         </div>
                     </div>
@@ -173,24 +173,24 @@
                                 <span class="mp-strip__icon mp-strip__icon--navy"><i class="bi bi-ui-checks"
                                                                                          aria-hidden="true"></i></span>
                                     <div>
-                                        <b>Personalized assessment</b>
-                                        <span>Finds your interests across six areas (RIASEC).</span>
+                                        <b>Personalized Assessment</b>
+                                        <span>Discover your interests, strengths, and career preferences through the RIASEC assessment.</span>
                                     </div>
                                 </div>
                                 <div class="col-md-4 mp-strip__item">
                                     <span class="mp-strip__icon mp-strip__icon--gold"><i class="bi bi-mortarboard"
                                                                                              aria-hidden="true"></i></span>
                                         <div>
-                                            <b>Program recommendations</b>
-                                            <span>Considers your strand and subject answers, and shows why.</span>
+                                            <b>Program Recommendations</b>
+                                            <span>Get program suggestions based on your SHS strand, academic assessment results, and personal interests, with explanations for each match.</span>
                                         </div>
                                     </div>
                                     <div class="col-md-4 mp-strip__item">
                                         <span class="mp-strip__icon mp-strip__icon--crimson"><i class="bi bi-buildings"
                                                                                                     aria-hidden="true"></i></span>
                                             <div>
-                                                <b>Institutions in Muntinlupa</b>
-                                                <span>See where your top programs are offered.</span>
+                                                <b>Muntinlupa Institutions</b>
+                                                <span>Explore local colleges that offer your recommended programs.</span>
                                             </div>
                                         </div>
                                     </div>
@@ -238,10 +238,10 @@
                                         <div class="mp-feature">
                                             <span class="mp-feature__icon"><i class="bi bi-bar-chart-line" aria-hidden="true"></i></span>
                                             <div>
-                                                <h3>Discover your interests</h3>
+                                                <h3>Understand your interests</h3>
                                                 <p>
-                                                    See your strengths across Realistic, Investigative, Artistic, Social,
-                                                    Enterprising, and Conventional areas, in a chart and in plain language.
+                                                    Explore your interests across the six RIASEC areas: Realistic, Investigative, Artistic, Social,
+                                                    Enterprising, and Conventional. View your results through charts and easy-to-understand explanations.
                                                 </p>
                                             </div>
                                         </div>
@@ -249,10 +249,9 @@
                                         <div class="mp-feature" id="local-colleges">
                                             <span class="mp-feature__icon"><i class="bi bi-buildings" aria-hidden="true"></i></span>
                                             <div>
-                                                <h3>Explore Muntinlupa institutions</h3>
+                                                <h3>Explore Muntinlupa Colleges</h3>
                                                 <p>
-                                                    Find where your top programs are offered and why each institution is relevant
-                                                    to your results.
+                                                    See which colleges in Muntinlupa offer your recommended programs and learn how they match your assessment results.
                                                 </p>
                                             </div>
                                         </div>
@@ -260,10 +259,9 @@
                                         <div class="mp-feature">
                                             <span class="mp-feature__icon"><i class="bi bi-printer" aria-hidden="true"></i></span>
                                             <div>
-                                                <h3>Get your assessment report</h3>
+                                                <h3>View your assessment results</h3>
                                                 <p>
-                                                    Bring your assessment summary, programs, and institutions to a conversation
-                                                    with your family or guidance counselor.
+                                                    Review your assessment summary, recommended programs, and matching institutions. Use your results as a guide when discussing your college plans with your family or guidance counselor.
                                                 </p>
                                             </div>
                                         </div>
@@ -276,34 +274,26 @@
                                 <div class="container">
                                     <div class="row gy-4 align-items-center">
                                         <div class="col-lg-6">
-                                            <h2 class="mp-h2">Built to support your decision, not make it for you</h2>
+                                            <h2 class="mp-h2">Built to guide your college decisions</h2>
                                             <p class="mp-muted">
-                                                MunPath is an analytics-based decision support system for Senior High School students'
-                                                college program selection, with personalized assessment and institutional
-                                                recommendation reports.
+                                                MunPath is an analytics-based decision support system that helps Senior High School students explore suitable college programs through personalized assessments and institutional recommendations.
                                             </p>
                                             <p class="mp-muted mb-0">
-                                                MunPath compares your RIASEC assessment results, SHS strand, skills, and
-                                                school-subject answers with each program’s profile. Suggestions show alignment, not
-                                                certainty. Talk with your family
-                                                and guidance counselor, and confirm requirements with each institution.
+                                                MunPath analyzes your RIASEC interests, SHS strand, skills, and academic assessment results to identify programs that align with your profile. The recommendations are meant to guide your decision, not make it for you. Discuss your results with your family or guidance counselor and verify admission requirements directly with each institution.
                                             </p>
                                         </div>
                                         <div class="col-lg-6">
                                             <div class="mp-inputs" role="group" aria-label="What MunPath considers">
                                                 <div class="mp-inputs__item">
-                                                    <i class="bi bi-ui-checks" aria-hidden="true"></i><b>RIASEC results</b><span>What
-                                                    interests you</span>
+                                                    <i class="bi bi-ui-checks" aria-hidden="true"></i><b>RIASEC Results</b><span>Understand your interests and career preferences.</span>
                                                 </div>
                                                 <div class="mp-inputs__plus" aria-hidden="true">+</div>
                                                 <div class="mp-inputs__item">
-                                                    <i class="bi bi-journal-bookmark" aria-hidden="true"></i><b>SHS strand</b><span>Your
-                                                    academic track</span>
+                                                    <i class="bi bi-journal-bookmark" aria-hidden="true"></i><b>SHS Strand</b><span>See how your academic track relates to possible college programs.</span>
                                                 </div>
                                                 <div class="mp-inputs__plus" aria-hidden="true">+</div>
                                                 <div class="mp-inputs__item">
-                                                    <i class="bi bi-lightning-charge" aria-hidden="true"></i><b>Skills</b><span>What you're
-                                                    good at</span>
+                                                    <i class="bi bi-lightning-charge" aria-hidden="true"></i><b>Skills</b><span>Identify your strengths and how they align with different programs.</span>
                                                 </div>
                                             </div>
                                         </div>
@@ -375,7 +365,7 @@
                                             <article class="mp-preview h-100">
                                                 <div class="d-flex align-items-center gap-3 mb-3">
                                                     <img class="mp-developer-avatar" src="~/Images/Jericho.jpg" asp-append-version="true"
-                                                         alt="" aria-hidden="true" />
+                                                         loading="lazy" decoding="async" alt="" aria-hidden="true" />
                                                     <h3 class="h4 mb-0">Jericho</h3>
                                                 </div>
                                                 <p>Dear Students,</p>
@@ -393,7 +383,7 @@
                                                         <article class="mp-preview h-100">
                                                             <div class="d-flex align-items-center gap-3 mb-3">
                                                                 <img class="mp-developer-avatar" src="~/Images/Maritoni.jpg" asp-append-version="true"
-                                                                     alt="" aria-hidden="true" />
+                                                                     loading="lazy" decoding="async" alt="" aria-hidden="true" />
                                                                 <h3 class="h4 mb-0">Maritoni</h3>
                                                             </div>
                                                             <p>I was once a student who felt undecided and had no idea what to do with my life. But I
@@ -407,7 +397,7 @@
                                                                 <article class="mp-preview h-100">
                                                                     <div class="d-flex align-items-center gap-3 mb-3">
                                                                         <img class="mp-developer-avatar" src="~/Images/Renz.jpg" asp-append-version="true"
-                                                                             alt="" aria-hidden="true" />
+                                                                             loading="lazy" decoding="async" alt="" aria-hidden="true" />
                                                                         <h3 class="h4 mb-0">Renz</h3>
                                                                     </div>
                                                                     <p>Life isn't a race, and you don't need a map to figure out every step. If you're still

@@ -30,6 +30,11 @@ namespace MunPath.Data
         public DbSet<SystemEvaluationModel> SystemEvaluations { get; set; }
         public DbSet<SecurityAttackCounterModel> SecurityAttackCounters { get; set; }
         public DbSet<MunPathToken> MunPathTokens { get; set; }
+        public DbSet<MunPath.Models.Admin.SchoolModel> Schools { get; set; }
+        public DbSet<MunPath.Models.Admin.ProgramProfileModel> ProgramProfiles { get; set; }
+        public DbSet<MunPath.Models.Admin.AssessmentQuestionModel> AssessmentQuestions { get; set; }
+        public DbSet<MunPath.Models.Admin.AssessmentQuestionOptionModel> AssessmentQuestionOptions { get; set; }
+        public DbSet<MunPath.Models.Admin.AdminActivityLogModel> AdminActivityLogs { get; set; }
 
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {
@@ -177,6 +182,42 @@ namespace MunPath.Data
                     .HasForeignKey(e => e.UserId)
                     .OnDelete(DeleteBehavior.Cascade);
             });
+
+            modelBuilder.Entity<MunPath.Models.Admin.SchoolModel>(entity =>
+            {
+                entity.HasIndex(school => school.Name).IsUnique();
+            });
+
+            modelBuilder.Entity<MunPath.Models.Admin.ProgramProfileModel>(entity =>
+            {
+                entity.HasKey(profile => profile.ProgramCode);
+            });
+
+            modelBuilder.Entity<MunPath.Models.Admin.AssessmentQuestionModel>(entity =>
+            {
+                entity.HasIndex(question => new { question.QuestionKey, question.Version }).IsUnique();
+                entity.HasIndex(question => new { question.Section, question.IsActive });
+            });
+
+            modelBuilder.Entity<MunPath.Models.Admin.AssessmentQuestionOptionModel>(entity =>
+            {
+                entity.HasOne(option => option.Question)
+                    .WithMany(question => question.Options)
+                    .HasForeignKey(option => option.QuestionId)
+                    .OnDelete(DeleteBehavior.Cascade);
+            });
+
+            modelBuilder.Entity<MunPath.Models.Admin.AdminActivityLogModel>(entity =>
+            {
+                entity.HasIndex(log => log.CreatedAtUtc);
+                entity.HasIndex(log => log.Category);
+            });
+
+            modelBuilder.Entity<UserModel>()
+                .HasOne(user => user.School)
+                .WithMany()
+                .HasForeignKey(user => user.SchoolId)
+                .OnDelete(DeleteBehavior.SetNull);
 
             modelBuilder.Entity<MunPathToken>(entity =>
             {

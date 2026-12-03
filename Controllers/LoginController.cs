@@ -250,7 +250,11 @@ namespace MunPathProject.Controllers
             }
 
             await HttpContext.SignOutAsync("MunPath.External");
-            await SignInUserAsync(user);
+            if (!await SignInUserAsync(user))
+            {
+                TempData["ExternalLoginError"] = "This account has been deactivated. Contact an administrator.";
+                return RedirectToAction(nameof(Index));
+            }
 
             return RedirectToAction("Index", "Dashboard");
         }
@@ -298,7 +302,12 @@ namespace MunPathProject.Controllers
             return View("Index", model);
         }
 
-            await SignInUserAsync(user);
+            if (!await SignInUserAsync(user, model.RememberMe))
+            {
+                ModelState.AddModelError("", "This account has been deactivated. Contact an administrator.");
+                SetExternalProviderAvailability();
+                return View("Index", model);
+            }
 
             return RedirectToAction("Index", "Dashboard");
         }
@@ -313,8 +322,15 @@ namespace MunPathProject.Controllers
                 !string.IsNullOrWhiteSpace(_configuration["Authentication:Facebook:AppSecret"]);
         }
 
-        private async Task SignInUserAsync(UserModel user)
+        private async Task<bool> SignInUserAsync(UserModel user, bool rememberMe = false)
         {
+            if (!user.IsActive)
+            {
+                await HttpContext.SignOutAsync(CookieAuthenticationDefaults.AuthenticationScheme);
+                await HttpContext.SignOutAsync("MunPath.External");
+                return false;
+            }
+
             var claims = new List<Claim>
             {
                 new(ClaimTypes.NameIdentifier, user.Id.ToString()),
@@ -327,9 +343,21 @@ namespace MunPathProject.Controllers
                 claims,
                 CookieAuthenticationDefaults.AuthenticationScheme);
 
+            // "Remember me" keeps the cookie after the browser closes for 14 days;
+            // otherwise it is a session cookie that still expires after the inactivity timeout.
+            var properties = new AuthenticationProperties();
+            if (rememberMe)
+            {
+                properties.IsPersistent = true;
+                properties.ExpiresUtc = DateTimeOffset.UtcNow.AddDays(14);
+            }
+
             await HttpContext.SignInAsync(
                 CookieAuthenticationDefaults.AuthenticationScheme,
-                new ClaimsPrincipal(claimsIdentity));
+                new ClaimsPrincipal(claimsIdentity),
+                properties);
+
+            return true;
         }
 
         private static (string FirstName, string LastName) GetNames(ClaimsPrincipal identity)

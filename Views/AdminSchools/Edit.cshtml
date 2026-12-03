@@ -1,0 +1,21 @@
+@model MunPath.Controllers.AdminSchoolForm
+@{
+    ViewData["Title"] = "Edit school";
+    ViewData["ActiveDashboardNav"] = "admin-schools";
+    Layout = "_DashboardLearningLayout";
+}
+
+<section class="mp-admin-head">
+    <div>
+        <span class="mp-admin-eyebrow">Institution directory</span>
+        <h1>Edit school</h1>
+        <p>Renaming a school updates future reports; existing student links stay in place.</p>
+    </div>
+    <a class="btn btn-outline-secondary" asp-action="Index">Back to schools</a>
+</section>
+
+<partial name="_SchoolForm" model="Model" />
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

@@ -1,0 +1,140 @@
+@model MunPath.Controllers.AdminQuestionsPageModel
+@{
+    ViewData["Title"] = "Assessment questions";
+    ViewData["ActiveDashboardNav"] = "admin-questions";
+    Layout = "_DashboardLearningLayout";
+}
+
+<section class="mp-admin-head">
+    <div>
+        <span class="mp-admin-eyebrow">Assessment management</span>
+        <h1>Assessment questions</h1>
+        <p>Questions by section and category. Editing an active question creates a new version; earlier versions are kept so saved assessments keep their original question context.</p>
+    </div>
+    <a class="btn btn-primary" asp-action="Create" asp-route-section="@Model.Section">Add question</a>
+</section>
+
+@if (TempData["AdminQuestionSuccess"] is string success)
+{
+    <div class="alert alert-success" role="status">@success</div>
+}
+
+<p class="mp-admin-note">
+    Scoring weights and answer values are model inputs and are shown read-only. The supported sections are Academic, RIASEC, Skills and Situational; no aptitude section is offered because that instrument has not been validated in MunPath.
+</p>
+
+<form method="get" asp-action="Index" class="mp-admin-filter" role="search" aria-label="Question filters">
+    <div>
+        <label for="section">Section</label>
+        <select id="section" name="section" class="form-select">
+            <option value="">All sections</option>
+            @foreach (var sectionName in MunPath.Models.Admin.AssessmentQuestionModel.Sections)
+            {
+                <option value="@sectionName" selected="@(Model.Section == sectionName)">@sectionName</option>
+            }
+        </select>
+    </div>
+    <div>
+        <label for="q">Search</label>
+        <input id="q" type="search" name="q" class="form-control" value="@Model.Query" placeholder="Question or category" />
+    </div>
+    <div>
+        <label for="archived">View</label>
+        <select id="archived" name="archived" class="form-select">
+            <option value="false" selected="@(!Model.Archived)">Current questions</option>
+            <option value="true" selected="@(Model.Archived)">Archive</option>
+        </select>
+    </div>
+    <div class="mp-admin-filter__actions">
+        <button type="submit" class="btn btn-primary">Apply</button>
+        <a class="btn btn-outline-secondary" asp-action="Index">Reset</a>
+    </div>
+</form>
+
+@if (Model.Groups.Count == 0)
+{
+    <div class="mp-admin-card">
+        <div class="mp-admin-empty">
+            @(Model.Archived ? "The archive is empty." : "No questions recorded yet. Add the validated instrument questions to build the bank.")
+        </div>
+    </div>
+}
+else
+{
+    @foreach (var group in Model.Groups)
+    {
+        <section class="mp-admin-card mb-3" aria-labelledby="section-@group.Section">
+            <div class="mp-admin-card__head">
+                <h2 id="section-@group.Section">@group.Section assessment</h2>
+                <p>@group.Questions.Count question@(group.Questions.Count == 1 ? string.Empty : "s")</p>
+            </div>
+            <div class="mp-admin-scroll">
+                <table class="mp-admin-table">
+                    <caption>@group.Section questions with category, version and scoring configuration</caption>
+                    <thead>
+                        <tr>
+                            <th scope="col">Question</th>
+                            <th scope="col">Category</th>
+                            <th scope="col" class="is-numeric">Order</th>
+                            <th scope="col" class="is-numeric">Version</th>
+                            <th scope="col" class="is-numeric">Choices</th>
+                            <th scope="col">Scoring</th>
+                            <th scope="col">Status</th>
+                            <th scope="col">Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                    @foreach (var question in group.Questions)
+                    {
+                        <tr>
+                            <td>@question.Prompt</td>
+                            <td>@question.Category</td>
+                            <td class="is-numeric">@question.OrderIndex</td>
+                            <td class="is-numeric">v@question.Version</td>
+                            <td class="is-numeric">@question.Options.Count</td>
+                            <td>
+                                <span class="mp-admin-pill">max @question.MaxScore · weight @question.Weight</span>
+                            </td>
+                            <td>
+                                @if (question.IsArchived)
+                                {
+                                    <span class="mp-admin-pill mp-admin-pill--off">Archived</span>
+                                }
+                                else if (question.IsActive)
+                                {
+                                    <span class="mp-admin-pill mp-admin-pill--ok">Active</span>
+                                }
+                                else
+                                {
+                                    <span class="mp-admin-pill">Superseded</span>
+                                }
+                            </td>
+                            <td>
+                                <div class="mp-admin-actions">
+                                    <a class="btn btn-sm btn-outline-secondary" asp-action="Preview" asp-route-id="@question.Id">Preview</a>
+                                    @if (!question.IsArchived)
+                                    {
+                                        <a class="btn btn-sm btn-outline-secondary" asp-action="Edit" asp-route-id="@question.Id">Edit</a>
+                                        <form asp-action="Archive" asp-route-id="@question.Id" method="post" class="d-inline"
+                                              onsubmit="return confirm('Archive this question? Saved assessment records keep their version.');">
+                                            @Html.AntiForgeryToken()
+                                            <button type="submit" class="btn btn-sm btn-outline-danger">Archive</button>
+                                        </form>
+                                    }
+                                    else
+                                    {
+                                        <form asp-action="Restore" asp-route-id="@question.Id" method="post" class="d-inline">
+                                            @Html.AntiForgeryToken()
+                                            <button type="submit" class="btn btn-sm btn-outline-success">Restore</button>
+                                        </form>
+                                    }
+                                </div>
+                            </td>
+                        </tr>
+                    }
+                    </tbody>
+                </table>
+            </div>
+        </section>
+    }
+}

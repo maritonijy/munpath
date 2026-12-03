@@ -326,7 +326,7 @@
 html[data-dashboard-theme="dark"] .mp-lesson-crumbs,
 html[data-dashboard-theme="dark"] .mp-lesson-hero__step,
 html[data-dashboard-theme="dark"] .mp-lesson-hero__units {
-  color: #aab5c8;
+  color: #94A3B8;
 }
 
 html[data-dashboard-theme="dark"] .mp-lesson-crumbs a {
@@ -347,11 +347,11 @@ html[data-dashboard-theme="dark"] .mp-lesson-body__head h2 {
 
 html[data-dashboard-theme="dark"] .mp-lesson-body__lead,
 html[data-dashboard-theme="dark"] .mp-lesson-quiz__lead {
-  color: #aab5c8;
+  color: #94A3B8;
 }
 
 html[data-dashboard-theme="dark"] .mp-lesson-body .mp-dash-eyebrow {
-  color: #aab5c8;
+  color: #94A3B8;
 }
 
 html[data-dashboard-theme="dark"] .mp-lesson-quiz .mp-dash-eyebrow {
@@ -359,7 +359,7 @@ html[data-dashboard-theme="dark"] .mp-lesson-quiz .mp-dash-eyebrow {
 }
 
 html[data-dashboard-theme="dark"] .mp-lesson-toc {
-  border-color: #334155;
+  border-color: #2B3A52;
   background: #172033;
 }
 

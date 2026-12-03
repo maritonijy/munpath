@@ -24,19 +24,19 @@
 }
 
 html[data-dashboard-theme="dark"] .mp-study {
-  --study-surface: #1e293b;
-  --study-soft: #172234;
-  --study-line: #334155;
+  --study-surface: #17243A;
+  --study-soft: #111C2E;
+  --study-line: #2B3A52;
   --study-heading: #fff;
-  --study-text: #e7ecf5;
-  --study-muted: #c4cede;
+  --study-text: #E2E8F0;
+  --study-muted: #CBD5E1;
   --study-done-bg: #17302a;
   --study-done-line: #2c5947;
   --study-gold-bg: #2b2618;
   --study-gold-line: #6b5622;
   --study-lock-bg: #1a2230;
   --study-track: rgba(255, 255, 255, .16);
-  --study-hover-line: #475569;
+  --study-hover-line: #3A4B66;
   --study-cta-bg: #3560c8;
   --study-cta-bg-hover: #4a74dc;
 }
@@ -72,22 +72,8 @@ html[data-dashboard-theme="dark"] .mp-study {
 .mp-study-hero__copy {
   position: relative;
   z-index: 1;
+  flex: 1 1 20rem;
   max-width: 34rem;
-}
-
-.mp-study-hero__eyebrow {
-  display: inline-flex;
-  align-items: center;
-  gap: .45rem;
-  padding: .28rem .7rem;
-  border: 1px solid rgba(244, 182, 63, .45);
-  border-radius: 999px;
-  background: rgba(244, 182, 63, .12);
-  color: #ffd88a;
-  font-size: .68rem;
-  font-weight: 800;
-  letter-spacing: .12em;
-  text-transform: uppercase;
 }
 
 .mp-study-hero h1 {
@@ -104,6 +90,22 @@ html[data-dashboard-theme="dark"] .mp-study {
   margin: 0;
   color: #c9d5f6;
   font-size: 1rem;
+}
+
+.mp-study-hero__art {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  width: 140px;
+  flex: 0 0 140px;
+  place-items: center;
+}
+
+.mp-study-hero__art img {
+  display: block;
+  width: 100%;
+  height: auto;
+  filter: drop-shadow(0 12px 20px rgba(15, 27, 79, .35));
 }
 
 .mp-study-hero__stats {
@@ -705,6 +707,11 @@ html[data-dashboard-theme="dark"] .mp-study-lesson.is-completed .mp-study-lesson
 
 /* Responsive ------------------------------------------------------------- */
 @media (max-width: 991.98px) {
+  .mp-study-hero__art {
+    width: 110px;
+    flex-basis: 110px;
+  }
+
   .mp-study-hero__stats {
     min-width: 0;
     flex: 1 1 100%;
@@ -714,6 +721,12 @@ html[data-dashboard-theme="dark"] .mp-study-lesson.is-completed .mp-study-lesson
 @media (max-width: 767.98px) {
   .mp-study-hero {
     align-items: flex-start;
+  }
+
+  .mp-study-hero__art {
+    width: 96px;
+    flex-basis: 96px;
+    margin-left: auto;
   }
 
   .mp-study-block__head {
