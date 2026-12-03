@@ -1,0 +1,172 @@
+@model MunPath.Controllers.AdminStudentPageModel
+@{
+    ViewData["Title"] = "Student management";
+    ViewData["ActiveDashboardNav"] = "admin-students";
+    Layout = "_DashboardLearningLayout";
+
+    string PageUrl(int page) => Url.Action("Index", "AdminStudents", new
+    {
+        q = Model.Query,
+        schoolId = Model.SchoolId,
+        strand = Model.Strand,
+        status = Model.Status,
+        from = Model.From?.ToString("yyyy-MM-dd"),
+        to = Model.To?.ToString("yyyy-MM-dd"),
+        sort = Model.Sort,
+        page
+    })!;
+}
+
+<section class="mp-admin-head">
+    <div>
+        <span class="mp-admin-eyebrow">Student directory</span>
+        <h1>Student management</h1>
+        <p>Registered student accounts, their school, strand and assessment status. Administrators may activate or deactivate an account; student answers are never edited here.</p>
+    </div>
+</section>
+
+<form method="get" asp-controller="AdminStudents" asp-action="Index" class="mp-admin-filter" role="search" aria-label="Student filters">
+    <div>
+        <label for="q">Search</label>
+        <input id="q" type="search" name="q" class="form-control" value="@Model.Query" placeholder="Name or email" />
+    </div>
+    <div>
+        <label for="schoolId">School</label>
+        <select id="schoolId" name="schoolId" class="form-select">
+            <option value="">All schools</option>
+            @foreach (var school in Model.Schools)
+            {
+                <option value="@school.Id" selected="@(Model.SchoolId == school.Id)">@school.Name</option>
+            }
+        </select>
+    </div>
+    <div>
+        <label for="strand">Strand</label>
+        <select id="strand" name="strand" class="form-select">
+            <option value="">All strands</option>
+            @foreach (var strand in new[] { "STEM", "ABM", "HUMSS", "GAS", "TVL" })
+            {
+                <option value="@strand" selected="@(Model.Strand == strand)">@strand</option>
+            }
+        </select>
+    </div>
+    <div>
+        <label for="status">Assessment status</label>
+        <select id="status" name="status" class="form-select">
+            <option value="">Any status</option>
+            <option value="assessed" selected="@(Model.Status == "assessed")">With an assessment</option>
+            <option value="not-assessed" selected="@(Model.Status == "not-assessed")">No assessment yet</option>
+            <option value="active" selected="@(Model.Status == "active")">Active account</option>
+            <option value="inactive" selected="@(Model.Status == "inactive")">Deactivated account</option>
+        </select>
+    </div>
+    <div>
+        <label for="from">Registered from</label>
+        <input id="from" type="date" name="from" class="form-control" value="@(Model.From?.ToString("yyyy-MM-dd"))" />
+    </div>
+    <div>
+        <label for="to">Registered to</label>
+        <input id="to" type="date" name="to" class="form-control" value="@(Model.To?.ToString("yyyy-MM-dd"))" />
+    </div>
+    <div class="mp-admin-filter__actions">
+        <button type="submit" class="btn btn-primary">Apply</button>
+        <a class="btn btn-outline-secondary" asp-controller="AdminStudents" asp-action="Index">Reset</a>
+    </div>
+</form>
+
+<section class="mp-admin-card" aria-labelledby="student-table-title">
+    <div class="mp-admin-card__head">
+        <h2 id="student-table-title">@Model.Total registered student@(Model.Total == 1 ? string.Empty : "s")</h2>
+        <p>Page @Model.Page of @Math.Max(Model.PageCount, 1)</p>
+    </div>
+    @if (Model.Rows.Count == 0)
+    {
+        <div class="mp-admin-empty">No student matches these filters.</div>
+    }
+    else
+    {
+        <div class="mp-admin-scroll">
+            <table class="mp-admin-table">
+                <caption>Registered students. Select a name to view the profile and assessment history.</caption>
+                <thead>
+                    <tr>
+                        <th scope="col"><a asp-action="Index" asp-route-sort="@(Model.Sort == "name_asc" ? "name_desc" : "name_asc")" asp-route-q="@Model.Query" asp-route-schoolId="@Model.SchoolId" asp-route-strand="@Model.Strand" asp-route-status="@Model.Status">Name</a></th>
+                        <th scope="col">Email</th>
+                        <th scope="col">School</th>
+                        <th scope="col">Strand</th>
+                        <th scope="col"><a asp-action="Index" asp-route-sort="@(Model.Sort == "date_desc" ? "date_asc" : "date_desc")" asp-route-q="@Model.Query" asp-route-schoolId="@Model.SchoolId" asp-route-strand="@Model.Strand" asp-route-status="@Model.Status">Registered</a></th>
+                        <th scope="col">Assessment</th>
+                        <th scope="col">Top recommendation</th>
+                        <th scope="col">Account</th>
+                    </tr>
+                </thead>
+                <tbody>
+                @foreach (var row in Model.Rows)
+                {
+                    <tr>
+                        <td><a asp-action="Details" asp-route-id="@row.Id">@row.Name</a></td>
+                        <td>@row.Email</td>
+                        <td>@(row.School ?? "—")</td>
+                        <td>@(row.Strand ?? "—")</td>
+                        <td>@(row.RegisteredAtUtc.Year > 2000 ? row.RegisteredAtUtc.ToString("MMM d, yyyy") : "Not recorded")</td>
+                        <td>
+                            @if (row.AssessmentCount == 0)
+                            {
+                                <span class="mp-admin-pill">Not assessed</span>
+                            }
+                            else
+                            {
+                                <span class="mp-admin-pill mp-admin-pill--ok">@row.AssessmentCount completed</span>
+                            }
+                        </td>
+                        <td>@(row.TopProgram ?? "—")</td>
+                        <td>
+                            @if (row.IsActive)
+                            {
+                                <span class="mp-admin-pill mp-admin-pill--ok">Active</span>
+                            }
+                            else
+                            {
+                                <span class="mp-admin-pill mp-admin-pill--off">Deactivated</span>
+                            }
+                        </td>
+                    </tr>
+                }
+                </tbody>
+            </table>
+        </div>
+
+        <nav class="mp-admin-pagination" aria-label="Student pages">
+            <span>Showing @(((Model.Page - 1) * Model.PageSize) + 1)–@Math.Min(Model.Page * Model.PageSize, Model.Total) of @Model.Total</span>
+            <span class="mp-admin-pagination__links">
+                @if (Model.Page > 1)
+                {
+                    <a href="@PageUrl(Model.Page - 1)">Previous</a>
+                }
+                else
+                {
+                    <span aria-disabled="true">Previous</span>
+                }
+                @for (var pageNumber = Math.Max(1, Model.Page - 2); pageNumber <= Math.Min(Model.PageCount, Model.Page + 2); pageNumber++)
+                {
+                    if (pageNumber == Model.Page)
+                    {
+                        <span aria-current="page">@pageNumber</span>
+                    }
+                    else
+                    {
+                        <a href="@PageUrl(pageNumber)">@pageNumber</a>
+                    }
+                }
+                @if (Model.Page < Model.PageCount)
+                {
+                    <a href="@PageUrl(Model.Page + 1)">Next</a>
+                }
+                else
+                {
+                    <span aria-disabled="true">Next</span>
+                }
+            </span>
+        </nav>
+    }
+</section>

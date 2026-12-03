@@ -18,6 +18,11 @@ namespace MunPath.Extensions
              services.AddDbContext<ApplicationDbContext>(options => options.UseNpgsql(configuration.GetConnectionString("DefaultConnection")));
 
              services.AddScoped<AuthService>();
+             services.AddHttpContextAccessor();
+             services.AddScoped<MunPath.Services.Admin.AdminActivityLogger>();
+             services.AddScoped<MunPath.Services.Admin.AdminAnalyticsService>();
+             services.AddScoped<MunPath.Services.Admin.AdminReportService>();
+             services.AddScoped<MunPath.Services.Admin.AdminRecordsService>();
              services.AddSingleton<PasswordHasher<UserModel>>();
              services.AddSingleton<EmailQueueService>();
              services.AddSingleton<IEmailQueue>(serviceProvider => serviceProvider.GetRequiredService<EmailQueueService>());

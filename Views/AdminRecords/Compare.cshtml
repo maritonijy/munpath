@@ -1,0 +1,98 @@
+@model MunPath.Controllers.AdminRecordComparison
+@{
+    ViewData["Title"] = "Compare assessments";
+    ViewData["ActiveDashboardNav"] = "admin-records";
+    Layout = "_DashboardLearningLayout";
+    var earlier = Model.Earlier;
+    var later = Model.Later;
+}
+
+<section class="mp-admin-head">
+    <div>
+        <span class="mp-admin-eyebrow">Historical comparison</span>
+        <h1>@earlier.Student</h1>
+        <p>@earlier.CompletedAtUtc.ToString("MMM d, yyyy HH:mm") → @later.CompletedAtUtc.ToString("MMM d, yyyy HH:mm") (UTC)</p>
+    </div>
+    <a class="btn btn-outline-secondary" asp-action="Details" asp-route-id="@later.Id">Back to record</a>
+</section>
+
+<div class="mp-admin-grid">
+    <section class="mp-admin-card" aria-labelledby="summary-title">
+        <div class="mp-admin-card__head">
+            <h2 id="summary-title">Summary</h2>
+            <p>Stored snapshots, not recalculated</p>
+        </div>
+        <table class="mp-admin-table">
+            <caption>Comparison of two saved assessments</caption>
+            <thead><tr><th scope="col">Measure</th><th scope="col" class="is-numeric">Earlier</th><th scope="col" class="is-numeric">Later</th><th scope="col" class="is-numeric">Change</th></tr></thead>
+            <tbody>
+                <tr>
+                    <td>Academic result %</td>
+                    <td class="is-numeric">@(earlier.AcademicPercent?.ToString("0.0") ?? "—")</td>
+                    <td class="is-numeric">@(later.AcademicPercent?.ToString("0.0") ?? "—")</td>
+                    <td class="is-numeric">@((earlier.AcademicPercent is null || later.AcademicPercent is null) ? "—" : (later.AcademicPercent - earlier.AcademicPercent).Value.ToString("+0.0;-0.0;0.0"))</td>
+                </tr>
+                <tr>
+                    <td>Skills result %</td>
+                    <td class="is-numeric">@(earlier.SkillsPercent?.ToString("0.0") ?? "—")</td>
+                    <td class="is-numeric">@(later.SkillsPercent?.ToString("0.0") ?? "—")</td>
+                    <td class="is-numeric">@((earlier.SkillsPercent is null || later.SkillsPercent is null) ? "—" : (later.SkillsPercent - earlier.SkillsPercent).Value.ToString("+0.0;-0.0;0.0"))</td>
+                </tr>
+                <tr>
+                    <td>Top recommendation</td>
+                    <td>@(earlier.Recommendations.FirstOrDefault()?.Program ?? "—")</td>
+                    <td>@(later.Recommendations.FirstOrDefault()?.Program ?? "—")</td>
+                    <td>@(earlier.Recommendations.FirstOrDefault()?.Program == later.Recommendations.FirstOrDefault()?.Program ? "Unchanged" : "Changed")</td>
+                </tr>
+            </tbody>
+        </table>
+    </section>
+
+    <section class="mp-admin-card" aria-labelledby="subjects-title">
+        <div class="mp-admin-card__head">
+            <h2 id="subjects-title">Subject-level change</h2>
+            <p>Percentage points</p>
+        </div>
+        <table class="mp-admin-table">
+            <caption>Subject results in each assessment</caption>
+            <thead><tr><th scope="col">Subject</th><th scope="col" class="is-numeric">Earlier %</th><th scope="col" class="is-numeric">Later %</th><th scope="col" class="is-numeric">Change</th></tr></thead>
+            <tbody>
+            @for (var index = 0; index < earlier.AcademicAnswers.Count && index < later.AcademicAnswers.Count; index++)
+            {
+                var before = earlier.AcademicAnswers[index];
+                var after = later.AcademicAnswers[index];
+                <tr>
+                    <td>@after.Name</td>
+                    <td class="is-numeric">@before.Percent.ToString("0")</td>
+                    <td class="is-numeric">@after.Percent.ToString("0")</td>
+                    <td class="is-numeric">@((after.Percent - before.Percent).ToString("+0;-0;0"))</td>
+                </tr>
+            }
+            </tbody>
+        </table>
+    </section>
+
+    <section class="mp-admin-card" aria-labelledby="interest-title">
+        <div class="mp-admin-card__head">
+            <h2 id="interest-title">RIASEC change</h2>
+            <p>Profile points</p>
+        </div>
+        <table class="mp-admin-table">
+            <caption>Interest profile in each assessment</caption>
+            <thead><tr><th scope="col">Theme</th><th scope="col" class="is-numeric">Earlier</th><th scope="col" class="is-numeric">Later</th><th scope="col" class="is-numeric">Change</th></tr></thead>
+            <tbody>
+            @foreach (var theme in earlier.InterestProfile.Keys.Union(later.InterestProfile.Keys).OrderBy(name => name))
+            {
+                var before = earlier.InterestProfile.GetValueOrDefault(theme);
+                var after = later.InterestProfile.GetValueOrDefault(theme);
+                <tr>
+                    <td>@theme</td>
+                    <td class="is-numeric">@before</td>
+                    <td class="is-numeric">@after</td>
+                    <td class="is-numeric">@((after - before).ToString("+0;-0;0"))</td>
+                </tr>
+            }
+            </tbody>
+        </table>
+    </section>
+</div>

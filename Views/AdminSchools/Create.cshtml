@@ -1,0 +1,21 @@
+@model MunPath.Controllers.AdminSchoolForm
+@{
+    ViewData["Title"] = "Add school";
+    ViewData["ActiveDashboardNav"] = "admin-schools";
+    Layout = "_DashboardLearningLayout";
+}
+
+<section class="mp-admin-head">
+    <div>
+        <span class="mp-admin-eyebrow">Institution directory</span>
+        <h1>Add school</h1>
+        <p>New schools become available in the registration list while they are active.</p>
+    </div>
+    <a class="btn btn-outline-secondary" asp-action="Index">Back to schools</a>
+</section>
+
+<partial name="_SchoolForm" model="Model" />
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

@@ -12,13 +12,16 @@
             <span class="mp-logo__word"><span class="mp-logo__mun">Mun</span><span class="mp-logo__path">Path</span></span>
         </a>
     </div>
-    <div class="mp-dash-topbar__actions">
-        <div class="mp-dash-user">
-            <span class="mp-dash-user__avatar" aria-hidden="true">
-                <img src="@Url.Action("ProfilePicture", "Dashboard")" alt="" data-profile-avatar />
-                <span>@topbarInitial</span>
-            </span>
-            <span class="mp-dash-user__name">@topbarName</span>
+    @if (!User.IsInRole("Admin"))
+    {
+        <div class="mp-dash-topbar__actions">
+            <div class="mp-dash-user">
+                <span class="mp-dash-user__avatar" aria-hidden="true">
+                    <img src="@Url.Action("ProfilePicture", "Dashboard")" alt="" data-profile-avatar />
+                    <span>@topbarInitial</span>
+                </span>
+                <span class="mp-dash-user__name">@topbarName</span>
+            </div>
         </div>
-    </div>
+    }
 </nav>

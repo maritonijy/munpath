@@ -1,0 +1,47 @@
+@model MunPath.Controllers.AdminSchoolForm
+@{
+    var isEdit = Model.Id > 0;
+}
+
+<form asp-action="@(isEdit ? "Edit" : "Create")" asp-route-id="@(isEdit ? Model.Id : (int?)null)" method="post" class="mp-admin-card mp-admin-form">
+    @Html.AntiForgeryToken()
+    <div asp-validation-summary="ModelOnly" class="text-danger" role="alert"></div>
+
+    <div class="row g-3">
+        <div class="col-md-8">
+            <label asp-for="Name" class="form-label">School name</label>
+            <input asp-for="Name" class="form-control" autocomplete="organization" />
+            <span asp-validation-for="Name" class="text-danger"></span>
+        </div>
+        <div class="col-md-4">
+            <label asp-for="Sector" class="form-label">Sector</label>
+            <select asp-for="Sector" class="form-select">
+                <option value="Public">Public</option>
+                <option value="Private">Private</option>
+                <option value="Other">Other</option>
+            </select>
+            <span asp-validation-for="Sector" class="text-danger"></span>
+        </div>
+        <div class="col-12">
+            <label asp-for="Address" class="form-label">Address <span class="text-muted">(optional, published value only)</span></label>
+            <input asp-for="Address" class="form-control" />
+            <span asp-validation-for="Address" class="text-danger"></span>
+        </div>
+        <div class="col-md-8">
+            <label asp-for="Website" class="form-label">Website <span class="text-muted">(optional)</span></label>
+            <input asp-for="Website" class="form-control" placeholder="https://" />
+            <span asp-validation-for="Website" class="text-danger"></span>
+        </div>
+        <div class="col-md-4 d-flex align-items-end">
+            <div class="form-check">
+                <input asp-for="IsActive" class="form-check-input" />
+                <label asp-for="IsActive" class="form-check-label">Available at registration</label>
+            </div>
+        </div>
+    </div>
+
+    <div class="mp-admin-actions mt-4">
+        <button type="submit" class="btn btn-primary">@(isEdit ? "Save changes" : "Add school")</button>
+        <a class="btn btn-outline-secondary" asp-action="Index">Cancel</a>
+    </div>
+</form>

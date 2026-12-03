@@ -12,6 +12,8 @@ using MunPath.Services.Email;
 using munpath.DTOs.Auth;
 using munpath.Models;
 using MunPath.Models.EmailVerification;
+using MunPath.Models.Admin;
+using MunPath.Services.Admin;
 
 
 namespace MunPath.Services.Auth
@@ -24,14 +26,16 @@ namespace MunPath.Services.Auth
 
     private readonly HttpClient _httpClient;
     private readonly IEmailQueue _emailQueue;
+    private readonly AdminActivityLogger _activityLogger;
 
-    public AuthService(ApplicationDbContext context, PasswordHasher<UserModel> passwordHasher, IConfiguration configuration, HttpClient httpClient, IEmailQueue emailQueue)
+    public AuthService(ApplicationDbContext context, PasswordHasher<UserModel> passwordHasher, IConfiguration configuration, HttpClient httpClient, IEmailQueue emailQueue, AdminActivityLogger activityLogger)
     {
       _context = context;
       _passwordHasher = passwordHasher;
       _configuration = configuration;
       _httpClient = httpClient;
       _emailQueue = emailQueue;
+      _activityLogger = activityLogger;
     }
 
 
@@ -94,7 +98,16 @@ namespace MunPath.Services.Auth
         throw new InvalidOperationException("The default user role was not found.");
       }
 
+      var school = await _context.Schools
+        .FirstOrDefaultAsync(candidate => candidate.Name == request.SchoolName && candidate.IsActive);
+
+      if (school == null)
+      {
+        throw new InvalidOperationException("Select a school from the published list.");
+      }
+
       var user = SignUpMapper.ToUserModel(request);
+      user.SchoolId = school.Id;
 
       user.PasswordHash = _passwordHasher.HashPassword(user, request.Password);
 
@@ -103,6 +116,14 @@ namespace MunPath.Services.Auth
 
       _context.Users.Add(user);
       await _context.SaveChangesAsync();
+
+      await _activityLogger.LogAsync(
+        AdminActivityLogModel.Registration,
+        "Student registered",
+        $"{user.FirstName} {user.LastName} registered from {school.Name}.",
+        "User", user.Id.ToString(),
+        actorName: $"{user.FirstName} {user.LastName}",
+        actorRole: "Student");
 
       return new SignUpResponseDto
       {
