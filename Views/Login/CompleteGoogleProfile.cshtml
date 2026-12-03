@@ -1,0 +1,41 @@
+@using MunPath.Models.Admin
+@model MunPath.DTOs.Auth.GoogleSchoolSelectionDto
+
+@{
+    Layout = "_PublicCatalogLayout";
+    ViewData["Title"] = "Choose your senior high school";
+    var schoolOptions = ViewBag.SchoolOptions as IReadOnlyList<SchoolModel> ?? Array.Empty<SchoolModel>();
+}
+
+<section class="container py-5">
+    <div class="mx-auto rounded-4 border bg-white p-4 p-md-5 shadow-sm" style="max-width: 620px;">
+        <p class="text-uppercase fw-bold small text-primary mb-2">One last step</p>
+        <h1 class="h2 mb-3">Choose your senior high school</h1>
+        <p class="text-secondary mb-4">
+            Select your school to complete your profile before continuing to your dashboard.
+        </p>
+
+        @if (schoolOptions.Count == 0)
+        {
+            <div class="alert alert-warning mb-0" role="alert">
+                No active schools are available right now. Please contact an administrator to continue.
+            </div>
+        }
+        else
+        {
+            <form asp-controller="Login" asp-action="CompleteGoogleProfile" method="post">
+                <div asp-validation-summary="ModelOnly" class="text-danger mb-3" role="alert"></div>
+                <label asp-for="SchoolId" class="form-label fw-semibold">Senior high school</label>
+                <select asp-for="SchoolId" class="form-select" required>
+                    <option value="">Select your school</option>
+                    @foreach (var school in schoolOptions)
+                    {
+                        <option value="@school.Id">@school.Name</option>
+                    }
+                </select>
+                <span asp-validation-for="SchoolId" class="text-danger small"></span>
+                <button type="submit" class="btn btn-primary w-100 mt-4">Continue to dashboard</button>
+            </form>
+        }
+    </div>
+</section>

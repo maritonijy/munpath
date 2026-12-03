@@ -256,6 +256,60 @@ namespace MunPathProject.Controllers
                 return RedirectToAction(nameof(Index));
             }
 
+            if (provider == "Google" && user.RoleName == "Student" && user.SchoolId is null)
+            {
+                return RedirectToAction(nameof(CompleteGoogleProfile));
+            }
+
+            return RedirectToAction("Index", "Dashboard");
+        }
+
+        [Authorize]
+        [HttpGet("CompleteGoogleProfile")]
+        [ResponseCache(NoStore = true, Location = ResponseCacheLocation.None)]
+        public async Task<IActionResult> CompleteGoogleProfile()
+        {
+            if (await FindGoogleStudentWithoutSchoolAsync() is null)
+            {
+                return RedirectToAction("Index", "Dashboard");
+            }
+
+            await PopulateGoogleSchoolOptionsAsync();
+            return View(new GoogleSchoolSelectionDto());
+        }
+
+        [Authorize]
+        [HttpPost("CompleteGoogleProfile")]
+        [ValidateAntiForgeryToken]
+        [ResponseCache(NoStore = true, Location = ResponseCacheLocation.None)]
+        public async Task<IActionResult> CompleteGoogleProfile(GoogleSchoolSelectionDto model)
+        {
+            var user = await FindGoogleStudentWithoutSchoolAsync();
+            if (user is null)
+            {
+                return RedirectToAction("Index", "Dashboard");
+            }
+
+            if (!ModelState.IsValid)
+            {
+                await PopulateGoogleSchoolOptionsAsync();
+                return View(model);
+            }
+
+            var school = await DbContext.Schools
+                .SingleOrDefaultAsync(candidate =>
+                    candidate.Id == model.SchoolId && candidate.IsActive);
+            if (school is null)
+            {
+                ModelState.AddModelError(
+                    nameof(model.SchoolId),
+                    "Select an active senior high school from the list.");
+                await PopulateGoogleSchoolOptionsAsync();
+                return View(model);
+            }
+
+            user.SchoolId = school.Id;
+            await DbContext.SaveChangesAsync();
             return RedirectToAction("Index", "Dashboard");
         }
 
@@ -320,6 +374,36 @@ namespace MunPathProject.Controllers
             ViewBag.FacebookEnabled =
                 !string.IsNullOrWhiteSpace(_configuration["Authentication:Facebook:AppId"]) &&
                 !string.IsNullOrWhiteSpace(_configuration["Authentication:Facebook:AppSecret"]);
+        }
+
+        private async Task<UserModel?> FindGoogleStudentWithoutSchoolAsync()
+        {
+            if (!int.TryParse(User.FindFirstValue(ClaimTypes.NameIdentifier), out var userId))
+            {
+                return null;
+            }
+
+            var user = await DbContext.Users.SingleOrDefaultAsync(candidate =>
+                candidate.Id == userId &&
+                candidate.RoleName == "Student" &&
+                candidate.SchoolId == null);
+            if (user is null)
+            {
+                return null;
+            }
+
+            var hasGoogleLogin = await DbContext.ExternalLogins.AnyAsync(login =>
+                login.UserId == userId && login.Provider == "Google");
+            return hasGoogleLogin ? user : null;
+        }
+
+        private async Task PopulateGoogleSchoolOptionsAsync()
+        {
+            ViewBag.SchoolOptions = await DbContext.Schools
+                .AsNoTracking()
+                .Where(school => school.IsActive)
+                .OrderBy(school => school.Name)
+                .ToListAsync();
         }
 
         private async Task<bool> SignInUserAsync(UserModel user, bool rememberMe = false)
