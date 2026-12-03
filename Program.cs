@@ -10,6 +10,7 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.AspNetCore.ResponseCompression;
 using MunPath.Data;
 using MunPath.Extensions;
+using MunPath.Filters;
 using MunPath.Services.Evaluation;
 using MunPath.Middleware;
 using MunPath.Services.Security;
@@ -26,7 +27,9 @@ LoadDotEnv(Path.Combine(Directory.GetCurrentDirectory(), ".env"));
 var builder = WebApplication.CreateBuilder(args);
 
 // Add services.
-builder.Services.AddControllersWithViews();
+builder.Services.AddScoped<RequireGoogleSchoolSelectionFilter>();
+builder.Services.AddControllersWithViews(options =>
+    options.Filters.AddService<RequireGoogleSchoolSelectionFilter>());
 builder.Services.AddResponseCompression(options =>
 {
     options.EnableForHttps = true;
