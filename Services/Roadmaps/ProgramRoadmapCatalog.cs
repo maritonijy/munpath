@@ -37,10 +37,10 @@ public sealed record ProgramRoadmap(
     IReadOnlyList<RoadmapYear> Years,
     IReadOnlyList<RoadmapReference> References);
 
-public static class ProgramRoadmapCatalog
+public static partial class ProgramRoadmapCatalog
 {
     private static readonly IReadOnlyDictionary<string, ProgramRoadmap> Programs =
-        new Dictionary<string, ProgramRoadmap>(StringComparer.OrdinalIgnoreCase)
+        MergePrograms(new Dictionary<string, ProgramRoadmap>(StringComparer.OrdinalIgnoreCase)
         {
             ["ACT"] = Create("ACT", "Associate in Computer Technology (ACT)", "Typically 2 years", "Computer fundamentals, programming logic, problem-solving, and digital literacy.", null,
                 [
@@ -231,7 +231,18 @@ public static class ProgramRoadmapCatalog
                         Q("What does a trade-off describe?", "A choice that gives up one benefit to gain another", "A transaction with no alternatives", "A guarantee that costs disappear", 0),
                         Q("Why consider constraints in a business decision?", "Resources and choices are limited", "Constraints never affect outcomes", "It removes the need to compare options", 0))
                 ])
-        };
+        });
+
+    private static IReadOnlyDictionary<string, ProgramRoadmap> MergePrograms(
+        Dictionary<string, ProgramRoadmap> programs)
+    {
+        foreach (var (code, roadmap) in GetExpandedPrograms())
+        {
+            programs.Add(code, roadmap);
+        }
+
+        return programs;
+    }
 
     public static bool TryGet(string programCode, out ProgramRoadmap roadmap) =>
         Programs.TryGetValue(ProgramDisplayCatalog.Normalize(programCode), out roadmap!);
@@ -254,6 +265,13 @@ public static class ProgramRoadmapCatalog
         if (string.Equals(code, "ACT", StringComparison.OrdinalIgnoreCase))
         {
             years.Add(new(2, "Intermediate technical subjects and applied work", ["Continue with technical subjects, professional electives, and practical projects as specified by the institution."]));
+        }
+        else if (string.Equals(code, "ARCH", StringComparison.OrdinalIgnoreCase))
+        {
+            years.Add(new(2, "Foundational and intermediate design subjects", ["Progress into design studios, building technology, structures, and electives specified by the institution."]));
+            years.Add(new(3, "Integrated design and technical subjects", ["Develop integrated design work and technical knowledge in the sequence specified by the institution."]));
+            years.Add(new(4, "Advanced design and professional preparation", ["Build advanced design work and complete institution-specific professional requirements."]));
+            years.Add(new(5, "Advanced studio, research, and professional preparation", ["Complete the institution's required advanced studio, research, internship, or other professional requirements."]));
         }
         else
         {
@@ -288,6 +306,17 @@ public static class ProgramRoadmapCatalog
         params RoadmapQuestion[] quiz)
     {
         var guide = GetStudyGuide(id, title, focus);
+        return L(id, title, focus, documentation, guide, quiz);
+    }
+
+    private static RoadmapLesson L(
+        string id,
+        string title,
+        string focus,
+        IReadOnlyList<string> documentation,
+        RoadmapStudyGuide guide,
+        params RoadmapQuestion[] quiz)
+    {
         var lessonQuiz = quiz.Append(Q(
             $"How should you apply {title} to a new situation?",
             "Use relevant information and the lesson's ideas to explain your reasoning.",

@@ -1,4 +1,5 @@
 @model MunPath.Models.Recommendation.RoadmapsPageViewModel
+@using MunPath.Services.Recommendation
 @{
     ViewData["Title"] = "Program Roadmaps";
     ViewData["ActiveDashboardNav"] = "roadmaps";
@@ -13,7 +14,7 @@
 </section>
 
 <div class="alert mp-theme-note mt-4" role="note">
-    These roadmaps are starting guides based on the curriculum outline provided for MunPath. The supplied outline gives first-semester major subjects and a general year-level framework; years 2–4 below are broad stages, not confirmed course lists. Confirm the exact curriculum and subject sequence with your chosen school.
+    These roadmaps are introductory starting guides, not official course lists. Program-specific curriculum detail varies, and some paths summarize common subject areas rather than a verified school sequence. Confirm the exact courses and progression with your chosen school.
 </div>
 
 @if (Model.Programs.Count == 0)
@@ -26,12 +27,13 @@
 }
 else
 {
-    @foreach (var item in Model.Programs)
+    @for (var index = 0; index < Model.Programs.Count; index++)
     {
+        var item = Model.Programs[index];
         <section class="mp-dash-section mp-roadmap-program mt-4" aria-labelledby="roadmap-@item.Roadmap.Code">
             <div class="mp-dash-section__heading">
                 <div>
-                    <span class="mp-dash-eyebrow">@item.MatchPercent% MATCH · @item.Roadmap.Code</span>
+                    <span class="mp-dash-eyebrow">@ProgramMatchLabels.ForRank(index + 1).ToUpperInvariant() · @item.MatchPercent% ALIGNMENT · @item.Roadmap.Code</span>
                     <h2 id="roadmap-@item.Roadmap.Code">@item.Roadmap.Title</h2>
                 </div>
                 <a class="btn btn-primary" asp-controller="Dashboard" asp-action="Study" asp-route-programCode="@item.Roadmap.Code">

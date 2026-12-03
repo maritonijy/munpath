@@ -205,6 +205,16 @@
                                                 </div>
 
                                                 <div class="form-check mt-3">
+                                                    <input asp-for="AcceptTerms" class="form-check-input" required
+                                                           aria-describedby="AcceptTerms-error" />
+                                                    <label asp-for="AcceptTerms" class="form-check-label">I accept the</label>
+                                                    <button type="button" class="mp-terms-trigger" data-bs-toggle="modal"
+                                                            data-bs-target="#termsModal" aria-haspopup="dialog">Terms and Conditions</button>
+                                                    <span asp-validation-for="AcceptTerms" class="mp-error d-block"
+                                                          id="AcceptTerms-error" role="alert"></span>
+                                                </div>
+
+                                                <div class="form-check mt-3">
                                                     <input asp-for="AcceptPrivacyPolicy" class="form-check-input" required
                                                            aria-describedby="AcceptPrivacyPolicy-error" />
                                                     <label asp-for="AcceptPrivacyPolicy" class="form-check-label">
@@ -245,6 +255,7 @@
                         </main>
 
                         <partial name="_PublicFooter" />
+                        <partial name="_TermsModal" />
 
                         <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
                         <script src="~/js/site.js" asp-append-version="true"></script>

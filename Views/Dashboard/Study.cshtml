@@ -1,4 +1,5 @@
 @model MunPath.Models.Recommendation.StudyPageViewModel
+@using MunPath.Services.Recommendation
 @{
     ViewData["Title"] = "Study & Practice";
     ViewData["ActiveDashboardNav"] = "study";
@@ -55,8 +56,7 @@
 
             <p class="mp-study-note" role="note">
                 <i class="bi bi-info-circle-fill" aria-hidden="true"></i>
-                <span>Major subjects from the first-semester outline only. Names vary by school — check your official
-                    curriculum.</span>
+                <span>Introductory modules cover major areas of each program; they are not a substitute for your school's official curriculum.</span>
                 </p>
 
                 @if (Model.Programs.Count == 0)
@@ -78,15 +78,16 @@
                             <span class="mp-study-block__aside">Your top matches</span>
                         </div>
                         <div class="mp-study-paths">
-                            @foreach (var item in Model.Programs)
+                            @for (var index = 0; index < Model.Programs.Count; index++)
                             {
+                                var item = Model.Programs[index];
                                 var complete = item.CompletedLessonCount == item.Roadmap.Lessons.Count;
                                 var programPercent = item.Roadmap.Lessons.Count == 0 ? 0 : (int)Math.Round(item.CompletedLessonCount * 100d
                         / item.Roadmap.Lessons.Count);
                                 <article class="mp-study-path @(complete ? "is-complete" : "")">
                                     <div class="mp-study-path__top">
                                         <span class="mp-study-path__code">@item.Roadmap.Code</span>
-                                        <span class="mp-study-path__match">@item.MatchPercent% match</span>
+                                        <span class="mp-study-path__match">@ProgramMatchLabels.ForRank(index + 1) · @item.MatchPercent% alignment</span>
                                     </div>
                                     <h3>@item.Roadmap.Title</h3>
                                     <p class="mp-study-path__focus">@item.Roadmap.LearningFocus</p>

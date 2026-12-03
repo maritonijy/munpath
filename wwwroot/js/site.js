@@ -168,6 +168,7 @@
   });
 
   const dashboardSidebar = document.getElementById('mp-dash-sidebar');
+  const dashboardSidebarMenu = dashboardSidebar?.querySelector('.mp-dash-sidebar__menu');
   const dashboardSidebarToggle = document.querySelector('[data-sidebar-toggle]');
   const sidebarScrollStorageKey = 'munpath-sidebar-scroll-top';
   const isMobileDashboard = () => window.matchMedia && window.matchMedia('(max-width: 991.98px)').matches;
@@ -181,18 +182,14 @@
   const rememberSidebarScroll = () => {
     if (isMobileDashboard()) return;
     if (themeRoot.dataset.dashSidebar === 'collapsed') return;
-    rememberedSidebarScrollTop = dashboardSidebar ? dashboardSidebar.scrollTop : 0;
+    rememberedSidebarScrollTop = dashboardSidebarMenu ? dashboardSidebarMenu.scrollTop : 0;
     try { localStorage.setItem(sidebarScrollStorageKey, String(rememberedSidebarScrollTop)); } catch { }
   };
 
   const restoreSidebarScroll = () => {
-    if (!dashboardSidebar || isMobileDashboard()) return;
-    window.requestAnimationFrame(() => {
-      window.requestAnimationFrame(() => {
-        const maxScrollTop = Math.max(0, dashboardSidebar.scrollHeight - dashboardSidebar.clientHeight);
-        dashboardSidebar.scrollTop = Math.min(rememberedSidebarScrollTop, maxScrollTop);
-      });
-    });
+    if (!dashboardSidebarMenu || isMobileDashboard()) return;
+    const maxScrollTop = Math.max(0, dashboardSidebarMenu.scrollHeight - dashboardSidebarMenu.clientHeight);
+    dashboardSidebarMenu.scrollTop = Math.min(rememberedSidebarScrollTop, maxScrollTop);
   };
 
   if (dashboardSidebar && dashboardSidebarToggle) {
@@ -243,7 +240,7 @@
     syncSidebarToggle();
     restoreSidebarScroll();
 
-    dashboardSidebar.addEventListener('scroll', rememberSidebarScroll, { passive: true });
+    dashboardSidebarMenu?.addEventListener('scroll', rememberSidebarScroll, { passive: true });
 
     if (drawerButton) {
       drawerButton.addEventListener('click', () => {
@@ -518,4 +515,80 @@
     themeRoot.dataset.dashboardTheme = event.newValue === 'dark' ? 'dark' : 'light';
     updateThemeButtons();
   });
+
+  const dashboardLoading = document.querySelector('[data-dashboard-loading]');
+  const dashboardLoadingContent = dashboardLoading?.querySelector('[data-dashboard-loading-content]');
+  if (dashboardLoading && dashboardLoadingContent) {
+    let loadingTimer;
+    const loadingTemplates = new Map(
+      Array.from(document.querySelectorAll('template[data-dashboard-skeleton-template]'))
+        .map(template => [template.dataset.dashboardSkeletonTemplate, template])
+    );
+    const pageKindFor = value => {
+      const path = new URL(value, window.location.href).pathname.toLowerCase().replace(/\/+$/, '');
+      if (path === '/admindashboard' || path === '/dashboard' || path === '/dashboard/index') return 'dashboard';
+      if (path.startsWith('/adminanalytics')) return 'analytics';
+      if (path.startsWith('/admin')) {
+        if (/(?:create|edit|form|details|preview|delete)$/.test(path)) return 'admin-form';
+        return 'admin';
+      }
+      if (path === '/dashboard/confirmdeleteprofile') return 'delete';
+      if (path === '/dashboard/settings') return 'settings';
+      if (path === '/dashboard/roadmaps') return 'roadmaps';
+      if (path === '/dashboard/study') return 'study';
+      if (path === '/dashboard/lesson') return 'lesson';
+      if (path === '/assessmenthistory/results') return 'history-results';
+      if (path === '/assessmenthistory/compare') return 'history-compare';
+      if (path.startsWith('/assessmenthistory')) return 'history';
+      if (path === '/recommendation/results') return 'results';
+      if (path.startsWith('/recommendation')) return 'assessment';
+      if (path.startsWith('/evaluation')) return 'evaluation';
+      return 'dashboard';
+    };
+    const isDashboardRoute = path =>
+      /^\/(?:dashboard|admin|assessmenthistory|recommendation|evaluation)(?:\/|$)/i.test(path);
+    const isDownloadRoute = path => /(?:export|download|pdf)(?:\/|$)/i.test(path);
+    const showDashboardLoading = value => {
+      window.clearTimeout(loadingTimer);
+      const template = loadingTemplates.get(pageKindFor(value)) || loadingTemplates.get('dashboard');
+      loadingTimer = window.setTimeout(() => {
+        dashboardLoadingContent.replaceChildren(template.content.cloneNode(true));
+        dashboardLoading.hidden = false;
+      }, 60);
+    };
+    const hideDashboardLoading = () => {
+      window.clearTimeout(loadingTimer);
+      dashboardLoading.hidden = true;
+    };
+
+    document.addEventListener('click', event => {
+      if (event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+      const target = event.target;
+      if (!(target instanceof Element)) return;
+      const link = target.closest('a[href]');
+      if (!link || !link.closest('.mp-dashboard') || link.hasAttribute('download') ||
+          link.hasAttribute('data-dashboard-loading-ignore') || (link.target && link.target !== '_self')) return;
+
+      const destination = new URL(link.href, window.location.href);
+      if (destination.origin !== window.location.origin ||
+          !isDashboardRoute(destination.pathname) || isDownloadRoute(destination.pathname)) return;
+      if (destination.pathname === window.location.pathname && destination.search === window.location.search) return;
+
+      showDashboardLoading(destination.href);
+    });
+
+    document.addEventListener('submit', event => {
+      if (event.defaultPrevented) return;
+      const form = event.target;
+      if (!(form instanceof HTMLFormElement) || !form.closest('.mp-dashboard') ||
+          form.hasAttribute('data-dashboard-loading-ignore') || form.method === 'dialog' ||
+          (form.target && form.target !== '_self')) return;
+
+      const destination = new URL(form.action || window.location.href, window.location.href);
+      if (destination.origin !== window.location.origin || isDownloadRoute(destination.pathname)) return;
+      showDashboardLoading(destination.href);
+    });
+
+    window.addEventListener('pageshow', hideDashboardLoading);
+  }
 })();

@@ -7,6 +7,7 @@ using Microsoft.AspNetCore.Authentication.Google;
 using Microsoft.AspNetCore.Authentication.Cookies;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.AspNetCore.ResponseCompression;
 using MunPath.Data;
 using MunPath.Extensions;
 using MunPath.Services.Evaluation;
@@ -26,6 +27,16 @@ var builder = WebApplication.CreateBuilder(args);
 
 // Add services.
 builder.Services.AddControllersWithViews();
+builder.Services.AddResponseCompression(options =>
+{
+    options.EnableForHttps = true;
+    options.MimeTypes = ResponseCompressionDefaults.MimeTypes.Concat(
+    [
+        "text/javascript",
+        "application/javascript",
+        "image/svg+xml"
+    ]).ToArray();
+});
 builder.Services.ApplicationService(builder.Configuration);
 builder.Services.AddSingleton<EvaluationPdfService>();
 builder.Services.AddSingleton<MunPath.Services.Assessment.AssessmentPdfService>();
@@ -207,6 +218,7 @@ app.UseStatusCodePagesWithReExecute(
 app.UseRouting();
 app.UseMiddleware<AttackSignalDetectionMiddleware>();
 app.UseRateLimiter();
+app.UseResponseCompression();
 app.UseStaticFiles();
 
 app.UseAuthentication();

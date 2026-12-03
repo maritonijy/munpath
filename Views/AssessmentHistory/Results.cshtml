@@ -15,5 +15,36 @@
 <section class="mp-dash-section mt-4" aria-labelledby="profile-title"><div class="mp-dash-section__heading"><div><span class="mp-dash-eyebrow">YOUR CAREER INTERESTS</span><h2 id="profile-title">Interest profile</h2></div></div><p class="text-muted">Profile scores are shown as percentages of the assessment's 1–5 ratings.</p><div class="d-grid gap-3">@foreach (var interest in Model.Assessment.InterestProfile.OrderByDescending(x => x.Value)){<div><div class="d-flex justify-content-between mb-1"><strong>@interest.Key</strong><span>@interest.Value%</span></div><div class="progress" role="progressbar" aria-label="@interest.Key interest score" aria-valuenow="@interest.Value" aria-valuemin="0" aria-valuemax="100"><div class="progress-bar" style="width:@interest.Value%"></div></div></div>}</div></section>
 @foreach (var group in Model.AssessmentScores.GroupBy(x => x.Section))
 {<section class="mp-dash-section mt-4" aria-label="@group.Key"><div class="mp-dash-section__heading"><div><span class="mp-dash-eyebrow">SAVED RESPONSES</span><h2>@group.Key</h2></div></div><div class="row g-3">@foreach (var score in group){var percent = score.Score * 100 / score.Maximum;<div class="col-12 col-sm-6 col-lg-4"><div class="mp-preview h-100"><div class="d-flex justify-content-between"><strong>@score.Name</strong><span>@score.Score / @score.Maximum</span></div><div class="progress mt-2" role="progressbar" aria-label="@score.Name score" aria-valuenow="@score.Score" aria-valuemin="0" aria-valuemax="@score.Maximum"><div class="progress-bar" style="width:@percent%"></div></div></div></div>}</div></section>}
-<section class="mp-dash-section mt-4" aria-labelledby="programs-title"><div class="mp-dash-section__heading"><div><span class="mp-dash-eyebrow">RECOMMENDATIONS FROM THIS ASSESSMENT</span><h2 id="programs-title">Suggested college programs</h2></div></div><div class="d-grid gap-3">@foreach (var program in Model.Assessment.Recommendations){var percent = (int)Math.Round(program.Score * 100);var info = ProgramInformationCatalog.Get(program.Program);<article class="mp-preview"><div class="d-flex flex-column flex-sm-row justify-content-between gap-2"><div><h3 class="h4 mt-2">@ProgramDisplayCatalog.GetName(program.Program)</h3></div><strong class="align-self-sm-center">@percent% match</strong></div><div class="progress my-2" role="progressbar" aria-label="@ProgramDisplayCatalog.GetName(program.Program) match" aria-valuenow="@percent" aria-valuemin="0" aria-valuemax="100"><div class="progress-bar" style="width:@percent%"></div></div><p class="mb-0"><strong>Why it was recommended:</strong> Your assessment answers produced a strong match for this program. @info.MainFocus</p></article>}</div></section>
-<div class="d-flex flex-wrap gap-2 mt-4"><a class="btn btn-outline-primary" asp-action="Index"><i class="bi bi-arrow-left me-1" aria-hidden="true"></i> Back to history</a><a class="btn btn-primary" asp-controller="Recommendation" asp-action="Index"><i class="bi bi-arrow-repeat me-1" aria-hidden="true"></i> Retake Assessment</a></div></main><footer class="mp-dash-footer"><span>&copy; 2026 MunPath. All rights reserved.</span><a asp-controller="Home" asp-action="Privacy">Privacy</a></footer></div><script src="~/js/site.js" asp-append-version="true"></script></body></html>
+<section class="mp-dash-section mt-4" aria-labelledby="programs-title">
+    <div class="mp-dash-section__heading">
+        <div>
+            <span class="mp-dash-eyebrow">RECOMMENDATIONS FROM THIS ASSESSMENT</span>
+            <h2 id="programs-title">Suggested college programs</h2>
+        </div>
+    </div>
+    <p class="text-muted">Ranked from strongest to third-strongest model alignment. Percentages are estimates, not admission probabilities.</p>
+    <div class="d-grid gap-3">
+        @for (var index = 0; index < Model.Assessment.Recommendations.Count; index++)
+        {
+            var program = Model.Assessment.Recommendations[index];
+            var percent = (int)Math.Round(program.Score * 100);
+            var info = ProgramInformationCatalog.Get(program.Program);
+            <article class="mp-preview">
+                <div class="d-flex flex-column flex-sm-row justify-content-between gap-2">
+                    <div>
+                        <span class="mp-dash-eyebrow">@ProgramMatchLabels.ForRank(index + 1)</span>
+                        <h3 class="h4 mt-2">@ProgramDisplayCatalog.GetName(program.Program)</h3>
+                    </div>
+                    <strong class="align-self-sm-center">@percent% alignment</strong>
+                </div>
+                <div class="progress my-2" role="progressbar"
+                     aria-label="@ProgramMatchLabels.ForRank(index + 1), @ProgramDisplayCatalog.GetName(program.Program) model alignment"
+                     aria-valuenow="@percent" aria-valuemin="0" aria-valuemax="100">
+                    <div class="progress-bar" style="width:@percent%"></div>
+                </div>
+                <p class="mb-0"><strong>Why it was recommended:</strong> @info.MainFocus</p>
+            </article>
+        }
+    </div>
+</section>
+<div class="d-flex flex-wrap gap-2 mt-4"><a class="btn btn-outline-primary" asp-action="Index"><i class="bi bi-arrow-left me-1" aria-hidden="true"></i> Back to history</a><a class="btn btn-primary" asp-controller="Recommendation" asp-action="Index"><i class="bi bi-arrow-repeat me-1" aria-hidden="true"></i> Retake Assessment</a></div></main><footer class="mp-dash-footer"><span>&copy; 2026 MunPath. All rights reserved.</span><a asp-controller="Home" asp-action="Privacy">Privacy</a></footer></div><partial name="_DashboardPageSkeleton" /><script src="~/js/site.js" asp-append-version="true"></script></body></html>

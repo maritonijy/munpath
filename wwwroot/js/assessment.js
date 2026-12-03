@@ -405,7 +405,7 @@
       if (dialog && typeof dialog.showModal === "function") {
         dialog.showModal();
       } else {
-        form.submit();
+        form.requestSubmit();
       }
     });
   }
@@ -419,7 +419,7 @@
       confirmButton.disabled = true;
       confirmButton.textContent = "Saving your results…";
       clearDraft();
-      form.submit();
+      form.requestSubmit();
     });
   }
 

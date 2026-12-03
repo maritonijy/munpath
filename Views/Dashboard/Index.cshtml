@@ -61,8 +61,11 @@
                     <p>Explore college programs that connect with your interests, strengths, and Senior High School strand.</p>
                 </div>
                 <div class="mp-dash-welcome__art" aria-hidden="true">
-                    <img class="mp-dash-welcome__image" src="~/Images/mp_school.png"
-                        asp-append-version="true" alt="" width="1536" height="1024" />
+                    <picture>
+                        <source srcset="/Images/mp_school.webp" type="image/webp" />
+                        <img class="mp-dash-welcome__image" src="~/Images/mp_school.png"
+                             asp-append-version="true" alt="" width="1536" height="1024" decoding="async" />
+                    </picture>
                 </div>
             </section>
 
@@ -159,8 +162,9 @@
                 @if (Model.Count > 0)
                 {
                     <div class="mp-dash-match-list">
-                        @foreach (var match in Model)
+                        @for (var index = 0; index < Model.Count; index++)
                         {
+                            var match = Model[index];
                             var percent = (int)Math.Round(match.Score * 100);
                             var offset = (163.36 * (1 - percent / 100.0)).ToString(
                                 "0.##",
@@ -172,7 +176,7 @@
                             <details class="mp-dash-match">
                                 <summary class="mp-dash-match__summary">
                                     <span class="mp-dash-match__copy">
-                                        <span class="mp-dash-eyebrow">PROGRAM MATCH</span>
+                                        <span class="mp-dash-eyebrow">@ProgramMatchLabels.ForRank(index + 1) · @percent% alignment</span>
                                         <span class="mp-dash-match__name">@fullName</span>
                                         <span class="mp-dash-match__code">@ProgramDisplayCatalog.Normalize(match.Program)</span>
                                         <span class="mp-dash-match__hint">View program details <i class="bi bi-chevron-down" aria-hidden="true"></i></span>
@@ -180,7 +184,7 @@
                                     <span class="mp-ring @(percent < 80 ? "mp-ring--good" : "")"
                                           style="--ring-size:64px;width:64px;height:64px"
                                           role="img"
-                                          aria-label="@percent percent match">
+                                          aria-label="@ProgramMatchLabels.ForRank(index + 1), @percent percent model alignment estimate">
                                         <svg viewBox="0 0 64 64" aria-hidden="true">
                                             <circle class="mp-ring__track" cx="32" cy="32" r="26" />
                                             <circle class="mp-ring__bar" cx="32" cy="32" r="26"
@@ -315,6 +319,7 @@
             <a asp-controller="Home" asp-action="Privacy">Privacy</a>
         </footer>
     </div>
+    <partial name="_DashboardPageSkeleton" />
     @if (ViewBag.InterestProfile is IReadOnlyDictionary<string, int> chartProfile)
     {
         <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>

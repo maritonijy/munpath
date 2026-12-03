@@ -38,6 +38,10 @@ namespace MunPath.DTOs.Auth
         public string ConfirmPassword { get; set; } = string.Empty;
 
         [Range(typeof(bool), "true", "true",
+            ErrorMessage = "You must accept the Terms and Conditions to create an account.")]
+        public bool AcceptTerms { get; set; }
+
+        [Range(typeof(bool), "true", "true",
             ErrorMessage = "You must acknowledge the Privacy Policy to create an account.")]
         public bool AcceptPrivacyPolicy { get; set; }
     }

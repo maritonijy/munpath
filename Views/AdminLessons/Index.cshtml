@@ -23,7 +23,7 @@
 <form method="get" asp-action="Index" class="mp-admin-filter" aria-label="Program filter">
     <div>
         <label for="program">Program</label>
-        <select id="program" name="program" class="form-select" onchange="this.form.submit()">
+        <select id="program" name="program" class="form-select" onchange="this.form.requestSubmit()">
             @foreach (var program in Model.Programs)
             {
                 <option value="@program.Code" selected="@(Model.SelectedProgramCode == program.Code)">@program.Title</option>

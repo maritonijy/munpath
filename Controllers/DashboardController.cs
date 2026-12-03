@@ -60,7 +60,7 @@ public class DashboardController : Controller
             ? null
             : JsonSerializer.Deserialize<Dictionary<string, int>>(profileJson);
 
-        var roadmapData = await LoadTopRoadmapsAsync(userId);
+        var roadmapData = await LoadTopRoadmapsAsync(userId, matches);
         ViewBag.RoadmapCompletedLessons = roadmapData.Programs.Sum(program => program.CompletedLessonCount);
         ViewBag.RoadmapTotalLessons = roadmapData.Programs.Sum(program => program.Roadmap.Lessons.Count);
         ViewBag.RoadmapExperiencePoints = roadmapData.ExperiencePoints;
@@ -486,17 +486,19 @@ public class DashboardController : Controller
         return View(nameof(Settings), model);
     }
 
-    private async Task<(List<RoadmapProgramCard> Programs, HashSet<string> CompletedLessons, int ExperiencePoints)> LoadTopRoadmapsAsync(int userId)
+    private async Task<(List<RoadmapProgramCard> Programs, HashSet<string> CompletedLessons, int ExperiencePoints)> LoadTopRoadmapsAsync(
+        int userId,
+        IReadOnlyList<ProgramScore>? existingMatches = null)
     {
-        var matches = await _dbContext.StudentProgramMatches
+        var matches = existingMatches ?? await _dbContext.StudentProgramMatches
             .Where(match => match.UserId == userId)
             .OrderByDescending(match => match.Score)
             .ThenBy(match => match.ProgramCode)
             .Take(3)
-            .Select(match => new { match.ProgramCode, match.Score })
+            .Select(match => new ProgramScore(match.ProgramCode, match.Score))
             .ToListAsync();
 
-        var programCodes = matches.Select(match => match.ProgramCode).ToArray();
+        var programCodes = matches.Take(3).Select(match => match.Program).ToArray();
         var progress = await _dbContext.StudentRoadmapProgress
             .Where(item => item.UserId == userId && programCodes.Contains(item.ProgramCode))
             .Select(item => new { item.ProgramCode, item.LessonId, item.ExperiencePoints })
@@ -504,11 +506,11 @@ public class DashboardController : Controller
         var completedLessons = progress
             .Select(item => ProgressKey(item.ProgramCode, item.LessonId))
             .ToHashSet(StringComparer.OrdinalIgnoreCase);
-        var programsTemp = matches
+        var programsTemp = matches.Take(3)
             .Select(match => new
             {
                 Match = match,
-                Roadmap = ProgramRoadmapCatalog.Get(match.ProgramCode)
+                Roadmap = ProgramRoadmapCatalog.Get(match.Program)
             })
             .Where(item => item.Roadmap != null)
             .Select(item => new RoadmapProgramCard(
