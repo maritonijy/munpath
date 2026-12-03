@@ -1,0 +1,94 @@
+@* Terms and Conditions dialog shown from the registration acceptance checkbox. *@
+<div class="modal fade" id="termsModal" tabindex="-1" aria-labelledby="termsModalTitle" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 class="modal-title h5" id="termsModalTitle">Terms and Conditions</h2>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body mp-terms">
+                <p class="mp-terms__meta mb-1"><strong>MunPath College Program Recommendation System</strong></p>
+                <p class="mp-terms__meta">Muntinlupa City, Philippines<br />Effective date: November 26, 2026</p>
+
+                <h3>1. Acceptance of Terms</h3>
+                <p>By creating an account, signing in, or taking the MunPath assessment, you agree to these
+                    Terms and Conditions. If you do not agree, please do not use the system.</p>
+
+                <h3>2. Who May Use MunPath</h3>
+                <p>MunPath is intended for Senior High School students exploring college programs offered by
+                    schools in Muntinlupa City. You agree to:</p>
+                <ul>
+                    <li>Use the system for your own program exploration</li>
+                    <li>Keep your password and sign-in details confidential</li>
+                    <li>Not share your account or let another person take the assessment as you</li>
+                    <li>Enter only accurate information about yourself</li>
+                </ul>
+
+                <h3>3. Accuracy of the Information You Enter</h3>
+                <p>You are responsible for the accuracy of what you enter, including your SHS strand, your
+                    subject answers, and your assessment responses. Suggestions are computed from these
+                    answers, so incorrect entries produce recommendations that do not fit you.</p>
+
+                <h3>4. Guidance, Not Admission Decisions</h3>
+                <p>Program suggestions, match explanations, and confidence levels are guidance based on your
+                    answers. They are not admission decisions and do not guarantee acceptance, scholarships, or
+                    career outcomes. Program offerings, requirements, and schedules may change, so always
+                    confirm details with the school.</p>
+
+                <h3>5. Honest Assessment</h3>
+                <p>Answer the assessment honestly and on your own. Do not use scripts or automation, and do not
+                    submit another person's answers as your own.</p>
+
+                <h3>6. Confidentiality and Data Privacy</h3>
+                <p>Your account and assessment results are personal to you. MunPath handles your data as
+                    described in the <a asp-controller="Home" asp-action="Privacy" target="_blank"
+                        rel="noopener">Privacy Policy</a> and in line with the Data Privacy Act of 2012
+                    (RA 10173). You agree not to attempt to view or use another student's data.</p>
+
+                <h3>7. System Security</h3>
+                <p>You must not attempt to bypass sign-in or access controls, disrupt system operations, or
+                    access data and features beyond what your account allows. Report suspected vulnerabilities
+                    or unauthorized access to <a href="mailto:munpathproject@gmail.com">munpathproject@gmail.com</a>.</p>
+
+                <h3>8. Audit and Monitoring</h3>
+                <p>Account activity and security events are logged and reviewed. MunPath may investigate
+                    suspicious or unauthorized use of the system.</p>
+
+                <h3>9. Termination of Access</h3>
+                <p>Access may be suspended or terminated for violation of these Terms or misuse of the system.
+                    You may also stop using MunPath at any time and delete your account and its data from your
+                    profile settings.</p>
+
+                <h3>10. Changes to These Terms</h3>
+                <p>These Terms may be updated as MunPath changes. Continued use of the system after an update
+                    means you accept the updated Terms.</p>
+
+                <h3>11. Contact</h3>
+                <p>Questions about these Terms? Email
+                    <a href="mailto:munpathproject@gmail.com">munpathproject@gmail.com</a>.</p>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Close</button>
+                <button type="button" class="btn btn-primary" data-terms-accept>Accept</button>
+            </div>
+        </div>
+    </div>
+</div>
+<script>
+    (() => {
+        const modal = document.getElementById('termsModal');
+        if (!modal) return;
+        const acceptButton = modal.querySelector('[data-terms-accept]');
+        if (!acceptButton) return;
+        acceptButton.addEventListener('click', () => {
+            const checkbox = document.getElementById('AcceptTerms');
+            if (checkbox) {
+                checkbox.checked = true;
+                checkbox.dispatchEvent(new Event('change', { bubbles: true }));
+            }
+            if (window.bootstrap && window.bootstrap.Modal) {
+                window.bootstrap.Modal.getOrCreateInstance(modal).hide();
+            }
+        });
+    })();
+</script>

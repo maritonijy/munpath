@@ -17,6 +17,10 @@ namespace MunPath.DTOs.Auth
         [StringLength(50)]
         public string LastName { get; set; } = string.Empty;
 
+        [Required(ErrorMessage = "Select your school.")]
+        [StringLength(160)]
+        public string SchoolName { get; set; } = string.Empty;
+
         [Required]
         [EmailAddress]
         [StringLength(254)]
@@ -32,6 +36,10 @@ namespace MunPath.DTOs.Auth
             ErrorMessage = "Passwords do not match.")]
         [DataType(DataType.Password)]
         public string ConfirmPassword { get; set; } = string.Empty;
+
+        [Range(typeof(bool), "true", "true",
+            ErrorMessage = "You must accept the Terms and Conditions to create an account.")]
+        public bool AcceptTerms { get; set; }
 
         [Range(typeof(bool), "true", "true",
             ErrorMessage = "You must acknowledge the Privacy Policy to create an account.")]

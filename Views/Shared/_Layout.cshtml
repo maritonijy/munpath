@@ -8,20 +8,12 @@
     <link rel="icon" type="image/png" href="~/Images/munpath-logo-512.png" sizes="512x512" asp-append-version="true" />
     <link rel="apple-touch-icon" href="~/Images/munpath-logo-512.png" asp-append-version="true" />
     <title>@ViewData["Title"] | MunPath</title>
+    <script>(() => { try { if (sessionStorage.getItem('munpath-dashboard-theme') === 'dark') document.documentElement.dataset.dashboardTheme = 'dark'; } catch { } })();</script>
     <script type="importmap"></script>
     <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootswatch.min.css" />
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" />
     <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
     <link rel="stylesheet" href="~/MunPath.styles.css" asp-append-version="true" />
-    <script>
-        (() => {
-            try {
-                if (sessionStorage.getItem('munpath-dashboard-theme') === 'dark') {
-                    document.documentElement.dataset.dashboardTheme = 'dark';
-                }
-            } catch { }
-        })();
-    </script>
 </head>
 <body>
     <a class="mp-skip visually-hidden-focusable" href="#main">Skip to main content</a>

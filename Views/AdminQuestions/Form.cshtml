@@ -1,0 +1,119 @@
+@model MunPath.Controllers.AdminQuestionForm
+@{
+    var isEdit = Model.Id > 0;
+    ViewData["Title"] = isEdit ? "Edit assessment question" : "Add assessment question";
+    ViewData["ActiveDashboardNav"] = "admin-questions";
+    Layout = "_DashboardLearningLayout";
+    var requiresCorrectAnswer = Model.Section is "Academic" or "Situational";
+    var options = Model.Options.Count == 0
+        ? new List<MunPath.Controllers.AdminQuestionOptionForm> { new(), new() }
+        : Model.Options;
+    while (options.Count < 6) options.Add(new MunPath.Controllers.AdminQuestionOptionForm());
+}
+
+<section class="mp-admin-head">
+    <div>
+        <span class="mp-admin-eyebrow">Assessment management</span>
+        <h1>@(isEdit ? "Edit question" : "Add question")</h1>
+        <p>
+            @if (isEdit)
+            {
+                <text>Saving creates version @(Model.Version + 1) of this question. Version @Model.Version remains stored for historical records.</text>
+            }
+            else
+            {
+                <text>The question is stored as version 1 of a new question key.</text>
+            }
+        </p>
+    </div>
+    <a class="btn btn-outline-secondary" asp-action="Index">Back to questions</a>
+</section>
+
+<form asp-action="@(isEdit ? "Edit" : "Create")" asp-route-id="@(isEdit ? Model.Id : (int?)null)" method="post" class="mp-admin-card mp-admin-form">
+    @Html.AntiForgeryToken()
+    <div asp-validation-summary="ModelOnly" class="text-danger" role="alert"></div>
+
+    <div class="row g-3">
+        <div class="col-md-4">
+            <label asp-for="Section" class="form-label">Assessment section</label>
+            <select asp-for="Section" class="form-select" id="sectionSelect">
+                @foreach (var sectionName in MunPath.Models.Admin.AssessmentQuestionModel.Sections)
+                {
+                    <option value="@sectionName">@sectionName</option>
+                }
+            </select>
+            <span asp-validation-for="Section" class="text-danger"></span>
+        </div>
+        <div class="col-md-4">
+            <label asp-for="Category" class="form-label">Category</label>
+            <input asp-for="Category" class="form-control" placeholder="e.g. Subject knowledge" />
+            <span asp-validation-for="Category" class="text-danger"></span>
+        </div>
+        <div class="col-md-2">
+            <label asp-for="OrderIndex" class="form-label">Order</label>
+            <input asp-for="OrderIndex" type="number" class="form-control" min="0" max="1000" />
+            <span asp-validation-for="OrderIndex" class="text-danger"></span>
+        </div>
+        <div class="col-md-2">
+            <label asp-for="MaxScore" class="form-label">Max score</label>
+            <input asp-for="MaxScore" type="number" class="form-control" min="0" max="2" readonly />
+            <span asp-validation-for="MaxScore" class="text-danger"></span>
+        </div>
+        <div class="col-12">
+            <label asp-for="Prompt" class="form-label">Question</label>
+            <textarea asp-for="Prompt" class="form-control" rows="3"></textarea>
+            <span asp-validation-for="Prompt" class="text-danger"></span>
+        </div>
+        <div class="col-12">
+            <label asp-for="Instructions" class="form-label">Instructions <span class="text-muted">(optional)</span></label>
+            <textarea asp-for="Instructions" class="form-control" rows="2"></textarea>
+            <span asp-validation-for="Instructions" class="text-danger"></span>
+        </div>
+    </div>
+
+    <h2 class="h5 mt-4">Answer choices</h2>
+    <p class="mp-admin-note">
+        Values are the scoring inputs used by the model and are pre-set: 0/1/2 for Academic and Situational questions, and 1–5 for rating scales.
+        @if (requiresCorrectAnswer)
+        {
+            <span>Mark exactly one correct answer.</span>
+        }
+    </p>
+    <span asp-validation-for="Options" class="text-danger d-block mb-2"></span>
+
+    <div class="mp-admin-scroll">
+        <table class="mp-admin-table">
+            <caption>Answer choices and their scoring values</caption>
+            <thead>
+                <tr><th scope="col">#</th><th scope="col">Choice label</th><th scope="col" class="is-numeric">Value</th><th scope="col">Correct</th></tr>
+            </thead>
+            <tbody>
+            @for (var index = 0; index < options.Count; index++)
+            {
+                <tr>
+                    <td>@(index + 1)</td>
+                    <td>
+                        <input type="hidden" name="Options[@index].Index" value="@index" />
+                        <input class="form-control" name="Options[@index].Label" value="@options[index].Label" aria-label="Choice @(index + 1) label" />
+                    </td>
+                    <td class="is-numeric" style="width: 110px;">
+                        <input class="form-control" type="number" name="Options[@index].Value" value="@(options[index].Value == 0 && string.IsNullOrEmpty(options[index].Label) ? index : options[index].Value)" aria-label="Choice @(index + 1) value" min="0" max="5" />
+                    </td>
+                    <td>
+                        <input class="form-check-input" type="checkbox" name="Options[@index].IsCorrect" value="true" @(options[index].IsCorrect ? "checked" : null) aria-label="Choice @(index + 1) is correct" />
+                    </td>
+                </tr>
+            }
+            </tbody>
+        </table>
+    </div>
+
+    <div class="mp-admin-actions mt-4">
+        <button type="submit" class="btn btn-primary">@(isEdit ? "Save new version" : "Add question")</button>
+        <a class="btn btn-outline-secondary" asp-action="Index">Cancel</a>
+    </div>
+</form>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

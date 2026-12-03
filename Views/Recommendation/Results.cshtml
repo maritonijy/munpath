@@ -1,99 +1,279 @@
-@model IReadOnlyList<MunPath.Services.Recommendation.ProgramScore>
-@using MunPath.Services.Recommendation
+@model MunPath.Models.Recommendation.AssessmentResultsViewModel
 @{
     ViewData["Title"] = "Your Recommendations";
     ViewData["ActiveDashboardNav"] = "assessment";
     Layout = "_DashboardLearningLayout";
 }
 
-<section class="mp-dash-welcome" aria-labelledby="results-title">
-    <div>
-        <h1 id="results-title">Your top program matches</h1>
-        <p>These suggestions are based on your answers. They are a starting point for exploring your options, not a final decision.</p>
-    </div>
-</section>
+@section Styles {
+    <link rel="stylesheet" href="~/css/assessment.css" asp-append-version="true" />
+}
 
-<section class="mp-dash-section mt-3" aria-labelledby="results-list-title">
-    <div class="mp-dash-section__heading">
-        <div>
-            <span class="mp-dash-eyebrow">PROGRAM MATCHES</span>
-            <h2 id="results-list-title">Programs to explore</h2>
-            <p>Ranked by how closely each program fits your interests and skills.</p>
-        </div>
-        <span class="mp-dash-heading-icon" aria-hidden="true"><i class="bi bi-stars" aria-hidden="true"></i></span>
-    </div>
-
-    <div class="mb-4">
-        <partial name="_ProgramScopeNotice" />
-    </div>
-
-    <div class="row g-3">
-        @for (var n = 0; n < Model.Count; n++)
-        {
-            var item = Model[n];
-            var percent = (int)Math.Round(item.Score * 100);
-            var offset = (163.36 * (1 - percent / 100.0)).ToString(
-                "0.##",
-                System.Globalization.CultureInfo.InvariantCulture);
-            var fullName = ProgramDisplayCatalog.GetName(item.Program);
-            var schools = SchoolOfferingCatalog.Get(item.Program);
-
-            <div class="col-12">
-                <article class="mp-preview">
-                    <div class="d-flex flex-column flex-sm-row justify-content-between align-items-sm-center gap-3">
-                        <div>
-                            <h3 class="h4 mb-1">@fullName</h3>
-                            <p class="text-muted mb-0">Program code: @ProgramDisplayCatalog.Normalize(item.Program)</p>
-                        </div>
-                        <div class="mp-ring @(percent < 80 ? "mp-ring--good" : "")"
-                             style="--ring-size:64px;width:64px;height:64px"
-                             role="img"
-                             aria-label="@percent percent match">
-                            <svg viewBox="0 0 64 64" aria-hidden="true">
-                                <circle class="mp-ring__track" cx="32" cy="32" r="26" />
-                                <circle class="mp-ring__bar" cx="32" cy="32" r="26"
-                                        stroke-dasharray="163.36" stroke-dashoffset="@offset" />
-                            </svg>
-                            <span class="mp-ring__num">@percent<small>%</small></span>
-                        </div>
-                    </div>
-                    <div class="progress mt-3" role="progressbar" aria-label="@percent percent match" aria-valuenow="@percent" aria-valuemin="0" aria-valuemax="100">
-                        <div class="progress-bar" style="width: @percent%"></div>
-                    </div>
-                    <div class="mt-3">
-                        <h4 class="h6 mb-2">Schools offering this program</h4>
-                        @if (schools.Count > 0)
-                        {
-                            <ul class="mb-0">
-                                @foreach (var school in schools)
-                                {
-                                    <li><span class="text-muted">@school.Sector:</span> @school.School</li>
-                                }
-                            </ul>
-                        }
-                        else
-                        {
-                            <p class="text-muted mb-0">No school offering is listed in the provided data.</p>
-                        }
-                    </div>
-                </article>
-            </div>
-        }
-    </div>
-
-    <div class="mp-preview mt-4">
-        <p class="mp-chip mp-chip--ok mb-3"><i class="bi bi-check-circle" aria-hidden="true"></i> This assessment has been saved to your history.</p>
-        <p class="mp-muted mb-3">
-            A recommendation is a guide, not a guarantee. Review each program and discuss your options with your guidance counselor.
+<div class="mp-results">
+    <section class="mp-results__hero" aria-labelledby="results-title">
+        <span class="mp-assess__eyebrow"><i class="bi bi-stars" aria-hidden="true"></i> Your results</span>
+        <h1 id="results-title">Here is what your answers show.</h1>
+        <p>
+            This page keeps the five parts of your assessment separate on purpose: what you enjoy,
+            what you know, how you think, what you can do, and how you respond. Only the interests,
+            strand, subject scores and self-rated skills feed the program matching.
         </p>
-        <a asp-controller="Recommendation" asp-action="Index" class="btn btn-outline-primary">
-            <i class="bi bi-arrow-repeat me-1" aria-hidden="true"></i> Answer again
+        <div class="mp-assess__facts">
+            <span class="mp-assess__fact"><i class="bi bi-mortarboard" aria-hidden="true"></i> @Model.StrandLabel</span>
+            <span class="mp-assess__fact"><i class="bi bi-compass" aria-hidden="true"></i> Strongest interest: @Model.StrongestInterest</span>
+            <span class="mp-assess__fact"><i class="bi bi-check2-circle" aria-hidden="true"></i> Saved to your history</span>
+        </div>
+    </section>
+
+    <partial name="_ProgramScopeNotice" />
+
+    <!-- ------------------------------------------------ Program matches -->
+    <section aria-labelledby="matches-title">
+        <div class="mp-results__card mb-3">
+            <span class="mp-results__tag mp-results__tag--model">Model recommendation</span>
+            <h2 id="matches-title">Your top three program matches</h2>
+            <p class="mp-results__sub">
+                Ranked by the recommendation model from your strand, subject scores, interests and skills.
+                The percentage is a model-generated alignment estimate. It is not a probability of admission,
+                and it does not predict whether you will succeed in the program.
+            </p>
+
+            @if (Model.Programs.Count == 0)
+            {
+                <p class="mp-results__empty">No program match could be produced from these answers.</p>
+            }
+        </div>
+
+        @for (var index = 0; index < Model.Programs.Count; index++)
+        {
+            var program = Model.Programs[index];
+            var percent = (int)Math.Round(program.Score * 100);
+            var schools = MunPath.Services.Recommendation.SchoolOfferingCatalog.Get(program.Program);
+            <article class="mp-results__program mb-3">
+                <div class="mp-results__programtop">
+                    <div>
+                        <span class="mp-results__programcode">@MunPath.Services.Recommendation.ProgramMatchLabels.ForRank(index + 1) · @MunPath.Services.Recommendation.ProgramDisplayCatalog.Normalize(program.Program)</span>
+                        <h3>@program.Name</h3>
+                    </div>
+                    <div class="mp-results__score" style="--p:@percent" role="img"
+                         aria-label="@percent percent model alignment estimate">
+                        <b>@percent%</b>
+                    </div>
+                </div>
+                <p class="mp-results__focus">@program.Focus</p>
+                <ul class="mp-results__reasons">
+                    @foreach (var reason in program.Reasons)
+                    {
+                        <li>@reason</li>
+                    }
+                </ul>
+                @if (schools.Count > 0)
+                {
+                    <div>
+                        <p class="mp-results__programcode mb-1">Schools offering this program</p>
+                        <ul class="mp-results__chips">
+                            @foreach (var school in schools)
+                            {
+                                <li class="mp-results__chip"><b>@school.School</b> · @school.Sector</li>
+                            }
+                        </ul>
+                    </div>
+                }
+            </article>
+        }
+
+        <p class="mp-results__empty">
+            A recommendation is a guide, not a guarantee. Review each program with your family or guidance
+            counselor, and check admission requirements directly with the college.
+        </p>
+    </section>
+
+    <!-- ----------------------------------------------------- Profiles -->
+    <div class="mp-results__grid mp-results__grid--two">
+        <section class="mp-results__card" aria-labelledby="riasec-title">
+            <span class="mp-results__tag mp-results__tag--self">Self-reported interest</span>
+            <h2 id="riasec-title">RIASEC interest profile</h2>
+            <p class="mp-results__sub">
+                Each area is a percentage of the rating range used in the ten interest statements.
+                Higher means more of your answers pointed that way.
+            </p>
+            <ul class="mp-results__bars">
+                @foreach (var interest in Model.Interests)
+                {
+                    <li class="mp-results__bar">
+                        <span class="mp-results__barlabel">
+                            <span>
+                                @interest.Name
+                                @if (interest.IsStrength)
+                                {
+                                    <span class="mp-results__strength">· strength</span>
+                                }
+                            </span>
+                            <span>@interest.Percent%</span>
+                        </span>
+                        <span class="mp-results__bartrack">
+                            <span class="mp-results__barfill" style="width:@interest.Percent%"></span>
+                        </span>
+                        <span class="mp-results__barnote">@interest.Description</span>
+                    </li>
+                }
+            </ul>
+        </section>
+
+        <section class="mp-results__card" aria-labelledby="aptitude-title">
+            <span class="mp-results__tag mp-results__tag--test">Aptitude test · not used in matching</span>
+            <h2 id="aptitude-title">Aptitude profile</h2>
+            <p class="mp-results__sub">
+                @Model.Aptitude.Correct of @Model.Aptitude.Total problems correct. This is a MunPath-developed
+                aptitude section, not an official NCAE or NSAT examination, and it is still undergoing expert
+                review and pilot testing, so it is shown for reflection only.
+            </p>
+            <ul class="mp-results__apt">
+                @foreach (var domain in Model.Aptitude.Domains)
+                {
+                    <li class="mp-results__aptrow">
+                        <i class="bi @domain.Icon" aria-hidden="true"></i>
+                        <span class="mp-results__aptname">@domain.Name</span>
+                        <span class="mp-results__aptdots" aria-hidden="true">
+                            @for (var dot = 0; dot < domain.Total; dot++)
+                            {
+                                <span class="mp-results__dot @(dot < domain.Correct ? "is-hit" : null)"></span>
+                            }
+                        </span>
+                        <span class="mp-results__aptscore">@domain.Correct/@domain.Total</span>
+                    </li>
+                }
+            </ul>
+            <p class="mp-results__barnote mt-3 mb-0">
+                Strongest area: @Model.Aptitude.Strongest. Fewest correct: @Model.Aptitude.NeedsPractice.
+                The correct answers and explanations are below, now that the section is finished.
+            </p>
+            @if (Model.Aptitude.Review.Count > 0)
+            {
+                <details class="mp-results__review">
+                    <summary>See the correct answers and explanations</summary>
+                    <ul class="mp-results__reviewlist">
+                        @foreach (var item in Model.Aptitude.Review)
+                        {
+                            <li class="mp-results__reviewitem @(item.IsCorrect ? "is-correct" : "is-wrong")">
+                                <span class="mp-results__reviewdomain">
+                                    <i class="bi @(item.IsCorrect ? "bi-check-circle-fill" : "bi-circle")" aria-hidden="true"></i>
+                                    @item.Domain
+                                </span>
+                                <p class="mp-results__reviewprompt">@item.Prompt</p>
+                                <p class="mp-results__reviewline">
+                                    <span>Your answer: <b>@item.Given</b></span>
+                                    <span>Correct answer: <b>@item.Correct</b></span>
+                                </p>
+                                <p class="mp-results__reviewwhy">@item.Explanation</p>
+                            </li>
+                        }
+                    </ul>
+                </details>
+            }
+        </section>
+
+        <section class="mp-results__card" aria-labelledby="academic-title">
+            <span class="mp-results__tag mp-results__tag--test">Subject knowledge · 16 items</span>
+            <h2 id="academic-title">Academic profile</h2>
+            <p class="mp-results__sub">
+                Correct answers out of two for each subject. These values are the academic inputs used by
+                the recommendation model.
+            </p>
+            <ul class="mp-results__bars">
+                @foreach (var subject in Model.Subjects)
+                {
+                    <li class="mp-results__bar">
+                        <span class="mp-results__barlabel">
+                            <span>@subject.Label</span>
+                            <span>@subject.Score of @subject.Max</span>
+                        </span>
+                        <span class="mp-results__bartrack">
+                            <span class="mp-results__barfill mp-results__barfill--gold" style="width:@subject.Percent%"></span>
+                        </span>
+                    </li>
+                }
+            </ul>
+        </section>
+
+        <section class="mp-results__card" aria-labelledby="skills-title">
+            <span class="mp-results__tag mp-results__tag--self">Self-rated skill</span>
+            <h2 id="skills-title">Skills profile</h2>
+            <p class="mp-results__sub">
+                Your own rating from 1 to 5. MunPath treats these as self-reported, not as a test result.
+            </p>
+            <ul class="mp-results__bars">
+                @foreach (var skill in Model.Skills)
+                {
+                    <li class="mp-results__bar">
+                        <span class="mp-results__barlabel">
+                            <span>@skill.Label</span>
+                            <span>@skill.Rating / 5</span>
+                        </span>
+                        <span class="mp-results__bartrack">
+                            <span class="mp-results__barfill mp-results__barfill--ok" style="width:@(skill.Rating * 20)%"></span>
+                        </span>
+                    </li>
+                }
+            </ul>
+        </section>
+    </div>
+
+    <!-- -------------------------------------------------- Situational -->
+    <section class="mp-results__card" aria-labelledby="situational-title">
+        <span class="mp-results__tag mp-results__tag--note">Reflection · not scored</span>
+        <h2 id="situational-title">How you respond to school situations</h2>
+        <p class="mp-results__sub">
+            You answered @Model.Situational.Answered situation@(Model.Situational.Answered == 1 ? "" : "s").
+            There is no best answer here; this is a description of the approaches you leaned toward,
+            and a starting point for a conversation with your guidance counselor.
+        </p>
+        <ul class="mp-results__bars">
+            @foreach (var approach in Model.Situational.Approaches)
+            {
+                <li class="mp-results__bar">
+                    <span class="mp-results__barlabel">
+                        <span>@approach.Approach</span>
+                        <span>@approach.Count of @Model.Situational.Answered</span>
+                    </span>
+                    <span class="mp-results__bartrack">
+                        <span class="mp-results__barfill" style="width:@(Model.Situational.Answered == 0 ? 0 : (int)Math.Round(approach.Count * 100.0 / Model.Situational.Answered))%"></span>
+                    </span>
+                    <span class="mp-results__barnote">@approach.Description</span>
+                </li>
+            }
+        </ul>
+    </section>
+
+    <!-- --------------------------------------------- Development ideas -->
+    <section class="mp-results__card" aria-labelledby="growth-title">
+        <h2 id="growth-title">Ideas for your next steps</h2>
+        <p class="mp-results__sub">Small, specific things you could work on. None of these closes a door.</p>
+        <ul class="mp-results__suggestions">
+            @foreach (var suggestion in Model.DevelopmentSuggestions)
+            {
+                <li>@suggestion</li>
+            }
+        </ul>
+    </section>
+
+    <div class="mp-results__actions">
+        <a asp-controller="Recommendation" asp-action="Index" class="btn btn-primary">
+            <i class="bi bi-arrow-repeat me-1" aria-hidden="true"></i> Take the assessment again
         </a>
-        <a asp-controller="Dashboard" asp-action="Index" class="btn btn-outline-primary ms-sm-2">
-            <i class="bi bi-grid-1x2 me-1" aria-hidden="true"></i> Back to dashboard
-        </a>
-        <a asp-controller="AssessmentHistory" asp-action="Index" class="btn btn-outline-primary ms-sm-2">
+        <a asp-controller="AssessmentHistory" asp-action="Index" class="btn btn-outline-primary">
             <i class="bi bi-clock-history me-1" aria-hidden="true"></i> Assessment history
         </a>
+        <a asp-controller="Dashboard" asp-action="Index" class="btn btn-outline-primary">
+            <i class="bi bi-grid-1x2 me-1" aria-hidden="true"></i> Back to dashboard
+        </a>
     </div>
-</section>
+</div>
+
+@section Scripts {
+    <script>
+        try {
+            window.localStorage.removeItem(@Json.Serialize(Model.DraftKey));
+        } catch { /* storage may be blocked */ }
+    </script>
+}

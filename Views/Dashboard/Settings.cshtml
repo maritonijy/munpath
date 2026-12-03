@@ -4,6 +4,7 @@
     ViewData["Title"] = "Settings";
     ViewData["ActiveDashboardNav"] = "settings";
     Layout = "_DashboardLearningLayout";
+    var isAdmin = User.IsInRole("Admin");
 }
 
             <!-- Profile section -->
@@ -11,8 +12,8 @@
                 <div class="mp-dash-section__heading">
                     <div>
                         <span class="mp-dash-eyebrow">PROFILE</span>
-                        <h2 id="profile-title">Student profile</h2>
-                        <p>The name and email address connected to your MunPath account.</p>
+                        <h2 id="profile-title">@(isAdmin ? "Admin profile" : "Student profile")</h2>
+                        <p>@(isAdmin ? "The name and email address connected to your MunPath administrator account." : "The name and email address connected to your MunPath account.")</p>
                     </div>
                     <span class="mp-dash-heading-icon" aria-hidden="true"><i class="bi bi-person-vcard" aria-hidden="true"></i></span>
                 </div>
