@@ -618,4 +618,17 @@
 
     window.addEventListener('pageshow', hideDashboardLoading);
   }
+  // Responsive tables: wrap any bare <table> in a horizontal-scroll container
+  // so wide tables never force the whole page to scroll sideways on phones.
+  document.querySelectorAll('table').forEach(table => {
+    if (table.closest('.mp-table-scroll, .mp-tablewrap, .mp-admin-scroll, .table-responsive, .dataTables_wrapper')) return;
+    const wrapper = document.createElement('div');
+    wrapper.className = 'mp-table-scroll';
+    if (table.parentNode) {
+      table.parentNode.insertBefore(wrapper, table);
+      wrapper.appendChild(table);
+    }
+  });
+
+
 })();
