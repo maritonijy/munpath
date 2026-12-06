@@ -109,7 +109,6 @@
                     Mode</span><span class="mp-theme-menu-label mp-theme-menu-label--light">Switch to Light
                     Mode</span>
                 </button>
-                <span class="mp-public-header__divider" aria-hidden="true"></span>
                 @if (User.Identity?.IsAuthenticated == true)
                 {
                     <form asp-controller="Login" asp-action="Logout" method="post" class="mp-nav-logout">
