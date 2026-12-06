@@ -37,7 +37,15 @@
   applySystemTheme();
   updateThemeButtons();
   document.querySelectorAll('[data-profile-avatar]').forEach(image => {
-    image.addEventListener('load', () => image.parentElement.classList.add('has-photo'));
+    const markPhoto = () => image.parentElement.classList.add('has-photo');
+    // The picture can finish loading before this script runs (a cached page,
+    // or a fast response), so 'load' may never fire for us. Otherwise the
+    // fallback initial stays drawn on top of the photo.
+    if (image.complete) {
+      if (image.naturalWidth > 0) markPhoto();
+      else image.remove();
+    }
+    image.addEventListener('load', markPhoto);
     image.addEventListener('error', () => image.remove());
   });
   document.querySelectorAll('[data-profile-picture-input]').forEach(input => {
