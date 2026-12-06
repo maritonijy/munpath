@@ -14,9 +14,10 @@
         <span class="mp-assess__eyebrow"><i class="bi bi-stars" aria-hidden="true"></i> Your results</span>
         <h1 id="results-title">Here is what your answers show.</h1>
         <p>
-            This page keeps the five parts of your assessment separate on purpose: what you enjoy,
-            what you know, how you think, what you can do, and how you respond. Only the interests,
-            strand, subject scores and self-rated skills feed the program matching.
+            This page keeps the two halves of your assessment separate on purpose: the sixteen
+            interest and personality statements you rated, and the sixteen reasoning problems you
+            answered. Your interests, personality ratings, reasoning scores and strand are the
+            inputs the program matching uses.
         </p>
         <div class="mp-assess__facts">
             <span class="mp-assess__fact"><i class="bi bi-mortarboard" aria-hidden="true"></i> @Model.StrandLabel</span>
@@ -33,7 +34,7 @@
             <span class="mp-results__tag mp-results__tag--model">Model recommendation</span>
             <h2 id="matches-title">Your top three program matches</h2>
             <p class="mp-results__sub">
-                Ranked by the recommendation model from your strand, subject scores, interests and skills.
+                Ranked by the recommendation model from your strand, interests, personality ratings and reasoning scores.
                 The percentage is a model-generated alignment estimate. It is not a probability of admission,
                 and it does not predict whether you will succeed in the program.
             </p>
@@ -94,7 +95,7 @@
             <span class="mp-results__tag mp-results__tag--self">Self-reported interest</span>
             <h2 id="riasec-title">RIASEC interest profile</h2>
             <p class="mp-results__sub">
-                Each area is a percentage of the rating range used in the ten interest statements.
+                Each area is a percentage of the rating range used in the ten RIASEC interest statements.
                 Higher means more of your answers pointed that way.
             </p>
             <ul class="mp-results__bars">
@@ -121,12 +122,13 @@
         </section>
 
         <section class="mp-results__card" aria-labelledby="aptitude-title">
-            <span class="mp-results__tag mp-results__tag--test">Aptitude test · not used in matching</span>
-            <h2 id="aptitude-title">Aptitude profile</h2>
+            <span class="mp-results__tag mp-results__tag--test">Reasoning test · 16 items</span>
+            <h2 id="aptitude-title">Reasoning profile</h2>
             <p class="mp-results__sub">
-                @Model.Aptitude.Correct of @Model.Aptitude.Total problems correct. This is a MunPath-developed
-                aptitude section, not an official NCAE or NSAT examination, and it is still undergoing expert
-                review and pilot testing, so it is shown for reflection only.
+                @Model.Aptitude.Correct of @Model.Aptitude.Total problems correct, across the four item types
+                used by the International Cognitive Ability Resource (ICAR). The items have not been validated
+                on Filipino senior high school students, so these scores are rough indicators, not an IQ score.
+                Each area is also converted into the academic readiness input the recommendation model uses.
             </p>
             <ul class="mp-results__apt">
                 @foreach (var domain in Model.Aptitude.Domains)
@@ -173,29 +175,6 @@
             }
         </section>
 
-        <section class="mp-results__card" aria-labelledby="academic-title">
-            <span class="mp-results__tag mp-results__tag--test">Subject knowledge · 16 items</span>
-            <h2 id="academic-title">Academic profile</h2>
-            <p class="mp-results__sub">
-                Correct answers out of two for each subject. These values are the academic inputs used by
-                the recommendation model.
-            </p>
-            <ul class="mp-results__bars">
-                @foreach (var subject in Model.Subjects)
-                {
-                    <li class="mp-results__bar">
-                        <span class="mp-results__barlabel">
-                            <span>@subject.Label</span>
-                            <span>@subject.Score of @subject.Max</span>
-                        </span>
-                        <span class="mp-results__bartrack">
-                            <span class="mp-results__barfill mp-results__barfill--gold" style="width:@subject.Percent%"></span>
-                        </span>
-                    </li>
-                }
-            </ul>
-        </section>
-
         <section class="mp-results__card" aria-labelledby="skills-title">
             <span class="mp-results__tag mp-results__tag--self">Self-rated skill</span>
             <h2 id="skills-title">Skills profile</h2>
@@ -218,32 +197,6 @@
             </ul>
         </section>
     </div>
-
-    <!-- -------------------------------------------------- Situational -->
-    <section class="mp-results__card" aria-labelledby="situational-title">
-        <span class="mp-results__tag mp-results__tag--note">Reflection · not scored</span>
-        <h2 id="situational-title">How you respond to school situations</h2>
-        <p class="mp-results__sub">
-            You answered @Model.Situational.Answered situation@(Model.Situational.Answered == 1 ? "" : "s").
-            There is no best answer here; this is a description of the approaches you leaned toward,
-            and a starting point for a conversation with your guidance counselor.
-        </p>
-        <ul class="mp-results__bars">
-            @foreach (var approach in Model.Situational.Approaches)
-            {
-                <li class="mp-results__bar">
-                    <span class="mp-results__barlabel">
-                        <span>@approach.Approach</span>
-                        <span>@approach.Count of @Model.Situational.Answered</span>
-                    </span>
-                    <span class="mp-results__bartrack">
-                        <span class="mp-results__barfill" style="width:@(Model.Situational.Answered == 0 ? 0 : (int)Math.Round(approach.Count * 100.0 / Model.Situational.Answered))%"></span>
-                    </span>
-                    <span class="mp-results__barnote">@approach.Description</span>
-                </li>
-            }
-        </ul>
-    </section>
 
     <!-- --------------------------------------------- Development ideas -->
     <section class="mp-results__card" aria-labelledby="growth-title">

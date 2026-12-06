@@ -3109,12 +3109,6 @@ a.mp-toprow:hover {
   color: var(--mp-muted);
 }
 
-/* Assessment: taking it */
-.mp-assess {
-  max-width: 780px;
-  margin: 0 auto;
-}
-
 .mp-assess__top {
   margin-bottom: 1.5rem;
 }

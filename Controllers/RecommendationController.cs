@@ -48,15 +48,11 @@ public class RecommendationController : Controller
             ModelState.Remove(nameof(request.SHSStrand));
         }
 
-        var academicFields = AcademicQuizCatalog.Questions.Select(question => AcademicQuizCatalog.FieldName(question.Id)).ToArray();
         var aptitudeFields = AptitudeCatalog.Questions.Select(question => AptitudeCatalog.FieldName(question.Id)).ToArray();
-        var situationalFields = SituationalCatalog.Scenarios.Select(scenario => SituationalCatalog.FieldName(scenario.Id)).ToArray();
         var interestFields = AssessmentJourneyBuilder.InterestItems.Select(item => item.Field).ToArray();
         var skillFields = AssessmentJourneyBuilder.SkillItems.Select(item => item.Field).ToArray();
 
-        var unanswered = CountMissing(academicFields)
-            + CountMissing(aptitudeFields)
-            + CountMissing(situationalFields)
+        var unanswered = CountMissing(aptitudeFields)
             + CountMissing(interestFields)
             + CountMissing(skillFields);
 
@@ -72,9 +68,13 @@ public class RecommendationController : Controller
             return View(AssessmentJourneyBuilder.Build(request, DraftKey(), restoreAnswers: true));
         }
 
-        // Academic scores are counted here from the chosen options. The model inputs keep
-        // exactly the same meaning and range as before: correct answers out of two per subject.
-        var academic = AcademicQuizCatalog.ScoreAll(ReadAnswers(academicFields));
+        var aptitudeAnswers = ReadAnswers(aptitudeFields);
+        var (aptitudeCorrect, aptitudeTotals) = ScoreAptitude(aptitudeAnswers);
+
+        // The model still expects eight academic inputs on a 0-2 scale. The 32-item form
+        // asks reasoning problems instead of subject-knowledge items, so each input is
+        // taken from the reasoning area that best predicts that subject.
+        var academic = AptitudeCatalog.AcademicInputs(aptitudeCorrect, aptitudeTotals);
         request.ScoreMath = academic["Math"];
         request.ScoreScience = academic["Science"];
         request.ScoreEnglish = academic["English"];
@@ -83,10 +83,6 @@ public class RecommendationController : Controller
         request.ScoreHardware = academic["Hardware"];
         request.ScoreSoftware = academic["Software"];
         request.ScoreAccounting = academic["Accounting"];
-
-        var aptitudeAnswers = ReadAnswers(aptitudeFields);
-        var (aptitudeCorrect, aptitudeTotals) = ScoreAptitude(aptitudeAnswers);
-        var situationalApproaches = ReadSituationalApproaches(ReadAnswers(situationalFields));
 
         // Unchanged: the same trained model, the same features, the same top three output.
         var recommendations = _recommender.Recommend(request.ToStudentInput());
@@ -137,7 +133,6 @@ public class RecommendationController : Controller
             aptitudeCorrect,
             aptitudeTotals,
             aptitudeAnswers,
-            situationalApproaches,
             DraftKey());
 
         return View("Results", results);
@@ -187,20 +182,5 @@ public class RecommendationController : Controller
         }
 
         return (correct, totals);
-    }
-
-    private static Dictionary<string, string> ReadSituationalApproaches(
-        IReadOnlyDictionary<string, string> answers)
-    {
-        var approaches = new Dictionary<string, string>(StringComparer.Ordinal);
-        foreach (var scenario in SituationalCatalog.Scenarios)
-        {
-            if (!answers.TryGetValue(SituationalCatalog.FieldName(scenario.Id), out var posted)) continue;
-            if (!int.TryParse(posted, out var chosen)) continue;
-            if (chosen < 0 || chosen >= scenario.Options.Count) continue;
-            approaches[scenario.Id] = scenario.Options[chosen].Approach;
-        }
-
-        return approaches;
     }
 }
