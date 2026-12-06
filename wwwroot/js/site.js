@@ -524,24 +524,43 @@
       Array.from(document.querySelectorAll('template[data-dashboard-skeleton-template]'))
         .map(template => [template.dataset.dashboardSkeletonTemplate, template])
     );
+    // Every dashboard destination has its own skeleton, so the loading page
+    // keeps the header, filters, cards and table rhythm of the page it becomes.
     const pageKindFor = value => {
       const path = new URL(value, window.location.href).pathname.toLowerCase().replace(/\/+$/, '');
-      if (path === '/admindashboard' || path === '/dashboard' || path === '/dashboard/index') return 'dashboard';
+      const endsWith = suffix => path.endsWith(suffix);
+      if (path === '/admindashboard') return 'admin-dashboard';
       if (path.startsWith('/adminanalytics')) return 'analytics';
-      if (path.startsWith('/admin')) {
-        if (/(?:create|edit|form|details|preview|delete)$/.test(path)) return 'admin-form';
-        return 'admin';
+      if (path.startsWith('/adminstudents')) return endsWith('/details') ? 'admin-detail' : 'admin-students';
+      if (path.startsWith('/adminschools')) return endsWith('/create') || endsWith('/edit') ? 'admin-form' : 'admin-schools';
+      if (path.startsWith('/adminprograms')) return endsWith('/edit') ? 'admin-form' : 'admin-programs';
+      if (path.startsWith('/adminquestions')) {
+        if (endsWith('/form')) return 'admin-form';
+        return endsWith('/preview') ? 'admin-detail' : 'admin-questions';
       }
+      if (path.startsWith('/adminrecords')) return endsWith('/details') || endsWith('/compare') ? 'admin-detail' : 'admin-records';
+      if (path.startsWith('/adminlessons')) return endsWith('/preview') ? 'lesson' : 'admin-lessons';
+      if (path.startsWith('/adminreports')) return 'admin-reports';
+      if (path.startsWith('/adminlogs')) return 'admin-logs';
+      if (path.startsWith('/adminsecurity')) return 'admin-security';
+      if (path.startsWith('/adminevaluations')) {
+        if (endsWith('/delete')) return 'delete';
+        return endsWith('/details') ? 'admin-detail' : 'admin-evaluations';
+      }
+      if (path.startsWith('/admin')) return 'admin-students';
+      if (path === '/dashboard' || path === '/dashboard/index') return 'dashboard';
       if (path === '/dashboard/confirmdeleteprofile') return 'delete';
       if (path === '/dashboard/settings') return 'settings';
       if (path === '/dashboard/roadmaps') return 'roadmaps';
       if (path === '/dashboard/study') return 'study';
-      if (path === '/dashboard/lesson') return 'lesson';
-      if (path === '/assessmenthistory/results') return 'history-results';
-      if (path === '/assessmenthistory/compare') return 'history-compare';
+      if (path.startsWith('/dashboard/lesson')) return 'lesson';
+      if (path.startsWith('/assessmenthistory/results')) return 'history-results';
+      if (path.startsWith('/assessmenthistory/compare')) return 'history-compare';
       if (path.startsWith('/assessmenthistory')) return 'history';
-      if (path === '/recommendation/results') return 'results';
+      if (path.startsWith('/recommendation/results')) return 'results';
       if (path.startsWith('/recommendation')) return 'assessment';
+      if (path.startsWith('/evaluation/saved')) return 'evaluation-saved';
+      if (path.startsWith('/evaluation/form')) return 'evaluation-form';
       if (path.startsWith('/evaluation')) return 'evaluation';
       return 'dashboard';
     };

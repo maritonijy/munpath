@@ -143,3 +143,33 @@
         <input type="hidden" name="fontSize" value="" />
     </form>
 </aside>
+<script>
+    // Runs while the page is still parsing, so the collapsed rail and the saved
+    // menu scroll offset are already right on the first paint. site.js applies
+    // the same values afterwards; nothing moves when it does.
+    (() => {
+        if (window.matchMedia('(max-width: 991.98px)').matches) return;
+        try {
+            const collapsed = document.documentElement.dataset.dashSidebar === 'collapsed';
+            const toggle = document.querySelector('[data-sidebar-toggle]');
+            if (toggle) {
+                const label = collapsed ? 'Show sidebar menu' : 'Hide sidebar menu';
+                toggle.setAttribute('aria-expanded', String(!collapsed));
+                toggle.setAttribute('aria-label', label);
+                toggle.title = 'Toggle sidebar';
+                const icon = toggle.querySelector('i');
+                if (icon) icon.className = 'bi ' + (collapsed ? 'bi-layout-sidebar' : 'bi-layout-sidebar-inset');
+            }
+            if (collapsed) return;
+            const menu = document.getElementById('mp-dash-sidebar-menu');
+            const saved = Number.parseInt(localStorage.getItem('munpath-sidebar-scroll-top'), 10);
+            if (!menu || !Number.isFinite(saved) || saved <= 0) return;
+            const clamp = () => {
+                const max = Math.max(0, menu.scrollHeight - menu.clientHeight);
+                menu.scrollTop = Math.min(saved, max);
+            };
+            clamp();
+            window.requestAnimationFrame(clamp);
+        } catch { }
+    })();
+</script>
