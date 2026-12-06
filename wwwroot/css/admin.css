@@ -577,3 +577,41 @@ html[data-dashboard-theme="dark"] .mp-admin-pill--info {
   font-size: .78rem;
   white-space: nowrap;
 }
+
+@media (max-width: 575.98px) {
+  .mp-admin-filter {
+    grid-template-columns: 1fr;
+  }
+  .mp-admin-filter__actions {
+    grid-column: auto;
+    flex-direction: column;
+    align-items: stretch;
+  }
+  .mp-admin-grid,
+  .mp-admin-grid--wide {
+    grid-template-columns: 1fr;
+  }
+  .mp-kpi-grid,
+  .mp-stat-grid {
+    grid-template-columns: 1fr;
+  }
+  .mp-admin-pagination {
+    flex-direction: column;
+    align-items: stretch;
+  }
+  .mp-admin-pagination__links {
+    justify-content: center;
+  }
+}
+
+@media (max-width: 480px) {
+  .mp-admin-card {
+    padding: .85rem .9rem 1rem;
+  }
+  .mp-kpi__value {
+    font-size: 1.5rem;
+  }
+  .mp-stat__value {
+    font-size: 1.4rem;
+  }
+}
