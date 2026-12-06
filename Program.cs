@@ -222,7 +222,30 @@ app.UseRouting();
 app.UseMiddleware<AttackSignalDetectionMiddleware>();
 app.UseRateLimiter();
 app.UseResponseCompression();
-app.UseStaticFiles();
+
+// CSS and JavaScript are requested with the asp-append-version token, so the
+// URL changes whenever the file does. Caching them lets the browser keep them
+// across dashboard page changes instead of revalidating every stylesheet and
+// script on each navigation. Library files and images are not always versioned,
+// so they get a shorter lifetime.
+app.UseStaticFiles(new StaticFileOptions
+{
+    OnPrepareResponse = context =>
+    {
+        var path = context.Context.Request.Path;
+
+        if (path.StartsWithSegments("/css") || path.StartsWithSegments("/js"))
+        {
+            context.Context.Response.Headers.CacheControl =
+                "public,max-age=31536000,immutable";
+        }
+        else if (path.StartsWithSegments("/lib") || path.StartsWithSegments("/Images"))
+        {
+            context.Context.Response.Headers.CacheControl =
+                "public,max-age=604800";
+        }
+    }
+});
 
 app.UseAuthentication();
 app.UseAuthorization();
