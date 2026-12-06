@@ -1,0 +1,84 @@
+@*
+    Chrome that every dashboard page shares: the page canvas, the stripe, the
+    sidebar and the topbar. Inlining it in <head> means the first paint already
+    looks like the outgoing page, so switching pages never flashes a white
+    shell while site.css (and the CDN stylesheets) load.
+    site.css loads afterwards and refines these values, so keep the colours in
+    sync with the real rules.
+*@
+<style>
+    html {
+        background-color: #FAF7F2;
+    }
+
+    html[data-dashboard-theme="dark"] {
+        color-scheme: dark;
+        background-color: #0B1220;
+    }
+
+    body.mp-dashboard {
+        margin: 0;
+        background-color: #FAF7F2;
+    }
+
+    html[data-dashboard-theme="dark"] body.mp-dashboard {
+        background-color: #0B1220;
+    }
+
+    .mp-stripe span:nth-child(1) {
+        background: #1b2f7a;
+    }
+
+    .mp-stripe span:nth-child(2) {
+        background: #F4B63F;
+    }
+
+    .mp-stripe span:nth-child(3) {
+        background: #9E1B25;
+    }
+
+    .mp-dash-topbar {
+        position: sticky;
+        top: 42px;
+        background: #0f1b4f;
+    }
+
+    html[data-dashboard-theme="dark"] .mp-dash-topbar {
+        background: #111C2E;
+    }
+
+    @@media (min-width: 992px) {
+        .mp-dash-sidebar {
+            position: fixed;
+            inset: 0 auto 0 0;
+            width: var(--mp-sidebar-width, 250px);
+            background: #0f1b4f;
+        }
+
+        html[data-dashboard-theme="dark"] .mp-dash-sidebar {
+            background: #111C2E;
+        }
+
+        html[data-dash-sidebar="collapsed"] .mp-dash-sidebar {
+            width: 84px;
+        }
+
+        .mp-dash-main {
+            margin-left: var(--mp-sidebar-width, 250px);
+        }
+
+        html[data-dash-sidebar="collapsed"] .mp-dash-main {
+            margin-left: 84px;
+        }
+    }
+
+    @@media (max-width: 991.98px) {
+        .mp-dash-sidebar {
+            visibility: hidden;
+        }
+
+        .mp-dash-main {
+            margin-left: 0;
+        }
+    }
+</style>

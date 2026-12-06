@@ -3,89 +3,772 @@
     <main class="mp-dashboard-loading__content" data-dashboard-loading-content aria-hidden="true"></main>
 </div>
 
+@* Each template below mirrors the real page it stands in for: same header,
+   filter, card and table rhythm, drawn with theme-aware placeholder blocks. *@
+
 <template data-dashboard-skeleton-template="dashboard">
     <div class="mp-load-page">
-        <header class="mp-load-welcome"><span class="mp-load-block mp-load-block--title"></span><span class="mp-load-block mp-load-block--subtitle"></span></header>
-        <div class="mp-load-stats">
-            <div class="mp-load-card"><span class="mp-load-block mp-load-block--label"></span><span class="mp-load-block mp-load-block--value"></span></div>
-            <div class="mp-load-card"><span class="mp-load-block mp-load-block--label"></span><span class="mp-load-block mp-load-block--value"></span></div>
-            <div class="mp-load-card"><span class="mp-load-block mp-load-block--label"></span><span class="mp-load-block mp-load-block--value"></span></div>
-        </div>
+        <section class="mp-dash-welcome mp-load-hero">
+            <div class="mp-load-hero__copy">
+                <span class="mp-load-block mp-load-block--eyebrow"></span>
+                <span class="mp-load-block mp-load-block--title"></span>
+                <span class="mp-load-block mp-load-block--subtitle"></span>
+            </div>
+            <div class="mp-load-hero__art"></div>
+        </section>
+
+        <section class="mp-load-card">
+            <div class="mp-load-heading">
+                <span class="mp-load-block mp-load-block--eyebrow"></span>
+                <span class="mp-load-block mp-load-block--section-title"></span>
+            </div>
+            @for (var index = 0; index < 2; index++)
+            {
+                <div class="mp-load-list-item">
+                    <div><span class="mp-load-block mp-load-block--line"></span><span class="mp-load-block mp-load-block--line mp-load-block--short"></span></div>
+                    <span class="mp-load-block mp-load-block--button"></span>
+                </div>
+            }
+        </section>
+
+        <section class="mp-load-card">
+            <div class="mp-load-heading">
+                <span class="mp-load-block mp-load-block--section-title"></span>
+                <span class="mp-load-block mp-load-block--chip"></span>
+            </div>
+            <span class="mp-load-block mp-load-block--progress"></span>
+            <div class="mp-load-row">
+                <span class="mp-load-block mp-load-block--link"></span>
+                <span class="mp-load-block mp-load-block--link"></span>
+            </div>
+        </section>
+
+        <section class="mp-load-card">
+            <div class="mp-load-heading">
+                <span class="mp-load-block mp-load-block--section-title"></span>
+                <span class="mp-load-block mp-load-block--meta"></span>
+            </div>
+            <div class="mp-load-columns mp-load-columns--split">
+                <div class="mp-load-block mp-load-block--radar"></div>
+                <div class="mp-load-bars">
+                    @for (var index = 0; index < 4; index++)
+                    {
+                        <span class="mp-load-block mp-load-block--line"></span>
+                    }
+                </div>
+            </div>
+        </section>
+
+        <section class="mp-load-card">
+            <div class="mp-load-heading">
+                <span class="mp-load-block mp-load-block--section-title"></span>
+                <span class="mp-load-block mp-load-block--chip"></span>
+            </div>
+            @for (var index = 0; index < 3; index++)
+            {
+                <div class="mp-load-list-item mp-load-list-item--tall">
+                    <div>
+                        <span class="mp-load-block mp-load-block--eyebrow"></span>
+                        <span class="mp-load-block mp-load-block--line mp-load-block--short"></span>
+                        <span class="mp-load-block mp-load-block--line"></span>
+                    </div>
+                    <span class="mp-load-block mp-load-block--ring"></span>
+                </div>
+            }
+        </section>
+
         <div class="mp-load-columns">
-            <section class="mp-load-card"><span class="mp-load-block mp-load-block--section-title"></span><span class="mp-load-block mp-load-block--line"></span><span class="mp-load-block mp-load-block--line mp-load-block--short"></span><span class="mp-load-block mp-load-block--line"></span></section>
-            <section class="mp-load-card"><span class="mp-load-block mp-load-block--section-title"></span><span class="mp-load-block mp-load-block--line"></span><span class="mp-load-block mp-load-block--line mp-load-block--medium"></span><span class="mp-load-block mp-load-block--line"></span></section>
+            <section class="mp-load-card">
+                <span class="mp-load-block mp-load-block--section-title"></span>
+                @for (var index = 0; index < 3; index++)
+                {
+                    <div class="mp-load-list-item">
+                        <span class="mp-load-block mp-load-block--circle"></span>
+                        <div><span class="mp-load-block mp-load-block--line mp-load-block--short"></span><span class="mp-load-block mp-load-block--line"></span></div>
+                    </div>
+                }
+            </section>
+            <div class="mp-load-stack">
+                <section class="mp-load-card mp-load-card--inline">
+                    <span class="mp-load-block mp-load-block--circle"></span>
+                    <div><span class="mp-load-block mp-load-block--line mp-load-block--short"></span><span class="mp-load-block mp-load-block--line"></span></div>
+                </section>
+                <section class="mp-load-card mp-load-card--inline">
+                    <span class="mp-load-block mp-load-block--circle"></span>
+                    <div><span class="mp-load-block mp-load-block--line mp-load-block--short"></span><span class="mp-load-block mp-load-block--line"></span></div>
+                </section>
+            </div>
         </div>
+    </div>
+</template>
+
+<template data-dashboard-skeleton-template="admin-dashboard">
+    <div class="mp-load-page">
+        <section class="mp-load-head">
+            <div>
+                <span class="mp-load-block mp-load-block--eyebrow"></span>
+                <span class="mp-load-block mp-load-block--title"></span>
+                <span class="mp-load-block mp-load-block--subtitle"></span>
+            </div>
+            <span class="mp-load-block mp-load-block--button"></span>
+        </section>
+
+        <div class="mp-load-filter">
+            @for (var index = 0; index < 5; index++)
+            {
+                <div class="mp-load-field"><span class="mp-load-block mp-load-block--label"></span><span class="mp-load-block mp-load-block--input"></span></div>
+            }
+            <div class="mp-load-field mp-load-field--actions"><span class="mp-load-block mp-load-block--button"></span><span class="mp-load-block mp-load-block--button mp-load-block--button-ghost"></span></div>
+        </div>
+
+        <div class="mp-load-stats mp-load-stats--five">
+            @for (var index = 0; index < 5; index++)
+            {
+                <div class="mp-load-card mp-load-stat"><span class="mp-load-block mp-load-block--label"></span><span class="mp-load-block mp-load-block--value"></span><span class="mp-load-block mp-load-block--line mp-load-block--short"></span></div>
+            }
+        </div>
+
+        <span class="mp-load-block mp-load-note"></span>
+
+        <section class="mp-load-card">
+            <div class="mp-load-heading">
+                <span class="mp-load-block mp-load-block--section-title"></span>
+                <span class="mp-load-block mp-load-block--meta"></span>
+            </div>
+            <span class="mp-load-block mp-load-block--chart"></span>
+        </section>
+
+        <div class="mp-load-columns">
+            <section class="mp-load-card"><span class="mp-load-block mp-load-block--section-title"></span><span class="mp-load-block mp-load-block--chart mp-load-block--chart-sm"></span></section>
+            <section class="mp-load-card"><span class="mp-load-block mp-load-block--section-title"></span><span class="mp-load-block mp-load-block--chart mp-load-block--chart-sm"></span></section>
+        </div>
+
+        <section class="mp-load-card">
+            <span class="mp-load-block mp-load-block--section-title"></span>
+            @for (var index = 0; index < 4; index++)
+            {
+                <div class="mp-load-list-item">
+                    <span class="mp-load-block mp-load-block--circle"></span>
+                    <div><span class="mp-load-block mp-load-block--line mp-load-block--short"></span><span class="mp-load-block mp-load-block--line mp-load-block--medium"></span></div>
+                    <span class="mp-load-block mp-load-block--meta"></span>
+                </div>
+            }
+        </section>
+    </div>
+</template>
+
+<template data-dashboard-skeleton-template="admin-students">
+    <div class="mp-load-page">
+        <section class="mp-load-head">
+            <div>
+                <span class="mp-load-block mp-load-block--eyebrow"></span>
+                <span class="mp-load-block mp-load-block--title"></span>
+                <span class="mp-load-block mp-load-block--subtitle"></span>
+            </div>
+        </section>
+
+        <div class="mp-load-filter">
+            @for (var index = 0; index < 6; index++)
+            {
+                <div class="mp-load-field"><span class="mp-load-block mp-load-block--label"></span><span class="mp-load-block mp-load-block--input"></span></div>
+            }
+            <div class="mp-load-field mp-load-field--actions"><span class="mp-load-block mp-load-block--button"></span><span class="mp-load-block mp-load-block--button mp-load-block--button-ghost"></span></div>
+        </div>
+
+        <section class="mp-load-card mp-load-table-card">
+            <div class="mp-load-heading">
+                <span class="mp-load-block mp-load-block--section-title"></span>
+                <span class="mp-load-block mp-load-block--meta"></span>
+            </div>
+            <div class="mp-load-table-head">
+                @for (var index = 0; index < 8; index++)
+                {
+                    <span class="mp-load-block mp-load-block--label"></span>
+                }
+            </div>
+            @for (var index = 0; index < 6; index++)
+            {
+                <div class="mp-load-table-row">
+                    @for (var cell = 0; cell < 5; cell++)
+                    {
+                        <span class="mp-load-block mp-load-block--line"></span>
+                    }
+                    <span class="mp-load-block mp-load-block--chip"></span>
+                </div>
+            }
+        </section>
+    </div>
+</template>
+
+<template data-dashboard-skeleton-template="admin-schools">
+    <div class="mp-load-page">
+        <section class="mp-load-head">
+            <div>
+                <span class="mp-load-block mp-load-block--eyebrow"></span>
+                <span class="mp-load-block mp-load-block--title"></span>
+                <span class="mp-load-block mp-load-block--subtitle"></span>
+            </div>
+            <span class="mp-load-block mp-load-block--button"></span>
+        </section>
+
+        <div class="mp-load-kpis">
+            @for (var index = 0; index < 3; index++)
+            {
+                <div class="mp-load-card mp-load-kpi"><span class="mp-load-block mp-load-block--label"></span><span class="mp-load-block mp-load-block--value"></span><span class="mp-load-block mp-load-block--line mp-load-block--short"></span></div>
+            }
+        </div>
+
+        <div class="mp-load-filter">
+            <div class="mp-load-field"><span class="mp-load-block mp-load-block--label"></span><span class="mp-load-block mp-load-block--input"></span></div>
+            <div class="mp-load-field"><span class="mp-load-block mp-load-block--label"></span><span class="mp-load-block mp-load-block--input"></span></div>
+            <div class="mp-load-field mp-load-field--actions"><span class="mp-load-block mp-load-block--button"></span><span class="mp-load-block mp-load-block--button mp-load-block--button-ghost"></span></div>
+        </div>
+
+        <section class="mp-load-card mp-load-table-card">
+            <div class="mp-load-heading">
+                <span class="mp-load-block mp-load-block--section-title"></span>
+                <span class="mp-load-block mp-load-block--meta"></span>
+            </div>
+            <div class="mp-load-table-head">
+                @for (var index = 0; index < 6; index++)
+                {
+                    <span class="mp-load-block mp-load-block--label"></span>
+                }
+            </div>
+            @for (var index = 0; index < 5; index++)
+            {
+                <div class="mp-load-table-row">
+                    @for (var cell = 0; cell < 5; cell++)
+                    {
+                        <span class="mp-load-block mp-load-block--line"></span>
+                    }
+                </div>
+            }
+        </section>
+    </div>
+</template>
+
+<template data-dashboard-skeleton-template="admin-programs">
+    <div class="mp-load-page">
+        <section class="mp-load-head">
+            <div>
+                <span class="mp-load-block mp-load-block--eyebrow"></span>
+                <span class="mp-load-block mp-load-block--title"></span>
+                <span class="mp-load-block mp-load-block--subtitle"></span>
+            </div>
+        </section>
+
+        <div class="mp-load-filter">
+            <div class="mp-load-field"><span class="mp-load-block mp-load-block--label"></span><span class="mp-load-block mp-load-block--input"></span></div>
+            <div class="mp-load-field mp-load-field--actions"><span class="mp-load-block mp-load-block--button"></span></div>
+        </div>
+
+        <section class="mp-load-card mp-load-table-card">
+            <div class="mp-load-heading">
+                <span class="mp-load-block mp-load-block--section-title"></span>
+                <span class="mp-load-block mp-load-block--meta"></span>
+            </div>
+            <div class="mp-load-table-head">
+                @for (var index = 0; index < 5; index++)
+                {
+                    <span class="mp-load-block mp-load-block--label"></span>
+                }
+            </div>
+            @for (var index = 0; index < 7; index++)
+            {
+                <div class="mp-load-table-row">
+                    <span class="mp-load-block mp-load-block--line mp-load-block--short"></span>
+                    <span class="mp-load-block mp-load-block--line"></span>
+                    <span class="mp-load-block mp-load-block--line"></span>
+                    <span class="mp-load-block mp-load-block--button"></span>
+                </div>
+            }
+        </section>
+    </div>
+</template>
+
+<template data-dashboard-skeleton-template="admin-questions">
+    <div class="mp-load-page">
+        <section class="mp-load-head">
+            <div>
+                <span class="mp-load-block mp-load-block--eyebrow"></span>
+                <span class="mp-load-block mp-load-block--title"></span>
+                <span class="mp-load-block mp-load-block--subtitle"></span>
+            </div>
+            <span class="mp-load-block mp-load-block--button"></span>
+        </section>
+
+        <div class="mp-load-filter">
+            <div class="mp-load-field"><span class="mp-load-block mp-load-block--label"></span><span class="mp-load-block mp-load-block--input"></span></div>
+            <div class="mp-load-field"><span class="mp-load-block mp-load-block--label"></span><span class="mp-load-block mp-load-block--input"></span></div>
+            <div class="mp-load-field mp-load-field--actions"><span class="mp-load-block mp-load-block--button"></span></div>
+        </div>
+
+        <section class="mp-load-card">
+            <span class="mp-load-block mp-load-block--section-title"></span>
+            @for (var index = 0; index < 3; index++)
+            {
+                <div class="mp-load-question-row">
+                    <span class="mp-load-block mp-load-block--line mp-load-block--medium"></span>
+                    <span class="mp-load-block mp-load-block--line mp-load-block--short"></span>
+                    <span class="mp-load-block mp-load-block--line mp-load-block--short"></span>
+                </div>
+            }
+        </section>
+
+        <section class="mp-load-card">
+            <span class="mp-load-block mp-load-block--section-title"></span>
+            @for (var index = 0; index < 2; index++)
+            {
+                <div class="mp-load-question-row">
+                    <span class="mp-load-block mp-load-block--line mp-load-block--medium"></span>
+                    <span class="mp-load-block mp-load-block--line mp-load-block--short"></span>
+                </div>
+            }
+        </section>
+    </div>
+</template>
+
+<template data-dashboard-skeleton-template="admin-records">
+    <div class="mp-load-page">
+        <section class="mp-load-head">
+            <div>
+                <span class="mp-load-block mp-load-block--eyebrow"></span>
+                <span class="mp-load-block mp-load-block--title"></span>
+                <span class="mp-load-block mp-load-block--subtitle"></span>
+            </div>
+            <span class="mp-load-block mp-load-block--button"></span>
+        </section>
+
+        <div class="mp-load-filter">
+            @for (var index = 0; index < 5; index++)
+            {
+                <div class="mp-load-field"><span class="mp-load-block mp-load-block--label"></span><span class="mp-load-block mp-load-block--input"></span></div>
+            }
+            <div class="mp-load-field mp-load-field--actions"><span class="mp-load-block mp-load-block--button"></span><span class="mp-load-block mp-load-block--button mp-load-block--button-ghost"></span></div>
+        </div>
+
+        <section class="mp-load-card mp-load-table-card">
+            <div class="mp-load-heading">
+                <span class="mp-load-block mp-load-block--section-title"></span>
+                <span class="mp-load-block mp-load-block--meta"></span>
+            </div>
+            <div class="mp-load-table-head">
+                @for (var index = 0; index < 7; index++)
+                {
+                    <span class="mp-load-block mp-load-block--label"></span>
+                }
+            </div>
+            @for (var index = 0; index < 6; index++)
+            {
+                <div class="mp-load-table-row">
+                    @for (var cell = 0; cell < 5; cell++)
+                    {
+                        <span class="mp-load-block mp-load-block--line"></span>
+                    }
+                    <span class="mp-load-block mp-load-block--chip"></span>
+                </div>
+            }
+        </section>
+    </div>
+</template>
+
+<template data-dashboard-skeleton-template="admin-lessons">
+    <div class="mp-load-page">
+        <section class="mp-load-head">
+            <div>
+                <span class="mp-load-block mp-load-block--eyebrow"></span>
+                <span class="mp-load-block mp-load-block--title"></span>
+                <span class="mp-load-block mp-load-block--subtitle"></span>
+            </div>
+            <span class="mp-load-block mp-load-block--button"></span>
+        </section>
+
+        <div class="mp-load-filter">
+            <div class="mp-load-field"><span class="mp-load-block mp-load-block--label"></span><span class="mp-load-block mp-load-block--input"></span></div>
+            <div class="mp-load-field mp-load-field--actions"><span class="mp-load-block mp-load-block--button"></span></div>
+        </div>
+
+        <section class="mp-load-card mp-load-table-card">
+            <div class="mp-load-heading">
+                <span class="mp-load-block mp-load-block--section-title"></span>
+                <span class="mp-load-block mp-load-block--meta"></span>
+            </div>
+            @for (var index = 0; index < 5; index++)
+            {
+                <div class="mp-load-table-row">
+                    <span class="mp-load-block mp-load-block--line"></span>
+                    <span class="mp-load-block mp-load-block--line mp-load-block--short"></span>
+                    <span class="mp-load-block mp-load-block--button"></span>
+                </div>
+            }
+        </section>
+
+        <section class="mp-load-card">
+            <span class="mp-load-block mp-load-block--section-title"></span>
+            <div class="mp-load-chips">
+                @for (var index = 0; index < 8; index++)
+                {
+                    <span class="mp-load-block mp-load-block--chip-lg"></span>
+                }
+            </div>
+        </section>
+    </div>
+</template>
+
+<template data-dashboard-skeleton-template="admin-reports">
+    <div class="mp-load-page">
+        <section class="mp-load-head">
+            <div>
+                <span class="mp-load-block mp-load-block--eyebrow"></span>
+                <span class="mp-load-block mp-load-block--title"></span>
+                <span class="mp-load-block mp-load-block--subtitle"></span>
+            </div>
+        </section>
+
+        <div class="mp-load-filter">
+            @for (var index = 0; index < 4; index++)
+            {
+                <div class="mp-load-field"><span class="mp-load-block mp-load-block--label"></span><span class="mp-load-block mp-load-block--input"></span></div>
+            }
+            <div class="mp-load-field mp-load-field--actions"><span class="mp-load-block mp-load-block--button"></span></div>
+        </div>
+
+        <div class="mp-load-reports">
+            @for (var index = 0; index < 4; index++)
+            {
+                <section class="mp-load-card">
+                    <span class="mp-load-block mp-load-block--circle"></span>
+                    <span class="mp-load-block mp-load-block--section-title"></span>
+                    <span class="mp-load-block mp-load-block--line"></span>
+                    <span class="mp-load-block mp-load-block--line mp-load-block--medium"></span>
+                    <span class="mp-load-block mp-load-block--button"></span>
+                </section>
+            }
+        </div>
+    </div>
+</template>
+
+<template data-dashboard-skeleton-template="admin-logs">
+    <div class="mp-load-page">
+        <section class="mp-load-head">
+            <div>
+                <span class="mp-load-block mp-load-block--eyebrow"></span>
+                <span class="mp-load-block mp-load-block--title"></span>
+                <span class="mp-load-block mp-load-block--subtitle"></span>
+            </div>
+        </section>
+
+        <div class="mp-load-filter">
+            @for (var index = 0; index < 4; index++)
+            {
+                <div class="mp-load-field"><span class="mp-load-block mp-load-block--label"></span><span class="mp-load-block mp-load-block--input"></span></div>
+            }
+            <div class="mp-load-field mp-load-field--actions"><span class="mp-load-block mp-load-block--button"></span></div>
+        </div>
+
+        <section class="mp-load-card mp-load-table-card">
+            <div class="mp-load-heading">
+                <span class="mp-load-block mp-load-block--section-title"></span>
+                <span class="mp-load-block mp-load-block--meta"></span>
+            </div>
+            @for (var index = 0; index < 7; index++)
+            {
+                <div class="mp-load-list-item">
+                    <span class="mp-load-block mp-load-block--meta"></span>
+                    <div><span class="mp-load-block mp-load-block--line"></span><span class="mp-load-block mp-load-block--line mp-load-block--short"></span></div>
+                    <span class="mp-load-block mp-load-block--chip"></span>
+                </div>
+            }
+        </section>
+    </div>
+</template>
+
+<template data-dashboard-skeleton-template="admin-security">
+    <div class="mp-load-page">
+        <section class="mp-load-head">
+            <div>
+                <span class="mp-load-block mp-load-block--eyebrow"></span>
+                <span class="mp-load-block mp-load-block--title"></span>
+                <span class="mp-load-block mp-load-block--subtitle"></span>
+            </div>
+        </section>
+
+        <div class="mp-load-kpis mp-load-kpis--two">
+            @for (var index = 0; index < 2; index++)
+            {
+                <div class="mp-load-card mp-load-kpi"><span class="mp-load-block mp-load-block--label"></span><span class="mp-load-block mp-load-block--value"></span><span class="mp-load-block mp-load-block--line mp-load-block--short"></span></div>
+            }
+        </div>
+
+        <section class="mp-load-card mp-load-table-card">
+            <span class="mp-load-block mp-load-block--section-title"></span>
+            <div class="mp-load-table-head">
+                <span class="mp-load-block mp-load-block--label"></span>
+                <span class="mp-load-block mp-load-block--label"></span>
+                <span class="mp-load-block mp-load-block--label"></span>
+            </div>
+            @for (var index = 0; index < 6; index++)
+            {
+                <div class="mp-load-table-row">
+                    <span class="mp-load-block mp-load-block--line"></span>
+                    <span class="mp-load-block mp-load-block--line mp-load-block--short"></span>
+                    <span class="mp-load-block mp-load-block--line mp-load-block--short"></span>
+                </div>
+            }
+        </section>
+    </div>
+</template>
+
+<template data-dashboard-skeleton-template="admin-evaluations">
+    <div class="mp-load-page">
+        <section class="mp-load-head">
+            <div>
+                <span class="mp-load-block mp-load-block--eyebrow"></span>
+                <span class="mp-load-block mp-load-block--title"></span>
+                <span class="mp-load-block mp-load-block--subtitle"></span>
+            </div>
+        </section>
+
+        <div class="mp-load-filter">
+            @for (var index = 0; index < 3; index++)
+            {
+                <div class="mp-load-field"><span class="mp-load-block mp-load-block--label"></span><span class="mp-load-block mp-load-block--input"></span></div>
+            }
+            <div class="mp-load-field mp-load-field--actions"><span class="mp-load-block mp-load-block--button"></span></div>
+        </div>
+
+        <section class="mp-load-card mp-load-table-card">
+            <div class="mp-load-heading">
+                <span class="mp-load-block mp-load-block--section-title"></span>
+                <span class="mp-load-block mp-load-block--meta"></span>
+            </div>
+            <div class="mp-load-table-head">
+                @for (var index = 0; index < 5; index++)
+                {
+                    <span class="mp-load-block mp-load-block--label"></span>
+                }
+            </div>
+            @for (var index = 0; index < 5; index++)
+            {
+                <div class="mp-load-table-row">
+                    @for (var cell = 0; cell < 4; cell++)
+                    {
+                        <span class="mp-load-block mp-load-block--line"></span>
+                    }
+                    <span class="mp-load-block mp-load-block--button"></span>
+                </div>
+            }
+        </section>
+    </div>
+</template>
+
+<template data-dashboard-skeleton-template="admin-detail">
+    <div class="mp-load-page">
+        <section class="mp-load-head">
+            <div>
+                <span class="mp-load-block mp-load-block--eyebrow"></span>
+                <span class="mp-load-block mp-load-block--title"></span>
+                <span class="mp-load-block mp-load-block--subtitle"></span>
+            </div>
+            <span class="mp-load-block mp-load-block--button"></span>
+        </section>
+
+        <div class="mp-load-columns">
+            <section class="mp-load-card">
+                <span class="mp-load-block mp-load-block--section-title"></span>
+                <span class="mp-load-block mp-load-block--line"></span>
+                <span class="mp-load-block mp-load-block--line mp-load-block--medium"></span>
+                <span class="mp-load-block mp-load-block--line mp-load-block--short"></span>
+            </section>
+            <section class="mp-load-card">
+                <span class="mp-load-block mp-load-block--section-title"></span>
+                <span class="mp-load-block mp-load-block--line"></span>
+                <span class="mp-load-block mp-load-block--line mp-load-block--medium"></span>
+                <span class="mp-load-block mp-load-block--line mp-load-block--short"></span>
+            </section>
+        </div>
+
+        <section class="mp-load-card">
+            <span class="mp-load-block mp-load-block--section-title"></span>
+            <div class="mp-load-table-head">
+                @for (var index = 0; index < 4; index++)
+                {
+                    <span class="mp-load-block mp-load-block--label"></span>
+                }
+            </div>
+            @for (var index = 0; index < 4; index++)
+            {
+                <div class="mp-load-table-row">
+                    @for (var cell = 0; cell < 4; cell++)
+                    {
+                        <span class="mp-load-block mp-load-block--line"></span>
+                    }
+                </div>
+            }
+        </section>
+
+        <section class="mp-load-card">
+            <span class="mp-load-block mp-load-block--section-title"></span>
+            @for (var index = 0; index < 3; index++)
+            {
+                <span class="mp-load-block mp-load-block--line"></span>
+                <span class="mp-load-block mp-load-block--line mp-load-block--medium"></span>
+            }
+        </section>
+    </div>
+</template>
+
+<template data-dashboard-skeleton-template="analytics">
+    <div class="mp-load-page">
+        <section class="mp-load-head">
+            <div>
+                <span class="mp-load-block mp-load-block--eyebrow"></span>
+                <span class="mp-load-block mp-load-block--title"></span>
+                <span class="mp-load-block mp-load-block--subtitle"></span>
+            </div>
+        </section>
+
+        <div class="mp-load-filter">
+            @for (var index = 0; index < 5; index++)
+            {
+                <div class="mp-load-field"><span class="mp-load-block mp-load-block--label"></span><span class="mp-load-block mp-load-block--input"></span></div>
+            }
+            <div class="mp-load-field mp-load-field--actions"><span class="mp-load-block mp-load-block--button"></span><span class="mp-load-block mp-load-block--button mp-load-block--button-ghost"></span></div>
+        </div>
+
+        <span class="mp-load-block mp-load-note"></span>
+
+        <div class="mp-load-kpis">
+            @for (var index = 0; index < 3; index++)
+            {
+                <div class="mp-load-card mp-load-kpi"><span class="mp-load-block mp-load-block--label"></span><span class="mp-load-block mp-load-block--value"></span><span class="mp-load-block mp-load-block--line mp-load-block--short"></span></div>
+            }
+        </div>
+
+        <section class="mp-load-card mp-load-table-card">
+            <div class="mp-load-heading">
+                <span class="mp-load-block mp-load-block--section-title"></span>
+                <span class="mp-load-block mp-load-block--meta"></span>
+            </div>
+            <div class="mp-load-table-head">
+                @for (var index = 0; index < 6; index++)
+                {
+                    <span class="mp-load-block mp-load-block--label"></span>
+                }
+            </div>
+            @for (var index = 0; index < 5; index++)
+            {
+                <div class="mp-load-table-row">
+                    @for (var cell = 0; cell < 5; cell++)
+                    {
+                        <span class="mp-load-block mp-load-block--line"></span>
+                    }
+                </div>
+            }
+        </section>
+
+        <div class="mp-load-columns">
+            <section class="mp-load-card"><span class="mp-load-block mp-load-block--section-title"></span><span class="mp-load-block mp-load-block--chart mp-load-block--chart-sm"></span></section>
+            <section class="mp-load-card"><span class="mp-load-block mp-load-block--section-title"></span><span class="mp-load-block mp-load-block--chart mp-load-block--chart-sm"></span></section>
+        </div>
+
+        <section class="mp-load-card mp-load-table-card">
+            <span class="mp-load-block mp-load-block--section-title"></span>
+            @for (var index = 0; index < 4; index++)
+            {
+                <div class="mp-load-table-row">
+                    <span class="mp-load-block mp-load-block--line"></span>
+                    <span class="mp-load-block mp-load-block--line mp-load-block--short"></span>
+                    <span class="mp-load-block mp-load-block--line mp-load-block--short"></span>
+                </div>
+            }
+        </section>
+    </div>
+</template>
+
+<template data-dashboard-skeleton-template="admin-form">
+    <div class="mp-load-page">
+        <section class="mp-load-head">
+            <div>
+                <span class="mp-load-block mp-load-block--eyebrow"></span>
+                <span class="mp-load-block mp-load-block--title"></span>
+                <span class="mp-load-block mp-load-block--subtitle"></span>
+            </div>
+        </section>
+
+        <section class="mp-load-card">
+            <span class="mp-load-block mp-load-block--section-title"></span>
+            <div class="mp-load-form-grid">
+                @for (var index = 0; index < 6; index++)
+                {
+                    <div class="mp-load-field"><span class="mp-load-block mp-load-block--label"></span><span class="mp-load-block mp-load-block--input"></span></div>
+                }
+            </div>
+            <div class="mp-load-row">
+                <span class="mp-load-block mp-load-block--button"></span>
+                <span class="mp-load-block mp-load-block--button mp-load-block--button-ghost"></span>
+            </div>
+        </section>
     </div>
 </template>
 
 <template data-dashboard-skeleton-template="settings">
     <div class="mp-load-page">
-        <header class="mp-load-welcome"><span class="mp-load-block mp-load-block--title"></span><span class="mp-load-block mp-load-block--subtitle"></span></header>
+        <section class="mp-load-head">
+            <div>
+                <span class="mp-load-block mp-load-block--eyebrow"></span>
+                <span class="mp-load-block mp-load-block--title"></span>
+                <span class="mp-load-block mp-load-block--subtitle"></span>
+            </div>
+        </section>
+
         <section class="mp-load-card mp-load-profile">
             <span class="mp-load-block mp-load-block--avatar-lg"></span>
-            <div class="mp-load-profile__copy"><span class="mp-load-block mp-load-block--section-title"></span><span class="mp-load-block mp-load-block--line"></span><span class="mp-load-block mp-load-block--line mp-load-block--short"></span></div>
+            <div class="mp-load-profile__copy">
+                <span class="mp-load-block mp-load-block--section-title"></span>
+                <span class="mp-load-block mp-load-block--line"></span>
+                <span class="mp-load-block mp-load-block--line mp-load-block--short"></span>
+            </div>
         </section>
+
         <div class="mp-load-columns">
-            <section class="mp-load-card"><span class="mp-load-block mp-load-block--section-title"></span><span class="mp-load-block mp-load-block--input"></span><span class="mp-load-block mp-load-block--input"></span><span class="mp-load-block mp-load-block--button"></span></section>
-            <section class="mp-load-card"><span class="mp-load-block mp-load-block--section-title"></span><span class="mp-load-block mp-load-block--input"></span><span class="mp-load-block mp-load-block--input"></span><span class="mp-load-block mp-load-block--button"></span></section>
+            <section class="mp-load-card"><span class="mp-load-block mp-load-block--section-title"></span><span class="mp-load-block mp-load-block--line"></span><span class="mp-load-block mp-load-block--input"></span><span class="mp-load-block mp-load-block--input"></span><span class="mp-load-block mp-load-block--button"></span></section>
+            <section class="mp-load-card"><span class="mp-load-block mp-load-block--section-title"></span><span class="mp-load-block mp-load-block--line"></span><span class="mp-load-block mp-load-block--input"></span><span class="mp-load-block mp-load-block--input"></span><span class="mp-load-block mp-load-block--button"></span></section>
         </div>
-        <section class="mp-load-card"><span class="mp-load-block mp-load-block--section-title"></span><span class="mp-load-block mp-load-block--line"></span><span class="mp-load-block mp-load-block--line mp-load-block--medium"></span></section>
-    </div>
-</template>
 
-<template data-dashboard-skeleton-template="history">
-    <div class="mp-load-page">
-        <header class="mp-load-welcome"><span class="mp-load-block mp-load-block--title"></span><span class="mp-load-block mp-load-block--subtitle"></span></header>
-        <section class="mp-load-card mp-load-filter"><span class="mp-load-block mp-load-block--section-title"></span><div class="mp-load-columns"><span class="mp-load-block mp-load-block--input"></span><span class="mp-load-block mp-load-block--input"></span></div></section>
-        <section class="mp-load-card"><span class="mp-load-block mp-load-block--section-title"></span>
-            @for (var index = 0; index < 3; index++)
-            {
-                <div class="mp-load-list-item"><div><span class="mp-load-block mp-load-block--line"></span><span class="mp-load-block mp-load-block--line mp-load-block--short"></span></div><span class="mp-load-block mp-load-block--button"></span></div>
-            }
-        </section>
-    </div>
-</template>
-
-<template data-dashboard-skeleton-template="history-results">
-    <div class="mp-load-page">
-        <header class="mp-load-welcome"><span class="mp-load-block mp-load-block--title"></span><span class="mp-load-block mp-load-block--subtitle"></span></header>
-        <section class="mp-load-card"><span class="mp-load-block mp-load-block--section-title"></span>
-            @for (var index = 0; index < 5; index++)
-            {
-                <div class="mp-load-list-item"><span class="mp-load-block mp-load-block--line"></span><span class="mp-load-block mp-load-block--progress"></span></div>
-            }
-        </section>
-        <section class="mp-load-card"><span class="mp-load-block mp-load-block--section-title"></span>
-            @for (var index = 0; index < 3; index++)
-            {
-                <div class="mp-load-list-item"><div><span class="mp-load-block mp-load-block--line"></span><span class="mp-load-block mp-load-block--line mp-load-block--medium"></span></div><span class="mp-load-block mp-load-block--value"></span></div>
-            }
-        </section>
-    </div>
-</template>
-
-<template data-dashboard-skeleton-template="history-compare">
-    <div class="mp-load-page">
-        <header class="mp-load-welcome"><span class="mp-load-block mp-load-block--title"></span><span class="mp-load-block mp-load-block--subtitle"></span></header>
-        <div class="mp-load-columns"><section class="mp-load-card"><span class="mp-load-block mp-load-block--section-title"></span><span class="mp-load-block mp-load-block--line"></span></section><section class="mp-load-card"><span class="mp-load-block mp-load-block--section-title"></span><span class="mp-load-block mp-load-block--line"></span></section></div>
-        <section class="mp-load-card"><span class="mp-load-block mp-load-block--section-title"></span>
-            @for (var index = 0; index < 4; index++)
-            {
-                <div class="mp-load-list-item"><span class="mp-load-block mp-load-block--line"></span><span class="mp-load-block mp-load-block--value"></span></div>
-            }
-        </section>
-        <div class="mp-load-columns"><section class="mp-load-card"><span class="mp-load-block mp-load-block--section-title"></span><span class="mp-load-block mp-load-block--line"></span><span class="mp-load-block mp-load-block--line mp-load-block--medium"></span></section><section class="mp-load-card"><span class="mp-load-block mp-load-block--section-title"></span><span class="mp-load-block mp-load-block--line"></span><span class="mp-load-block mp-load-block--line mp-load-block--medium"></span></section></div>
+        <section class="mp-load-card"><span class="mp-load-block mp-load-block--section-title"></span><span class="mp-load-block mp-load-block--line"></span><span class="mp-load-block mp-load-block--line mp-load-block--medium"></span><span class="mp-load-block mp-load-block--button"></span></section>
     </div>
 </template>
 
 <template data-dashboard-skeleton-template="roadmaps">
     <div class="mp-load-page">
-        <header class="mp-load-welcome"><span class="mp-load-block mp-load-block--title"></span><span class="mp-load-block mp-load-block--subtitle"></span></header>
+        <section class="mp-load-head">
+            <div>
+                <span class="mp-load-block mp-load-block--eyebrow"></span>
+                <span class="mp-load-block mp-load-block--title"></span>
+                <span class="mp-load-block mp-load-block--subtitle"></span>
+            </div>
+        </section>
+
         <span class="mp-load-block mp-load-note"></span>
+
         <div class="mp-load-programs">
             @for (var index = 0; index < 3; index++)
             {
-                <section class="mp-load-card"><span class="mp-load-block mp-load-block--section-title"></span><span class="mp-load-block mp-load-block--line"></span><span class="mp-load-block mp-load-block--line mp-load-block--medium"></span><div class="mp-load-columns"><span class="mp-load-block mp-load-block--line"></span><span class="mp-load-block mp-load-block--line"></span></div></section>
+                <section class="mp-load-card">
+                    <span class="mp-load-block mp-load-block--section-title"></span>
+                    <span class="mp-load-block mp-load-block--line"></span>
+                    <span class="mp-load-block mp-load-block--line mp-load-block--medium"></span>
+                    <span class="mp-load-block mp-load-block--progress"></span>
+                    @for (var row = 0; row < 3; row++)
+                    {
+                        <div class="mp-load-list-item">
+                            <span class="mp-load-block mp-load-block--circle"></span>
+                            <span class="mp-load-block mp-load-block--line"></span>
+                        </div>
+                    }
+                </section>
             }
         </div>
     </div>
@@ -93,17 +776,35 @@
 
 <template data-dashboard-skeleton-template="study">
     <div class="mp-load-page">
-        <header class="mp-load-welcome"><span class="mp-load-block mp-load-block--title"></span><span class="mp-load-block mp-load-block--subtitle"></span></header>
+        <section class="mp-load-head">
+            <div>
+                <span class="mp-load-block mp-load-block--eyebrow"></span>
+                <span class="mp-load-block mp-load-block--title"></span>
+                <span class="mp-load-block mp-load-block--subtitle"></span>
+            </div>
+        </section>
+
         <div class="mp-load-programs">
             @for (var index = 0; index < 3; index++)
             {
-                <section class="mp-load-card"><span class="mp-load-block mp-load-block--section-title"></span><span class="mp-load-block mp-load-block--line"></span><span class="mp-load-block mp-load-block--progress"></span><span class="mp-load-block mp-load-block--button"></span></section>
+                <section class="mp-load-card">
+                    <span class="mp-load-block mp-load-block--section-title"></span>
+                    <span class="mp-load-block mp-load-block--line"></span>
+                    <span class="mp-load-block mp-load-block--progress"></span>
+                    <span class="mp-load-block mp-load-block--button"></span>
+                </section>
             }
         </div>
-        <section class="mp-load-card"><span class="mp-load-block mp-load-block--section-title"></span>
+
+        <section class="mp-load-card">
+            <span class="mp-load-block mp-load-block--section-title"></span>
             @for (var index = 0; index < 4; index++)
             {
-                <div class="mp-load-list-item"><span class="mp-load-block mp-load-block--circle"></span><span class="mp-load-block mp-load-block--line"></span><span class="mp-load-block mp-load-block--button"></span></div>
+                <div class="mp-load-list-item">
+                    <span class="mp-load-block mp-load-block--circle"></span>
+                    <div><span class="mp-load-block mp-load-block--line"></span><span class="mp-load-block mp-load-block--line mp-load-block--short"></span></div>
+                    <span class="mp-load-block mp-load-block--button"></span>
+                </div>
             }
         </section>
     </div>
@@ -112,24 +813,52 @@
 <template data-dashboard-skeleton-template="lesson">
     <div class="mp-load-page">
         <span class="mp-load-block mp-load-block--breadcrumb"></span>
-        <header class="mp-load-card"><span class="mp-load-block mp-load-block--title"></span><span class="mp-load-block mp-load-block--subtitle"></span><span class="mp-load-block mp-load-block--progress"></span></header>
-        <article class="mp-load-card">
+
+        <section class="mp-load-card">
+            <span class="mp-load-block mp-load-block--eyebrow"></span>
+            <span class="mp-load-block mp-load-block--title"></span>
+            <span class="mp-load-block mp-load-block--subtitle"></span>
+            <span class="mp-load-block mp-load-block--progress"></span>
+        </section>
+
+        <section class="mp-load-card">
             <span class="mp-load-block mp-load-block--section-title"></span>
             @for (var index = 0; index < 5; index++)
             {
                 <span class="mp-load-block mp-load-block--line"></span>
                 <span class="mp-load-block mp-load-block--line mp-load-block--medium"></span>
             }
-        </article>
-        <section class="mp-load-card"><span class="mp-load-block mp-load-block--section-title"></span><span class="mp-load-block mp-load-block--line"></span><span class="mp-load-block mp-load-block--input"></span><span class="mp-load-block mp-load-block--input"></span><span class="mp-load-block mp-load-block--button"></span></section>
+        </section>
+
+        <section class="mp-load-card">
+            <span class="mp-load-block mp-load-block--section-title"></span>
+            @for (var index = 0; index < 4; index++)
+            {
+                <span class="mp-load-block mp-load-block--option"></span>
+            }
+            <span class="mp-load-block mp-load-block--button"></span>
+        </section>
     </div>
 </template>
 
 <template data-dashboard-skeleton-template="assessment">
     <div class="mp-load-page">
-        <header class="mp-load-welcome"><span class="mp-load-block mp-load-block--title"></span><span class="mp-load-block mp-load-block--subtitle"></span></header>
-        <div class="mp-load-progress-steps"><span></span><span></span><span></span><span></span><span></span><span></span></div>
-        <section class="mp-load-card mp-load-question"><span class="mp-load-block mp-load-block--label"></span><span class="mp-load-block mp-load-block--section-title"></span><span class="mp-load-block mp-load-block--line mp-load-block--medium"></span>
+        <section class="mp-load-head">
+            <div>
+                <span class="mp-load-block mp-load-block--eyebrow"></span>
+                <span class="mp-load-block mp-load-block--title"></span>
+                <span class="mp-load-block mp-load-block--subtitle"></span>
+            </div>
+        </section>
+
+        <div class="mp-load-progress-steps">
+            <span></span><span></span><span></span><span></span><span></span><span></span>
+        </div>
+
+        <section class="mp-load-card mp-load-question">
+            <span class="mp-load-block mp-load-block--label"></span>
+            <span class="mp-load-block mp-load-block--section-title"></span>
+            <span class="mp-load-block mp-load-block--line mp-load-block--medium"></span>
             @for (var index = 0; index < 4; index++)
             {
                 <span class="mp-load-block mp-load-block--option"></span>
@@ -141,77 +870,236 @@
 
 <template data-dashboard-skeleton-template="results">
     <div class="mp-load-page">
-        <header class="mp-load-welcome"><span class="mp-load-block mp-load-block--title"></span><span class="mp-load-block mp-load-block--subtitle"></span></header>
-        <div class="mp-load-columns"><section class="mp-load-card"><span class="mp-load-block mp-load-block--section-title"></span><span class="mp-load-block mp-load-block--chart"></span></section><section class="mp-load-card"><span class="mp-load-block mp-load-block--section-title"></span><span class="mp-load-block mp-load-block--line"></span><span class="mp-load-block mp-load-block--progress"></span><span class="mp-load-block mp-load-block--line"></span><span class="mp-load-block mp-load-block--progress"></span></section></div>
-        <section class="mp-load-card"><span class="mp-load-block mp-load-block--section-title"></span><span class="mp-load-block mp-load-block--line"></span><span class="mp-load-block mp-load-block--line mp-load-block--medium"></span></section>
+        <section class="mp-load-head">
+            <div>
+                <span class="mp-load-block mp-load-block--eyebrow"></span>
+                <span class="mp-load-block mp-load-block--title"></span>
+                <span class="mp-load-block mp-load-block--subtitle"></span>
+            </div>
+        </section>
+
+        <section class="mp-load-card">
+            <span class="mp-load-block mp-load-block--section-title"></span>
+            @for (var index = 0; index < 3; index++)
+            {
+                <div class="mp-load-list-item mp-load-list-item--tall">
+                    <div>
+                        <span class="mp-load-block mp-load-block--eyebrow"></span>
+                        <span class="mp-load-block mp-load-block--line mp-load-block--short"></span>
+                    </div>
+                    <span class="mp-load-block mp-load-block--ring"></span>
+                </div>
+            }
+        </section>
+
+        <div class="mp-load-columns">
+            <section class="mp-load-card">
+                <span class="mp-load-block mp-load-block--section-title"></span>
+                <div class="mp-load-block mp-load-block--radar"></div>
+            </section>
+            <section class="mp-load-card">
+                <span class="mp-load-block mp-load-block--section-title"></span>
+                <div class="mp-load-bars">
+                    @for (var index = 0; index < 4; index++)
+                    {
+                        <span class="mp-load-block mp-load-block--line"></span>
+                    }
+                </div>
+            </section>
+        </div>
+    </div>
+</template>
+
+<template data-dashboard-skeleton-template="history">
+    <div class="mp-load-page">
+        <section class="mp-load-head">
+            <div>
+                <span class="mp-load-block mp-load-block--eyebrow"></span>
+                <span class="mp-load-block mp-load-block--title"></span>
+                <span class="mp-load-block mp-load-block--subtitle"></span>
+            </div>
+            <span class="mp-load-block mp-load-block--button"></span>
+        </section>
+
+        <section class="mp-load-card">
+            <span class="mp-load-block mp-load-block--section-title"></span>
+            @for (var index = 0; index < 3; index++)
+            {
+                <div class="mp-load-list-item">
+                    <div>
+                        <span class="mp-load-block mp-load-block--line"></span>
+                        <span class="mp-load-block mp-load-block--line mp-load-block--short"></span>
+                    </div>
+                    <span class="mp-load-block mp-load-block--chip"></span>
+                    <span class="mp-load-block mp-load-block--button"></span>
+                </div>
+            }
+        </section>
+    </div>
+</template>
+
+<template data-dashboard-skeleton-template="history-results">
+    <div class="mp-load-page">
+        <section class="mp-load-head">
+            <div>
+                <span class="mp-load-block mp-load-block--eyebrow"></span>
+                <span class="mp-load-block mp-load-block--title"></span>
+                <span class="mp-load-block mp-load-block--subtitle"></span>
+            </div>
+            <span class="mp-load-block mp-load-block--button"></span>
+        </section>
+
+        <section class="mp-load-card">
+            <span class="mp-load-block mp-load-block--section-title"></span>
+            <div class="mp-load-bars">
+                @for (var index = 0; index < 4; index++)
+                {
+                    <span class="mp-load-block mp-load-block--progress"></span>
+                }
+            </div>
+        </section>
+
+        <section class="mp-load-card">
+            <span class="mp-load-block mp-load-block--section-title"></span>
+            <div class="mp-load-stats">
+                @for (var index = 0; index < 3; index++)
+                {
+                    <div class="mp-load-card mp-load-stat"><span class="mp-load-block mp-load-block--label"></span><span class="mp-load-block mp-load-block--line"></span><span class="mp-load-block mp-load-block--progress"></span></div>
+                }
+            </div>
+        </section>
+
+        <section class="mp-load-card">
+            <span class="mp-load-block mp-load-block--section-title"></span>
+            @for (var index = 0; index < 3; index++)
+            {
+                <div class="mp-load-list-item"><span class="mp-load-block mp-load-block--line"></span><span class="mp-load-block mp-load-block--value"></span></div>
+            }
+        </section>
+    </div>
+</template>
+
+<template data-dashboard-skeleton-template="history-compare">
+    <div class="mp-load-page">
+        <section class="mp-load-head">
+            <div>
+                <span class="mp-load-block mp-load-block--eyebrow"></span>
+                <span class="mp-load-block mp-load-block--title"></span>
+                <span class="mp-load-block mp-load-block--subtitle"></span>
+            </div>
+        </section>
+
+        <div class="mp-load-columns">
+            <section class="mp-load-card"><span class="mp-load-block mp-load-block--eyebrow"></span><span class="mp-load-block mp-load-block--section-title"></span><span class="mp-load-block mp-load-block--line mp-load-block--short"></span></section>
+            <section class="mp-load-card"><span class="mp-load-block mp-load-block--eyebrow"></span><span class="mp-load-block mp-load-block--section-title"></span><span class="mp-load-block mp-load-block--line mp-load-block--short"></span></section>
+        </div>
+
+        <section class="mp-load-card">
+            <span class="mp-load-block mp-load-block--section-title"></span>
+            <div class="mp-load-bars">
+                @for (var index = 0; index < 4; index++)
+                {
+                    <div class="mp-load-item"><span class="mp-load-block mp-load-block--line mp-load-block--short"></span><span class="mp-load-block mp-load-block--progress"></span></div>
+                }
+            </div>
+        </section>
+
+        <div class="mp-load-columns">
+            <section class="mp-load-card"><span class="mp-load-block mp-load-block--section-title"></span><span class="mp-load-block mp-load-block--line"></span><span class="mp-load-block mp-load-block--line mp-load-block--medium"></span></section>
+            <section class="mp-load-card"><span class="mp-load-block mp-load-block--section-title"></span><span class="mp-load-block mp-load-block--line"></span><span class="mp-load-block mp-load-block--line mp-load-block--medium"></span></section>
+        </div>
     </div>
 </template>
 
 <template data-dashboard-skeleton-template="evaluation">
     <div class="mp-load-page">
-        <header class="mp-load-welcome"><span class="mp-load-block mp-load-block--title"></span><span class="mp-load-block mp-load-block--subtitle"></span></header>
-        <section class="mp-load-card"><span class="mp-load-block mp-load-block--section-title"></span>
-            @for (var index = 0; index < 5; index++)
-            {
-                <div class="mp-load-list-item"><span class="mp-load-block mp-load-block--line"></span><span class="mp-load-block mp-load-block--input"></span></div>
-            }
-            <span class="mp-load-block mp-load-block--button"></span>
+        <section class="mp-load-head">
+            <div>
+                <span class="mp-load-block mp-load-block--eyebrow"></span>
+                <span class="mp-load-block mp-load-block--title"></span>
+                <span class="mp-load-block mp-load-block--subtitle"></span>
+            </div>
         </section>
-    </div>
-</template>
 
-<template data-dashboard-skeleton-template="admin">
-    <div class="mp-load-page">
-        <header class="mp-load-welcome"><span class="mp-load-block mp-load-block--title"></span><span class="mp-load-block mp-load-block--subtitle"></span></header>
-        <div class="mp-load-stats">
-            <div class="mp-load-card"><span class="mp-load-block mp-load-block--label"></span><span class="mp-load-block mp-load-block--value"></span></div>
-            <div class="mp-load-card"><span class="mp-load-block mp-load-block--label"></span><span class="mp-load-block mp-load-block--value"></span></div>
-            <div class="mp-load-card"><span class="mp-load-block mp-load-block--label"></span><span class="mp-load-block mp-load-block--value"></span></div>
+        <div class="mp-load-columns">
+            <section class="mp-load-card">
+                <span class="mp-load-block mp-load-block--circle"></span>
+                <span class="mp-load-block mp-load-block--section-title"></span>
+                <span class="mp-load-block mp-load-block--line"></span>
+                <span class="mp-load-block mp-load-block--line mp-load-block--medium"></span>
+                <span class="mp-load-block mp-load-block--button"></span>
+            </section>
+            <section class="mp-load-card">
+                <span class="mp-load-block mp-load-block--circle"></span>
+                <span class="mp-load-block mp-load-block--section-title"></span>
+                <span class="mp-load-block mp-load-block--line"></span>
+                <span class="mp-load-block mp-load-block--line mp-load-block--medium"></span>
+                <span class="mp-load-block mp-load-block--button"></span>
+            </section>
         </div>
-        <section class="mp-load-card"><div class="mp-load-toolbar"><span class="mp-load-block mp-load-block--input"></span><span class="mp-load-block mp-load-block--input"></span><span class="mp-load-block mp-load-block--button"></span></div>
-            @for (var index = 0; index < 5; index++)
-            {
-                <div class="mp-load-table-row"><span class="mp-load-block mp-load-block--line"></span><span class="mp-load-block mp-load-block--line"></span><span class="mp-load-block mp-load-block--line mp-load-block--short"></span></div>
-            }
-        </section>
     </div>
 </template>
 
-<template data-dashboard-skeleton-template="analytics">
+<template data-dashboard-skeleton-template="evaluation-form">
     <div class="mp-load-page">
-        <header class="mp-load-welcome"><span class="mp-load-block mp-load-block--title"></span><span class="mp-load-block mp-load-block--subtitle"></span></header>
-        <div class="mp-load-stats mp-load-stats--four">
-            @for (var index = 0; index < 4; index++)
-            {
-                <div class="mp-load-card"><span class="mp-load-block mp-load-block--label"></span><span class="mp-load-block mp-load-block--value"></span></div>
-            }
-        </div>
-        <div class="mp-load-columns"><section class="mp-load-card"><span class="mp-load-block mp-load-block--section-title"></span><span class="mp-load-block mp-load-block--chart"></span></section><section class="mp-load-card"><span class="mp-load-block mp-load-block--section-title"></span><span class="mp-load-block mp-load-block--chart"></span></section></div>
-        <section class="mp-load-card"><span class="mp-load-block mp-load-block--section-title"></span>
-            @for (var index = 0; index < 3; index++)
-            {
-                <div class="mp-load-table-row"><span class="mp-load-block mp-load-block--line"></span><span class="mp-load-block mp-load-block--line"></span><span class="mp-load-block mp-load-block--line mp-load-block--short"></span></div>
-            }
+        <section class="mp-load-head">
+            <div>
+                <span class="mp-load-block mp-load-block--eyebrow"></span>
+                <span class="mp-load-block mp-load-block--title"></span>
+                <span class="mp-load-block mp-load-block--subtitle"></span>
+            </div>
         </section>
+
+        <section class="mp-load-card">
+            <span class="mp-load-block mp-load-block--section-title"></span>
+            <div class="mp-load-form-grid">
+                @for (var index = 0; index < 4; index++)
+                {
+                    <div class="mp-load-field"><span class="mp-load-block mp-load-block--label"></span><span class="mp-load-block mp-load-block--input"></span></div>
+                }
+            </div>
+        </section>
+
+        @for (var area = 0; area < 2; area++)
+        {
+            <section class="mp-load-card">
+                <span class="mp-load-block mp-load-block--section-title"></span>
+                @for (var index = 0; index < 4; index++)
+                {
+                    <div class="mp-load-list-item"><span class="mp-load-block mp-load-block--line"></span><span class="mp-load-block mp-load-block--options"></span></div>
+                }
+            </section>
+        }
+
+        <section class="mp-load-card"><span class="mp-load-block mp-load-block--section-title"></span><span class="mp-load-block mp-load-block--input mp-load-block--textarea"></span><span class="mp-load-block mp-load-block--button"></span></section>
     </div>
 </template>
 
-<template data-dashboard-skeleton-template="admin-form">
+<template data-dashboard-skeleton-template="evaluation-saved">
     <div class="mp-load-page">
-        <header class="mp-load-welcome"><span class="mp-load-block mp-load-block--title"></span><span class="mp-load-block mp-load-block--subtitle"></span></header>
-        <section class="mp-load-card"><span class="mp-load-block mp-load-block--section-title"></span>
-            @for (var index = 0; index < 4; index++)
-            {
-                <span class="mp-load-block mp-load-block--label"></span>
-                <span class="mp-load-block mp-load-block--input"></span>
-            }
-            <span class="mp-load-block mp-load-block--button"></span>
+        <section class="mp-load-card mp-load-saved">
+            <span class="mp-load-block mp-load-block--circle mp-load-block--circle-lg"></span>
+            <span class="mp-load-block mp-load-block--title"></span>
+            <span class="mp-load-block mp-load-block--line mp-load-block--medium"></span>
+            <span class="mp-load-block mp-load-block--line mp-load-block--short"></span>
+        </section>
+        <section class="mp-load-card">
+            <span class="mp-load-block mp-load-block--section-title"></span>
+            <span class="mp-load-block mp-load-block--line"></span>
+            <span class="mp-load-block mp-load-block--line mp-load-block--medium"></span>
         </section>
     </div>
 </template>
 
 <template data-dashboard-skeleton-template="delete">
     <div class="mp-load-page">
-        <section class="mp-load-card mp-load-delete"><span class="mp-load-block mp-load-block--label"></span><span class="mp-load-block mp-load-block--title"></span><span class="mp-load-block mp-load-block--line"></span><span class="mp-load-block mp-load-block--line mp-load-block--medium"></span><span class="mp-load-block mp-load-block--input"></span><span class="mp-load-block mp-load-block--button"></span></section>
+        <section class="mp-load-card mp-load-delete">
+            <span class="mp-load-block mp-load-block--label"></span>
+            <span class="mp-load-block mp-load-block--title"></span>
+            <span class="mp-load-block mp-load-block--line"></span>
+            <span class="mp-load-block mp-load-block--line mp-load-block--medium"></span>
+            <span class="mp-load-block mp-load-block--input"></span>
+            <span class="mp-load-block mp-load-block--button"></span>
+        </section>
     </div>
 </template>

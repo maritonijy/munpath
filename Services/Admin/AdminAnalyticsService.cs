@@ -3,6 +3,7 @@ using System.Text.Json;
 using Microsoft.EntityFrameworkCore;
 using MunPath.Data;
 using MunPath.DTOs.Recommendation;
+using MunPath.Models.Recommendation;
 using MunPath.Services.Recommendation;
 
 namespace MunPath.Services.Admin;
@@ -132,12 +133,12 @@ public sealed class AdminAnalyticsService
 
     public async Task<IReadOnlyList<AdminLabelCount>> GetProgramOptionsAsync(CancellationToken cancellationToken = default)
     {
-        var counts = await _db.ProgramProfiles.AsNoTracking().CountAsync(cancellationToken);
-        if (counts > 0)
+        var codes = await _db.ProgramProfiles.AsNoTracking()
+            .Select(profile => profile.ProgramCode)
+            .ToListAsync(cancellationToken);
+
+        if (codes.Count > 0)
         {
-            var codes = await _db.ProgramProfiles.AsNoTracking()
-                .Select(profile => profile.ProgramCode)
-                .ToListAsync(cancellationToken);
             return codes
                 .Select(code => new AdminLabelCount(ProgramDisplayCatalog.GetName(code), code, 0))
                 .OrderBy(item => item.Label, StringComparer.OrdinalIgnoreCase)
@@ -156,6 +157,7 @@ public sealed class AdminAnalyticsService
         var now = DateTime.UtcNow;
         var fromUtc = filter.From?.ToDateTime(TimeOnly.MinValue, DateTimeKind.Utc);
         var toUtc = filter.To?.ToDateTime(TimeOnly.MaxValue, DateTimeKind.Utc);
+        var recentCutoff = now.AddDays(-30);
 
         var studentQuery = _db.Users.AsNoTracking()
             .Where(user => user.RoleName == "Student");
@@ -184,51 +186,120 @@ public sealed class AdminAnalyticsService
                 user.IsActive))
             .ToListAsync(cancellationToken);
 
+        var studentIds = students.Select(student => student.Id).ToHashSet();
+
         var strandByUser = await _db.studentAcademicRecords.AsNoTracking()
-            .Where(record => record.Strand != null)
+            .Where(record => record.Strand != null && studentIds.Contains(record.UserId))
             .Select(record => new { record.UserId, record.Strand })
             .ToDictionaryAsync(record => record.UserId, record => record.Strand!, cancellationToken);
 
-        var studentIds = students.Select(student => student.Id).ToHashSet();
-        var assessments = await _db.AssessmentHistory.AsNoTracking()
-            .Where(item => studentIds.Contains(item.UserId))
-            .Where(item => fromUtc == null || item.CompletedAtUtc >= fromUtc)
-            .Where(item => toUtc == null || item.CompletedAtUtc <= toUtc)
+        // The dashboard only ever reports a student's latest assessment, so read one
+        // row per student rather than every assessment they have ever submitted.
+        // Together with the per-student counts below, the cost of this page grows
+        // with the number of students, not with the number of retakes.
+        IQueryable<AssessmentHistoryModel> AssessmentScope()
+        {
+            var scope = _db.AssessmentHistory.AsNoTracking()
+                .Where(item => studentIds.Contains(item.UserId));
+
+            if (fromUtc is not null)
+            {
+                scope = scope.Where(item => item.CompletedAtUtc >= fromUtc);
+            }
+
+            if (toUtc is not null)
+            {
+                scope = scope.Where(item => item.CompletedAtUtc <= toUtc);
+            }
+
+            return scope;
+        }
+
+        var assessmentScope = AssessmentScope();
+
+        var latestRows = await assessmentScope
+            .GroupBy(item => item.UserId)
+            .Select(group => group
+                .OrderByDescending(item => item.CompletedAtUtc)
+                .ThenByDescending(item => item.Id)
+                .Select(item => new
+                {
+                    item.Id,
+                    item.UserId,
+                    item.CompletedAtUtc,
+                    item.AnswersJson,
+                    item.RecommendationsJson
+                })
+                .FirstOrDefault())
+            .ToListAsync(cancellationToken);
+
+        var latestAssessments = latestRows
+            .Where(item => item is not null)
             .Select(item => new AssessmentRow(
-                item.Id,
+                item!.Id,
                 item.UserId,
                 item.CompletedAtUtc,
                 item.AnswersJson,
                 item.RecommendationsJson))
-            .ToListAsync(cancellationToken);
+            .ToList();
+
+        // One grouped scan returns both each student's total and how many of those
+        // submissions happened in the recent window.
+        var assessmentTallies = await assessmentScope
+            .GroupBy(item => item.UserId)
+            .Select(group => new
+            {
+                UserId = group.Key,
+                Count = group.Count(),
+                Recent = group.Count(item => item.CompletedAtUtc >= recentCutoff)
+            })
+            .ToDictionaryAsync(item => item.UserId, item => item, cancellationToken);
 
         var selectedProgram = string.IsNullOrWhiteSpace(filter.ProgramCode)
             ? null
             : ProgramDisplayCatalog.Normalize(filter.ProgramCode);
 
-        var latestByUser = assessments
-            .GroupBy(item => item.UserId)
-            .ToDictionary(group => group.Key, group => group.OrderByDescending(item => item.CompletedAtUtc).First());
+        // Decode each student's latest answers and recommendation snapshot once and
+        // reuse the result for every table, chart and average on the page.
+        var latestByUser = latestAssessments.ToDictionary(item => item.UserId);
+        var answersByUser = latestByUser.ToDictionary(
+            pair => pair.Key,
+            pair => DeserializeAnswers(pair.Value.AnswersJson));
+        var rankedByUser = latestByUser.ToDictionary(
+            pair => pair.Key,
+            pair => RankedPrograms(pair.Value));
+        var topProgramByUser = rankedByUser.ToDictionary(
+            pair => pair.Key,
+            pair => pair.Value.FirstOrDefault());
 
         if (selectedProgram is not null)
         {
-            var included = latestByUser
-                .Where(pair => string.Equals(TopProgramCode(pair.Value), selectedProgram, StringComparison.OrdinalIgnoreCase))
+            var included = topProgramByUser
+                .Where(pair => string.Equals(pair.Value, selectedProgram, StringComparison.OrdinalIgnoreCase))
                 .Select(pair => pair.Key)
                 .ToHashSet();
             students = students.Where(student => included.Contains(student.Id)).ToList();
             studentIds = students.Select(student => student.Id).ToHashSet();
-            latestByUser = latestByUser
-                .Where(pair => included.Contains(pair.Key))
-                .ToDictionary(pair => pair.Key, pair => pair.Value);
-            assessments = assessments.Where(item => studentIds.Contains(item.UserId)).ToList();
+            latestByUser = Restrict(included, latestByUser);
+            answersByUser = Restrict(included, answersByUser);
+            rankedByUser = Restrict(included, rankedByUser);
+            topProgramByUser = Restrict(included, topProgramByUser);
+            assessmentTallies = Restrict(included, assessmentTallies);
         }
+
+        var assessmentsByUser = assessmentTallies.ToDictionary(
+            pair => pair.Key,
+            pair => pair.Value.Count);
+        var recentSubmissionCount = assessmentTallies.Values.Sum(item => item.Recent);
 
         var schoolById = schoolOptions.ToDictionary(school => school.Id);
 
-        var assessmentsByUser = assessments
-            .GroupBy(item => item.UserId)
-            .ToDictionary(group => group.Key, group => group.Count());
+        static Dictionary<int, TValue> Restrict<TValue>(
+            HashSet<int> included,
+            Dictionary<int, TValue> source) =>
+            source
+                .Where(pair => included.Contains(pair.Key))
+                .ToDictionary(pair => pair.Key, pair => pair.Value);
 
         var perSchool = students
             .GroupBy(student => student.SchoolId)
@@ -241,7 +312,7 @@ public sealed class AdminAnalyticsService
                 var sector = group.Key is int sid && schoolById.TryGetValue(sid, out var s) ? s.Sector : "Unknown";
                 var completed = members.Count(student => assessmentsByUser.ContainsKey(student.Id));
                 var topProgram = members
-                    .Select(student => latestByUser.TryGetValue(student.Id, out var assessment) ? TopProgramCode(assessment) : null)
+                    .Select(student => topProgramByUser.GetValueOrDefault(student.Id))
                     .Where(code => !string.IsNullOrWhiteSpace(code))
                     .GroupBy(code => code!, StringComparer.OrdinalIgnoreCase)
                     .OrderByDescending(entry => entry.Count())
@@ -279,8 +350,7 @@ public sealed class AdminAnalyticsService
             .OrderByDescending(item => item.Count)
             .ToList();
 
-        var topPrograms = latestByUser.Values
-            .Select(TopProgramCode)
+        var topPrograms = topProgramByUser.Values
             .Where(code => !string.IsNullOrWhiteSpace(code))
             .GroupBy(code => code!, StringComparer.OrdinalIgnoreCase)
             .Select(group => new AdminLabelCount(
@@ -291,8 +361,7 @@ public sealed class AdminAnalyticsService
             .ThenBy(item => item.Label, StringComparer.OrdinalIgnoreCase)
             .ToList();
 
-        var ranks = latestByUser.Values
-            .Select(RankedPrograms)
+        var ranks = rankedByUser.Values
             .ToList();
         var rankShares = ranks
             .SelectMany(ranked => ranked.Select((code, index) => new { code, rank = index + 1 }))
@@ -325,15 +394,16 @@ public sealed class AdminAnalyticsService
                     entry.School,
                     entry.Students,
                     students.Where(student => (student.SchoolId ?? 0) == entry.SchoolId)
-                        .Count(student => latestByUser.TryGetValue(student.Id, out var latest) &&
-                            string.Equals(TopProgramCode(latest), selectedProgram, StringComparison.OrdinalIgnoreCase))))
+                        .Count(student => string.Equals(
+                            topProgramByUser.GetValueOrDefault(student.Id),
+                            selectedProgram,
+                            StringComparison.OrdinalIgnoreCase))))
                 .Where(entry => entry.TopProgramCount > 0)
                 .OrderByDescending(entry => entry.TopProgramCount)
                 .ThenBy(entry => entry.School, StringComparer.OrdinalIgnoreCase)
                 .ToList();
 
-        var latestAnswers = latestByUser.Values
-            .Select(item => DeserializeAnswers(item.AnswersJson))
+        var latestAnswers = answersByUser.Values
             .Where(request => request is not null)
             .Cast<RecommendationRequestDto>()
             .ToList();
@@ -355,7 +425,7 @@ public sealed class AdminAnalyticsService
                     ? option.Name
                     : "No school recorded";
                 var answers = group
-                    .Select(student => latestByUser.TryGetValue(student.Id, out var latest) ? DeserializeAnswers(latest.AnswersJson) : null)
+                    .Select(student => answersByUser.GetValueOrDefault(student.Id))
                     .Where(request => request is not null)
                     .Cast<RecommendationRequestDto>()
                     .ToList();
@@ -378,8 +448,8 @@ public sealed class AdminAnalyticsService
         var programAcademics = latestByUser
             .Select(pair => new
             {
-                Code = TopProgramCode(pair.Value),
-                Answers = DeserializeAnswers(pair.Value.AnswersJson)
+                Code = topProgramByUser.GetValueOrDefault(pair.Key),
+                Answers = answersByUser.GetValueOrDefault(pair.Key)
             })
             .Where(item => !string.IsNullOrWhiteSpace(item.Code) && item.Answers is not null)
             .GroupBy(item => ProgramDisplayCatalog.Normalize(item.Code!), StringComparer.OrdinalIgnoreCase)
@@ -402,9 +472,14 @@ public sealed class AdminAnalyticsService
                 student.School ?? "No school recorded",
                 student.CreatedAtUtc));
 
-        var recentAssessments = assessments
+        var recentAssessmentRows = await AssessmentScope()
             .OrderByDescending(item => item.CompletedAtUtc)
+            .ThenByDescending(item => item.Id)
             .Take(6)
+            .Select(item => new { item.UserId, item.CompletedAtUtc })
+            .ToListAsync(cancellationToken);
+
+        var recentAssessments = recentAssessmentRows
             .Select(item =>
             {
                 var student = students.FirstOrDefault(candidate => candidate.Id == item.UserId);
@@ -435,7 +510,6 @@ public sealed class AdminAnalyticsService
             .ToList();
 
         var filterSummary = BuildFilterSummary(filter, schoolOptions, selectedProgram);
-        var recentCutoff = now.AddDays(-30);
 
         return new AdminDashboardData(
             filter,
@@ -445,10 +519,10 @@ public sealed class AdminAnalyticsService
             students.Count,
             students.Count(student => assessmentsByUser.ContainsKey(student.Id)),
             students.Count(student => student.SchoolId is null),
-            assessments.Count,
+            assessmentsByUser.Values.Sum(),
             students.Where(student => student.SchoolId.HasValue).Select(student => student.SchoolId).Distinct().Count(),
             programOptions.Count,
-            assessments.Count(item => item.CompletedAtUtc >= recentCutoff),
+            recentSubmissionCount,
             perSchool,
             registrationTrend,
             strandDistribution,
