@@ -9,8 +9,8 @@
 - Country: Philippines. City scope: Muntinlupa City, Metro Manila.
 - Intended users: Senior High School students (Grades 11 and 12), their parents or guardians, and guidance counselors or teachers who support them.
 - Cost: free. Requires an account to take the assessment.
-- Assessment length: about 10 minutes; 30 short interest statements on a five-point scale.
-- Inputs used for matching: RIASEC interest areas (Realistic, Investigative, Artistic, Social, Enterprising, Conventional), SHS strand (STEM, ABM, HUMSS, GAS, TVL), subject performance (Math, Science, English, Filipino, Social Science, computer hardware and software), and self-reported skills (problem solving, communication, creativity, leadership, numeracy, caring).
+- Assessment length: about 10 minutes; 32 questions — 16 interest and personality statements on a five-point scale, then 16 reasoning problems (matrix reasoning, number and letter series, verbal reasoning, 3D rotation).
+- Inputs used for matching: RIASEC interest areas (Realistic, Investigative, Artistic, Social, Enterprising, Conventional), SHS strand (STEM, ABM, HUMSS, GAS, TVL), self-rated personality and skill statements (problem solving, communication, creativity, leadership, numeracy, caring), and reasoning scores from 16 items written in the four International Cognitive Ability Resource (ICAR) item types.
 - Student academic records can also store a general weighted average (GWA). Program matching in the current public assessment flow uses the RIASEC answers, strand, subject scores, and self-reported skills.
 - Method: a supervised machine-learning model (ML.NET) trained on labelled student profiles ranks programs and reports match scores for exploration.
 - Coverage: 37 college programs and the institutions in Muntinlupa City that MunPath's program-offering records list, with published campus addresses and website links for each institution. The catalog is a limited selection, not a complete list of Philippine programs or schools.

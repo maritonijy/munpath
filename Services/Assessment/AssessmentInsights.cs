@@ -5,10 +5,10 @@ using MunPath.Services.Recommendation;
 namespace MunPath.Services.Assessment;
 
 /// <summary>
-/// Turns the four separate parts of the assessment into the results dashboard.
-/// The parts are kept apart on purpose: aptitude performance is a test result,
-/// interests and skills are self-reported, and academic scores come from subject
-/// items. Nothing here is fed back into the recommendation model.
+/// Turns the three separate parts of the assessment into the results dashboard.
+/// The parts are kept apart on purpose: reasoning performance comes from scored
+/// problems, while interests and personality are self-reported. The model receives
+/// the interests, personality ratings and the reasoning-derived academic inputs.
 /// </summary>
 public static class AssessmentInsights
 {
@@ -21,15 +21,6 @@ public static class AssessmentInsights
             ["Social"] = "Helping, teaching, and understanding people.",
             ["Enterprising"] = "Leading, persuading, and building something new.",
             ["Conventional"] = "Organising information, following procedures, keeping things accurate."
-        };
-
-    private static readonly IReadOnlyDictionary<string, string> ApproachDescriptions =
-        new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase)
-        {
-            ["Analytical"] = "You tend to look at the details and work out what is really going on.",
-            ["Collaborative"] = "You tend to bring people together and decide as a group.",
-            ["Decisive"] = "You tend to act quickly and own the next step.",
-            ["Supportive"] = "You tend to check on the people involved first."
         };
 
     /// <summary>
@@ -82,14 +73,12 @@ public static class AssessmentInsights
         IReadOnlyDictionary<string, int> aptitudeCorrect,
         IReadOnlyDictionary<string, int> aptitudeTotals,
         IReadOnlyDictionary<string, string> aptitudeAnswers,
-        IReadOnlyDictionary<string, string> situationalApproaches,
         string draftKey)
     {
         var interests = BuildInterests(answers);
-        var subjects = BuildSubjects(answers);
         var skills = BuildSkills(answers);
         var aptitude = BuildAptitude(aptitudeCorrect, aptitudeTotals, aptitudeAnswers);
-        var situational = BuildSituational(situationalApproaches);
+        var reasoning = BuildReasoning(aptitude.Domains);
 
         var strand = AssessmentJourneyBuilder.Strands
             .FirstOrDefault(item => item.Value.Equals(answers.SHSStrand, StringComparison.OrdinalIgnoreCase));
@@ -101,19 +90,18 @@ public static class AssessmentInsights
 
         var topInterest = interests[0].Name;
         var programs = recommendations
-            .Select(recommendation => BuildProgramExplanation(recommendation, interests, subjects, strand.Label ?? ""))
+            .Select(recommendation => BuildProgramExplanation(recommendation, interests, reasoning, strand.Label ?? ""))
             .ToArray();
 
         return new AssessmentResultsViewModel(
             programs,
             interests,
-            subjects,
+            reasoning,
             skills,
             aptitude,
-            situational,
             strandLabel,
             topInterest,
-            BuildSuggestions(interests, subjects, skills, aptitude),
+            BuildSuggestions(interests, reasoning, skills, aptitude),
             draftKey);
     }
 
@@ -141,20 +129,12 @@ public static class AssessmentInsights
             strengths.Contains(entry.Key))).ToArray();
     }
 
-    private static IReadOnlyList<SubjectResult> BuildSubjects(RecommendationRequestDto answers) =>
-        new (string Label, int Score)[]
-        {
-            ("Mathematics", answers.ScoreMath),
-            ("Science", answers.ScoreScience),
-            ("English", answers.ScoreEnglish),
-            ("Filipino", answers.ScoreFilipino),
-            ("Social Science", answers.ScoreSocialSci),
-            ("Hardware and electronics", answers.ScoreHardware),
-            ("Software and programming", answers.ScoreSoftware),
-            ("Accounting and business math", answers.ScoreAccounting)
-        }
-        .Select(item => new SubjectResult(item.Label, item.Score, AcademicQuizCatalog.MaxScorePerSubject))
-        .ToArray();
+    /// <summary>The four reasoning areas shown as the profile behind the model's academic inputs.</summary>
+    private static IReadOnlyList<SubjectResult> BuildReasoning(
+        IReadOnlyList<AptitudeDomainResult> domains) =>
+        domains
+            .Select(domain => new SubjectResult(domain.Name, domain.Correct, domain.Total))
+            .ToArray();
 
     private static IReadOnlyList<SkillResult> BuildSkills(RecommendationRequestDto answers) =>
         AssessmentJourneyBuilder.SkillItems
@@ -206,25 +186,10 @@ public static class AssessmentInsights
             review);
     }
 
-    private static SituationalSummaryViewModel BuildSituational(
-        IReadOnlyDictionary<string, string> approaches)
-    {
-        var counts = SituationalCatalog.Approaches
-            .Select(approach => new SituationalApproachResult(
-                approach,
-                approaches.Values.Count(value => value.Equals(approach, StringComparison.OrdinalIgnoreCase)),
-                ApproachDescriptions.GetValueOrDefault(approach, "")))
-            .OrderByDescending(item => item.Count)
-            .ThenBy(item => item.Approach, StringComparer.Ordinal)
-            .ToArray();
-
-        return new SituationalSummaryViewModel(counts, approaches.Count);
-    }
-
     private static ProgramExplanation BuildProgramExplanation(
         ProgramScore recommendation,
         IReadOnlyList<InterestAreaResult> interests,
-        IReadOnlyList<SubjectResult> subjects,
+        IReadOnlyList<SubjectResult> reasoning,
         string strand)
     {
         var information = ProgramInformationCatalog.Get(recommendation.Program);
@@ -245,12 +210,12 @@ public static class AssessmentInsights
             reasons.Add($"This program is usually linked with {string.Join(" and ", areas)} interests.");
         }
 
-        var strongestSubject = subjects.OrderByDescending(subject => subject.Score).ThenBy(subject => subject.Label).First();
-        reasons.Add(strongestSubject.Score > 0
-            ? $"Your highest subject score in this assessment was {strongestSubject.Label} " +
-              $"({strongestSubject.Score} of {strongestSubject.Max} correct)."
-            : "No subject area stood out in your subject answers this time, so the match leaned on your " +
-              "interests, skills and strand.");
+        var strongestArea = reasoning.OrderByDescending(area => area.Score).ThenBy(area => area.Label).First();
+        reasons.Add(strongestArea.Score > 0
+            ? $"Your strongest reasoning area in this assessment was {strongestArea.Label} " +
+              $"({strongestArea.Score} of {strongestArea.Max} correct)."
+            : "No reasoning area stood out in your answers this time, so the match leaned on your " +
+              "interests, personality and strand.");
 
         if (!string.IsNullOrWhiteSpace(strand) && !strand.Equals("UNSPECIFIED", StringComparison.OrdinalIgnoreCase))
         {
@@ -267,7 +232,7 @@ public static class AssessmentInsights
 
     private static IReadOnlyList<string> BuildSuggestions(
         IReadOnlyList<InterestAreaResult> interests,
-        IReadOnlyList<SubjectResult> subjects,
+        IReadOnlyList<SubjectResult> reasoning,
         IReadOnlyList<SkillResult> skills,
         AptitudeProfileViewModel aptitude)
     {
@@ -278,11 +243,11 @@ public static class AssessmentInsights
             $"Your lowest interest area was {lowestInterest.Name} ({lowestInterest.Percent}%). " +
             "That does not close any door. It only means fewer of your answers pointed that way.");
 
-        var weakestSubject = subjects.OrderBy(subject => subject.Score).ThenBy(subject => subject.Label).First();
-        suggestions.Add(weakestSubject.Score >= weakestSubject.Max
-            ? "You answered every subject item correctly this time, so there was no subject gap to point out."
-            : $"You answered {weakestSubject.Score} of {weakestSubject.Max} {weakestSubject.Label} items correctly. " +
-              "Reviewing that subject a little at a time can widen the programs you feel ready for.");
+        var weakestArea = reasoning.OrderBy(area => area.Score).ThenBy(area => area.Label).First();
+        suggestions.Add(weakestArea.Score >= weakestArea.Max
+            ? "You answered every reasoning problem correctly this time, so there was no area gap to point out."
+            : $"You answered {weakestArea.Score} of {weakestArea.Max} {weakestArea.Label} problems correctly. " +
+              "Practising that kind of problem a little at a time can widen the programs you feel ready for.");
 
         var lowestSkill = skills.OrderBy(skill => skill.Rating).ThenBy(skill => skill.Label).First();
         suggestions.Add(
@@ -290,9 +255,10 @@ public static class AssessmentInsights
             "Pick one small, repeatable way to practise it this month.");
 
         suggestions.Add(
-            $"In the aptitude section, {aptitude.NeedsPractice} had the fewest correct answers, and you answered " +
-            $"{aptitude.Correct} of {aptitude.Total} problems correctly overall. These items are still under review, " +
-            "so treat the pattern as something to explore with your counselor rather than a verdict.");
+            $"In the reasoning section, {aptitude.NeedsPractice} had the fewest correct answers, and you answered " +
+            $"{aptitude.Correct} of {aptitude.Total} problems correctly overall. These items have not been validated " +
+            "on Filipino senior high school students, so treat the pattern as something to explore with your " +
+            "counselor rather than a verdict.");
 
         return suggestions;
     }

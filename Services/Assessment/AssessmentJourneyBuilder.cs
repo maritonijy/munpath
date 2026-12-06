@@ -3,13 +3,15 @@ using MunPath.Models.Recommendation;
 
 namespace MunPath.Services.Assessment;
 
-/// <summary>One rating-scale item. Interests map to a RIASEC area; skills do not.</summary>
+/// <summary>One rating-scale item. Interests map to a RIASEC area; personality items do not.</summary>
 public sealed record RatingItem(string Field, string Label, string RiasecArea, string Statement, string Icon);
 
 /// <summary>
-/// Assembles the sectioned assessment form. Question wording is the same underlying
-/// instrument used before: the same ten interest fields, six skill fields and sixteen
-/// subject items, with the same 1-5 and 0-2 scoring, so the model inputs are unchanged.
+/// Assembles the 32-item assessment form: sixteen interest and personality
+/// statements first, then sixteen reasoning problems written in the four ICAR item
+/// types. The strand is a profile field and is not counted among the 32. The rating
+/// fields keep the same names, wording and 1-5 scoring the trained model already
+/// uses, so its interest and personality inputs are unchanged.
 /// </summary>
 public static class AssessmentJourneyBuilder
 {
@@ -56,11 +58,14 @@ public static class AssessmentJourneyBuilder
             "I can listen to someone and respond with care.", "bi-person-heart")
     ];
 
+    /// <summary>
+    /// Four choices, no neutral midpoint, so the student commits to a side.
+    /// The values stay on the model's original 1-5 scale (1, 2, 4, 5).
+    /// </summary>
     private static readonly IReadOnlyList<AssessmentOptionViewModel> AgreementOptions =
     [
         new("1", "Strongly disagree"),
         new("2", "Disagree"),
-        new("3", "Neutral"),
         new("4", "Agree"),
         new("5", "Strongly agree")
     ];
@@ -97,7 +102,7 @@ public static class AssessmentJourneyBuilder
 
     /// <summary>
     /// Builds the form. Pass <paramref name="restoreAnswers"/> when re-rendering after a
-    /// validation error so the student's interest and skill choices stay selected.
+    /// validation error so the student's interest and personality choices stay selected.
     /// </summary>
     public static AssessmentFormViewModel Build(
         RecommendationRequestDto answers,
@@ -107,11 +112,8 @@ public static class AssessmentJourneyBuilder
         var sections = new List<AssessmentSectionViewModel>
         {
             BuildAboutYouSection(),
-            BuildAcademicSection(),
             BuildInterestSection(answers, restoreAnswers),
-            BuildAptitudeSection(),
-            BuildSkillsSection(answers, restoreAnswers),
-            BuildSituationalSection()
+            BuildReasoningSection()
         };
 
         return new AssessmentFormViewModel(sections, draftKey);
@@ -131,38 +133,32 @@ public static class AssessmentJourneyBuilder
                 "SHSStrandChoice", null)
         ]);
 
-    private static AssessmentSectionViewModel BuildAcademicSection() => new(
-        "academic", "Section 2", "Academic assessment",
-        "Sixteen short subject questions, two for each subject. They measure how comfortable you are with the subject matter behind different college programs, not your general intelligence.",
-        "bi-journal-bookmark", "#3560C8",
-        AcademicQuizCatalog.Questions.Select(question => new AssessmentStepViewModel(
-            AcademicQuizCatalog.FieldName(question.Id),
-            "academic",
-            question.SubjectLabel,
-            question.Prompt,
-            null,
-            question.Options.Select((option, index) => new AssessmentOptionViewModel(
-                index.ToString(), option, null, OptionLetters[index])).ToArray(),
-            AcademicQuizCatalog.FieldName(question.Id),
-            null,
-            IsCompact: true)).ToArray(),
-        "You will not see which answers were correct. That feedback is reserved for the results page, so one item cannot guide the next.");
-
+    /// <summary>
+    /// The first sixteen questions: ten RIASEC interest statements, then six short
+    /// personality self-checks. Both halves are answered on the same agreement scale.
+    /// </summary>
     private static AssessmentSectionViewModel BuildInterestSection(
         RecommendationRequestDto answers,
         bool restoreAnswers) => new(
-        "interests", "Section 3", "What you enjoy",
-        "Ten statements about the kind of work you like. They cover the six RIASEC areas: Realistic, Investigative, Artistic, Social, Enterprising and Conventional.",
+        "interests", "Section 2", "Interests and personality",
+        "Sixteen statements, one at a time. The first ten cover the six RIASEC interest areas: Realistic, Investigative, Artistic, Social, Enterprising and Conventional. The last six are short self-checks about how you work with problems, people and plans.",
         "bi-stars", "#9E1B25",
         InterestItems.Select(item => new AssessmentStepViewModel(
             item.Field, "interest", $"Interest · {item.RiasecArea}",
             item.Statement, AgreementHelp, AgreementOptions, item.Field,
-            restoreAnswers ? ValueOf(answers, item.Field) : null)).ToArray(),
-        "Interest answers describe what you enjoy. They are not a score of how good you are at anything.");
+            restoreAnswers ? ValueOf(answers, item.Field) : null))
+        .Concat(SkillItems.Select(item => new AssessmentStepViewModel(
+            item.Field, "interest", "Personality · self-check",
+            item.Statement,
+            "Choose the level that feels closest to you right now. Most people are still practising at least one of these.",
+            ConfidenceOptions, item.Field,
+            restoreAnswers ? ValueOf(answers, item.Field) : null)))
+        .ToArray(),
+        "Interest and personality answers describe what you enjoy and how you work right now. They are not a score of how good you are at anything.");
 
-    private static AssessmentSectionViewModel BuildAptitudeSection() => new(
-        "aptitude", "Section 4", "How you think",
-        "Twelve problems across six reasoning areas. Each one has a correct answer, and they get a little harder as you go.",
+    private static AssessmentSectionViewModel BuildReasoningSection() => new(
+        "thinking", "Section 3", "How you think",
+        "Sixteen problems across four reasoning areas, written in the item types used by the International Cognitive Ability Resource (ICAR): matrix reasoning, number and letter series, verbal reasoning, and 3D rotation. Each problem has one correct answer.",
         "bi-diagram-3", "#0F766E",
         AptitudeCatalog.Domains.SelectMany(domain => AptitudeCatalog.ForDomain(domain.Key)
             .Select(question => new AssessmentStepViewModel(
@@ -177,36 +173,6 @@ public static class AssessmentJourneyBuilder
                 null,
                 IsCompact: true))).ToArray(),
         AptitudeCatalog.Disclaimer);
-
-    private static AssessmentSectionViewModel BuildSkillsSection(
-        RecommendationRequestDto answers,
-        bool restoreAnswers) => new(
-        "skills", "Section 5", "What you can do",
-        "Six quick self-checks. These are about what you can already do today, not what you would like to be good at.",
-        "bi-tools", "#C98A0B",
-        SkillItems.Select(item => new AssessmentStepViewModel(
-            item.Field, "skill", "Skill · self-check",
-            item.Statement,
-            "Choose the level that feels closest to you right now. Most people are still practising at least one of these.",
-            ConfidenceOptions, item.Field,
-            restoreAnswers ? ValueOf(answers, item.Field) : null)).ToArray(),
-        "Skills here are your own rating. MunPath treats them as self-reported, not as a test result.");
-
-    private static AssessmentSectionViewModel BuildSituationalSection() => new(
-        "situations", "Section 6", "How you respond",
-        "Three short school situations. There is no best answer — each option is a different, reasonable approach.",
-        "bi-signpost-split", "#7C3AED",
-        SituationalCatalog.Scenarios.Select(scenario => new AssessmentStepViewModel(
-            SituationalCatalog.FieldName(scenario.Id),
-            "situational",
-            scenario.Title,
-            scenario.Setup,
-            "Choose the response closest to what you would actually do.",
-            scenario.Options.Select((option, index) => new AssessmentOptionViewModel(
-                index.ToString(), option.Label, null, OptionLetters[index])).ToArray(),
-            SituationalCatalog.FieldName(scenario.Id),
-            null)).ToArray(),
-        "These answers are not graded. They give you and your counselor a starting point for talking about how you handle school situations.");
 
     /// <summary>Reads a rating property by the field name used by the form.</summary>
     public static int RatingOf(RecommendationRequestDto answers, string field) =>
