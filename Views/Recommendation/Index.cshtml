@@ -108,7 +108,7 @@
                         {
                             var currentStep = stepIndex;
 
-                            <article class="mp-assess__step" data-step="@currentStep" data-step-id="@step.Id" hidden>
+                            <article class="mp-assess__step @(step.Id == "strand" ? "mp-assess__step--strand" : null)" data-step="@currentStep" data-step-id="@step.Id" hidden>
                                 <div class="mp-assess__card">
                                     <span class="mp-assess__badge">@step.Badge</span>
                                     <fieldset class="border-0 p-0 m-0">
