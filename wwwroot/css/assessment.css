@@ -534,6 +534,33 @@ html[data-dashboard-theme="dark"] .mp-results {
   font-weight: 500;
 }
 
+@media (max-width: 767.98px) {
+  .mp-assess__step--strand fieldset,
+  .mp-assess__step--strand .mp-assess__options,
+  .mp-assess__step--strand .mp-assess__option {
+    min-width: 0;
+    max-width: 100%;
+  }
+
+  .mp-assess__step--strand .mp-assess__optionbody {
+    display: block;
+    flex: 1 1 0;
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    touch-action: pan-x pan-y;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: thin;
+  }
+
+  .mp-assess__step--strand .mp-assess__optionlabel,
+  .mp-assess__step--strand .mp-assess__optionhint {
+    display: block;
+    width: max-content;
+    max-width: none;
+    white-space: nowrap;
+  }
+}
+
 /* ------------------------------------------------------------------- Notes */
 
 .mp-assess__note {
