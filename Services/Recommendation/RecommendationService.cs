@@ -28,7 +28,11 @@ public class RecommendationService
         _labels = File.ReadAllLines(labelsPath);
     }
 
-    /// <summary>Top N programs, best first. Scores are probabilities that add up to 1 across all programs.</summary>
+    /// <summary>
+    /// Top N programs, best first. Scores are rescaled across the programs a student
+    /// can actually enrol in, so each value is a share of that eligible set rather
+    /// than a slice of all trained labels (two of which are never offered here).
+    /// </summary>
     public IReadOnlyList<ProgramScore> Recommend(StudentInput input, int top = 3)
     {
         float[] scores;
@@ -39,10 +43,18 @@ public class RecommendationService
             scores = _engine.Predict(input).Score;
         }
 
-        return scores
+        var eligible = scores
             .Select((s, i) => new ProgramScore(_labels[i], s))
-            .Where(result => ProgramDisplayCatalog.IsVisibleToIncomingFirstYear(result.Program))
             .Where(result => SchoolOfferingCatalog.Get(result.Program).Count > 0)
+            .ToList();
+
+        var total = eligible.Sum(result => result.Score);
+        if (total > 0)
+        {
+            eligible = eligible.Select(result => result with { Score = result.Score / total }).ToList();
+        }
+
+        return eligible
             .OrderByDescending(x => x.Score)
             .Take(top)
             .ToList();

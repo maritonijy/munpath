@@ -16,8 +16,8 @@
         <p>
             This page keeps the two halves of your assessment separate on purpose: the sixteen
             interest and personality statements you rated, and the sixteen reasoning problems you
-            answered. Your interests, personality ratings, reasoning scores and strand are the
-            inputs the program matching uses.
+            answered. Your interests, personality ratings and reasoning scores are the
+            inputs the program matching uses; your strand is shown for context.
         </p>
         <div class="mp-assess__facts">
             <span class="mp-assess__fact"><i class="bi bi-mortarboard" aria-hidden="true"></i> @Model.StrandLabel</span>
@@ -34,9 +34,14 @@
             <span class="mp-results__tag mp-results__tag--model">Model recommendation</span>
             <h2 id="matches-title">Your top three program matches</h2>
             <p class="mp-results__sub">
-                Ranked by the recommendation model from your strand, interests, personality ratings and reasoning scores.
+                Ranked by the recommendation model from your interests, personality ratings and reasoning scores —
+                your strand is not used to rank programs.
                 The percentage is a model-generated alignment estimate. It is not a probability of admission,
                 and it does not predict whether you will succeed in the program.
+            </p>
+            <p class="mp-results__sub">
+                Engineering is recommended as one program. The engineering degrees it covers are listed
+                with the schools that offer them, so you can see the options inside the umbrella.
             </p>
 
             @if (Model.Programs.Count == 0)
@@ -49,11 +54,12 @@
         {
             var program = Model.Programs[index];
             var percent = (int)Math.Round(program.Score * 100);
+            var code = MunPath.Services.Recommendation.ProgramDisplayCatalog.Normalize(program.Program);
             var schools = MunPath.Services.Recommendation.SchoolOfferingCatalog.Get(program.Program);
             <article class="mp-results__program mb-3">
                 <div class="mp-results__programtop">
                     <div>
-                        <span class="mp-results__programcode">@MunPath.Services.Recommendation.ProgramMatchLabels.ForRank(index + 1) · @MunPath.Services.Recommendation.ProgramDisplayCatalog.Normalize(program.Program)</span>
+                        <span class="mp-results__programcode">@MunPath.Services.Recommendation.ProgramMatchLabels.ForRank(index + 1) · @code</span>
                         <h3>@program.Name</h3>
                     </div>
                     <div class="mp-results__score" style="--p:@percent" role="img"
@@ -68,6 +74,18 @@
                         <li>@reason</li>
                     }
                 </ul>
+                @if (code == MunPath.Services.Recommendation.ProgramDisplayCatalog.Engineering)
+                {
+                    <div class="mb-3">
+                        <p class="mp-results__programcode mb-1">Engineering degrees you can choose</p>
+                        <ul class="mp-results__chips">
+                            @foreach (var degree in MunPath.Services.Recommendation.SchoolOfferingCatalog.GetEngineeringDegrees())
+                            {
+                                <li class="mp-results__chip"><b>@degree.Name (@degree.ShortName)</b> · @string.Join(", ", degree.Institutions.Select(institution => institution.School))</li>
+                            }
+                        </ul>
+                    </div>
+                }
                 @if (schools.Count > 0)
                 {
                     <div>
@@ -75,7 +93,7 @@
                         <ul class="mp-results__chips">
                             @foreach (var school in schools)
                             {
-                                <li class="mp-results__chip"><b>@school.School</b> · @school.Sector</li>
+                                <li class="mp-results__chip"><b>@school.School</b> · @school.Sector@(string.IsNullOrWhiteSpace(school.Detail) ? string.Empty : $" — {school.Detail}")</li>
                             }
                         </ul>
                     </div>
