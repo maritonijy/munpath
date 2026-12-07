@@ -258,28 +258,27 @@ a {
 }
 
 /* Signature tricolor stripe */
+/* The ribbon strip above the masthead: the bar's top edge rises from the left
+   under violet, crimson and gold pinstripes that meet at the right corner.
+   The band above the ribbon is dark in every theme, so no light strip shows at
+   the top of the page. Pages keep the same 42px sticky band, so every sticky
+   offset lines up. */
 .mp-stripe {
   position: sticky;
   top: 0;
   z-index: 1100;
+  height: 42px;
+  background-color: #0b0029;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1440 42' preserveAspectRatio='none'%3E%3Cdefs%3E%3ClinearGradient id='v' x1='0' y1='0' x2='1' y2='0'%3E%3Cstop offset='0' stop-color='%234501C0' stop-opacity='0'/%3E%3Cstop offset='.1' stop-color='%234501C0' stop-opacity='.1'/%3E%3Cstop offset='.3' stop-color='%234501C0' stop-opacity='.32'/%3E%3Cstop offset='.55' stop-color='%234501C0' stop-opacity='.6'/%3E%3Cstop offset='.8' stop-color='%234501C0' stop-opacity='.86'/%3E%3Cstop offset='1' stop-color='%234501C0' stop-opacity='1'/%3E%3C/linearGradient%3E%3ClinearGradient id='r' x1='0' y1='0' x2='1' y2='0'%3E%3Cstop offset='0' stop-color='%23DA0017' stop-opacity='0'/%3E%3Cstop offset='.14' stop-color='%23DA0017' stop-opacity='.08'/%3E%3Cstop offset='.36' stop-color='%23DA0017' stop-opacity='.3'/%3E%3Cstop offset='.6' stop-color='%23DA0017' stop-opacity='.58'/%3E%3Cstop offset='.82' stop-color='%23DA0017' stop-opacity='.85'/%3E%3Cstop offset='1' stop-color='%23DA0017' stop-opacity='1'/%3E%3C/linearGradient%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='0'%3E%3Cstop offset='0' stop-color='%23F7BF00' stop-opacity='0'/%3E%3Cstop offset='.2' stop-color='%23F7BF00' stop-opacity='.06'/%3E%3Cstop offset='.42' stop-color='%23F7BF00' stop-opacity='.26'/%3E%3Cstop offset='.64' stop-color='%23F7BF00' stop-opacity='.55'/%3E%3Cstop offset='.84' stop-color='%23F7BF00' stop-opacity='.85'/%3E%3Cstop offset='1' stop-color='%23F7BF00' stop-opacity='1'/%3E%3C/linearGradient%3E%3ClinearGradient id='gb' x1='0' y1='0' x2='1' y2='0'%3E%3Cstop offset='0' stop-color='%236A2BFF' stop-opacity='0'/%3E%3Cstop offset='.2' stop-color='%236A2BFF' stop-opacity='.08'/%3E%3Cstop offset='.5' stop-color='%236A2BFF' stop-opacity='.2'/%3E%3Cstop offset='1' stop-color='%236A2BFF' stop-opacity='.34'/%3E%3C/linearGradient%3E%3Cfilter id='b' x='-20%25' y='-150%25' width='140%25' height='400%25'%3E%3CfeGaussianBlur stdDeviation='5'/%3E%3C/filter%3E%3C/defs%3E%3Cpath d='M-40 20 C 260 27, 620 28, 900 21 C 1120 15, 1300 6, 1480 0 L1480 64 L-40 64 Z' fill='%23120041'/%3E%3Cpath d='M-40 18 C 260 25, 620 26, 900 19 C 1120 13, 1300 4, 1480 -2' fill='none' stroke='url(%23gb)' stroke-width='22' filter='url(%23b)'/%3E%3Cpath d='M-40 20 C 260 27, 620 28, 900 21 C 1120 15, 1300 6, 1480 0' fill='none' stroke='url(%23v)' stroke-width='9'/%3E%3Cpath d='M-40 11 C 260 18, 620 19, 900 12 C 1120 6, 1300 -3, 1480 -9' fill='none' stroke='url(%23r)' stroke-width='6'/%3E%3Cpath d='M-40 6 C 260 13, 620 14, 900 7 C 1120 1, 1300 -8, 1480 -14' fill='none' stroke='url(%23g)' stroke-width='5'/%3E%3C/svg%3E");
+  background-position: center bottom;
+  background-size: 100% 100%;
+  background-repeat: no-repeat;
 }
 
 .mp-stripe span {
-  display: block;
-  height: 14px;
+  display: none;
 }
 
-.mp-stripe span:nth-child(1) {
-  background: #1b2f7a;
-}
-
-.mp-stripe span:nth-child(2) {
-  background: var(--mp-gold);
-}
-
-.mp-stripe span:nth-child(3) {
-  background: var(--mp-crimson);
-}
 
 /* --------------------------------------------------------------- Buttons */
 .btn {
@@ -838,76 +837,85 @@ a {
   color: var(--mp-crimson);
 }
 
-/* ===================================================================== PUBLIC */
+/* ===================================================================== PUBLIC
+   Masthead: one deep-indigo bar under the ribbon, on every page. */
 .mp-navbar {
   position: sticky;
   top: 42px;
   z-index: 1030;
-  background: rgba(15, 27, 79, .97);
-  backdrop-filter: blur(10px);
-  border-bottom: 1px solid rgba(255, 255, 255, .14);
-  padding: .6rem 0;
+  background: #120041;
+  border-bottom: 1px solid rgba(255, 255, 255, .06);
+  padding: .85rem 0;
 }
 
 .mp-navbar .navbar-brand {
   color: #fff;
 }
 
+.mp-navbar .mp-logo {
+  gap: .7rem;
+}
+
+.mp-navbar .mp-logo__mark {
+  width: 40px;
+  height: 45px;
+}
+
+.mp-navbar .mp-logo__word {
+  font-size: 2rem;
+}
+
 .mp-navbar .mp-logo__mun {
-  color: #7d95ea;
+  color: #8279f7;
 }
 
 .mp-navbar .mp-logo__path {
-  color: #f04452;
+  color: #f01f3c;
+}
+
+.mp-navbar .navbar-nav {
+  gap: .15rem;
 }
 
 .mp-navbar .nav-link {
-  color: #e9ebf7;
-  font-weight: 600;
-  padding: .5rem .9rem;
-}
-
-.mp-home-page .mp-navbar {
-  padding: .3rem 0;
-}
-
-.mp-home-page .mp-navbar .nav-link {
-  padding: .4rem .75rem;
-}
-
-/* Landing navigation: show one underline for the active, hovered, or focused link. */
-.mp-home-page .mp-navbar .nav-link {
   position: relative;
+  color: #ece9ff;
+  font-size: 1.05rem;
+  font-weight: 600;
+  padding: .6rem 1.05rem;
 }
 
-.mp-home-page .mp-navbar .nav-link::after {
+/* One gold underline for the active, hovered, or focused link. */
+.mp-navbar .nav-link::after {
   content: "";
   position: absolute;
-  left: .6rem;
-  right: .6rem;
-  bottom: .05rem;
-  height: 3px;
-  border-radius: 999px;
-  background: var(--mp-gold);
+  left: .8rem;
+  right: .8rem;
+  bottom: -.15rem;
+  height: 4px;
+  border-radius: 3px;
+  background: #f7bf00;
   opacity: 0;
   transform: scaleX(0);
   transition: opacity .16s ease, transform .16s ease;
 }
 
-.mp-home-page .mp-navbar .nav-link:hover::after,
-.mp-home-page .mp-navbar .nav-link:focus-visible::after,
-.mp-home-page .mp-navbar .nav-link.is-active::after {
+.mp-navbar .nav-link:hover::after,
+.mp-navbar .nav-link:focus-visible::after,
+.mp-navbar .nav-link.is-active::after {
   opacity: 1;
   transform: scaleX(1);
 }
 
-.mp-home-page .mp-navbar .navbar-nav:hover .nav-link.is-active:not(:hover)::after,
-.mp-home-page .mp-navbar .navbar-nav:focus-within .nav-link.is-active:not(:focus-visible):not(:hover)::after {
+.mp-navbar .navbar-nav:hover .nav-link.is-active:not(:hover)::after,
+.mp-navbar .navbar-nav:focus-within .nav-link.is-active:not(:focus-visible):not(:hover)::after {
   opacity: 0;
   transform: scaleX(0);
 }
 
-.mp-home-page .mp-navbar .nav-link.is-active {
+.mp-navbar .nav-link.is-active,
+.mp-navbar .nav-link:hover,
+.mp-navbar .nav-link:focus-visible {
   color: #fff;
 }
 
@@ -931,7 +939,7 @@ a {
 
 .mp-navbar .nav-link:hover {
   color: #fff;
-  background: rgba(255, 255, 255, .13);
+  background: transparent;
   border-radius: 10px;
 }
 
@@ -958,13 +966,20 @@ a {
 
 .mp-navbar .btn-outline-primary {
   color: #fff;
-  border-color: rgba(255, 255, 255, .65);
+  background: transparent;
+  border: 1.5px solid #4f2ad8;
+  border-radius: 999px;
+  padding: .7rem 1.6rem;
+  font-weight: 700;
 }
 
 .mp-navbar .btn-primary {
   color: #fff;
-  border-color: rgba(255, 255, 255, .65);
-  background: transparent;
+  background: #4d01ca;
+  border: 1.5px solid #4d01ca;
+  border-radius: 999px;
+  padding: .7rem 1.6rem;
+  font-weight: 700;
 }
 
 .mp-navbar .mp-assessment-logout .btn-outline-primary {
@@ -1000,16 +1015,18 @@ a {
   background: rgba(169, 185, 237, .12);
 }
 
-.mp-navbar .btn-outline-primary:hover {
-  color: var(--mp-navy-900);
-  border-color: var(--mp-gold);
-  background: var(--mp-gold);
+.mp-navbar .btn-outline-primary:hover,
+.mp-navbar .btn-outline-primary:focus-visible {
+  color: #fff;
+  border-color: #7c5cff;
+  background: rgba(124, 92, 255, .18);
 }
 
-.mp-navbar .btn-primary:hover {
-  color: var(--mp-navy-900);
-  border-color: var(--mp-gold);
-  background: var(--mp-gold);
+.mp-navbar .btn-primary:hover,
+.mp-navbar .btn-primary:focus-visible {
+  color: #fff;
+  border-color: #5d16e6;
+  background: #5d16e6;
 }
 
 .mp-login-create-account,
@@ -4305,22 +4322,11 @@ button.mp-qchip:hover {
   overflow-x: hidden;
   overscroll-behavior: contain;
   color: #fff;
-  background: #0f1b4f;
+  background: #120041;
 }
 
 .mp-dash-sidebar__menu {
   display: contents;
-}
-
-.mp-dash-sidebar::before {
-  position: absolute;
-  inset: 0 0 auto;
-  height: 42px;
-  background: linear-gradient(to bottom,
-      #1b2f7a 0 14px,
-      var(--mp-gold) 14px 28px,
-      var(--mp-crimson) 28px 42px);
-  content: "";
 }
 
 .mp-dash-brand {
@@ -4693,7 +4699,7 @@ button.mp-qchip:hover {
   gap: 1rem;
   padding: .75rem clamp(1.25rem, 4vw, 3.5rem);
   border-bottom: 1px solid rgba(255, 255, 255, .14);
-  background: #0f1b4f;
+  background: #120041;
   backdrop-filter: blur(12px);
 }
 
@@ -5781,7 +5787,7 @@ html[data-dashboard-theme="dark"] a:hover {
 html[data-dashboard-theme="dark"] .navbar,
 html[data-dashboard-theme="dark"] .navbar.bg-white,
 html[data-dashboard-theme="dark"] .mp-navbar {
-  background-color: #0f1b4f !important;
+  background-color: #120041 !important;
   border-color: rgba(255, 255, 255, .14) !important;
 }
 
@@ -5991,14 +5997,14 @@ html[data-dashboard-theme="dark"] .mp-footer hr {
   border-color: rgba(255, 255, 255, .2);
 }
 
-/* Keep login branding navy while allowing its content to follow dark mode. */
+/* Keep login branding on the masthead colour while its content follows dark mode. */
 html[data-dashboard-theme="dark"] .mp-login-page .mp-navbar {
-  background: #0f1b4f !important;
+  background: #120041 !important;
 }
 
 html[data-dashboard-theme="dark"] .mp-login-page .mp-navbar .navbar-brand,
 html[data-dashboard-theme="dark"] .mp-login-page .mp-navbar .mp-logo__mun {
-  color: #7d95ea !important;
+  color: #8279f7 !important;
 }
 
 html[data-dashboard-theme="dark"] .mp-login-page .mp-hero__title {
@@ -9373,75 +9379,8 @@ html[data-dashboard-theme="dark"] .mp-dash-logout button {
   color: var(--mp-dk-label);
 }
 
-/* ------------------------------------------------- Preserved landing header */
-/* The public header keeps its original navy lockup, link colours, buttons and
-   yellow/red accents in both themes. These rules sit last so no generic dark
-   theme rule can reach it. */
-html[data-dashboard-theme="dark"] .mp-navbar {
-  background: rgba(15, 27, 79, .97) !important;
-  border-bottom-color: rgba(255, 255, 255, .14) !important;
-  box-shadow: none;
-}
-
-html[data-dashboard-theme="dark"] .mp-navbar .navbar-brand {
-  color: #fff !important;
-}
-
-html[data-dashboard-theme="dark"] .mp-navbar .mp-logo__mun {
-  color: #7d95ea !important;
-}
-
-html[data-dashboard-theme="dark"] .mp-navbar .mp-logo__path {
-  color: #f04452 !important;
-}
-
-html[data-dashboard-theme="dark"] .mp-navbar .navbar-toggler {
-  color: #fff;
-  border-color: rgba(255, 255, 255, .45);
-}
-
-/* On small screens the header opens a cream dropdown card with navy links, so
-   these desktop-only guard rules must not reach it. */
-@media (min-width: 992px) {
-  html[data-dashboard-theme="dark"] .mp-navbar .nav-link {
-    color: #e9ebf7 !important;
-  }
-
-  html[data-dashboard-theme="dark"] .mp-navbar .nav-link:hover,
-  html[data-dashboard-theme="dark"] .mp-navbar .nav-link:focus-visible,
-  html[data-dashboard-theme="dark"] .mp-navbar .nav-link.active {
-    color: #fff !important;
-  }
-
-  html[data-dashboard-theme="dark"] .mp-navbar .btn-outline-primary,
-  html[data-dashboard-theme="dark"] .mp-navbar .btn-primary {
-    color: #fff;
-    border-color: rgba(255, 255, 255, .65);
-    background: transparent;
-  }
-
-  html[data-dashboard-theme="dark"] .mp-navbar .btn-outline-primary:hover,
-  html[data-dashboard-theme="dark"] .mp-navbar .btn-primary:hover,
-  html[data-dashboard-theme="dark"] .mp-navbar .btn-outline-primary:focus-visible,
-  html[data-dashboard-theme="dark"] .mp-navbar .btn-primary:focus-visible {
-    color: #0F1B4F;
-    border-color: var(--mp-gold);
-    background: var(--mp-gold);
-  }
-
-  html[data-dashboard-theme="dark"] .mp-navbar .mp-assessment-logout .btn-outline-primary {
-    color: #a9b9ed;
-    border-color: #a9b9ed;
-    background: transparent;
-  }
-
-  html[data-dashboard-theme="dark"] .mp-navbar .mp-assessment-logout .btn-outline-primary:hover {
-    color: #dbe6ff;
-    border-color: #a9b9ed;
-    background: rgba(169, 185, 237, .12);
-  }
-}
-
+/* The masthead is theme-independent: the rules above and the MASTHEAD section
+   below style it once, and no dark-theme override reaches it. */
 /* Sidebar icons use the same muted-light color for user and admin accounts. */
 .mp-dash-sidebar .mp-dash-nav__link i,
 .mp-dash-sidebar .mp-dash-nav__link:hover i,
@@ -10336,10 +10275,12 @@ html:not([data-dashboard-theme="dark"]) {
    phones, tablets and large screens alike.
    ========================================================================== */
 
+/* `clip` (not `hidden`) trims stray horizontal overflow without turning the
+   page into a scroll container, which would break every sticky header. */
 html,
 body {
   max-width: 100%;
-  overflow-x: hidden;
+  overflow-x: clip;
 }
 
 /* Fluid media: never wider than their container. */
@@ -10474,4 +10415,100 @@ td,
 th {
   overflow-wrap: anywhere;
   word-break: break-word;
+}
+
+/* ============================================== MASTHEAD — SHARED DETAILS
+   Brand divider, circular theme switch and pill actions, matching the
+   landing masthead on every page. Scoped to the navbar so the dashboard
+   sidebar keeps its own controls. */
+
+.mp-navbar .mp-home-nav-button,
+.mp-navbar .mp-login-create-account,
+.mp-navbar .mp-signup-submit {
+  height: auto;
+  min-height: 3rem;
+  padding: .7rem 1.6rem;
+  font-size: 1rem;
+  font-weight: 700;
+}
+
+@media (min-width: 992px) {
+  .mp-navbar .navbar-brand {
+    position: relative;
+    margin-right: 2.1rem;
+  }
+
+  .mp-navbar .navbar-brand::after {
+    content: "";
+    position: absolute;
+    top: 50%;
+    right: -1.05rem;
+    width: 1px;
+    height: 2.4rem;
+    transform: translateY(-50%);
+    background: rgba(148, 128, 255, .45);
+  }
+
+  .mp-navbar .mp-dash-theme-toggle {
+    width: 3rem;
+    height: 3rem;
+    border: 1.5px solid #4f2ad8 !important;
+    border-radius: 50%;
+  }
+
+  .mp-navbar .mp-dash-theme-toggle svg {
+    width: 23px;
+    height: 23px;
+  }
+
+  .mp-navbar .mp-dash-theme-toggle:hover {
+    border-color: #7c5cff !important;
+    background: rgba(124, 92, 255, .18) !important;
+  }
+
+  .mp-navbar .mp-dash-theme-toggle:not(:last-child) {
+    position: relative;
+    margin-right: .95rem;
+  }
+
+  .mp-navbar .mp-dash-theme-toggle:not(:last-child)::after {
+    content: "";
+    position: absolute;
+    top: 50%;
+    right: -1.15rem;
+    width: 1px;
+    height: 2rem;
+    transform: translateY(-50%);
+    background: rgba(148, 128, 255, .4);
+  }
+}
+
+@media (max-width: 991.98px) {
+  .mp-navbar .nav-link::after {
+    display: none;
+  }
+}
+
+/* The dashboard chrome shares the masthead colour, so the ribbon meets it. */
+.mp-dash-topbar,
+.mp-dash-sidebar {
+  background: #120041;
+}
+
+/* Phones and tablets: keep the masthead compact above the hamburger. */
+@media (max-width: 991.98px) {
+  .mp-navbar {
+    padding: .55rem 0;
+  }
+}
+
+/* The masthead keeps the same link colours in dark mode as in light mode. */
+html[data-dashboard-theme="dark"] .mp-navbar .nav-link {
+  color: #ece9ff;
+}
+
+html[data-dashboard-theme="dark"] .mp-navbar .nav-link:hover,
+html[data-dashboard-theme="dark"] .mp-navbar .nav-link:focus-visible,
+html[data-dashboard-theme="dark"] .mp-navbar .nav-link.is-active {
+  color: #fff;
 }

@@ -53,6 +53,28 @@ html[data-dashboard-theme="dark"] .mp-results {
   color: var(--a-ink);
 }
 
+/* The assessment page stretches its content area (mp-dash-content--fill) so the
+   program-scope note can sit at the bottom, clear of the question card and the
+   Previous/Next row, instead of directly under the questionnaire. */
+.mp-dash-content--fill {
+  display: flex;
+  flex-direction: column;
+}
+
+.mp-dash-content--fill>.mp-assess {
+  flex: 1 1 auto;
+  display: flex;
+  flex-direction: column;
+}
+
+.mp-assess>.mp-assess__shell {
+  margin-bottom: 3rem;
+}
+
+.mp-assess>.mp-scope-notice {
+  margin: auto 0 0;
+}
+
 .mp-assess__hero {
   display: flex;
   flex-wrap: wrap;

@@ -17,36 +17,47 @@
 </head>
 <body>
     <a class="mp-skip visually-hidden-focusable" href="#main">Skip to main content</a>
-    <header>
-        <nav class="navbar navbar-expand-sm navbar-toggleable-sm navbar-light bg-white border-bottom box-shadow mb-3" aria-label="Primary navigation">
-            <div class="container-fluid">
-                <a class="navbar-brand mp-logo" asp-area="" asp-controller="Home" asp-action="Index" aria-label="MunPath home">
+    <div class="mp-stripe" aria-hidden="true"><span></span><span></span><span></span></div>
+    <nav class="navbar navbar-expand-lg mp-navbar" aria-label="Primary navigation">
+        <div class="container">
+            <a class="navbar-brand" asp-area="" asp-controller="Home" asp-action="Index" aria-label="MunPath home">
+                <span class="mp-logo">
                     <img class="mp-logo__mark" src="~/Images/munpath-logo.svg" asp-append-version="true" alt="" aria-hidden="true" />
                     <span class="mp-logo__word"><span class="mp-logo__mun">Mun</span><span class="mp-logo__path">Path</span></span>
-                </a>
-                <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target=".navbar-collapse" aria-controls="navbarSupportedContent"
-                        aria-expanded="false" aria-label="Toggle navigation">
-                    <span class="navbar-toggler-icon"></span>
-                </button>
-                <div id="navbarSupportedContent" class="navbar-collapse collapse d-sm-inline-flex justify-content-between">
-                    <ul class="navbar-nav flex-grow-1">
-                        <li class="nav-item">
-                            <a class="nav-link text-dark" asp-area="" asp-controller="Home" asp-action="Index">Home</a>
-                        </li>
-                        <li class="nav-item">
-                            <a class="nav-link text-dark" asp-area="" asp-controller="Home" asp-action="Privacy">Privacy</a>
-                        </li>
-                    </ul>
+                </span>
+            </a>
+            <button class="navbar-toggler border-0" type="button" data-bs-toggle="collapse" data-bs-target="#layoutNav" aria-controls="layoutNav"
+                    aria-expanded="false" aria-label="Toggle navigation">
+                <svg class="mp-navbar-toggler-icon" viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true" focusable="false"><path d="M4 7h16M4 12h16M4 17h16" /></svg>
+            </button>
+            <div id="layoutNav" class="collapse navbar-collapse">
+                <ul class="navbar-nav me-lg-auto align-items-lg-center gap-lg-1">
+                    <li class="nav-item">
+                        <a class="nav-link" asp-area="" asp-controller="Home" asp-action="Index">Home</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" asp-area="" asp-controller="Home" asp-action="Privacy">Privacy</a>
+                    </li>
+                </ul>
+                <div class="mp-navbar__actions">
+                    <button class="mp-dash-theme-toggle" type="button" data-theme-toggle aria-label="Switch to dark mode" title="Switch to dark mode" aria-pressed="false">
+                        <svg class="mp-theme-icon mp-theme-icon--moon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8Z"></path></svg><svg class="mp-theme-icon mp-theme-icon--sun" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="5"></circle><path d="M12 1v2m0 18v2M4.22 4.22l1.42 1.42m12.72 12.72 1.42 1.42M1 12h2m18 0h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42"></path></svg><span class="mp-theme-menu-label mp-theme-menu-label--dark">Switch to Dark Mode</span><span class="mp-theme-menu-label mp-theme-menu-label--light">Switch to Light Mode</span>
+                    </button>
                     @if (User.Identity?.IsAuthenticated == true)
                     {
                         <form asp-controller="Login" asp-action="Logout" method="post" class="mp-nav-logout">
-                            <button class="btn btn-outline-primary" type="submit">Log out</button>
+                            <button class="btn btn-outline-primary mp-home-nav-button" type="submit">Log out</button>
                         </form>
+                    }
+                    else
+                    {
+                        <a class="btn btn-outline-primary mp-home-nav-button" asp-controller="Login" asp-action="Index">Log in</a>
+                        <a class="btn btn-primary mp-home-nav-button" asp-controller="SignUp" asp-action="Index">Get started</a>
                     }
                 </div>
             </div>
-        </nav>
-    </header>
+        </div>
+    </nav>
     <div class="container">
         <main id="main" class="pb-3">
             @RenderBody()

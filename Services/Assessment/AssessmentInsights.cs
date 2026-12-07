@@ -42,13 +42,7 @@ public static class AssessmentInsights
             ["POLSCI"] = ["Enterprising", "Investigative"],
             ["PSYCH"] = ["Investigative", "Social"],
             ["ARCH"] = ["Artistic", "Realistic"],
-            ["CE"] = ["Realistic", "Investigative"],
-            ["CPE"] = ["Realistic", "Investigative"],
-            ["EE"] = ["Realistic", "Investigative"],
-            ["ECE"] = ["Realistic", "Investigative"],
-            ["ENVE"] = ["Realistic", "Investigative"],
-            ["IE"] = ["Conventional", "Investigative"],
-            ["ME"] = ["Realistic", "Investigative"],
+            ["ENGR"] = ["Realistic", "Investigative"],
             ["PAD"] = ["Enterprising", "Conventional"],
             ["BSMA"] = ["Conventional", "Enterprising"],
             ["BSISM"] = ["Realistic", "Conventional"],
@@ -215,11 +209,11 @@ public static class AssessmentInsights
             ? $"Your strongest reasoning area in this assessment was {strongestArea.Label} " +
               $"({strongestArea.Score} of {strongestArea.Max} correct)."
             : "No reasoning area stood out in your answers this time, so the match leaned on your " +
-              "interests, personality and strand.");
+              "interests and personality ratings.");
 
         if (!string.IsNullOrWhiteSpace(strand) && !strand.Equals("UNSPECIFIED", StringComparison.OrdinalIgnoreCase))
         {
-            reasons.Add($"Your {strand} strand was one of the inputs MunPath compared with this program.");
+            reasons.Add($"Your {strand} strand is shown for context only; it was not used to rank programs.");
         }
 
         return new ProgramExplanation(

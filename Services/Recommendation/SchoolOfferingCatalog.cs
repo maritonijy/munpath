@@ -6,6 +6,13 @@ namespace MunPath.Services.Recommendation;
 /// </summary>
 public sealed record SchoolOffering(string School, string Sector, string? Detail = null);
 
+/// <summary>An engineering degree grouped under the single Engineering program.</summary>
+public sealed record EngineeringDegree(
+    string Code,
+    string Name,
+    string ShortName,
+    IReadOnlyList<SchoolOffering> Institutions);
+
 /// <summary>
 /// Program availability transcribed from PROGRAMS-IN-MUNTINLUPA.docx and the
 /// published first-year program lists of the Muntinlupa City institutions.
@@ -22,6 +29,20 @@ public static class SchoolOfferingCatalog
     private const string Mansfield = "South Mansfield College";
     private const string WestBay = "West Bay College";
     private const string Ieti = "International Electronics and Technical Institute (IETI) – Alabang";
+
+    // The degrees grouped under the Engineering umbrella. This is the single source of
+    // truth for which institution lists which engineering degree; the Engineering
+    // offering rows are derived from it.
+    private static readonly IReadOnlyList<EngineeringDegree> EngineeringDegreeList =
+    [
+        new("CE", "Bachelor of Science in Civil Engineering", "BSCE", [Public(Cdm)]),
+        new("CPE", "Bachelor of Science in Computer Engineering", "BSCpE", [Public(Cdm), Private(Lyceum), Private(SanBeda)]),
+        new("EE", "Bachelor of Science in Electrical Engineering", "BSEE", [Public(Cdm)]),
+        new("ECE", "Bachelor of Science in Electronics Engineering", "BSECE", [Public(Cdm), Private(SanBeda)]),
+        new("ENVE", "Bachelor of Science in Environmental and Sanitary Engineering", "BS EnSE", [Public(Cdm)]),
+        new("IE", "Bachelor of Science in Industrial Engineering", "BSIE", [Public(Cdm), Private(Lyceum), Private(SanBeda)]),
+        new("ME", "Bachelor of Science in Mechanical Engineering", "BSME", [Public(Cdm)])
+    ];
 
     private static readonly IReadOnlyDictionary<string, IReadOnlyList<SchoolOffering>> Offerings =
         new Dictionary<string, IReadOnlyList<SchoolOffering>>(StringComparer.OrdinalIgnoreCase)
@@ -72,13 +93,7 @@ public static class SchoolOfferingCatalog
                 Private(SanBeda, "Bachelor of Arts in Psychology and Bachelor of Science in Psychology")
             ],
             ["ARCH"] = [Public(Cdm)],
-            ["CE"] = [Public(Cdm)],
-            ["CPE"] = [Public(Cdm), Private(Lyceum), Private(SanBeda)],
-            ["EE"] = [Public(Cdm)],
-            ["ECE"] = [Public(Cdm), Private(SanBeda)],
-            ["ENVE"] = [Public(Cdm)],
-            ["IE"] = [Public(Cdm), Private(Lyceum), Private(SanBeda)],
-            ["ME"] = [Public(Cdm)],
+            ["ENGR"] = BuildEngineeringOfferings(),
 
             // First-year programs added with the expanded Muntinlupa institution directory.
             ["PAD"] = [Public(Plmun)],
@@ -106,6 +121,19 @@ public static class SchoolOfferingCatalog
         Offerings.TryGetValue(ProgramDisplayCatalog.Normalize(programCode), out var schools) ? schools : [];
 
     public static IReadOnlyDictionary<string, IReadOnlyList<SchoolOffering>> GetAll() => Offerings;
+
+    /// <summary>The engineering degrees behind the Engineering program, each with its schools.</summary>
+    public static IReadOnlyList<EngineeringDegree> GetEngineeringDegrees() => EngineeringDegreeList;
+
+    private static IReadOnlyList<SchoolOffering> BuildEngineeringOfferings() =>
+        EngineeringDegreeList
+            .SelectMany(degree => degree.Institutions.Select(institution => (Degree: degree, Institution: institution)))
+            .GroupBy(entry => entry.Institution.School, StringComparer.OrdinalIgnoreCase)
+            .Select(group => group.First().Institution with
+            {
+                Detail = string.Join(", ", group.Select(entry => entry.Degree.ShortName))
+            })
+            .ToArray();
 
     private static SchoolOffering Public(string name, string? detail = null) => new(name, "Public", detail);
     private static SchoolOffering Private(string name, string? detail = null) => new(name, "Private", detail);

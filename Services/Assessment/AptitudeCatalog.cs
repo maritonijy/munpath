@@ -160,35 +160,42 @@ public static class AptitudeCatalog
 
     /// <summary>
     /// The eight academic inputs the trained model expects, each on its original 0-2
-    /// scale. The 32-item form no longer asks subject-knowledge questions, so each
-    /// subject is scored from the reasoning area that best predicts it: number and
-    /// letter series for Mathematics and Accounting, matrix reasoning for Science and
-    /// Software, verbal reasoning for English, Filipino and Social Science, and 3D
-    /// rotation for Hardware. The area percentage is rescaled to 0-2, so a student who
-    /// answers every item in an area correctly scores 2 for the subjects it feeds.
+    /// scale. The 32-item form asks reasoning problems instead of subject-knowledge
+    /// items, so every subject is blended from the reasoning areas it leans on rather
+    /// than copied from one area. Blending keeps the eight inputs distinct: a student
+    /// who is strong only in verbal reasoning used to score full marks in English,
+    /// Filipino and Social Science at once, which pulled the whole professional and
+    /// education block toward them. The weights are heuristic and reviewable.
     /// </summary>
     public static IReadOnlyDictionary<string, int> AcademicInputs(
         IReadOnlyDictionary<string, int> correct,
         IReadOnlyDictionary<string, int> totals)
     {
-        int Score(string domainKey)
+        double Ratio(string domainKey)
         {
             var total = totals.GetValueOrDefault(domainKey);
-            if (total <= 0) return 0;
-            var ratio = correct.GetValueOrDefault(domainKey) * 2.0 / total;
-            return (int)Math.Round(ratio, MidpointRounding.AwayFromZero);
+            return total <= 0 ? 0 : correct.GetValueOrDefault(domainKey) / (double)total;
         }
+
+        var ser = Ratio("SER");
+        var mat = Ratio("MAT");
+        var ver = Ratio("VER");
+        var rot = Ratio("ROT");
+
+        // A blended share (0-1) rescaled to the model's 0-2 subject scale.
+        static int Score(double share) =>
+            (int)Math.Round(share * 2.0, MidpointRounding.AwayFromZero);
 
         return new Dictionary<string, int>(StringComparer.Ordinal)
         {
-            ["Math"] = Score("SER"),
-            ["Science"] = Score("MAT"),
-            ["English"] = Score("VER"),
-            ["Filipino"] = Score("VER"),
-            ["SocialSci"] = Score("VER"),
-            ["Hardware"] = Score("ROT"),
-            ["Software"] = Score("MAT"),
-            ["Accounting"] = Score("SER")
+            ["Math"] = Score(0.60 * ser + 0.25 * mat + 0.15 * rot),
+            ["Accounting"] = Score(0.50 * ser + 0.30 * ver + 0.20 * mat),
+            ["Science"] = Score(0.55 * mat + 0.25 * ser + 0.20 * rot),
+            ["Software"] = Score(0.55 * mat + 0.30 * rot + 0.15 * ser),
+            ["English"] = Score(0.70 * ver + 0.20 * mat + 0.10 * ser),
+            ["Filipino"] = Score(0.70 * ver + 0.20 * ser + 0.10 * rot),
+            ["SocialSci"] = Score(0.60 * ver + 0.25 * ser + 0.15 * mat),
+            ["Hardware"] = Score(0.60 * rot + 0.25 * mat + 0.15 * ser)
         };
     }
 }

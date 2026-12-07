@@ -70,11 +70,15 @@ public static class AssessmentJourneyBuilder
         new("5", "Strongly agree")
     ];
 
+    /// <summary>
+    /// Four choices, no middle "getting there" option, so the self-check has no
+    /// neutral answer either. The values stay on the model's original 1-5 scale
+    /// (1, 2, 4, 5).
+    /// </summary>
     private static readonly IReadOnlyList<AssessmentOptionViewModel> ConfidenceOptions =
     [
         new("1", "Not yet", "I have not really tried this."),
         new("2", "Starting", "I can do it with a lot of help."),
-        new("3", "Getting there", "I can do it with some help."),
         new("4", "Confident", "I can do it on my own."),
         new("5", "Very confident", "I can do it and help others.")
     ];
