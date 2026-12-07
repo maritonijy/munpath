@@ -166,20 +166,22 @@
                         data-chart-labels="@Html.Raw(AdminChartData.Attr(selectedProgramSchools.Select(item => item.School).ToList()))"
                         data-chart-datasets="@Html.Raw(AdminChartData.Attr(new[] { new { label = "Students", data = selectedProgramSchools.Select(item => item.TopProgramCount).ToList() } }))"></canvas>
             </div>
-            <table class="mp-admin-table mt-3">
-                <caption>Ranked schools for the selected top recommendation</caption>
-                <thead><tr><th scope="col">School</th><th scope="col" class="is-numeric">Students with this top recommendation</th><th scope="col" class="is-numeric">School students</th></tr></thead>
-                <tbody>
-                @foreach (var entry in selectedProgramSchools)
-                {
-                    <tr>
-                        <td>@entry.School</td>
-                        <td class="is-numeric">@entry.TopProgramCount</td>
-                        <td class="is-numeric">@entry.Students</td>
-                    </tr>
-                }
-                </tbody>
-            </table>
+            <div class="mp-admin-scroll mt-3">
+                <table class="mp-admin-table">
+                    <caption>Ranked schools for the selected top recommendation</caption>
+                    <thead><tr><th scope="col">School</th><th scope="col" class="is-numeric">Students with this top recommendation</th><th scope="col" class="is-numeric">School students</th></tr></thead>
+                    <tbody>
+                    @foreach (var entry in selectedProgramSchools)
+                    {
+                        <tr>
+                            <td>@entry.School</td>
+                            <td class="is-numeric">@entry.TopProgramCount</td>
+                            <td class="is-numeric">@entry.Students</td>
+                        </tr>
+                    }
+                    </tbody>
+                </table>
+            </div>
         }
     </section>
 </div>
