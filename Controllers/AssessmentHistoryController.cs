@@ -123,14 +123,14 @@ public class AssessmentHistoryController : Controller
 
         return
         [
-            new("Subject knowledge", "Mathematics", request.ScoreMath, 2),
-            new("Subject knowledge", "Science", request.ScoreScience, 2),
-            new("Subject knowledge", "English", request.ScoreEnglish, 2),
-            new("Subject knowledge", "Filipino", request.ScoreFilipino, 2),
-            new("Subject knowledge", "Social sciences", request.ScoreSocialSci, 2),
-            new("Subject knowledge", "Hardware", request.ScoreHardware, 2),
-            new("Subject knowledge", "Software", request.ScoreSoftware, 2),
-            new("Subject knowledge", "Accounting", request.ScoreAccounting, 2),
+            new("Academic readiness inputs", "Mathematics", request.ScoreMath, 2),
+            new("Academic readiness inputs", "Science", request.ScoreScience, 2),
+            new("Academic readiness inputs", "English", request.ScoreEnglish, 2),
+            new("Academic readiness inputs", "Filipino", request.ScoreFilipino, 2),
+            new("Academic readiness inputs", "Social sciences", request.ScoreSocialSci, 2),
+            new("Academic readiness inputs", "Hardware", request.ScoreHardware, 2),
+            new("Academic readiness inputs", "Software", request.ScoreSoftware, 2),
+            new("Academic readiness inputs", "Accounting", request.ScoreAccounting, 2),
             new("Interest ratings", "Hands-on", request.IntHandsOn, 5),
             new("Interest ratings", "Research", request.IntResearch, 5),
             new("Interest ratings", "Creative", request.IntCreative, 5),

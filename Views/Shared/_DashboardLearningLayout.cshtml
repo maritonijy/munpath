@@ -27,7 +27,7 @@
     <div class="mp-dash-scrim" data-dash-scrim aria-hidden="true"></div>
     <div class="mp-dash-main">
         <partial name="_DashboardTopbar" />
-        <main id="main" class="mp-dash-content">
+        <main id="main" class="mp-dash-content @(ViewData["ContentClass"] as string)">
             @RenderBody()
         </main>
         <footer class="mp-dash-footer">

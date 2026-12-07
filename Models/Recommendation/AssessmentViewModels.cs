@@ -39,7 +39,10 @@ public sealed record AssessmentFormViewModel(
     IReadOnlyList<AssessmentSectionViewModel> Sections,
     string DraftKey)
 {
-    public int TotalQuestions => Sections.Sum(section => section.Steps.Count);
+    // The strand is a profile field, not one of the 32 assessed questions.
+    public int TotalQuestions => Sections
+        .Where(section => section.Key != "about-you")
+        .Sum(section => section.Steps.Count);
     public int SectionCount => Sections.Count;
 }
 
@@ -75,12 +78,6 @@ public sealed record AptitudeProfileViewModel(
     string NeedsPractice,
     IReadOnlyList<AptitudeReviewItem> Review);
 
-public sealed record SituationalApproachResult(string Approach, int Count, string Description);
-
-public sealed record SituationalSummaryViewModel(
-    IReadOnlyList<SituationalApproachResult> Approaches,
-    int Answered);
-
 public sealed record ProgramExplanation(
     string Program,
     string Name,
@@ -94,7 +91,6 @@ public sealed record AssessmentResultsViewModel(
     IReadOnlyList<SubjectResult> Subjects,
     IReadOnlyList<SkillResult> Skills,
     AptitudeProfileViewModel Aptitude,
-    SituationalSummaryViewModel Situational,
     string StrandLabel,
     string StrongestInterest,
     IReadOnlyList<string> DevelopmentSuggestions,

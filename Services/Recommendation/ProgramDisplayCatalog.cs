@@ -9,11 +9,17 @@ public static class ProgramDisplayCatalog
 {
     public const string Accountancy = "BSA";
 
-    // These codes remain in the model metadata so older assessment records and the
-    // trained model keep their label indexes, but they are not current first-year
-    // offerings in the public Muntinlupa college catalog.
-    private static readonly IReadOnlySet<string> HiddenFromPublicCatalog =
-        new HashSet<string>(StringComparer.OrdinalIgnoreCase) { "MICRO", "RAIL" };
+    // Engineering is one recommendation, not seven near-identical ones. The separate
+    // engineering degrees that Muntinlupa colleges list are specializations under this
+    // code, and the old degree codes remain aliases so assessments saved before the
+    // merge still resolve to a program.
+    public const string Engineering = "ENGR";
+
+    public static readonly IReadOnlySet<string> EngineeringSpecializations =
+        new HashSet<string>(StringComparer.OrdinalIgnoreCase)
+        {
+            "CE", "CPE", "EE", "ECE", "ENVE", "IE", "ME", "MICRO", "RAIL"
+        };
 
     private static readonly IReadOnlyDictionary<string, string> Names =
         new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase)
@@ -30,15 +36,7 @@ public static class ProgramDisplayCatalog
             ["POLSCI"] = "Bachelor of Arts in Political Science (BA Political Science)",
             ["PSYCH"] = "Psychology (BA Psychology / BS Psychology)",
             ["ARCH"] = "Bachelor of Science in Architecture (BS Arch)",
-            ["CE"] = "Bachelor of Science in Civil Engineering (BSCE)",
-            ["CPE"] = "Bachelor of Science in Computer Engineering (BSCpE)",
-            ["EE"] = "Bachelor of Science in Electrical Engineering (BSEE)",
-            ["ECE"] = "Bachelor of Science in Electronics Engineering (BSECE)",
-            ["ENVE"] = "Bachelor of Science in Environmental and Sanitary Engineering (BS EnSE)",
-            ["IE"] = "Bachelor of Science in Industrial Engineering (BSIE)",
-            ["ME"] = "Bachelor of Science in Mechanical Engineering (BSME)",
-            ["MICRO"] = "Bachelor of Science in Microelectronics Engineering (BS MicroE)",
-            ["RAIL"] = "Bachelor of Science in Railway Engineering Management",
+            ["ENGR"] = "Engineering (BSCE, BSCpE, BSEE, BSECE, BS EnSE, BSIE, BSME)",
             ["PAD"] = "Bachelor of Public Administration (BPA)",
             ["BSMA"] = "Bachelor of Science in Management Accounting (BSMA)",
             ["BSISM"] = "Bachelor of Science in Industrial Security Management (BSISM)",
@@ -57,23 +55,22 @@ public static class ProgramDisplayCatalog
             ["BSNED"] = "Bachelor of Special Needs Education (BSNEd)"
         };
 
-    /// <summary>Maps legacy codes onto the code the programme is now stored and displayed under.</summary>
-    public static string Normalize(string programCode) =>
-        string.Equals(programCode, "ACCT", StringComparison.OrdinalIgnoreCase)
-            ? Accountancy
-            : programCode;
+    /// <summary>Maps legacy and merged codes onto the code the programme is now stored and displayed under.</summary>
+    public static string Normalize(string programCode)
+    {
+        if (string.Equals(programCode, "ACCT", StringComparison.OrdinalIgnoreCase))
+            return Accountancy;
+
+        return EngineeringSpecializations.Contains(programCode) ? Engineering : programCode;
+    }
 
     public static string GetName(string programCode) =>
         Names.TryGetValue(Normalize(programCode), out var name)
             ? name
             : programCode.ToUpperInvariant();
 
-    public static bool IsVisibleToIncomingFirstYear(string programCode) =>
-        !HiddenFromPublicCatalog.Contains(Normalize(programCode));
-
     public static IReadOnlyList<KeyValuePair<string, string>> GetAll() =>
         Names
-            .Where(entry => IsVisibleToIncomingFirstYear(entry.Key))
             .OrderBy(entry => entry.Value, StringComparer.OrdinalIgnoreCase)
             .ToArray();
 }
