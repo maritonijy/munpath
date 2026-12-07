@@ -36,14 +36,16 @@
 
 /* Branded response page for failed HTTP requests. */
 .mp-status-page {
-  min-height: 100vh;
+  min-height: 100svh;
+  min-height: 100dvh;
   background: var(--mp-cream);
   color: var(--mp-ink);
 }
 
 .mp-status-main {
   display: grid;
-  min-height: calc(100vh - 42px);
+  min-height: calc(100svh - 42px);
+  min-height: calc(100dvh - 42px);
   place-items: center;
   padding: clamp(1.5rem, 6vw, 5rem) 1.25rem;
 }
@@ -2655,7 +2657,8 @@ html[data-dashboard-theme="dark"] .mp-catalog-disclaimer {
 /* ======================================================================= APP */
 .mp-shell {
   display: flex;
-  min-height: calc(100vh - 9px);
+  min-height: calc(100svh - 9px);
+  min-height: calc(100dvh - 9px);
 }
 
 aside.mp-sidebar {
@@ -2667,7 +2670,10 @@ aside.mp-sidebar {
   flex-direction: column;
   position: sticky;
   top: 0;
-  height: 100vh;
+  min-height: 100svh;
+  min-height: 100dvh;
+  max-height: 100svh;
+  max-height: 100dvh;
   overflow-y: auto;
 }
 
@@ -4300,7 +4306,8 @@ button.mp-qchip:hover {
 
 /* ================================================================ DASHBOARD */
 .mp-dashboard {
-  min-height: 100vh;
+  min-height: 100svh;
+  min-height: 100dvh;
   background: var(--mp-cream);
 }
 
@@ -4317,7 +4324,7 @@ button.mp-qchip:hover {
   display: flex;
   flex-direction: column;
   width: 250px;
-  padding: 3.2rem 1.1rem 1.2rem;
+  padding: calc(3.2rem + env(safe-area-inset-top, 0px)) 1.1rem calc(1.2rem + env(safe-area-inset-bottom, 0px));
   overflow-y: auto;
   overflow-x: hidden;
   overscroll-behavior: contain;
@@ -4681,7 +4688,8 @@ button.mp-qchip:hover {
 
 .mp-dash-main {
   display: flex;
-  min-height: 100vh;
+  min-height: 100svh;
+  min-height: 100dvh;
   flex-direction: column;
   margin-left: 250px;
 }
@@ -6578,14 +6586,10 @@ html[data-dashboard-theme="dark"] .mp-dash-topbar__menu:hover {
   }
 
   .mp-dash-main {
-    min-height: 100vh;
+    min-height: 100svh;
+    min-height: 100dvh;
     margin-left: 0;
   }
-}
-
-/* The page behind an open drawer stays put. */
-.mp-dashboard.mp-dash-drawer-open {
-  overflow: hidden;
 }
 
 @media (max-width: 767.98px) {

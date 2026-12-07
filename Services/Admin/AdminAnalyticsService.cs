@@ -352,10 +352,10 @@ public sealed class AdminAnalyticsService
 
         var topPrograms = topProgramByUser.Values
             .Where(code => !string.IsNullOrWhiteSpace(code))
-            .GroupBy(code => code!, StringComparer.OrdinalIgnoreCase)
+            .GroupBy(code => ProgramDisplayCatalog.Normalize(code!), StringComparer.OrdinalIgnoreCase)
             .Select(group => new AdminLabelCount(
                 ProgramDisplayCatalog.GetName(group.Key),
-                ProgramDisplayCatalog.Normalize(group.Key),
+                group.Key,
                 group.Count()))
             .OrderByDescending(item => item.Count)
             .ThenBy(item => item.Label, StringComparer.OrdinalIgnoreCase)
