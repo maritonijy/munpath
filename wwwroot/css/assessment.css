@@ -535,6 +535,26 @@ html[data-dashboard-theme="dark"] .mp-results {
 }
 
 @media (max-width: 767.98px) {
+  .mp-assess__shell,
+  .mp-assess__stage {
+    width: 100%;
+    min-width: 0;
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .mp-assess__section,
+  .mp-assess__step,
+  .mp-assess__head,
+  .mp-assess__card {
+    width: 100%;
+    min-width: 0;
+    max-width: 100%;
+  }
+
+  .mp-assess__head > div {
+    min-width: 0;
+  }
+
   .mp-assess__step--strand fieldset,
   .mp-assess__step--strand .mp-assess__options,
   .mp-assess__step--strand .mp-assess__option {
@@ -542,22 +562,21 @@ html[data-dashboard-theme="dark"] .mp-results {
     max-width: 100%;
   }
 
-  .mp-assess__step--strand .mp-assess__optionbody {
-    display: block;
-    flex: 1 1 0;
-    overflow-x: auto;
-    overscroll-behavior-x: contain;
-    touch-action: pan-x pan-y;
-    -webkit-overflow-scrolling: touch;
-    scrollbar-width: thin;
+  .mp-assess__step--strand .mp-assess__options {
+    grid-template-columns: minmax(0, 1fr);
   }
 
-  .mp-assess__step--strand .mp-assess__optionlabel,
+  .mp-assess__step--strand .mp-assess__optionbody {
+    flex: 1 1 0;
+    grid-template-columns: minmax(0, 1fr);
+  }
+
   .mp-assess__step--strand .mp-assess__optionhint {
     display: block;
-    width: max-content;
-    max-width: none;
-    white-space: nowrap;
+    min-width: 0;
+    max-width: 100%;
+    overflow-wrap: anywhere;
+    white-space: normal;
   }
 }
 
