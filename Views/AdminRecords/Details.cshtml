@@ -67,21 +67,23 @@
             <h2 id="academic-title">Academic assessment</h2>
             <p>Subject answers</p>
         </div>
-        <table class="mp-admin-table">
-            <caption>Stored subject answers, maximum 2 points each</caption>
-            <thead><tr><th scope="col">Subject</th><th scope="col" class="is-numeric">Score</th><th scope="col" class="is-numeric">Maximum</th><th scope="col" class="is-numeric">Result %</th></tr></thead>
-            <tbody>
-            @foreach (var line in Model.AcademicAnswers)
-            {
-                <tr>
-                    <td>@line.Name</td>
-                    <td class="is-numeric">@line.Score</td>
-                    <td class="is-numeric">@line.Maximum</td>
-                    <td class="is-numeric">@line.Percent.ToString("0")%</td>
-                </tr>
-            }
-            </tbody>
-        </table>
+        <div class="mp-admin-scroll" role="region" aria-label="Stored subject answers" tabindex="0">
+            <table class="mp-admin-table">
+                <caption>Stored subject answers, maximum 2 points each</caption>
+                <thead><tr><th scope="col">Subject</th><th scope="col" class="is-numeric">Score</th><th scope="col" class="is-numeric">Maximum</th><th scope="col" class="is-numeric">Result %</th></tr></thead>
+                <tbody>
+                @foreach (var line in Model.AcademicAnswers)
+                {
+                    <tr>
+                        <td>@line.Name</td>
+                        <td class="is-numeric">@line.Score</td>
+                        <td class="is-numeric">@line.Maximum</td>
+                        <td class="is-numeric">@line.Percent.ToString("0")%</td>
+                    </tr>
+                }
+                </tbody>
+            </table>
+        </div>
     </section>
 
     <section class="mp-admin-card" aria-labelledby="riasec-title">
@@ -95,16 +97,18 @@
         }
         else
         {
-            <table class="mp-admin-table">
-                <caption>RIASEC interest profile, 0–100</caption>
-                <thead><tr><th scope="col">Theme</th><th scope="col" class="is-numeric">Score</th></tr></thead>
-                <tbody>
-                @foreach (var theme in Model.InterestProfile.OrderByDescending(entry => entry.Value))
-                {
-                    <tr><td>@theme.Key</td><td class="is-numeric">@theme.Value</td></tr>
-                }
-                </tbody>
-            </table>
+            <div class="mp-admin-scroll" role="region" aria-label="RIASEC interest profile" tabindex="0">
+                <table class="mp-admin-table">
+                    <caption>RIASEC interest profile, 0–100</caption>
+                    <thead><tr><th scope="col">Theme</th><th scope="col" class="is-numeric">Score</th></tr></thead>
+                    <tbody>
+                    @foreach (var theme in Model.InterestProfile.OrderByDescending(entry => entry.Value))
+                    {
+                        <tr><td>@theme.Key</td><td class="is-numeric">@theme.Value</td></tr>
+                    }
+                    </tbody>
+                </table>
+            </div>
         }
     </section>
 
@@ -113,16 +117,18 @@
             <h2 id="skills-title">Skills and situational sections</h2>
             <p>Self-rated skills; situational answers are shown per question</p>
         </div>
-        <table class="mp-admin-table">
-            <caption>Self-rated skills, 1–5</caption>
-            <thead><tr><th scope="col">Skill</th><th scope="col" class="is-numeric">Rating</th></tr></thead>
-            <tbody>
-            @foreach (var line in Model.SkillAnswers)
-            {
-                <tr><td>@line.Name</td><td class="is-numeric">@line.Score / @line.Maximum</td></tr>
-            }
-            </tbody>
-        </table>
+        <div class="mp-admin-scroll" role="region" aria-label="Self-rated skills" tabindex="0">
+            <table class="mp-admin-table">
+                <caption>Self-rated skills, 1–5</caption>
+                <thead><tr><th scope="col">Skill</th><th scope="col" class="is-numeric">Rating</th></tr></thead>
+                <tbody>
+                @foreach (var line in Model.SkillAnswers)
+                {
+                    <tr><td>@line.Name</td><td class="is-numeric">@line.Score / @line.Maximum</td></tr>
+                }
+                </tbody>
+            </table>
+        </div>
         <p class="mp-admin-note mt-3 mb-0">MunPath's validated instrument does not include a scored situational section, so no situational score is reported.</p>
     </section>
 
@@ -137,19 +143,21 @@
         }
         else
         {
-            <table class="mp-admin-table">
-                <caption>Program recommendations and model confidence</caption>
-                <thead><tr><th scope="col">Program</th><th scope="col" class="is-numeric">Model confidence %</th></tr></thead>
-                <tbody>
-                @foreach (var recommendation in Model.Recommendations.Take(6))
-                {
-                    <tr>
-                        <td>@recommendation.Program</td>
-                        <td class="is-numeric">@recommendation.Percent.ToString("0.0")%</td>
-                    </tr>
-                }
-                </tbody>
-            </table>
+            <div class="mp-admin-scroll" role="region" aria-label="Top program recommendations" tabindex="0">
+                <table class="mp-admin-table">
+                    <caption>Program recommendations and model confidence</caption>
+                    <thead><tr><th scope="col">Program</th><th scope="col" class="is-numeric">Model confidence %</th></tr></thead>
+                    <tbody>
+                    @foreach (var recommendation in Model.Recommendations.Take(6))
+                    {
+                        <tr>
+                            <td>@recommendation.Program</td>
+                            <td class="is-numeric">@recommendation.Percent.ToString("0.0")%</td>
+                        </tr>
+                    }
+                    </tbody>
+                </table>
+            </div>
         }
         <p class="mp-admin-note mt-3 mb-0">Confidence is the model score for a program. It is not an academic result, admission probability or record of student preference.</p>
     </section>
