@@ -178,6 +178,7 @@
   const dashboardSidebar = document.getElementById('mp-dash-sidebar');
   const dashboardSidebarMenu = dashboardSidebar?.querySelector('.mp-dash-sidebar__menu');
   const dashboardSidebarToggle = document.querySelector('[data-sidebar-toggle]');
+  const sidebarDivider = document.querySelector('[data-sidebar-resizer]');
   const sidebarScrollStorageKey = 'munpath-sidebar-scroll-top';
   const isMobileDashboard = () => window.matchMedia && window.matchMedia('(max-width: 991.98px)').matches;
   let rememberedSidebarScrollTop = 0;
@@ -206,6 +207,12 @@
     const drawerScrim = document.querySelector('[data-dash-scrim]');
     const mobileSidebarQuery = window.matchMedia ? window.matchMedia('(max-width: 991.98px)') : null;
     const drawerIsOpen = () => dashboardSidebar.classList.contains('is-mobile-open');
+    const syncSidebarDivider = (expanded, label) => {
+      if (!sidebarDivider) return;
+      sidebarDivider.setAttribute('aria-expanded', String(expanded));
+      sidebarDivider.setAttribute('aria-label', label);
+      sidebarDivider.title = 'Toggle sidebar';
+    };
     const syncSidebarToggle = () => {
       if (mobileSidebarQuery && mobileSidebarQuery.matches) {
         const open = drawerIsOpen();
@@ -213,6 +220,7 @@
         dashboardSidebarToggle.setAttribute('aria-expanded', String(open));
         dashboardSidebarToggle.setAttribute('aria-label', label);
         dashboardSidebarToggle.title = 'Toggle sidebar';
+        syncSidebarDivider(open, label);
         if (sidebarToggleIcon) sidebarToggleIcon.className = 'bi ' + (open ? 'bi-x-lg' : 'bi-list');
         return;
       }
@@ -221,6 +229,7 @@
       dashboardSidebarToggle.setAttribute('aria-expanded', String(!collapsed));
       dashboardSidebarToggle.setAttribute('aria-label', label);
       dashboardSidebarToggle.title = 'Toggle sidebar';
+      syncSidebarDivider(!collapsed, label);
       if (sidebarToggleIcon) sidebarToggleIcon.className = 'bi ' + (collapsed ? 'bi-layout-sidebar' : 'bi-layout-sidebar-inset');
     };
 
@@ -298,106 +307,11 @@
     });
   }
 
-  // Sidebar resize handle: the divider between the dashboard navigation and the
-  // main column is draggable (or adjustable with the arrow keys). The chosen
-  // width is remembered so it stays the same from page to page.
-  const sidebarResizer = document.querySelector('[data-sidebar-resizer]');
-  const sidebarWidthMin = 200;
-  const sidebarWidthMax = 440;
-  const sidebarWidthDefault = 250;
-  const clampSidebarWidth = value => Math.min(sidebarWidthMax, Math.max(sidebarWidthMin, Math.round(value)));
-  const applySidebarWidth = width => {
-    themeRoot.style.setProperty('--mp-sidebar-width', width + 'px');
-    if (sidebarResizer) sidebarResizer.setAttribute('aria-valuenow', String(width));
-  };
-  const readStoredSidebarWidth = () => {
-    try {
-      const stored = parseInt(localStorage.getItem('munpath-sidebar-width'), 10);
-      return Number.isFinite(stored) ? clampSidebarWidth(stored) : sidebarWidthDefault;
-    } catch {
-      return sidebarWidthDefault;
-    }
-  };
-  if (sidebarResizer && dashboardSidebar) {
-    // The saved value is already applied by the head bootstrap before first
-    // paint; reapply it here to synchronize the handle without moving the page.
-    applySidebarWidth(readStoredSidebarWidth());
-    const mobileSidebarQuery = window.matchMedia ? window.matchMedia('(max-width: 991.98px)') : null;
-    const currentSidebarWidth = () => clampSidebarWidth(dashboardSidebar.getBoundingClientRect().width);
-    const rememberSidebarWidth = width => {
-      applySidebarWidth(width);
-      try { localStorage.setItem('munpath-sidebar-width', String(width)); } catch { }
-    };
-    const collapseSidebarRail = () => {
-      rememberSidebarScroll();
-      themeRoot.dataset.dashSidebar = 'collapsed';
-      try { localStorage.setItem('munpath-sidebar', 'collapsed'); } catch { }
-      const toggle = document.querySelector('[data-sidebar-toggle]');
-      if (toggle) {
-        toggle.setAttribute('aria-expanded', 'false');
-        toggle.setAttribute('aria-label', 'Show sidebar menu');
-        toggle.title = 'Toggle sidebar';
-        const icon = toggle.querySelector('i');
-        if (icon) icon.className = 'bi bi-layout-sidebar';
-      }
-    };
-    let dragStartX = 0;
-    let dragStartWidth = 0;
-    let sidebarDragging = false;
-
-    const finishSidebarDrag = () => {
-      if (!sidebarDragging) return;
-      sidebarDragging = false;
-      sidebarResizer.classList.remove('is-active');
-      themeRoot.classList.remove('mp-sidebar-resizing');
-      const width = currentSidebarWidth();
-      rememberSidebarWidth(width);
-      if (width === sidebarWidthMin) collapseSidebarRail();
-    };
-
-    sidebarResizer.addEventListener('pointerdown', event => {
-      if (event.button !== 0) return;
-      if (mobileSidebarQuery && mobileSidebarQuery.matches) return;
-      if (themeRoot.dataset.dashSidebar === 'collapsed') return;
-      sidebarDragging = true;
-      dragStartX = event.clientX;
-      dragStartWidth = dashboardSidebar.getBoundingClientRect().width;
-      sidebarResizer.classList.add('is-active');
-      themeRoot.classList.add('mp-sidebar-resizing');
-      if (sidebarResizer.setPointerCapture) {
-        try { sidebarResizer.setPointerCapture(event.pointerId); } catch { }
-      }
-      event.preventDefault();
-    });
-
-    sidebarResizer.addEventListener('pointermove', event => {
-      if (!sidebarDragging) return;
-      applySidebarWidth(clampSidebarWidth(dragStartWidth + event.clientX - dragStartX));
-    });
-
-    sidebarResizer.addEventListener('pointerup', finishSidebarDrag);
-    sidebarResizer.addEventListener('pointercancel', finishSidebarDrag);
-    sidebarResizer.addEventListener('lostpointercapture', finishSidebarDrag);
-
-    sidebarResizer.addEventListener('keydown', event => {
-      if (themeRoot.dataset.dashSidebar === 'collapsed') return;
-      let width = currentSidebarWidth();
-      if (event.key === 'ArrowLeft') width -= 16;
-      else if (event.key === 'ArrowRight') width += 16;
-      else if (event.key === 'Home') width = sidebarWidthMin;
-      else if (event.key === 'End') width = sidebarWidthMax;
-      else return;
-      event.preventDefault();
-      const nextWidth = clampSidebarWidth(width);
-      rememberSidebarWidth(nextWidth);
-      if (nextWidth === sidebarWidthMin) collapseSidebarRail();
-    });
-
-    window.addEventListener('storage', event => {
-      if (event.key !== 'munpath-sidebar-width') return;
-      const stored = parseInt(event.newValue, 10);
-      applySidebarWidth(Number.isFinite(stored) ? clampSidebarWidth(stored) : sidebarWidthDefault);
-    });
+  // The divider is a fixed click target, not a resize handle. It uses the same
+  // collapse/open behavior as the sidebar button so the layout width never
+  // changes independently of the menu state.
+  if (sidebarDivider && dashboardSidebarToggle) {
+    sidebarDivider.addEventListener('click', () => dashboardSidebarToggle.click());
   }
 
   // Brand word: "MunPath" is coloured blue/red in page titles only — headings and

@@ -9387,10 +9387,9 @@ html[data-dashboard-theme="dark"] .mp-dash-logout button {
   stroke: #CBCDD1;
 }
 
-/* ============================================================ SIDEBAR RESIZE
-   The dashboard navigation is fixed to the left edge, so the divider between
-   it and the main column is its own drag handle. --mp-sidebar-width is set by
-   the resize script, which keeps the aside and the main column in step. */
+/* ============================================================ SIDEBAR TOGGLE
+   The dashboard navigation has one fixed width. The divider is only a second
+   click target for opening or closing the rail; it never resizes the layout. */
 :root {
   --mp-sidebar-width: 250px;
 }
@@ -9401,11 +9400,11 @@ html[data-dashboard-theme="dark"] .mp-dash-logout button {
 
 @media (min-width: 992px) {
   .mp-dash-sidebar {
-    width: var(--mp-sidebar-width, 250px);
+    width: 250px;
   }
 
   .mp-dash-main {
-    margin-left: var(--mp-sidebar-width, 250px);
+    margin-left: 250px;
   }
 
   .mp-dash-resizer {
@@ -9419,8 +9418,7 @@ html[data-dashboard-theme="dark"] .mp-dash-logout button {
     padding: 0;
     border: 0;
     background: transparent;
-    cursor: col-resize;
-    touch-action: none;
+    cursor: pointer;
   }
 
   /* Subtle grab indicator so the divider is discoverable before any drag. */
@@ -9434,13 +9432,12 @@ html[data-dashboard-theme="dark"] .mp-dash-logout button {
     background: rgba(244, 182, 63, .5);
     content: "";
     transform: translate(-50%, -50%);
-    transition: background-color .15s ease, height .15s ease;
+    transition: background-color .15s ease;
   }
 
   .mp-dash-resizer:hover::before,
   .mp-dash-resizer:focus-visible::before,
   .mp-dash-resizer.is-active::before {
-    height: 72px;
     background: #F4B63F;
   }
 
@@ -9459,20 +9456,8 @@ html[data-dashboard-theme="dark"] .mp-dash-logout button {
   }
 
   html[data-dash-sidebar="collapsed"] .mp-dash-resizer {
-    display: none;
+    left: 78px;
   }
-}
-
-/* Dragging must not animate the resize or select text under the pointer. */
-html.mp-sidebar-resizing,
-html.mp-sidebar-resizing body {
-  cursor: col-resize;
-  user-select: none;
-}
-
-html.mp-sidebar-resizing .mp-dash-sidebar,
-html.mp-sidebar-resizing .mp-dash-main {
-  transition: none;
 }
 
 /* A narrow sidebar wraps long labels instead of pushing its own width out. */
