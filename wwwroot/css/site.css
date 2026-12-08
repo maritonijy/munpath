@@ -9679,6 +9679,15 @@ html[data-dashboard-theme="dark"] .mp-terms a {
   display: none;
 }
 
+/* Once navigation has started, keep the sidebar from showing a second hover
+   state beside the destination-shaped loading skeleton. */
+body.mp-dashboard-is-loading .mp-dash-sidebar .mp-dash-nav__link,
+body.mp-dashboard-is-loading .mp-dash-sidebar .mp-dash-sidebar__theme,
+body.mp-dashboard-is-loading .mp-dash-sidebar .mp-dash-sidebar__logout button,
+body.mp-dashboard-is-loading .mp-dash-sidebar .mp-dash-sidebar__account-logout button {
+  pointer-events: none;
+}
+
 .mp-dashboard-loading__content {
   /* Matches .mp-dash-content so the skeleton sits exactly where the page will. */
   width: min(100%, var(--mp-page-max, 1680px));

@@ -579,6 +579,7 @@
     const isDownloadRoute = path => /(?:export|download|pdf)(?:\/|$)/i.test(path);
     const showDashboardLoading = value => {
       window.clearTimeout(loadingTimer);
+      document.body.classList.add('mp-dashboard-is-loading');
       const template = loadingTemplates.get(pageKindFor(value)) || loadingTemplates.get('dashboard');
       loadingTimer = window.setTimeout(() => {
         dashboardLoadingContent.replaceChildren(template.content.cloneNode(true));
@@ -588,6 +589,7 @@
     const hideDashboardLoading = () => {
       window.clearTimeout(loadingTimer);
       dashboardLoading.hidden = true;
+      document.body.classList.remove('mp-dashboard-is-loading');
     };
 
     document.addEventListener('click', event => {
