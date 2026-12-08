@@ -6534,7 +6534,7 @@ html[data-dashboard-theme="dark"] .mp-dash-topbar__menu:hover {
     width: min(18rem, 86vw);
     max-height: 100dvh;
     padding: 1.1rem 1.1rem 1.2rem;
-    overflow-y: auto;
+    overflow: hidden;
     overscroll-behavior: contain;
     border-radius: 0 18px 18px 0;
     box-shadow: 0 24px 48px rgba(4, 10, 32, .34);

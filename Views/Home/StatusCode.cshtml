@@ -15,7 +15,7 @@
     <link rel="icon" type="image/png" href="~/Images/munpath-logo-512.png" sizes="512x512" asp-append-version="true" />
     <link rel="apple-touch-icon" href="~/Images/munpath-logo-512.png" asp-append-version="true" />
     <title>@ViewData["Title"] | MunPath</title>
-    <script>(() => { try { if (sessionStorage.getItem('munpath-dashboard-theme') === 'dark') document.documentElement.dataset.dashboardTheme = 'dark'; } catch { } })();</script>
+    <partial name="_ThemeBootScript" />
     <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootswatch.min.css" />
     <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
 </head>

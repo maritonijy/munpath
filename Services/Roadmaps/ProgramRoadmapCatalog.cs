@@ -283,20 +283,8 @@ public static partial class ProgramRoadmapCatalog
         return new ProgramRoadmap(code, title, duration, focus, note, lessons, years, GetReferences(code));
     }
 
-    private static IReadOnlyList<RoadmapReference> GetReferences(string code) => code.ToUpperInvariant() switch
-    {
-        "ACT" => [new("CHED CMO No. 13, series of 2021 — Associate in Computer Technology", "https://ched.gov.ph/wp-content/uploads/CMO-No.-13-S.-2021.pdf")],
-        "BEED" => [new("CHED CMO No. 74, series of 2017 — Bachelor of Elementary Education", "https://ched.gov.ph/wp-content/uploads/2017/11/CMO-No.-74-s.-2017.pdf")],
-        "BSBA" => [new("CHED CMO No. 17, series of 2017 — Bachelor of Science in Business Administration", "https://ched.gov.ph/wp-content/uploads/2017/10/CMO-17-s-2017.pdf")],
-        "BSED" => [new("CHED CMO No. 75, series of 2017 — Bachelor of Secondary Education", "https://ched.gov.ph/wp-content/uploads/2017/11/CMO-No.-75-s.-2017.pdf")],
-        "COMM" => [new("CHED CMO No. 35, series of 2017 — Bachelor of Arts in Communication", "https://ched.gov.ph/wp-content/uploads/2017/10/CMO-35-s-2017.pdf")],
-        "CRIM" => [new("CHED CMO No. 05, series of 2018 — Bachelor of Science in Criminology", "https://ched.gov.ph/wp-content/uploads/2018/05/CMO-No.-05-s.-2018-PSG-for-BS-Criminology.pdf")],
-        "CS" or "IT" => [new("CHED CMO No. 25, series of 2015 — Computer Science, Information Systems, and Information Technology", "https://ched.gov.ph/wp-content/uploads/2017/10/CMO-no.-25-s.-2015.pdf")],
-        "POLSCI" => [new("CHED CMO No. 51, series of 2017 — Bachelor of Arts in Political Science", "https://ched.gov.ph/wp-content/uploads/2017/10/CMO-51-s-2017.pdf")],
-        "PSYCH" => [new("CHED CMO No. 34, series of 2017 — Undergraduate Programs in Psychology", "https://ched.gov.ph/wp-content/uploads/2017/10/CMO-34-s-2017.pdf")],
-        "BSA" => [new("CHED CMO No. 27, series of 2017 — Bachelor of Science in Accountancy", "https://ched.gov.ph/wp-content/uploads/2017/10/CMO-27-s-2017.pdf")],
-        _ => []
-    };
+    private static IReadOnlyList<RoadmapReference> GetReferences(string code) =>
+        RoadmapReferenceCatalog.ForProgram(code);
 
     private static RoadmapLesson L(
         string id,
@@ -340,7 +328,7 @@ public static partial class ProgramRoadmapCatalog
             guide.Steps,
             guide.PracticeChallenge,
             $"Remember: {focus}",
-            GetLessonReferences(id),
+            RoadmapReferenceCatalog.ForLesson(id),
             lessonQuiz);
     }
 
@@ -448,41 +436,6 @@ public static partial class ProgramRoadmapCatalog
         _ => new(
             [$"Identify the situation related to {title}.", $"List the information needed to understand the situation and connect it to {focus}.", "Choose a suitable concept or method and apply it step by step.", "Check the result against the evidence and state any remaining limitation."],
             $"Create a realistic example of {title}. Apply one idea from the notes and explain the steps and evidence behind your conclusion.")
-    };
-
-    private static IReadOnlyList<RoadmapReference> GetLessonReferences(string id) => id switch
-    {
-        "accounting-fundamentals" => [new("OpenStax — Explain the Importance of Accounting", "https://openstax.org/books/principles-financial-accounting/pages/1-1-explain-the-importance-of-accounting-and-distinguish-between-financial-and-managerial-accounting")],
-        "accounting-principles" => [new("OpenStax — Accounting Principles and Concepts", "https://openstax.org/books/principles-financial-accounting/pages/3-1-describe-principles-assumptions-and-concepts-of-accounting-and-their-relationship-to-financial-statements")],
-        "business-mathematics" => [new("OpenStax — Understanding Percent", "https://openstax.org/books/contemporary-mathematics/pages/6-1-understanding-percent")],
-        "computing-intro" => [new("GCFGlobal — Computer Basics", "https://edu.gcfglobal.org/en/computerbasics/")],
-        "programming-fundamentals" or "programming-1" => [new("MDN — Learn Web Development", "https://developer.mozilla.org/en-US/docs/Learn_web_development")],
-        "professional-elective" => [new("MDN — Build Your First Website", "https://developer.mozilla.org/en-US/docs/Learn_web_development/Getting_started/Your_first_website")],
-        "learners" => [new("OpenStax Psychology — Stages of Development", "https://openstax.org/books/psychology-2e/pages/9-3-stages-of-development")],
-        "teaching-profession" or "learner-centered-teaching" => [new("DepEd Order No. 42, s. 2017 — Philippine Professional Standards for Teachers", "https://www.deped.gov.ph/2017/08/11/do-42-s-2017-national-adoption-and-implementation-of-the-philippine-professional-standards-for-teachers-2/")],
-        "education-foundations" => [new("UNESCO — Education and the Sustainable Development Goals", "https://www.unesco.org/en/sustainable-development/education")],
-        "business-intro" => [new("OpenStax — Learn the Basics of Business", "https://openstax.org/books/introduction-business-2e/pages/17-1-learn-the-basics-of-business")],
-        "management" => [new("OpenStax — Principles of Management", "https://openstax.org/books/principles-management/pages/1-introduction")],
-        "financial-accounting" => [new("OpenStax — Accounting and Financial Reporting", "https://openstax.org/books/principles-financial-accounting/pages/1-1-explain-the-importance-of-accounting-and-distinguish-between-financial-and-managerial-accounting")],
-        "communication-intro" => [new("University of Minnesota — Defining Communication", "https://open.lib.umn.edu/commpractice/chapter/defining-communication/")],
-        "communication-theory" => [new("University of Minnesota — Two Basic Theories of Communication", "https://open.lib.umn.edu/commpractice/chapter/two-basic-theories-of-communication/")],
-        "mass-communication" => [new("UNESCO — Media and Information Literacy Curriculum", "https://www.unesco.org/mil4teachers/en/curriculum")],
-        "writing-communication" => [new("Purdue OWL — Tone, Mood, and Audience", "https://owl.purdue.edu/owl/general_writing/writing_style/diction/tone_mood_audience.html")],
-        "criminology-intro" => [new("National Institute of Justice — Crime Prevention and Control Research", "https://nij.ojp.gov/about/nij-research-portfolios")],
-        "justice-system" => [new("Office of the Ombudsman — Five Pillars of the Criminal Justice System", "https://www.ombudsman.gov.ph/UNDP4/wp-content/uploads/2013/02/1st-to-4th-Yr-exemplars.pdf")],
-        "crime-and-law" => [new("LawPhil — Revised Penal Code (check later amendments and current authorities)", "https://lawphil.net/statutes/acts/act1930/act_3815_1930.html")],
-        "investigation" => [new("National Institute of Justice — Crime Scene Investigation Guide", "https://nij.ojp.gov/library/publications/crime-scene-investigation-guide-law-enforcement")],
-        "discrete-math" => [new("MIT OpenCourseWare — Mathematics for Computer Science", "https://ocw.mit.edu/courses/6-042j-mathematics-for-computer-science-fall-2010/")],
-        "computer-systems" => [new("OpenStax — Management Information Systems", "https://openstax.org/books/introduction-business-2e/pages/13-3-management-information-systems")],
-        "political-science" or "political-theory" => [new("OpenStax — Introduction to Political Science", "https://openstax.org/books/introduction-political-science/pages/1-introduction")],
-        "government-politics" or "constitution" => [new("Official Gazette — 1987 Constitution of the Philippines", "https://officialgazette.gov.ph/constitutions/1987-constitution/")],
-        "intro-psychology" => [new("OpenStax Psychology — What Is Psychology?", "https://openstax.org/books/psychology-2e/pages/1-1-what-is-psychology")],
-        "general-psychology" => [new("OpenStax Psychology — Contemporary Psychology", "https://openstax.org/books/psychology-2e/pages/1-3-contemporary-psychology")],
-        "psych-statistics" => [new("OpenStax Introductory Statistics — Correlation and Regression", "https://openstax.org/books/introductory-statistics-2e/pages/12-introduction")],
-        "biological-psychology" => [new("OpenStax Psychology — Cells of the Nervous System", "https://openstax.org/books/psychology-2e/pages/3-2-cells-of-the-nervous-system")],
-        "accounting-standards" => [new("IFRS Foundation — Conceptual Framework", "https://www.ifrs.org/issued-standards/list-of-standards/conceptual-framework/")],
-        "managerial-economics" => [new("OpenStax — Principles of Economics", "https://openstax.org/books/principles-economics-3e/pages/1-introduction")],
-        _ => []
     };
 
     private static RoadmapQuestion Q(

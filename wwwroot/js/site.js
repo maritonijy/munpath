@@ -1,7 +1,23 @@
 (() => {
   const themeRoot = document.documentElement;
   const themeLocked = document.body.classList.contains('mp-theme-fixed');
-  const serverAppearance = themeRoot.dataset.appearanceTheme;
+  const themeStorageKey = 'munpath-theme';
+  const legacyThemeStorageKey = 'munpath-dashboard-theme';
+  const readStoredTheme = () => {
+    try {
+      const theme = localStorage.getItem(themeStorageKey);
+      if (theme === 'dark' || theme === 'light') return theme;
+      const legacyTheme = sessionStorage.getItem(legacyThemeStorageKey);
+      return legacyTheme === 'dark' || legacyTheme === 'light' ? legacyTheme : null;
+    } catch {
+      return null;
+    }
+  };
+  const storeTheme = theme => {
+    try { localStorage.setItem(themeStorageKey, theme); } catch { }
+    try { sessionStorage.setItem(legacyThemeStorageKey, theme); } catch { }
+  };
+  const storedTheme = readStoredTheme();
   const systemQuery = window.matchMedia ? window.matchMedia('(prefers-color-scheme: dark)') : null;
   const themeButtons = document.querySelectorAll('[data-theme-toggle]');
   const isDarkTheme = () => themeRoot.dataset.dashboardTheme === 'dark';
@@ -22,12 +38,10 @@
     else delete themeRoot.dataset.dashboardTheme;
     updateThemeButtons();
   };
-  if (!themeLocked && !serverAppearance) {
-    try {
-      if (sessionStorage.getItem('munpath-dashboard-theme') === 'dark') {
-        themeRoot.dataset.dashboardTheme = 'dark';
-      }
-    } catch { }
+  if (!themeLocked && storedTheme) {
+    themeRoot.dataset.appearanceTheme = storedTheme;
+    if (storedTheme === 'dark') themeRoot.dataset.dashboardTheme = 'dark';
+    else delete themeRoot.dataset.dashboardTheme;
   }
   if (systemQuery) {
     const onSchemeChange = () => applySystemTheme();
@@ -55,28 +69,14 @@
       if (file) form.requestSubmit();
     });
   });
-  const themePreferenceForm = document.getElementById('mp-theme-preference');
   themeButtons.forEach(button => button.addEventListener('click', () => {
     const dark = !isDarkTheme();
     if (!themeLocked) {
       themeRoot.dataset.appearanceTheme = dark ? 'dark' : 'light';
       themeRoot.dataset.dashboardTheme = dark ? 'dark' : 'light';
     }
-    try { sessionStorage.setItem('munpath-dashboard-theme', dark ? 'dark' : 'light'); } catch { }
+    storeTheme(dark ? 'dark' : 'light');
     updateThemeButtons();
-
-    if (themePreferenceForm && !themeLocked) {
-      const themeField = themePreferenceForm.querySelector('input[name="theme"]');
-      const sizeField = themePreferenceForm.querySelector('input[name="fontSize"]');
-      if (themeField) themeField.value = dark ? 'dark' : 'light';
-      if (sizeField) sizeField.value = themeRoot.dataset.fontSize || 'default';
-      fetch(themePreferenceForm.action, {
-        method: 'POST',
-        body: new FormData(themePreferenceForm),
-        credentials: 'same-origin',
-        keepalive: true
-      }).catch(() => { });
-    }
   }));
 
   document.querySelectorAll('[data-password-toggle]').forEach(button => {
@@ -518,9 +518,11 @@
   });
 
   window.addEventListener('storage', event => {
-    if (themeLocked || serverAppearance || event.key !== 'munpath-dashboard-theme') return;
-    themeRoot.dataset.appearanceTheme = event.newValue === 'dark' ? 'dark' : 'light';
-    themeRoot.dataset.dashboardTheme = event.newValue === 'dark' ? 'dark' : 'light';
+    if (themeLocked || (event.key !== themeStorageKey && event.key !== legacyThemeStorageKey)) return;
+    if (event.newValue !== 'dark' && event.newValue !== 'light') return;
+    themeRoot.dataset.appearanceTheme = event.newValue;
+    if (event.newValue === 'dark') themeRoot.dataset.dashboardTheme = 'dark';
+    else delete themeRoot.dataset.dashboardTheme;
     updateThemeButtons();
   });
 

@@ -4,13 +4,27 @@
 }
 <script>
     (() => {
-        const choice = '@appearanceTheme';
+        const serverChoice = '@appearanceTheme';
         const root = document.documentElement;
+        let storedTheme = null;
+        try {
+            storedTheme = localStorage.getItem('munpath-theme');
+            if (storedTheme !== 'dark' && storedTheme !== 'light') {
+                storedTheme = sessionStorage.getItem('munpath-dashboard-theme');
+            }
+        } catch { }
+
+        const choice = storedTheme === 'dark' || storedTheme === 'light'
+            ? storedTheme
+            : serverChoice;
         root.dataset.appearanceTheme = choice;
         root.dataset.fontSize = '@appearanceFontSize';
         const prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
         if (choice === 'dark' || (choice === 'system' && prefersDark)) {
             root.dataset.dashboardTheme = 'dark';
+        }
+        else {
+            delete root.dataset.dashboardTheme;
         }
 
         // Apply persisted dashboard geometry before the stylesheet's first paint.

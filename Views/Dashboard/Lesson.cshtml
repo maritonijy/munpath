@@ -103,6 +103,10 @@
         <div class="alert mp-theme-note mb-0" role="note">
             <strong>Practice task:</strong> @Model.Lesson.PracticeChallenge
             <p class="mb-0 mt-2">Write down your answer and reasoning before opening the quiz. If you get stuck, revisit the relevant explanation and try a smaller example first.</p>
+            @if (Model.Lesson.References.Count > 0)
+            {
+                <p class="small mb-0 mt-2"><strong>Source basis:</strong> @string.Join("; ", Model.Lesson.References.Select(reference => reference.Title))</p>
+            }
         </div>
     </section>
 
@@ -112,10 +116,10 @@
     </section>
 
     <section id="lesson-references" aria-labelledby="lesson-references-title">
-        <h3 id="lesson-references-title">Further reading and references</h3>
+        <h3 id="lesson-references-title">Source basis and further reading</h3>
         @if (Model.Lesson.References.Count > 0)
         {
-            <p>Use this subject-specific resource to explore the ideas in this lesson in more depth:</p>
+            <p>The study notes, worked example, practice task, and quiz are based on these subject-specific resources:</p>
             <ul>
                 @foreach (var reference in Model.Lesson.References)
                 {
@@ -153,7 +157,7 @@
 
     @if (Model.QuizSubmitted)
     {
-        <div class="alert alert-warning" role="status">You got @Model.QuizScore of @Model.Lesson.Quiz.Count correct. Review the notes and try again; a perfect score unlocks the next lesson.</div>
+        <div class="alert alert-warning" role="status">Incorrect. Review the lesson and try again; a perfect score unlocks the next lesson.</div>
     }
 
     <form asp-controller="Dashboard" asp-action="SubmitLessonQuiz" method="post">
@@ -185,9 +189,8 @@
                         }
                         else
                         {
-                            <strong class="text-danger">Correct answer: @(question.Options[question.CorrectOption]).</strong>
+                            <strong class="text-danger">Incorrect. Review the lesson and try again.</strong>
                         }
-                        @question.Explanation
                     </p>
                 }
             </fieldset>

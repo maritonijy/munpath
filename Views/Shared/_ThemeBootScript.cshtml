@@ -1,0 +1,24 @@
+<script>
+    (() => {
+        const root = document.documentElement;
+        const readStoredTheme = () => {
+            try {
+                const theme = localStorage.getItem('munpath-theme');
+                if (theme === 'dark' || theme === 'light') return theme;
+
+                // Keep themes selected before this shared key existed.
+                const legacyTheme = sessionStorage.getItem('munpath-dashboard-theme');
+                return legacyTheme === 'dark' || legacyTheme === 'light' ? legacyTheme : null;
+            } catch {
+                return null;
+            }
+        };
+
+        const theme = readStoredTheme();
+        if (!theme) return;
+
+        root.dataset.appearanceTheme = theme;
+        if (theme === 'dark') root.dataset.dashboardTheme = 'dark';
+        else delete root.dataset.dashboardTheme;
+    })();
+</script>

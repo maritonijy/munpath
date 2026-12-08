@@ -587,6 +587,52 @@ html[data-dashboard-theme="dark"] .mp-study-lesson.is-next .mp-study-lesson__sta
   line-height: 1.35;
 }
 
+.mp-study-lesson__sources {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: .3rem .55rem;
+  margin-top: .45rem;
+  color: var(--study-muted);
+  font-size: .72rem;
+  line-height: 1.45;
+}
+
+.mp-study-lesson__sources-label {
+  flex: 0 0 auto;
+  font-weight: 700;
+}
+
+.mp-study-lesson__source-links {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: .25rem .7rem;
+}
+
+.mp-study-lesson__source-links a {
+  color: var(--mp-navy);
+  font-weight: 600;
+  text-decoration: underline;
+  text-decoration-color: rgba(27, 47, 122, .35);
+  text-underline-offset: .15em;
+}
+
+.mp-study-lesson__source-links a:hover,
+.mp-study-lesson__source-links a:focus-visible {
+  color: var(--mp-navy-900);
+  text-decoration-color: currentColor;
+}
+
+html[data-dashboard-theme="dark"] .mp-study-lesson__source-links a {
+  color: #c9d6ff;
+  text-decoration-color: rgba(201, 214, 255, .55);
+}
+
+html[data-dashboard-theme="dark"] .mp-study-lesson__source-links a:hover,
+html[data-dashboard-theme="dark"] .mp-study-lesson__source-links a:focus-visible {
+  color: #fff;
+}
+
 .mp-study-lesson__action {
   display: inline-flex;
   flex: 0 0 auto;
