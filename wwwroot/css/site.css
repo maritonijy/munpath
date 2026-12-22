@@ -11381,3 +11381,58 @@ body.mp-home-page .mp-home-login-card .mp-login-secure {
     padding: 1.35rem 1.15rem 1.1rem;
   }
 }
+
+/* Left hero treatment from the public landing reference. */
+body.mp-home-page .mp-login-intro {
+  max-width: none;
+}
+
+body.mp-home-page .mp-login-intro__title {
+  max-width: none;
+  font-size: clamp(2.2rem, 3.25vw, 3.25rem);
+  line-height: 1.08;
+  letter-spacing: -.035em;
+}
+
+body.mp-home-page .mp-login-intro__marks i:nth-child(1) {
+  background: #6e9dff;
+}
+
+body.mp-home-page .mp-login-intro__marks i:nth-child(2) {
+  background: #f4c542;
+}
+
+body.mp-home-page .mp-login-intro__marks i:nth-child(3) {
+  background: #ff5268;
+}
+
+body.mp-home-page .mp-home-hero .mp-hero__lead {
+  max-width: 54rem;
+  font-size: 1.08rem;
+  line-height: 1.65;
+}
+
+body.mp-home-page .mp-home-hero .btn-primary {
+  border-color: #3157c9;
+  background: #3157c9;
+}
+
+body.mp-home-page .mp-home-hero .btn-primary:hover,
+body.mp-home-page .mp-home-hero .btn-primary:focus-visible {
+  border-color: #416be0;
+  background: #416be0;
+}
+
+@media (max-width: 575.98px) {
+  body.mp-home-page .mp-login-intro__title {
+    font-size: 2.35rem;
+  }
+}
+
+body.mp-home-page .mp-home-hero {
+  padding-top: 2rem;
+}
+
+body.mp-home-page .mp-home-hero > .container > .row {
+  align-items: flex-start !important;
+}
