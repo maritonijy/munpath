@@ -10931,14 +10931,7 @@ body.mp-home-page main {
   background: var(--mp-home-bg);
 }
 
-body.mp-home-page .mp-stripe {
-  height: 4px;
-  background: linear-gradient(90deg, #754dff 0%, #d32f61 48%, #f4c542 100%);
-  background-image: linear-gradient(90deg, #754dff 0%, #d32f61 48%, #f4c542 100%);
-}
-
 body.mp-home-page .mp-navbar {
-  top: 4px;
   background: #0e1839 !important;
   border-bottom-color: rgba(147, 178, 255, .28);
 }
@@ -11434,5 +11427,173 @@ body.mp-home-page .mp-home-hero {
 }
 
 body.mp-home-page .mp-home-hero > .container > .row {
-  align-items: flex-start !important;
+  align-items: center !important;
+}
+
+/* Landing header refinement: keep the old compact masthead shape while using
+   MunPath's blue, red, and yellow identity. This block is intentionally scoped
+   to the public home header so the hero and other page layouts are untouched. */
+body.mp-home-page .mp-stripe {
+  height: 14px;
+}
+
+body.mp-home-page .mp-navbar {
+  top: 14px;
+  min-height: 62px;
+  padding: .45rem 0;
+  background: #0d1835 !important;
+  border-bottom: 1px solid rgba(102, 157, 255, .36);
+  box-shadow: 0 4px 16px rgba(2, 9, 27, .18);
+}
+
+body.mp-home-page .mp-navbar .navbar-brand {
+  margin-right: 1.6rem;
+}
+
+body.mp-home-page .mp-navbar .navbar-brand::after {
+  right: -.8rem;
+  height: 2rem;
+  background: rgba(102, 157, 255, .5);
+}
+
+body.mp-home-page .mp-navbar .mp-logo {
+  gap: .55rem;
+}
+
+body.mp-home-page .mp-navbar .mp-logo__word {
+  font-size: 1.85rem;
+  letter-spacing: -.035em;
+}
+
+body.mp-home-page .mp-navbar .mp-logo__mun {
+  color: #5f96ff;
+}
+
+body.mp-home-page .mp-navbar .mp-logo__path {
+  color: #ff5268;
+}
+
+@media (min-width: 992px) {
+  body.mp-home-page .mp-navbar .navbar-collapse {
+    flex-grow: 0;
+  }
+
+  body.mp-home-page .mp-home-primary-nav {
+    gap: .25rem !important;
+    margin-left: .15rem;
+  }
+}
+
+body.mp-home-page .mp-navbar .nav-link {
+  color: #f5f8ff;
+  font-size: .9rem;
+  font-weight: 600;
+  padding: .45rem .8rem;
+}
+
+body.mp-home-page .mp-navbar .nav-link::after {
+  left: .8rem;
+  right: .8rem;
+  bottom: -.05rem;
+  height: 2px;
+  border-radius: 0;
+  background: #f4c542;
+}
+
+body.mp-home-page .mp-navbar .nav-link:hover,
+body.mp-home-page .mp-navbar .nav-link:focus-visible,
+body.mp-home-page .mp-navbar .nav-link.is-active {
+  color: #fff;
+}
+
+body.mp-home-page .mp-navbar .navbar-nav:hover .nav-link.is-active:not(:hover)::after,
+body.mp-home-page .mp-navbar .navbar-nav:focus-within .nav-link.is-active:not(:focus-visible):not(:hover)::after {
+  opacity: 1;
+  transform: scaleX(1);
+}
+
+@media (max-width: 991.98px) {
+  body.mp-home-page .mp-navbar .navbar-brand {
+    margin-right: auto;
+  }
+
+  body.mp-home-page .mp-navbar .navbar-collapse {
+    color: #f5f8ff;
+    background: #101d39;
+    border-color: rgba(102, 157, 255, .42);
+  }
+
+  body.mp-home-page .mp-navbar .navbar-collapse::before {
+    background: #101d39;
+    border-top-color: rgba(102, 157, 255, .42);
+    border-left-color: rgba(102, 157, 255, .42);
+  }
+
+  body.mp-home-page .mp-navbar .navbar-collapse .nav-link,
+  body.mp-home-page .mp-navbar .navbar-collapse .nav-link:hover,
+  body.mp-home-page .mp-navbar .navbar-collapse .nav-link:focus-visible,
+  body.mp-home-page .mp-navbar .navbar-collapse .nav-link.is-active {
+    color: #f5f8ff !important;
+  }
+
+  body.mp-home-page .mp-navbar .navbar-collapse .nav-link::after {
+    display: block;
+    left: .1rem;
+    right: auto;
+    bottom: .15rem;
+    width: 2.4rem;
+    height: 2px;
+  }
+}
+
+/* Shared system header ribbon: a filled, flowing MunPath wave across the
+   public masthead, matching the supplied header reference. */
+.mp-stripe {
+  height: 42px;
+  overflow: hidden;
+  background-color: #090d1e;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1440 42' preserveAspectRatio='none'%3E%3Cdefs%3E%3ClinearGradient id='munpathWave' x1='0' y1='0' x2='1' y2='0'%3E%3Cstop offset='0' stop-color='%232878ff'/%3E%3Cstop offset='.28' stop-color='%235d3fd0'/%3E%3Cstop offset='.52' stop-color='%23ff1744'/%3E%3Cstop offset='.76' stop-color='%23ff6a00'/%3E%3Cstop offset='1' stop-color='%23f4c542'/%3E%3C/linearGradient%3E%3C/defs%3E%3Cpath d='M-20 9 C220 0 390 7 610 24 C820 40 980 39 1170 19 C1290 6 1380 5 1460 10 L1460 23 C1360 17 1280 18 1160 31 C970 49 820 50 600 36 C380 22 190 15 -20 28 Z' fill='url(%23munpathWave)'/%3E%3C/svg%3E");
+  background-position: center;
+  background-size: 100% 100%;
+  background-repeat: no-repeat;
+}
+
+.mp-navbar {
+  top: 14px;
+}
+
+/* Final public-header sizing: thin gradient ribbon and centered navigation. */
+.mp-stripe {
+  height: 14px;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1440 14' preserveAspectRatio='none'%3E%3Cdefs%3E%3ClinearGradient id='munpathThinWave' x1='0' y1='0' x2='1' y2='0'%3E%3Cstop offset='0' stop-color='%232878ff'/%3E%3Cstop offset='.5' stop-color='%23ff1744'/%3E%3Cstop offset='1' stop-color='%23f4c542'/%3E%3C/linearGradient%3E%3C/defs%3E%3Cpath d='M-20 3 C220 0 390 2 610 8 C820 13 980 13 1170 6 C1290 2 1380 2 1460 4 L1460 10 C1360 8 1280 9 1160 12 C970 16 820 16 600 12 C380 8 190 6 -20 11 Z' fill='url(%23munpathThinWave)'/%3E%3C/svg%3E");
+}
+
+@media (min-width: 992px) {
+  body.mp-home-page .mp-navbar .navbar-collapse {
+    display: flex !important;
+    flex: 1 1 auto;
+    justify-content: flex-start;
+  }
+
+  body.mp-home-page .mp-home-primary-nav {
+    margin: 0 !important;
+    gap: .4rem !important;
+  }
+
+  body.mp-home-page .mp-navbar .nav-link {
+    padding: .55rem 1rem;
+    font-size: 1.05rem;
+  }
+}
+
+@media (min-width: 992px) {
+  .mp-dashboard .mp-dash-topbar {
+    top: 14px;
+  }
+}
+
+@media (max-width: 991.98px) {
+  .mp-dashboard .mp-dash-topbar {
+    top: 0;
+  }
 }
