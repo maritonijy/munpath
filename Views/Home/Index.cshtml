@@ -92,23 +92,6 @@
                     <li class="nav-item"><a class="nav-link" href="#faq">FAQs</a></li>
                     <li class="nav-item"><a class="nav-link" href="#developer-message">Developer</a></li>
                 </ul>
-                <div class="d-flex flex-column flex-lg-row align-items-lg-center gap-2 mt-3 mt-lg-0 ms-lg-auto">
-                    <button class="mp-dash-theme-toggle" type="button" data-theme-toggle
-                            aria-label="Switch to dark mode" title="Switch to dark mode" aria-pressed="false">
-                        <svg class="mp-theme-icon mp-theme-icon--moon" viewBox="0 0 24 24" aria-hidden="true"
-                             focusable="false">
-                            <path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8Z"></path>
-                        </svg><svg class="mp-theme-icon mp-theme-icon--sun" viewBox="0 0 24 24" aria-hidden="true"
-                               focusable="false">
-                        <circle cx="12" cy="12" r="5"></circle>
-                        <path
-                            d="M12 1v2m0 18v2M4.22 4.22l1.42 1.42m12.72 12.72 1.42 1.42M1 12h2m18 0h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42">
-                        </path>
-                    </svg><span class="mp-theme-menu-label mp-theme-menu-label--dark">Switch to Dark
-                    Mode</span><span class="mp-theme-menu-label mp-theme-menu-label--light">Switch to Light
-                    Mode</span>
-                </button>
-            </div>
         </div>
     </div>
 </nav>
@@ -117,7 +100,7 @@
     <section class="mp-hero mp-home-hero">
         <div class="container">
             <div class="row align-items-center gy-5">
-                <div class="col-lg-6">
+                <div class="col-lg-6 order-2 order-lg-1">
                     <div class="mp-login-intro">
                         <h1 class="mp-login-intro__title">
                             <span class="mp-login-intro__line">Your Future Starts in <b
@@ -137,67 +120,168 @@
                             </div>
                         </div>
 
-                        <div class="col-lg-6">
+                        <div class="col-lg-6 order-1 order-lg-2">
                             <div class="mp-authcard mp-login-card mp-home-login-card">
-                                <div class="mp-login-card__header">
-                                    <div class="mp-login-card__eyebrow"><i class="bi bi-shield-check" aria-hidden="true"></i> STUDENT ACCESS</div>
-                                    <h2 id="home-login-form-title">Welcome back</h2>
-                                    <p>Log in to continue your MunPath journey.</p>
-                                </div>
-
-                                <form class="mp-login-form" asp-controller="Login" asp-action="Login" method="post"
-                                      aria-labelledby="home-login-form-title">
-                                    @Html.AntiForgeryToken()
-                                    <div class="mb-3">
-                                        <label class="form-label" for="HomeEmail">Email address</label>
-                                        <div class="mp-login-input">
-                                            <i class="bi bi-envelope" aria-hidden="true"></i>
-                                            <input id="HomeEmail" name="Email" type="email" class="form-control" autocomplete="email"
-                                                   placeholder="name@example.com" required />
+                                <div class="mp-home-auth-views">
+                                    <section class="mp-home-auth-view is-active" data-auth-view="login" aria-labelledby="home-login-form-title">
+                                        <div class="mp-login-card__header">
+                                            <div class="mp-login-card__eyebrow"><i class="bi bi-shield-check" aria-hidden="true"></i> STUDENT ACCESS</div>
+                                            <h2 id="home-login-form-title">Welcome back</h2>
+                                            <p>Log in to continue your MunPath journey.</p>
                                         </div>
-                                    </div>
 
-                                    <div class="mb-2">
-                                        <label class="form-label" for="HomePassword">Password</label>
-                                        <div class="mp-login-input mp-password-field">
-                                            <i class="bi bi-lock" aria-hidden="true"></i>
-                                            <input id="HomePassword" name="Password" type="password" class="form-control"
-                                                   autocomplete="current-password" required />
-                                            <button class="mp-password-field__toggle" type="button" data-password-toggle
-                                                    data-password-target="HomePassword" aria-label="Show password" aria-pressed="false">
-                                                <i class="bi bi-eye" aria-hidden="true"></i>
+                                        <form class="mp-login-form" asp-controller="Login" asp-action="Login" method="post">
+                                            @Html.AntiForgeryToken()
+                                            <div class="mb-3">
+                                                <label class="form-label" for="HomeEmail">Email address</label>
+                                                <div class="mp-login-input">
+                                                    <i class="bi bi-envelope" aria-hidden="true"></i>
+                                                    <input id="HomeEmail" name="Email" type="email" class="form-control" autocomplete="email"
+                                                           placeholder="name@example.com" required />
+                                                </div>
+                                            </div>
+
+                                            <div class="mb-2">
+                                                <label class="form-label" for="HomePassword">Password</label>
+                                                <div class="mp-login-input mp-password-field">
+                                                    <i class="bi bi-lock" aria-hidden="true"></i>
+                                                    <input id="HomePassword" name="Password" type="password" class="form-control"
+                                                           autocomplete="current-password" required />
+                                                    <button class="mp-password-field__toggle" type="button" data-password-toggle
+                                                            data-password-target="HomePassword" aria-label="Show password" aria-pressed="false">
+                                                        <i class="bi bi-eye" aria-hidden="true"></i>
+                                                    </button>
+                                                </div>
+                                            </div>
+
+                                            <div class="mp-login-form__meta">
+                                                <div class="form-check">
+                                                    <input id="HomeRememberMe" name="RememberMe" value="true" type="checkbox" class="form-check-input" />
+                                                    <label class="form-check-label" for="HomeRememberMe">Remember me</label>
+                                                </div>
+                                                <button class="mp-home-auth-switch mp-login-forgot" type="button" data-auth-switch="forgot">Forgot password?</button>
+                                            </div>
+
+                                            <button type="submit" class="btn btn-primary btn-lg w-100 mp-login-submit">
+                                                Log in <i class="bi bi-arrow-right ms-1" aria-hidden="true"></i>
                                             </button>
+                                        </form>
+
+                                        <div class="mp-login-card__divider"><span>OR CONTINUE WITH</span></div>
+                                        <form asp-controller="Login" asp-action="ExternalLogin" method="post">
+                                            @Html.AntiForgeryToken()
+                                            <input type="hidden" name="provider" value="Google" />
+                                            <button type="submit" class="mp-oauth-btn">
+                                                <svg class="mp-google-logo" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+                                                    <path fill="#4285F4" d="M21.35 12.27c0-.79-.07-1.55-.22-2.27H12v4.3h5.24a4.48 4.48 0 0 1-1.94 2.94v2.45h3.15c1.85-1.7 2.9-4.2 2.9-7.42Z" />
+                                                    <path fill="#34A853" d="M12 21.5c2.64 0 4.86-.87 6.48-2.36l-3.15-2.45c-.87.58-1.98.92-3.33.92-2.56 0-4.73-1.73-5.51-4.06H3.24v2.53A9.79 9.79 0 0 0 12 21.5Z" />
+                                                    <path fill="#FBBC05" d="M6.49 13.55a5.89 5.89 0 0 1 0-3.1V7.92H3.24a9.5 9.5 0 0 0 0 8.16l3.25-2.53Z" />
+                                                    <path fill="#EA4335" d="M12 6.39c1.44 0 2.73.5 3.75 1.48l2.81-2.81C16.85 3.47 14.63 2.5 12 2.5a9.79 9.79 0 0 0-8.76 5.42l3.25 2.53C7.27 8.12 9.44 6.39 12 6.39Z" />
+                                                </svg>
+                                                Continue with Google
+                                            </button>
+                                        </form>
+
+                                        <div class="mp-login-card__divider"><span>NEW TO MUNPATH?</span></div>
+                                        <button class="mp-login-create mp-home-auth-switch" type="button" data-auth-switch="signup">
+                                            Create your account <i class="bi bi-arrow-up-right" aria-hidden="true"></i>
+                                        </button>
+                                        <p class="mp-login-secure"><i class="bi bi-shield-lock" aria-hidden="true"></i> Your account information stays private.</p>
+                                    </section>
+
+                                    <section class="mp-home-auth-view" data-auth-view="signup" aria-labelledby="home-signup-form-title" hidden>
+                                        <div class="mp-login-card__header">
+                                            <div class="mp-login-card__eyebrow"><i class="bi bi-person-plus" aria-hidden="true"></i> ACCOUNT CREATION</div>
+                                            <h2 id="home-signup-form-title">Create your account</h2>
+                                            <p>Start exploring college paths that fit you.</p>
                                         </div>
-                                    </div>
 
-                                    <div class="mp-login-form__meta">
-                                        <div class="form-check">
-                                            <input id="HomeRememberMe" name="RememberMe" value="true" type="checkbox" class="form-check-input" />
-                                            <label class="form-check-label" for="HomeRememberMe">Remember me</label>
+                                        <form class="mp-login-form" asp-controller="SignUp" asp-action="Index" method="post">
+                                            @Html.AntiForgeryToken()
+                                            <div class="mb-3">
+                                                <label class="form-label" for="HomeSignupName">Full name</label>
+                                                <div class="mp-login-input">
+                                                    <i class="bi bi-person" aria-hidden="true"></i>
+                                                    <input id="HomeSignupName" name="FullName" type="text" class="form-control" autocomplete="name" required />
+                                                </div>
+                                            </div>
+                                            <div class="mb-3">
+                                                <label class="form-label" for="HomeSignupEmail">Email address</label>
+                                                <div class="mp-login-input">
+                                                    <i class="bi bi-envelope" aria-hidden="true"></i>
+                                                    <input id="HomeSignupEmail" name="Email" type="email" class="form-control" autocomplete="email" required />
+                                                </div>
+                                            </div>
+                                            <div class="mb-3">
+                                                <label class="form-label" for="HomeSignupPassword">Password</label>
+                                                <div class="mp-login-input mp-password-field">
+                                                    <i class="bi bi-lock" aria-hidden="true"></i>
+                                                    <input id="HomeSignupPassword" name="Password" type="password" class="form-control" autocomplete="new-password" required />
+                                                    <button class="mp-password-field__toggle" type="button" data-password-toggle
+                                                            data-password-target="HomeSignupPassword" aria-label="Show password" aria-pressed="false">
+                                                        <i class="bi bi-eye" aria-hidden="true"></i>
+                                                    </button>
+                                                </div>
+                                            </div>
+                                            <div class="mb-3">
+                                                <label class="form-label" for="HomeSignupConfirmPassword">Re-enter password</label>
+                                                <div class="mp-login-input mp-password-field">
+                                                    <i class="bi bi-lock-fill" aria-hidden="true"></i>
+                                                    <input id="HomeSignupConfirmPassword" name="ConfirmPassword" type="password" class="form-control" autocomplete="new-password" required />
+                                                    <button class="mp-password-field__toggle" type="button" data-password-toggle
+                                                            data-password-target="HomeSignupConfirmPassword" aria-label="Show password" aria-pressed="false">
+                                                        <i class="bi bi-eye" aria-hidden="true"></i>
+                                                    </button>
+                                                </div>
+                                            </div>
+                                            <div class="form-check mb-3">
+                                                <input id="HomeSignupPolicies" name="AcceptTerms" type="checkbox" class="form-check-input" required />
+                                                <input type="hidden" name="AcceptPrivacyPolicy" value="true" />
+                                                <label class="form-check-label" for="HomeSignupPolicies">I agree to the Terms and Privacy Policy.</label>
+                                            </div>
+                                            <button type="submit" class="btn btn-primary btn-lg w-100 mp-login-submit">Create account</button>
+                                        </form>
+
+                                        <div class="mp-login-card__divider"><span>OR CONTINUE WITH</span></div>
+                                        <form asp-controller="Login" asp-action="ExternalLogin" method="post">
+                                            @Html.AntiForgeryToken()
+                                            <input type="hidden" name="provider" value="Google" />
+                                            <input type="hidden" name="isSignUp" value="true" />
+                                            <input type="hidden" name="acceptPrivacyPolicy" value="true" />
+                                            <button type="submit" class="mp-oauth-btn">
+                                                <svg class="mp-google-logo" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+                                                    <path fill="#4285F4" d="M21.35 12.27c0-.79-.07-1.55-.22-2.27H12v4.3h5.24a4.48 4.48 0 0 1-1.94 2.94v2.45h3.15c1.85-1.7 2.9-4.2 2.9-7.42Z" />
+                                                    <path fill="#34A853" d="M12 21.5c2.64 0 4.86-.87 6.48-2.36l-3.15-2.45c-.87.58-1.98.92-3.33.92-2.56 0-4.73-1.73-5.51-4.06H3.24v2.53A9.79 9.79 0 0 0 12 21.5Z" />
+                                                    <path fill="#FBBC05" d="M6.49 13.55a5.89 5.89 0 0 1 0-3.1V7.92H3.24a9.5 9.5 0 0 0 0 8.16l3.25-2.53Z" />
+                                                    <path fill="#EA4335" d="M12 6.39c1.44 0 2.73.5 3.75 1.48l2.81-2.81C16.85 3.47 14.63 2.5 12 2.5a9.79 9.79 0 0 0-8.76 5.42l3.25 2.53C7.27 8.12 9.44 6.39 12 6.39Z" />
+                                                </svg>
+                                                Continue with Google
+                                            </button>
+                                        </form>
+                                        <p class="mp-home-auth-footer">Already have an account? <button class="mp-home-auth-switch" type="button" data-auth-switch="login">Log in</button></p>
+                                    </section>
+
+                                    <section class="mp-home-auth-view" data-auth-view="forgot" aria-labelledby="home-forgot-form-title" hidden>
+                                        <div class="mp-login-card__header">
+                                            <div class="mp-login-card__eyebrow"><i class="bi bi-key" aria-hidden="true"></i> ACCOUNT RECOVERY</div>
+                                            <h2 id="home-forgot-form-title">Reset your password</h2>
+                                            <p>Enter your email and we’ll send you a link to reset your password.</p>
                                         </div>
-                                        <a class="mp-login-forgot" asp-controller="PasswordReset" asp-action="Index">Forgot password?</a>
-                                    </div>
 
-                                    <button type="submit" class="btn btn-primary btn-lg w-100 mp-login-submit">
-                                        Log in <i class="bi bi-arrow-right ms-1" aria-hidden="true"></i>
-                                    </button>
-                                </form>
-
-                                <div class="mp-login-card__divider"><span>OR CONTINUE WITH</span></div>
-                                <form asp-controller="Login" asp-action="ExternalLogin" method="post">
-                                    @Html.AntiForgeryToken()
-                                    <input type="hidden" name="provider" value="Google" />
-                                    <button type="submit" class="mp-oauth-btn">
-                                        <i class="bi bi-google" aria-hidden="true"></i>
-                                        Continue with Google
-                                    </button>
-                                </form>
-
-                                <div class="mp-login-card__divider"><span>NEW TO MUNPATH?</span></div>
-                                <a class="mp-login-create" asp-controller="SignUp" asp-action="Index">
-                                    Create your free account <i class="bi bi-arrow-up-right" aria-hidden="true"></i>
-                                </a>
-                                <p class="mp-login-secure"><i class="bi bi-shield-lock" aria-hidden="true"></i> Your account information stays private.</p>
+                                        <form class="mp-login-form" asp-controller="PasswordReset" asp-action="Index" method="post">
+                                            @Html.AntiForgeryToken()
+                                            <div class="mb-4">
+                                                <label class="form-label" for="HomeResetEmail">Email address</label>
+                                                <div class="mp-login-input">
+                                                    <i class="bi bi-envelope" aria-hidden="true"></i>
+                                                    <input id="HomeResetEmail" name="Email" type="email" class="form-control" autocomplete="email" placeholder="name@example.com" required />
+                                                </div>
+                                            </div>
+                                            <button type="submit" class="btn btn-primary btn-lg w-100 mp-login-submit">Send reset link <i class="bi bi-arrow-right ms-1" aria-hidden="true"></i></button>
+                                        </form>
+                                        <p class="mp-home-auth-footer"><button class="mp-home-auth-switch" type="button" data-auth-switch="login"><i class="bi bi-arrow-left me-1" aria-hidden="true"></i> Back to login</button></p>
+                                    </section>
+                                </div>
                             </div>
                         </div>
                     </div>
@@ -479,6 +563,33 @@
                                                                 sections.forEach(section => sectionObserver.observe(section));
                                                             }
                                                         })();
+                                                </script>
+                                                <script>
+                                                    (() => {
+                                                        const card = document.querySelector('.mp-home-login-card');
+                                                        if (!card) return;
+
+                                                        const views = [...card.querySelectorAll('[data-auth-view]')];
+                                                        const showView = name => {
+                                                            views.forEach(view => {
+                                                                const active = view.dataset.authView === name;
+                                                                view.hidden = !active;
+                                                                view.classList.toggle('is-active', active);
+                                                            });
+
+                                                            const activeView = views.find(view => view.dataset.authView === name);
+                                                            const firstInput = activeView?.querySelector('input:not([type="hidden"])');
+                                                            if (firstInput) window.setTimeout(() => firstInput.focus(), 120);
+                                                        };
+
+                                                        card.addEventListener('click', event => {
+                                                            const trigger = event.target.closest('[data-auth-switch]');
+                                                            if (!trigger || !card.contains(trigger)) return;
+
+                                                            event.preventDefault();
+                                                            showView(trigger.dataset.authSwitch);
+                                                        });
+                                                    })();
                                                 </script>
                                             </body>
 
