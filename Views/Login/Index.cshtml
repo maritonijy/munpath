@@ -150,109 +150,90 @@
 
                                         <div class="col-lg-6 col-xl-5 offset-xl-1">
                                             <div class="mp-authcard mp-login-card">
+                                                <div class="mp-login-card__header">
+                                                    <div class="mp-login-card__eyebrow"><i class="bi bi-shield-check" aria-hidden="true"></i> STUDENT ACCESS</div>
                                                     <h2 id="login-form-title">Welcome back</h2>
-                                                    <p class="mp-muted mb-4">Log in to continue your MunPath journey.</p>
-
-                                                    <form asp-controller="Login" asp-action="Login" method="post"
-                                                          aria-labelledby="login-form-title">
-                                                        @Html.AntiForgeryToken()
-                                                        <div asp-validation-summary="ModelOnly" class="mp-error mb-3" role="alert"></div>
-                                                        @if (TempData["ExternalLoginError"] is string externalLoginError)
-                                                        {
-                                                            <div class="mp-error mb-3" role="alert">@externalLoginError</div>
-                                                        }
-                                                        else if (ViewBag.ExternalLoginFailed == true)
-                                                        {
-                                                            <div class="mp-error mb-3" role="alert">Sign-in with the provider was cancelled or could
-                                                                not be completed. Please try again.</div>
-                                                            }
-
-                                                            <div class="mb-3">
-                                                                <label asp-for="Email" class="form-label">Email address</label>
-                                                                <div class="mp-login-input">
-                                                                    <i class="bi bi-envelope" aria-hidden="true"></i>
-                                                                    <input asp-for="Email" type="email" class="form-control" autocomplete="email"
-                                                                           placeholder="name@example.com" aria-describedby="Email-error" />
-                                                                </div>
-                                                                <span asp-validation-for="Email" class="mp-error" id="Email-error"
-                                                                      role="alert"></span>
-                                   
-                                                            </div>
-            
-                                                            <div class="mb-2">
-                                                                <label asp-for="Password" class="form-label">Password</label>
-                                                                <div class="mp-login-input mp-password-field">
-                                                                    <i class="bi bi-lock" aria-hidden="true"></i>
-                                                                    <input asp-for="Password" type="password" class="form-control"
-                                                                           autocomplete="current-password" aria-describedby="Password-error" />
-                                                                    <button class="mp-password-field__toggle" type="button" data-password-toggle
-                                                                            data-password-target="Password" aria-label="Show password" aria-pressed="false">
-                                                                        <i class="bi bi-eye" aria-hidden="true"></i>
-                                                                    </button>
-                                                                </div>
-                                                                <span asp-validation-for="Password" class="mp-error" id="Password-error"
-                                                                      role="alert"></span>
-                          
-                                                            </div>
-
-                                                            <div class="d-flex justify-content-end mb-3">
-                                                                <a class="mp-login-forgot" asp-controller="PasswordReset" asp-action="Index">Forgot
-                                                                    password?</a>
-                                                                </div>
-
-                                                            <div class="mp-login-options">
-                                                                <div class="form-check">
-                                                                    <input asp-for="RememberMe" class="form-check-input" />
-                                                                    <label asp-for="RememberMe" class="form-check-label">Remember me</label>
-                                                                </div>
-                                                            </div>
-
-                                                                <button type="submit" class="btn btn-primary btn-lg w-100 mp-login-submit">
-                                                                    Log in <i class="bi bi-arrow-right ms-1" aria-hidden="true"></i>
-                                                                </button>
-                                                            </form>
-
-                                                            <div class="mp-login-card__divider"><span>OR CONTINUE WITH</span></div>
-                                                            <div class="d-grid gap-2">
-                                                                <form asp-controller="Login" asp-action="ExternalLogin" method="post">
-                                                                    @Html.AntiForgeryToken()
-                                                                    <input type="hidden" name="provider" value="Google" />
-                                                                    <button type="submit" class="mp-oauth-btn"
-                                                                            disabled="@(ViewBag.GoogleEnabled != true)">
-                                                                        <svg class="mp-google-logo" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
-                                                                            <path fill="#4285F4" d="M21.35 12.27c0-.79-.07-1.55-.22-2.27H12v4.3h5.24a4.48 4.48 0 0 1-1.94 2.94v2.45h3.15c1.85-1.7 2.9-4.2 2.9-7.42Z" />
-                                                                            <path fill="#34A853" d="M12 21.5c2.64 0 4.86-.87 6.48-2.36l-3.15-2.45c-.87.58-1.98.92-3.33.92-2.56 0-4.73-1.73-5.51-4.06H3.24v2.53A9.79 9.79 0 0 0 12 21.5Z" />
-                                                                            <path fill="#FBBC05" d="M6.49 13.55a5.89 5.89 0 0 1 0-3.1V7.92H3.24a9.5 9.5 0 0 0 0 8.16l3.25-2.53Z" />
-                                                                            <path fill="#EA4335" d="M12 6.39c1.44 0 2.73.5 3.75 1.48l2.81-2.81C16.85 3.47 14.63 2.5 12 2.5a9.79 9.79 0 0 0-8.76 5.42l3.25 2.53C7.27 8.12 9.44 6.39 12 6.39Z" />
-                                                                        </svg>
-                                                                        Continue with Google
-                                                                    </button>
-                                                                </form>
-                                                                <form asp-controller="Login" asp-action="ExternalLogin" method="post">
-                                                                    @Html.AntiForgeryToken()
-                                                                    <input type="hidden" name="provider" value="Facebook" />
-                                                                    <!--<button type="submit" class="mp-oauth-btn" disabled="@(ViewBag.FacebookEnabled != true)">
-                                        <i class="bi bi-facebook" aria-hidden="true"></i>
-                                        Continue with Facebook
-                                    </button>-->
-                                                                </form>
-                                                                @if (ViewBag.GoogleEnabled != true || ViewBag.FacebookEnabled != true)
-                                                                {
-                                   
-                                                                }
-                                                            </div>
-
-                                                            <div class="mp-login-card__divider"><span>NEW TO MUNPATH?</span></div>
-                                                            <a class="mp-login-create" asp-controller="SignUp" asp-action="Index">
-                                                                Create your free account <i class="bi bi-arrow-up-right" aria-hidden="true"></i>
-                                                            </a>
-                                                        </div>
-                                                        <p class="mp-login-secure"><i class="bi bi-shield-lock" aria-hidden="true"></i> Your account
-                                                            information stays private.</p>
-                                                        </div>
-                                                    </div>
+                                                    <p class="mp-muted">Log in to continue your MunPath journey.</p>
                                                 </div>
-                                            </section>
+
+                                                <form class="mp-login-form" asp-controller="Login" asp-action="Login" method="post"
+                                                      aria-labelledby="login-form-title">
+                                                    @Html.AntiForgeryToken()
+                                                    <div asp-validation-summary="ModelOnly" class="mp-error mb-3" role="alert"></div>
+                                                    @if (TempData["ExternalLoginError"] is string externalLoginError)
+                                                    {
+                                                        <div class="mp-error mb-3" role="alert">@externalLoginError</div>
+                                                    }
+                                                    else if (ViewBag.ExternalLoginFailed == true)
+                                                    {
+                                                        <div class="mp-error mb-3" role="alert">Sign-in with the provider was cancelled or could not be completed. Please try again.</div>
+                                                    }
+
+                                                    <div class="mb-3">
+                                                        <label asp-for="Email" class="form-label">Email address</label>
+                                                        <div class="mp-login-input">
+                                                            <i class="bi bi-envelope" aria-hidden="true"></i>
+                                                            <input asp-for="Email" type="email" class="form-control" autocomplete="email"
+                                                                   placeholder="name@example.com" aria-describedby="Email-error" />
+                                                        </div>
+                                                        <span asp-validation-for="Email" class="mp-error" id="Email-error" role="alert"></span>
+                                                    </div>
+
+                                                    <div class="mb-2">
+                                                        <label asp-for="Password" class="form-label">Password</label>
+                                                        <div class="mp-login-input mp-password-field">
+                                                            <i class="bi bi-lock" aria-hidden="true"></i>
+                                                            <input asp-for="Password" type="password" class="form-control"
+                                                                   autocomplete="current-password" aria-describedby="Password-error" />
+                                                            <button class="mp-password-field__toggle" type="button" data-password-toggle
+                                                                    data-password-target="Password" aria-label="Show password" aria-pressed="false">
+                                                                <i class="bi bi-eye" aria-hidden="true"></i>
+                                                            </button>
+                                                        </div>
+                                                        <span asp-validation-for="Password" class="mp-error" id="Password-error" role="alert"></span>
+                                                    </div>
+
+                                                    <div class="mp-login-form__meta">
+                                                        <div class="form-check">
+                                                            <input asp-for="RememberMe" class="form-check-input" />
+                                                            <label asp-for="RememberMe" class="form-check-label">Remember me</label>
+                                                        </div>
+                                                        <a class="mp-login-forgot" asp-controller="PasswordReset" asp-action="Index">Forgot password?</a>
+                                                    </div>
+
+                                                    <button type="submit" class="btn btn-primary btn-lg w-100 mp-login-submit">
+                                                        Log in <i class="bi bi-arrow-right ms-1" aria-hidden="true"></i>
+                                                    </button>
+                                                </form>
+
+                                                @if (ViewBag.GoogleEnabled == true)
+                                                {
+                                                    <div class="mp-login-card__divider"><span>OR CONTINUE WITH</span></div>
+                                                    <form asp-controller="Login" asp-action="ExternalLogin" method="post">
+                                                        @Html.AntiForgeryToken()
+                                                        <input type="hidden" name="provider" value="Google" />
+                                                        <button type="submit" class="mp-oauth-btn">
+                                                            <svg class="mp-google-logo" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+                                                                <path fill="#4285F4" d="M21.35 12.27c0-.79-.07-1.55-.22-2.27H12v4.3h5.24a4.48 4.48 0 0 1-1.94 2.94v2.45h3.15c1.85-1.7 2.9-4.2 2.9-7.42Z" />
+                                                                <path fill="#34A853" d="M12 21.5c2.64 0 4.86-.87 6.48-2.36l-3.15-2.45c-.87.58-1.98.92-3.33.92-2.56 0-4.73-1.73-5.51-4.06H3.24v2.53A9.79 9.79 0 0 0 12 21.5Z" />
+                                                                <path fill="#FBBC05" d="M6.49 13.55a5.89 5.89 0 0 1 0-3.1V7.92H3.24a9.5 9.5 0 0 0 0 8.16l3.25-2.53Z" />
+                                                                <path fill="#EA4335" d="M12 6.39c1.44 0 2.73.5 3.75 1.48l2.81-2.81C16.85 3.47 14.63 2.5 12 2.5a9.79 9.79 0 0 0-8.76 5.42l3.25 2.53C7.27 8.12 9.44 6.39 12 6.39Z" />
+                                                            </svg>
+                                                            Continue with Google
+                                                        </button>
+                                                    </form>
+                                                }
+
+                                                <div class="mp-login-card__divider"><span>NEW TO MUNPATH?</span></div>
+                                                <a class="mp-login-create" asp-controller="SignUp" asp-action="Index">
+                                                    Create your free account <i class="bi bi-arrow-up-right" aria-hidden="true"></i>
+                                                </a>
+                                                <p class="mp-login-secure"><i class="bi bi-shield-lock" aria-hidden="true"></i> Your account information stays private.</p>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </section>
                                         </main>
 
                                         <partial name="_PublicFooter" />
