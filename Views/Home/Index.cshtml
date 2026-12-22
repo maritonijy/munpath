@@ -108,17 +108,6 @@
                     Mode</span><span class="mp-theme-menu-label mp-theme-menu-label--light">Switch to Light
                     Mode</span>
                 </button>
-                @if (User.Identity?.IsAuthenticated == true)
-                {
-                    <form asp-controller="Login" asp-action="Logout" method="post" class="mp-nav-logout">
-                        <button class="btn btn-outline-primary mp-home-nav-button" type="submit">Log out</button>
-                    </form>
-                }
-                else
-                {
-                    <a class="btn btn-outline-primary mp-home-nav-button" href="/Login/Index">Log in</a>
-                    <a class="btn btn-primary mp-home-nav-button" href="/SignUp">Get started</a>
-                }
             </div>
         </div>
     </div>
@@ -149,13 +138,66 @@
                         </div>
 
                         <div class="col-lg-6">
-                            <div class="mp-hero-stickers">
-                                <picture>
-                                    <source srcset="/Images/mp_school.webp" type="image/webp" />
-                                    <img src="~/Images/mp_school.png" width="1536" height="1024" decoding="async"
-                                         alt="Campus with graduation cap, direction signpost, books, and leaves" />
-                                </picture>
-                            </div>
+                            <div class="mp-authcard mp-login-card mp-home-login-card">
+                                <div class="mp-login-card__header">
+                                    <div class="mp-login-card__eyebrow"><i class="bi bi-shield-check" aria-hidden="true"></i> STUDENT ACCESS</div>
+                                    <h2 id="home-login-form-title">Welcome back</h2>
+                                    <p>Log in to continue your MunPath journey.</p>
+                                </div>
+
+                                <form class="mp-login-form" asp-controller="Login" asp-action="Login" method="post"
+                                      aria-labelledby="home-login-form-title">
+                                    @Html.AntiForgeryToken()
+                                    <div class="mb-3">
+                                        <label class="form-label" for="HomeEmail">Email address</label>
+                                        <div class="mp-login-input">
+                                            <i class="bi bi-envelope" aria-hidden="true"></i>
+                                            <input id="HomeEmail" name="Email" type="email" class="form-control" autocomplete="email"
+                                                   placeholder="name@example.com" required />
+                                        </div>
+                                    </div>
+
+                                    <div class="mb-2">
+                                        <label class="form-label" for="HomePassword">Password</label>
+                                        <div class="mp-login-input mp-password-field">
+                                            <i class="bi bi-lock" aria-hidden="true"></i>
+                                            <input id="HomePassword" name="Password" type="password" class="form-control"
+                                                   autocomplete="current-password" required />
+                                            <button class="mp-password-field__toggle" type="button" data-password-toggle
+                                                    data-password-target="HomePassword" aria-label="Show password" aria-pressed="false">
+                                                <i class="bi bi-eye" aria-hidden="true"></i>
+                                            </button>
+                                        </div>
+                                    </div>
+
+                                    <div class="mp-login-form__meta">
+                                        <div class="form-check">
+                                            <input id="HomeRememberMe" name="RememberMe" value="true" type="checkbox" class="form-check-input" />
+                                            <label class="form-check-label" for="HomeRememberMe">Remember me</label>
+                                        </div>
+                                        <a class="mp-login-forgot" asp-controller="PasswordReset" asp-action="Index">Forgot password?</a>
+                                    </div>
+
+                                    <button type="submit" class="btn btn-primary btn-lg w-100 mp-login-submit">
+                                        Log in <i class="bi bi-arrow-right ms-1" aria-hidden="true"></i>
+                                    </button>
+                                </form>
+
+                                <div class="mp-login-card__divider"><span>OR CONTINUE WITH</span></div>
+                                <form asp-controller="Login" asp-action="ExternalLogin" method="post">
+                                    @Html.AntiForgeryToken()
+                                    <input type="hidden" name="provider" value="Google" />
+                                    <button type="submit" class="mp-oauth-btn">
+                                        <i class="bi bi-google" aria-hidden="true"></i>
+                                        Continue with Google
+                                    </button>
+                                </form>
+
+                                <div class="mp-login-card__divider"><span>NEW TO MUNPATH?</span></div>
+                                <a class="mp-login-create" asp-controller="SignUp" asp-action="Index">
+                                    Create your free account <i class="bi bi-arrow-up-right" aria-hidden="true"></i>
+                                </a>
+                                <p class="mp-login-secure"><i class="bi bi-shield-lock" aria-hidden="true"></i> Your account information stays private.</p>
                             </div>
                         </div>
                     </div>

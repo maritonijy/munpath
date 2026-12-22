@@ -590,6 +590,135 @@ a {
   }
 }
 
+/* The landing hero uses the authentication card as its right-hand anchor. */
+body.mp-home-page .mp-home-login-card {
+  width: min(100%, 32rem);
+  margin-inline: auto;
+  padding: 2rem;
+  border: 1px solid #52658f;
+  border-radius: 24px;
+  background: linear-gradient(145deg, #1b294a, #121d38);
+  box-shadow: 0 24px 55px rgba(0, 0, 0, .28);
+}
+
+body.mp-home-page .mp-home-login-card::before {
+  height: 5px;
+  background: linear-gradient(90deg, #6e9dff 0 58%, #f4c542 58% 80%, #ff5268 80%);
+}
+
+body.mp-home-page .mp-home-login-card .mp-login-card__header {
+  margin-bottom: 1.35rem;
+}
+
+body.mp-home-page .mp-home-login-card .mp-login-card__eyebrow {
+  color: #a8c4ff;
+  background: rgba(110, 157, 255, .14);
+}
+
+body.mp-home-page .mp-home-login-card h2 {
+  color: #fff;
+  font-size: clamp(1.8rem, 3vw, 2.25rem);
+}
+
+body.mp-home-page .mp-home-login-card .mp-login-card__header p,
+body.mp-home-page .mp-home-login-card .mp-login-secure {
+  color: #b7c5dd;
+}
+
+body.mp-home-page .mp-home-login-card .mp-login-form .form-label,
+body.mp-home-page .mp-home-login-card .mp-login-form__meta .form-check-label {
+  color: #e9efff;
+}
+
+body.mp-home-page .mp-home-login-card .mp-login-input .form-control {
+  color: #14244b;
+  border-color: #9ab7e9;
+  background: #e7efff;
+}
+
+body.mp-home-page .mp-home-login-card .mp-login-input .form-control::placeholder {
+  color: #61708d;
+}
+
+body.mp-home-page .mp-home-login-card .mp-login-input > i {
+  color: #405a8d;
+}
+
+body.mp-home-page .mp-home-login-card .mp-password-field__toggle {
+  color: #405a8d;
+}
+
+body.mp-home-page .mp-home-login-card .mp-password-field__toggle:hover,
+body.mp-home-page .mp-home-login-card .mp-password-field__toggle:focus-visible {
+  color: #14244b;
+}
+
+body.mp-home-page .mp-home-login-card .mp-login-submit {
+  min-height: 50px;
+  border-color: #2878ff;
+  border-radius: 12px;
+  background: #2878ff;
+  font-weight: 700;
+}
+
+body.mp-home-page .mp-home-login-card .mp-login-submit:hover,
+body.mp-home-page .mp-home-login-card .mp-login-submit:focus-visible {
+  border-color: #5a9dff;
+  background: #5a9dff;
+}
+
+body.mp-home-page .mp-home-login-card .mp-login-card__divider {
+  color: #a8b7d3;
+}
+
+body.mp-home-page .mp-home-login-card .mp-login-card__divider::before,
+body.mp-home-page .mp-home-login-card .mp-login-card__divider::after {
+  background: #52658f;
+}
+
+body.mp-home-page .mp-home-login-card .mp-oauth-btn {
+  min-height: 48px;
+  border-color: #9ab7e9;
+  border-radius: 12px;
+  color: #14244b;
+  background: #fff;
+}
+
+body.mp-home-page .mp-home-login-card .mp-oauth-btn:hover,
+body.mp-home-page .mp-home-login-card .mp-oauth-btn:focus-visible {
+  border-color: #8eb4ff;
+  background: #e7efff;
+  transform: translateY(-1px);
+}
+
+body.mp-home-page .mp-home-login-card .mp-oauth-btn .bi-google {
+  color: #4285f4;
+  font-size: 1.05rem;
+}
+
+body.mp-home-page .mp-home-login-card .mp-login-create {
+  border-color: #52658f;
+  color: #dbe7ff;
+  background: rgba(24, 43, 78, .78);
+}
+
+body.mp-home-page .mp-home-login-card .mp-login-create:hover,
+body.mp-home-page .mp-home-login-card .mp-login-create:focus-visible {
+  border-color: #8eb4ff;
+  color: #fff;
+  background: #203b6d;
+}
+
+body.mp-home-page .mp-home-login-card .mp-login-secure {
+  border-top-color: #3e527b;
+}
+
+@media (max-width: 575.98px) {
+  body.mp-home-page .mp-home-login-card {
+    padding: 1.6rem 1.25rem 1.35rem;
+  }
+}
+
 .mp-chip--link:hover {
   border-color: var(--mp-navy);
   color: var(--mp-navy);
@@ -10968,9 +11097,11 @@ body.mp-home-page .mp-accordion {
   max-width: none;
   margin-inline: auto;
   gap: .75rem;
+  align-items: start;
 }
 
 body.mp-home-page .mp-accordion .accordion-item {
+  align-self: start;
   border-color: #385176;
   border-radius: 14px !important;
   background: #101d39;
