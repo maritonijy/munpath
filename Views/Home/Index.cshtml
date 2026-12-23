@@ -301,6 +301,32 @@
                     </div>
                 </section>
 
+                <section class="mp-overview-college-strip" aria-labelledby="overview-colleges-title">
+                    <div class="container">
+                        <div class="mp-overview-college-carousel" data-college-carousel>
+                            <div class="mp-overview-college-carousel__topline">
+                                <span id="overview-colleges-title">Explore local colleges in Muntinlupa</span>
+                                <div class="mp-overview-college-carousel__controls">
+                                    <button type="button" data-college-carousel-prev aria-label="Previous college"><i class="bi bi-arrow-left" aria-hidden="true"></i></button>
+                                    <button type="button" data-college-carousel-next aria-label="Next college"><i class="bi bi-arrow-right" aria-hidden="true"></i></button>
+                                </div>
+                            </div>
+                            <div class="mp-overview-college-carousel__viewport">
+                                <div class="mp-overview-college-carousel__track">
+                                    @foreach (var college in (IEnumerable<MunPath.Services.Recommendation.PublicCollege>)ViewBag.OverviewColleges)
+                                    {
+                                        <a class="mp-overview-college-card" href="/DiscoverLocalColleges#@college.Slug">
+                                            <span class="mp-overview-college-card__sector">@college.Sector institution</span>
+                                            <strong>@college.Name</strong>
+                                            <span class="mp-overview-college-card__link">Tap to view info <i class="bi bi-arrow-up-right" aria-hidden="true"></i></span>
+                                        </a>
+                                    }
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
                             <section class="mp-section mp-home-anchor" id="about">
                                 <div class="container">
                                     <div class="mp-section__head">
@@ -699,6 +725,52 @@
             fragment.append(document.createTextNode(value.slice(start + phrase.length)));
             node.parentNode.replaceChild(fragment, node);
         });
+    })();
+</script>
+<script>
+    (() => {
+        const carousel = document.querySelector('[data-college-carousel]');
+        if (!carousel) return;
+
+        const track = carousel.querySelector('.mp-overview-college-carousel__track');
+        const cards = [...carousel.querySelectorAll('.mp-overview-college-card')];
+        const previous = carousel.querySelector('[data-college-carousel-prev]');
+        const next = carousel.querySelector('[data-college-carousel-next]');
+        if (!track || cards.length < 2 || !previous || !next) return;
+
+        let index = 0;
+
+        const cardsPerView = () => window.innerWidth <= 575.98 ? 1 : window.innerWidth <= 991.98 ? 2 : 3;
+        const update = () => {
+            const gap = parseFloat(getComputedStyle(track).gap) || 0;
+            const step = cards[0].getBoundingClientRect().width + gap;
+            const maxIndex = Math.max(0, cards.length - cardsPerView());
+            index = Math.min(index, maxIndex);
+            track.style.transform = `translate3d(-${index * step}px, 0, 0)`;
+        };
+        const move = amount => {
+            const maxIndex = Math.max(0, cards.length - cardsPerView());
+            index += amount;
+            if (index > maxIndex) index = 0;
+            if (index < 0) index = maxIndex;
+            update();
+        };
+
+        previous.addEventListener('click', () => move(-1));
+        next.addEventListener('click', () => move(1));
+        window.addEventListener('resize', update, { passive: true });
+        update();
+
+        let timer = window.setInterval(() => move(1), 4200);
+        const pause = () => window.clearInterval(timer);
+        const resume = () => {
+            pause();
+            timer = window.setInterval(() => move(1), 4200);
+        };
+        carousel.addEventListener('mouseenter', pause);
+        carousel.addEventListener('mouseleave', resume);
+        carousel.addEventListener('focusin', pause);
+        carousel.addEventListener('focusout', resume);
     })();
 </script>
 <script>

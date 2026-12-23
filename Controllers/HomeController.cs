@@ -32,6 +32,7 @@ public class HomeController : Controller
             .ThenBy(school => school.Name)
             .Select(school => school.Name)
             .ToListAsync();
+        ViewBag.OverviewColleges = PublicCollegeCatalog.GetColleges().Take(6).ToArray();
 
         return View();
     }

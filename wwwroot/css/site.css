@@ -12980,3 +12980,135 @@ body.mp-home-page .mp-title-red {
 body.mp-home-page .mp-title-blue {
   color: #6e9dff !important;
 }
+
+/* Compact Overview college carousel. */
+body.mp-home-page .mp-overview-college-strip {
+  padding: 1.15rem 0 1.45rem;
+  background: #07142f;
+}
+
+body.mp-home-page .mp-overview-college-carousel {
+  width: min(100%, 39rem);
+  margin: 0 auto;
+}
+
+body.mp-home-page .mp-overview-college-carousel__topline {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: .75rem;
+  margin-bottom: .55rem;
+  color: #b9c9e8;
+  font-size: .78rem;
+  font-weight: 700;
+  letter-spacing: .06em;
+  text-transform: uppercase;
+}
+
+body.mp-home-page .mp-overview-college-carousel__controls {
+  display: flex;
+  gap: .35rem;
+}
+
+body.mp-home-page .mp-overview-college-carousel__controls button {
+  display: grid;
+  width: 1.8rem;
+  height: 1.8rem;
+  place-items: center;
+  padding: 0;
+  border: 1px solid #4167a1;
+  border-radius: 999px;
+  background: #14244b;
+  color: #dbe7ff;
+  transition: background-color .15s ease, border-color .15s ease, transform .15s ease;
+}
+
+body.mp-home-page .mp-overview-college-carousel__controls button:hover,
+body.mp-home-page .mp-overview-college-carousel__controls button:focus-visible {
+  border-color: #ffd43b;
+  background: #243968;
+  color: #fff;
+  transform: translateY(-1px);
+}
+
+body.mp-home-page .mp-overview-college-carousel__viewport {
+  overflow: hidden;
+  border-radius: 14px;
+}
+
+body.mp-home-page .mp-overview-college-carousel__track {
+  display: flex;
+  gap: .7rem;
+  transition: transform .35s ease;
+  will-change: transform;
+}
+
+body.mp-home-page .mp-overview-college-card {
+  display: flex;
+  flex: 0 0 calc((100% - 1.4rem) / 3);
+  min-height: 6.25rem;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: .3rem;
+  padding: .8rem .85rem;
+  border: 1px solid #4167a1;
+  border-radius: 14px;
+  background: #14244b;
+  color: #fff;
+  text-decoration: none;
+  transition: border-color .15s ease, background-color .15s ease, transform .15s ease;
+}
+
+body.mp-home-page .mp-overview-college-card:hover,
+body.mp-home-page .mp-overview-college-card:focus-visible {
+  border-color: #ffd43b;
+  background: #1b315e;
+  color: #fff;
+  transform: translateY(-2px);
+}
+
+body.mp-home-page .mp-overview-college-card__sector {
+  color: #8fb5ff;
+  font-size: .62rem;
+  font-weight: 700;
+  letter-spacing: .06em;
+  text-transform: uppercase;
+}
+
+body.mp-home-page .mp-overview-college-card strong {
+  display: block;
+  min-height: 2.4em;
+  font-size: .88rem;
+  line-height: 1.2;
+}
+
+body.mp-home-page .mp-overview-college-card__link {
+  color: #ffd43b;
+  font-size: .7rem;
+  font-weight: 700;
+}
+
+@media (max-width: 991.98px) {
+  body.mp-home-page .mp-overview-college-card {
+    flex-basis: calc((100% - .7rem) / 2);
+  }
+}
+
+@media (max-width: 575.98px) {
+  body.mp-home-page .mp-overview-college-carousel {
+    width: 100%;
+    margin-top: .8rem;
+  }
+
+  body.mp-home-page .mp-overview-college-card {
+    flex-basis: 100%;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  body.mp-home-page .mp-overview-college-carousel__track,
+  body.mp-home-page .mp-overview-college-card,
+  body.mp-home-page .mp-overview-college-carousel__controls button {
+    transition: none;
+  }
+}
