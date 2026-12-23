@@ -74,3 +74,38 @@
     <script src="~/js/site.js" asp-append-version="true"></script>
 </body>
 </html>
+<script>
+    document.addEventListener('click', event => {
+        const control = event.target.closest('a, button');
+        if (!control) return;
+
+        const text = (control.textContent || '').trim().toLowerCase();
+        const href = (control.getAttribute('href') || '').toLowerCase();
+        const isLogin = text === 'log in' || text === 'login' || href.includes('/login');
+        const isCreateAccount = text.includes('get started')
+            || text.includes('create an account')
+            || text.includes('create your account')
+            || href.includes('/signup');
+
+        if (!isLogin && !isCreateAccount) return;
+
+        event.preventDefault();
+        window.location.href = isCreateAccount ? '/?auth=signup' : '/?auth=login';
+    });
+</script>
+<script>
+    document.addEventListener('DOMContentLoaded', () => {
+        document.querySelectorAll('button, a').forEach(control => {
+            const label = [
+                control.textContent,
+                control.getAttribute('aria-label'),
+                control.getAttribute('title'),
+                control.className
+            ].filter(Boolean).join(' ').toLowerCase();
+
+            if (label.includes('theme') || label.includes('dark mode') || label.includes('light mode')) {
+                control.remove();
+            }
+        });
+    });
+</script>

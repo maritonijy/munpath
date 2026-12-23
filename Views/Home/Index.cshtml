@@ -631,6 +631,18 @@
 
 <script>
     (() => {
+        const requestedAuth = new URLSearchParams(window.location.search).get('auth');
+        if (requestedAuth === 'signup') {
+            window.setTimeout(() => {
+                const createAccountControl = [...document.querySelectorAll('button, a')]
+                    .find(control => (control.textContent || '').trim().toLowerCase().includes('create your account'));
+                createAccountControl?.click();
+                window.history.replaceState({}, document.title, window.location.pathname);
+            }, 0);
+        } else if (requestedAuth === 'login') {
+            window.history.replaceState({}, document.title, window.location.pathname);
+        }
+
         const modal = document.getElementById('homeTermsModal');
         if (!modal) return;
 
