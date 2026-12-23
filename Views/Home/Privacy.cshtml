@@ -5,154 +5,112 @@
 }
 
 @section Styles {
-    <link rel="stylesheet" href="~/css/privacy.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/about.css" asp-append-version="true" />
 }
 
-<div class="mp-privacy-page">
-    <section class="mp-privacy-hero">
+<div class="mp-about-page">
+    <section class="mp-about-hero" aria-labelledby="privacy-title">
         <div class="container">
-            <h1>Your privacy matters.</h1>
-            <p>Learn what information MunPath uses and how we work to protect it.</p>
-            <span class="mp-privacy-marks" aria-hidden="true"><i></i><i></i><i></i></span>
-            <div class="mp-privacy-updated"><i class="bi bi-calendar3" aria-hidden="true"></i> Effective October 18, 2026</div>
-
-            <div class="mp-privacy-glance">
-                <div class="mp-privacy-glance__item">
-                    <span class="mp-privacy-glance__icon mp-privacy-glance__icon--navy"><i class="bi bi-shield-lock" aria-hidden="true"></i></span>
-                    <strong>Passwords stay hashed</strong>
-                    <span>We never store your password as plain text.</span>
-                </div>
-                <div class="mp-privacy-glance__item">
-                    <span class="mp-privacy-glance__icon mp-privacy-glance__icon--gold"><i class="bi bi-envelope-check" aria-hidden="true"></i></span>
-                    <strong>Shared only to run MunPath</strong>
-                    <span>Your email covers sign-in codes and account notices.</span>
-                </div>
-                <div class="mp-privacy-glance__item">
-                    <span class="mp-privacy-glance__icon mp-privacy-glance__icon--crimson"><i class="bi bi-person-check" aria-hidden="true"></i></span>
-                    <strong>You stay in control</strong>
-                    <span>Access, correct, or delete your data any time.</span>
-                </div>
-            </div>
+            <h1 id="privacy-title">Your privacy matters.</h1>
         </div>
     </section>
 
-    <section class="mp-privacy-content">
+    <section class="mp-about-content">
         <div class="container">
-            <div class="mp-privacy-grid">
-                <nav class="mp-privacy-toc" aria-label="Privacy policy sections">
-                    <h2>In this policy</h2>
-                    <a href="#information">Information we collect</a>
-                    <a href="#use">How we use information</a>
-                    <a href="#sharing">How we share information</a>
-                    <a href="#security">Data security</a>
-                    <a href="#retention">Data retention</a>
+            <div class="mp-about-grid">
+                <nav class="mp-about-toc" aria-label="Privacy policy sections">
+                    <h2>On this page</h2>
+                    <a href="#information">What we collect</a>
+                    <a href="#use">How we use it</a>
+                    <a href="#sharing">When we share it</a>
+                    <a href="#security">How we keep it safe</a>
                     <a href="#rights">Your rights</a>
-                    <a href="#updates">Policy updates</a>
-                    <a href="#contact">Contact us</a>
-                    <div class="mp-privacy-toc__note">
-                        <i class="bi bi-info-circle" aria-hidden="true"></i>
-                        <span>Questions about this policy? We’re here to help.</span>
-                    </div>
+                    <a href="#incident">If something goes wrong</a>
+                    <a href="#accountability">Accountability and standards</a>
+                    <a href="#contact">Updates and contact</a>
                 </nav>
 
-                <article class="mp-privacy-article">
-                    <p class="mp-privacy-intro">
-                        Welcome to <strong>MunPath</strong>. We are committed to protecting your personal information and your right to privacy. If you have any questions or concerns about this privacy notice or our practices with regards to your personal information, please contact us at <a href="mailto:munpathproject@gmail.com">munpathproject@gmail.com</a>.
-                    </p>
-                    <p>This Privacy Policy explains how we collect, use, disclose, and safeguard your information when you use our web application. Please read this privacy policy carefully. If you do not agree with the terms of this privacy policy, please do not access the application.</p>
+                <article class="mp-about-article">
+                    <p>MunPath is committed to treating your personal information with care. This page explains what we ask for, why we use it, what choices you have, and how you can raise a concern.</p>
 
-                    <section id="information" class="mp-privacy-section">
-                        <span class="mp-privacy-section__number">01</span>
+                    <section class="mp-about-section" id="information" aria-labelledby="information-title">
+                        <span class="mp-about-section__number" aria-hidden="true">01</span>
                         <div>
-                            <h2>Information We Collect</h2>
-                            <p>We collect personal information that you voluntarily provide to us when you register on the application, express an interest in obtaining information about us or our products and services, or otherwise when you contact us.</p>
-                            <ul>
-                                <li><strong>Personal Information Provided by You:</strong> Username, Email Address (used for account identification and OTP verification), and Password (stored securely as a cryptographic hash; we never store your plain-text password).</li>
-                                <li><strong>Automatically Collected Information:</strong>
-                                    <ul>
-                                        <li><strong>Cookies and Session Data:</strong> When you log in, we place an encrypted authentication cookie (<code>MunPath.Auth</code>) in your browser to maintain your session securely.</li>
-                                        <li><strong>Log and Usage Data:</strong> Server logs automatically collect standard information such as your IP address, browser type, operating system, access times, and pages viewed.</li>
-                                    </ul>
-                                </li>
+                            <h2 id="information-title">What we collect</h2>
+                            <p>When you create an account or use the assessment, we may ask for your name, email address, school, SHS strand, assessment answers, reasoning answers, self-rated skills, and results.</p>
+                            <p class="mb-0">We collect only what is needed to create your account, run the assessment, show program suggestions, keep records accurate, and respond to your questions. We do not ask for information unrelated to those purposes.</p>
+                        </div>
+                    </section>
+
+                    <section class="mp-about-section" id="use" aria-labelledby="use-title">
+                        <span class="mp-about-section__number" aria-hidden="true">02</span>
+                        <div>
+                            <h2 id="use-title">How we use it</h2>
+                            <ul class="mp-about-list">
+                                <li><i class="bi bi-check2-circle" aria-hidden="true"></i><span>To let you create an account, sign in, and recover access when needed.</span></li>
+                                <li><i class="bi bi-check2-circle" aria-hidden="true"></i><span>To compare your answers with the programs and institutions listed in MunPath.</span></li>
+                                <li><i class="bi bi-check2-circle" aria-hidden="true"></i><span>To show your assessment results and help you review your options.</span></li>
+                                <li><i class="bi bi-check2-circle" aria-hidden="true"></i><span>To answer requests, keep the service reliable, and address misuse or safety concerns.</span></li>
                             </ul>
                         </div>
                     </section>
 
-                    <section id="use" class="mp-privacy-section">
-                        <span class="mp-privacy-section__number">02</span>
+                    <section class="mp-about-section" id="sharing" aria-labelledby="sharing-title">
+                        <span class="mp-about-section__number" aria-hidden="true">03</span>
                         <div>
-                            <h2>How We Use Your Information</h2>
-                            <p>We use personal information collected via our web application for a variety of business purposes described below:</p>
-                            <ul>
-                                <li><strong>Account Creation and Authentication:</strong> To set up your user account, verify your identity via email OTP (One-Time Password), and manage your secure login sessions using cookie authentication.</li>
-                                <li><strong>To Send Administrative Information:</strong> We use your email address to send you verification codes, password reset instructions, and important updates about your account or service changes.</li>
-                                <li><strong>To Protect Our Services:</strong> To monitor for fraudulent activity, enforce our terms, and protect against security risks (such as CSRF protection and secure token handling).</li>
+                            <h2 id="sharing-title">When we share it</h2>
+                            <p>MunPath does not sell your personal information. We share it only when it is needed to provide the service, when you ask us to, or when the law requires it.</p>
+                            <p class="mb-0">For example, a service provider may help deliver an account email. That provider should use the information only for the agreed service and protect it. We do not publish your name, answers, or results as a public list.</p>
+                        </div>
+                    </section>
+
+                    <section class="mp-about-section" id="security" aria-labelledby="security-title">
+                        <span class="mp-about-section__number" aria-hidden="true">04</span>
+                        <div>
+                            <h2 id="security-title">How we keep it safe</h2>
+                            <p>The MunPath team uses safeguards suited to the information we handle. Access is limited to people who need it for the service, account passwords are protected, and information is sent through secure connections where available.</p>
+                            <p class="mb-0">No online service can promise zero risk. If we discover a problem that may affect your information, we will investigate it, take steps to reduce harm, and provide notice when the law requires it.</p>
+                        </div>
+                    </section>
+
+                    <section class="mp-about-section" id="rights" aria-labelledby="rights-title">
+                        <span class="mp-about-section__number" aria-hidden="true">05</span>
+                        <div>
+                            <h2 id="rights-title">Your rights</h2>
+                            <p>In the Philippines, the <a href="https://privacy.gov.ph/wp-content/uploads/2024/06/DPA-of-2012_1.pdf" target="_blank" rel="noopener noreferrer">Data Privacy Act of 2012 (Republic Act No. 10173)</a> protects your right to privacy and sets rules for handling personal information.</p>
+                            <ul class="mp-about-list">
+                                <li><i class="bi bi-check2-circle" aria-hidden="true"></i><span>You may ask what personal information we hold about you.</span></li>
+                                <li><i class="bi bi-check2-circle" aria-hidden="true"></i><span>You may ask us to correct information that is wrong or incomplete.</span></li>
+                                <li><i class="bi bi-check2-circle" aria-hidden="true"></i><span>You may ask us to delete information when the law allows it and it is no longer needed.</span></li>
+                                <li><i class="bi bi-check2-circle" aria-hidden="true"></i><span>You may withdraw permission when our use is based on your permission.</span></li>
                             </ul>
+                            <p class="mb-0">To make a request, email <a href="mailto:munpathproject@gmail.com">munpathproject@gmail.com</a>. We may need to confirm your identity before releasing or changing account information.</p>
                         </div>
                     </section>
 
-                    <section id="sharing" class="mp-privacy-section">
-                        <span class="mp-privacy-section__number">03</span>
+                    <section class="mp-about-section" id="incident" aria-labelledby="incident-title">
+                        <span class="mp-about-section__number" aria-hidden="true">06</span>
                         <div>
-                            <h2>How We Share Your Information</h2>
-                            <p>We only share information with your consent, to comply with laws, to provide you with services, to protect your rights, or to fulfill business obligations.</p>
-                            <ul>
-                                <li><strong>Service Providers:</strong> We may share your data with third-party vendors who perform services for us, such as email delivery services (e.g., Gmail SMTP / MailKit) used to transmit your OTP verification codes.</li>
-                                <li><strong>Legal Obligations:</strong> We may disclose your information where required to do so by law in order to comply with applicable laws, governmental requests, judicial proceedings, court orders, or legal processes.</li>
-                            </ul>
+                            <h2 id="incident-title">If something goes wrong</h2>
+                            <p>If you believe your information was exposed, misused, or shared without permission, contact MunPath first at <a href="mailto:munpathproject@gmail.com">munpathproject@gmail.com</a>. Please tell us what happened and when, but do not send your password.</p>
+                            <p class="mb-0">You may also report a privacy violation or file a complaint with the <a href="https://privacy.gov.ph/filing-a-complaint/" target="_blank" rel="noopener noreferrer">National Privacy Commission</a>. The NPC also provides guidance for <a href="https://privacy.gov.ph/pips-and-pics/breach-reporting/" target="_blank" rel="noopener noreferrer">reporting a personal data breach</a>.</p>
                         </div>
                     </section>
 
-                    <section id="security" class="mp-privacy-section">
-                        <span class="mp-privacy-section__number">04</span>
+                    <section class="mp-about-section" id="accountability" aria-labelledby="accountability-title">
+                        <span class="mp-about-section__number" aria-hidden="true">07</span>
                         <div>
-                            <h2>How We Keep Your Data Secure</h2>
-                            <p>We have implemented appropriate technical and organizational security measures designed to protect the security of any personal information we process:</p>
-                            <ul>
-                                <li><strong>Password Hashing:</strong> Passwords are cryptographically hashed before being stored in our database.</li>
-                                <li><strong>Encrypted Cookies:</strong> Our authentication cookies (<code>MunPath.Auth</code>) are marked as <code>HttpOnly</code> (protecting them from client-side script theft/XSS), require HTTPS (<code>Secure</code>), and include <code>SameSite</code> configurations to mitigate Cross-Site Request Forgery.</li>
-                                <li><strong>Secure OTP Handling:</strong> Verification codes are generated using cryptographically secure random number generators and stored as secure hashes rather than plain text.</li>
-                            </ul>
-                            <p><em>Note: Despite our safeguards, no electronic transmission over the internet or information storage technology can be guaranteed to be 100% secure.</em></p>
+                            <h2 id="accountability-title">Accountability and standards</h2>
+                            <p>The MunPath developers are responsible for handling information carefully, responding to privacy requests, correcting mistakes, and reviewing our safeguards. We will not use “student guidance” as an excuse to ignore a valid privacy concern.</p>
+                            <p class="mb-0"><a href="https://www.iso.org/standard/27001" target="_blank" rel="noopener noreferrer">ISO/IEC 27001</a> is an international standard for managing information-security risks. It is a useful reference for responsible practices; this statement does not claim that MunPath is ISO/IEC 27001 certified.</p>
                         </div>
                     </section>
 
-                    <section id="retention" class="mp-privacy-section">
-                        <span class="mp-privacy-section__number">05</span>
+                    <section class="mp-about-section" id="contact" aria-labelledby="contact-title">
+                        <span class="mp-about-section__number" aria-hidden="true">08</span>
                         <div>
-                            <h2>Data Retention</h2>
-                            <p>We will only keep your personal information for as long as it is necessary for the purposes set out in this privacy policy, unless a longer retention period is required or permitted by law.</p>
-                        </div>
-                    </section>
-
-                    <section id="rights" class="mp-privacy-section">
-                        <span class="mp-privacy-section__number">06</span>
-                        <div>
-                            <h2>Your Data Protection Rights</h2>
-                            <p>Depending on your jurisdiction (such as the Data Privacy Act of 2012 in the Philippines), you may have certain rights regarding your personal information, including:</p>
-                            <ul>
-                                <li><strong>The right to access:</strong> You can request copies of your personal data.</li>
-                                <li><strong>The right to rectification:</strong> You can request that we correct any information you believe is inaccurate.</li>
-                                <li><strong>The right to erasure:</strong> You can request that we erase your personal data, under certain conditions.</li>
-                                <li><strong>The right to withdraw consent:</strong> You may delete your account or opt-out of communications at any time.</li>
-                            </ul>
-                        </div>
-                    </section>
-
-                    <section id="updates" class="mp-privacy-section">
-                        <span class="mp-privacy-section__number">07</span>
-                        <div>
-                            <h2>Updates to This Policy</h2>
-                            <p>We may update this privacy policy from time to time. The updated version will be indicated by an updated "Effective Date" and the updated version will be effective as soon as it is accessible.</p>
-                        </div>
-                    </section>
-
-                    <section id="contact" class="mp-privacy-contact">
-                        <div class="mp-privacy-contact__icon"><i class="bi bi-envelope-paper" aria-hidden="true"></i></div>
-                        <div>
-                            <span>08 · CONTACT US</span>
-                            <h2>Contact Us</h2>
-                            <p>If you have questions or comments about this policy, you may email us at: <strong>Email:</strong> <a href="mailto:munpathproject@gmail.com">munpathproject@gmail.com</a></p>
+                            <h2 id="contact-title">Updates and contact</h2>
+                            <p>We may update this policy when the service or its privacy practices change. We will keep the latest version on this page. If you have a question, request, or complaint, contact the MunPath team at <a href="mailto:munpathproject@gmail.com">munpathproject@gmail.com</a>.</p>
                         </div>
                     </section>
                 </article>
@@ -160,3 +118,35 @@
         </div>
     </section>
 </div>
+
+<script>
+    (() => {
+        const links = [...document.querySelectorAll('.mp-about-toc > a[href^="#"]')];
+        const sections = links
+            .map(link => document.getElementById(link.getAttribute('href').slice(1)))
+            .filter(Boolean);
+        if (!links.length || !sections.length) return;
+
+        const setActive = id => {
+            links.forEach(link => {
+                const active = link.getAttribute('href') === `#${id}`;
+                link.classList.toggle('is-active', active);
+                if (active) link.setAttribute('aria-current', 'location');
+                else link.removeAttribute('aria-current');
+            });
+        };
+
+        if ('IntersectionObserver' in window) {
+            const observer = new IntersectionObserver(entries => {
+                const visible = entries
+                    .filter(entry => entry.isIntersecting)
+                    .sort((a, b) => b.intersectionRatio - a.intersectionRatio)[0];
+                if (visible) setActive(visible.target.id);
+            }, { rootMargin: '-18% 0px -68% 0px', threshold: [0, .2, .5] });
+            sections.forEach(section => observer.observe(section));
+        }
+
+        links.forEach(link => link.addEventListener('click', () => setActive(link.getAttribute('href').slice(1))));
+        setActive(location.hash ? location.hash.slice(1) : sections[0].id);
+    })();
+</script>
