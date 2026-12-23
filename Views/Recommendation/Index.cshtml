@@ -1,3 +1,4 @@
+@using MunPath.Services.Assessment
 @model MunPath.Models.Recommendation.AssessmentFormViewModel
 @{
     ViewData["Title"] = "Assessment";
@@ -22,8 +23,8 @@
             <span class="mp-assess__eyebrow"><i class="bi bi-signpost-2" aria-hidden="true"></i> College discovery</span>
             <h1 id="assessment-title">Find a college path that fits you.</h1>
             <p>
-                32 questions, one at a time. First sixteen statements about your interests and personality,
-                then sixteen reasoning problems. Your strand is one short profile question before them.
+                @AssessmentJourneyBuilder.TotalQuestionCount questions, one at a time. First @AssessmentJourneyBuilder.InterestAndPersonalityQuestionCount statements about your interests and personality,
+                then @AssessmentJourneyBuilder.ReasoningQuestionCount reasoning problems. Your strand is one short profile question before them.
                 Your progress is saved in this browser as you go.
             </p>
             <div class="mp-assess__facts">

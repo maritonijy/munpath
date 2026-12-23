@@ -58,6 +58,10 @@ public static class AssessmentJourneyBuilder
             "I can listen to someone and respond with care.", "bi-person-heart")
     ];
 
+    public static int InterestAndPersonalityQuestionCount => InterestItems.Count + SkillItems.Count;
+    public static int ReasoningQuestionCount => AptitudeCatalog.Questions.Count;
+    public static int TotalQuestionCount => InterestAndPersonalityQuestionCount + ReasoningQuestionCount;
+
     /// <summary>
     /// Four choices, no neutral midpoint, so the student commits to a side.
     /// The values stay on the model's original 1-5 scale (1, 2, 4, 5).

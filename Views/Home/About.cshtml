@@ -1,3 +1,4 @@
+@using MunPath.Services.Assessment
 @{
     ViewData["Title"] = "About MunPath";
     ViewData["Description"] = "What MunPath is, who it is for, and how its RIASEC assessment, reasoning scores, and self-rated skills produce college program recommendations for Muntinlupa City, Philippines.";
@@ -63,7 +64,7 @@
                         <span class="mp-about-section__number" aria-hidden="true">03</span>
                         <div>
                             <h2 id="assessment-title">How the assessment works</h2>
-                            <p>The assessment takes about 10 minutes. It has 32 questions: sixteen interest and personality statements, then sixteen reasoning problems across matrix reasoning, number and letter series, verbal reasoning and 3D rotation. The SHS strand is asked as a short profile question before them.</p>
+                            <p>The assessment takes about 10 minutes. It has @AssessmentJourneyBuilder.TotalQuestionCount questions: @AssessmentJourneyBuilder.InterestAndPersonalityQuestionCount interest and personality statements, then @AssessmentJourneyBuilder.ReasoningQuestionCount reasoning problems across matrix reasoning, number and letter series, verbal reasoning and 3D rotation. The SHS strand is asked as a short profile question before them.</p>
 
                             <div class="mp-about-facets">
                                 <div class="mp-about-facet">

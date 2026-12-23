@@ -1,4 +1,5 @@
 @using System.Text.Json
+@using MunPath.Services.Assessment
 @{
     ViewData["Title"] = "MunPath – College Program Recommendation in Muntinlupa";
     ViewData["Description"] = "MunPath is a college program recommendation system for Senior High School students in Muntinlupa City. Explore college programs that fit your interests, strengths, and SHS strand.";
@@ -404,12 +405,12 @@
                                         @{
                                             var faqs = new[]
                                             {
-                                                ("Does MunPath choose my course?", "No. MunPath only gives suggestions based on your answers. Your decision is still yours."),
-                                                ("How long does the assessment take?", "It usually takes about 10 minutes to complete."),
-                                                ("Which programs can MunPath recommend?", "MunPath recommends programs included in its current program database and matches them with your assessment results."),
-                                                ("Can I retake the assessment?", "Yes. You can retake the assessment when you want to update or review your results."),
-                                                ("How complete is the list of schools?", "MunPath focuses on institutions in Muntinlupa. Always check each school's official page for the latest programs and admission requirements."),
-                                                ("Is my information private?", "Your account and assessment information are protected and used to provide your MunPath results.")
+                                                ("Does MunPath choose my course?", "No. MunPath only provides suggestions based on your assessment results and profile. The final decision is still yours."),
+                                                ("How long does the assessment take?", $"It usually takes about 10 minutes. The assessment includes {AssessmentJourneyBuilder.TotalQuestionCount} questions: {AssessmentJourneyBuilder.InterestAndPersonalityQuestionCount} interest and personality statements and {AssessmentJourneyBuilder.ReasoningQuestionCount} reasoning problems."),
+                                                ("Which programs can MunPath recommend?", "MunPath can recommend the college programs currently listed in its catalog, based on your interests, skills, reasoning results, and profile. The recommended programs are offered by institutions in Muntinlupa City."),
+                                                ("Can I retake the assessment?", "Yes. You can retake the assessment if you want to update your answers or review your options again."),
+                                                ("How complete is the list of schools?", "The list includes selected institutions in Muntinlupa City, but it is not a complete list of all colleges in the Philippines. Programs and offerings may also change, so confirm the details with each school."),
+                                                ("Is my information private?", "Your assessment results are connected to your account and are used to provide your recommendations. You can delete your account and related data through your profile settings. For more details, read the Privacy Notice.")
                                             };
                                         }
                                         @for (int i = 0; i < faqs.Length; i++)
