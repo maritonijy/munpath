@@ -13168,3 +13168,37 @@ body.mp-home-page .mp-overview-college-card__link {
     max-width: 34rem;
   }
 }
+
+/* Keep Overview on the same left and right boundaries as the sections below.
+   The older wide side-padding rule made the hero look detached from About. */
+@media (min-width: 901px) {
+  body.mp-home-page .mp-home-hero {
+    padding-left: 0 !important;
+    padding-right: 0 !important;
+  }
+}
+
+@media (min-width: 992px) {
+  body.mp-home-page .mp-home-hero {
+    padding-top: 3.5rem;
+    padding-bottom: 4.5rem;
+  }
+
+  body.mp-home-page .mp-home-hero > .container > .row {
+    align-items: flex-start !important;
+  }
+
+  body.mp-home-page .mp-login-intro__title {
+    margin-top: 0;
+  }
+
+  body.mp-home-page .mp-home-hero .mp-hero__lead {
+    text-align: justify;
+    text-justify: inter-word;
+  }
+
+  body.mp-home-page .mp-home-login-card {
+    margin-left: auto;
+    margin-right: 0;
+  }
+}
