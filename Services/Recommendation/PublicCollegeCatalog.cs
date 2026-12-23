@@ -48,11 +48,32 @@ public static class PublicCollegeCatalog
                     profile?.Address,
                     profile?.Website,
                     group.GroupBy(entry => entry.ProgramCode, StringComparer.OrdinalIgnoreCase)
-                        .Select(programGroup => new PublicCollegeProgram(
-                            ProgramDisplayCatalog.Normalize(programGroup.Key),
-                            ProgramDisplayCatalog.GetName(programGroup.Key),
-                            programGroup.Select(entry => entry.School.Detail)
-                                .FirstOrDefault(detail => !string.IsNullOrWhiteSpace(detail))))
+                        .SelectMany(programGroup =>
+                        {
+                            if (string.Equals(programGroup.Key, ProgramDisplayCatalog.Engineering, StringComparison.OrdinalIgnoreCase))
+                            {
+                                return SchoolOfferingCatalog.GetEngineeringDegrees()
+                                    .Where(degree => degree.Institutions.Any(institution =>
+                                        string.Equals(institution.School, group.Key, StringComparison.OrdinalIgnoreCase)))
+                                    .Select(degree => new PublicCollegeProgram(
+                                        ProgramDisplayCatalog.Engineering,
+                                        $"{degree.Name} ({degree.ShortName})",
+                                        null));
+                            }
+
+                            var programName = ProgramDisplayCatalog.GetName(programGroup.Key);
+                            var detail = programGroup.Select(entry => entry.School.Detail)
+                                .FirstOrDefault(value => !string.IsNullOrWhiteSpace(value)
+                                    && !string.Equals(value, programName, StringComparison.OrdinalIgnoreCase));
+
+                            return new[]
+                            {
+                                new PublicCollegeProgram(
+                                    ProgramDisplayCatalog.Normalize(programGroup.Key),
+                                    programName,
+                                    detail)
+                            };
+                        })
                         .OrderBy(program => program.Name, StringComparer.OrdinalIgnoreCase)
                         .ToArray());
             })
