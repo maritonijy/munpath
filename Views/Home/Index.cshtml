@@ -124,6 +124,31 @@
                                 <a class="btn btn-primary btn-lg" href="#login" data-home-assessment-cta>Take the assessment</a>
                                 <a class="btn btn-outline-primary btn-lg" href="#about">Learn more</a>
                             </div>
+                            <div class="mp-overview-college-strip" role="region" aria-labelledby="overview-colleges-title">
+                                <div class="mp-overview-college-carousel" data-college-carousel>
+                                    <div class="mp-overview-college-carousel__topline">
+                                        <span id="overview-colleges-title">Explore local colleges in Muntinlupa</span>
+                                    </div>
+                                    <div class="mp-overview-college-carousel__viewport">
+                                        <div class="mp-overview-college-carousel__track">
+                                            @foreach (var college in new[]
+                                            {
+                                                (Name: "Lyceum of Alabang", Sector: "Private Institution", Programs: "14 programs", Slug: "lyceum-of-alabang"),
+                                                (Name: "Pamantasan ng Lungsod ng Muntinlupa", Sector: "Public Institution", Programs: "18 programs", Slug: "pamantasan-ng-lungsod-ng-muntinlupa-plmun"),
+                                                (Name: "Saint Bernadette College", Sector: "Private Institution", Programs: "6 programs", Slug: "saint-bernadette-college-of-alabang")
+                                            })
+                                            {
+                                                <a class="mp-overview-college-card" href="/DiscoverLocalColleges#@college.Slug">
+                                                    <span class="mp-overview-college-card__sector">@college.Sector</span>
+                                                    <strong>@college.Name</strong>
+                                                    <span class="mp-overview-college-card__programs">@college.Programs</span>
+                                                    <span class="mp-overview-college-card__link">View programs</span>
+                                                </a>
+                                            }
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
                         </div>
 
                         <div class="col-lg-6 order-2 order-lg-2">
@@ -296,34 +321,6 @@
                                         </form>
                                         <p class="mp-home-auth-footer"><button class="mp-home-auth-switch" type="button" data-auth-switch="login"><i class="bi bi-arrow-left me-1" aria-hidden="true"></i> Back to login</button></p>
                                     </section>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                </section>
-
-                <section class="mp-overview-college-strip" aria-labelledby="overview-colleges-title">
-                    <div class="container">
-                        <div class="mp-overview-college-carousel" data-college-carousel>
-                            <div class="mp-overview-college-carousel__topline">
-                                <span id="overview-colleges-title">Explore local colleges in Muntinlupa</span>
-                            </div>
-                            <div class="mp-overview-college-carousel__viewport">
-                                <div class="mp-overview-college-carousel__track">
-                                    @foreach (var college in new[]
-                                    {
-                                        (Name: "Lyceum of Alabang", Sector: "Private Institution", Programs: "14 programs", Slug: "lyceum-of-alabang"),
-                                        (Name: "Pamantasan ng Lungsod ng Muntinlupa", Sector: "Public Institution", Programs: "18 programs", Slug: "pamantasan-ng-lungsod-ng-muntinlupa-plmun"),
-                                        (Name: "Saint Bernadette College", Sector: "Private Institution", Programs: "6 programs", Slug: "saint-bernadette-college-of-alabang")
-                                    })
-                                    {
-                                        <a class="mp-overview-college-card" href="/DiscoverLocalColleges#@college.Slug">
-                                            <span class="mp-overview-college-card__sector">@college.Sector</span>
-                                            <strong>@college.Name</strong>
-                                            <span class="mp-overview-college-card__programs">@college.Programs</span>
-                                            <span class="mp-overview-college-card__link">View programs</span>
-                                        </a>
-                                    }
                                 </div>
                             </div>
                         </div>

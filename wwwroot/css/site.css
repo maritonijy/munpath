@@ -11022,7 +11022,7 @@ body.mp-home-page .mp-navbar {
 }
 
 body.mp-home-page .mp-hero {
-  padding: clamp(4.5rem, 8vw, 7rem) 0 clamp(3rem, 6vw, 5rem);
+  padding: clamp(3.25rem, 6vw, 5rem) 0 clamp(3rem, 6vw, 5rem);
   background: var(--mp-home-bg);
 }
 
@@ -12983,13 +12983,15 @@ body.mp-home-page .mp-title-blue {
 
 /* Compact Overview college carousel. */
 body.mp-home-page .mp-overview-college-strip {
-  padding: 1.15rem 0 1.45rem;
-  background: #07142f;
+  margin-top: 1.35rem;
+  padding: 0;
+  background: transparent;
 }
 
 body.mp-home-page .mp-overview-college-carousel {
-  width: min(100%, 68rem);
-  margin: 0 auto;
+  width: 100%;
+  max-width: none;
+  margin: 0;
 }
 
 body.mp-home-page .mp-overview-college-carousel__topline {
