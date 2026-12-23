@@ -809,6 +809,11 @@ html[data-dashboard-theme="dark"] .mp-about-pill-link:focus-visible {
   background: #07142f;
 }
 
+html[data-dashboard-theme="dark"] .mp-about-hero {
+  border-bottom-color: transparent;
+  background: #07142f;
+}
+
 .mp-about-hero::after {
   display: none;
 }
