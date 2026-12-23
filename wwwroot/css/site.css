@@ -11629,6 +11629,14 @@ body.mp-home-page .mp-navbar .navbar-nav:focus-within .nav-link.is-active:not(:f
 }
 
 @media (max-width: 991.98px) {
+  body.mp-home-page .mp-navbar .navbar-collapse .navbar-nav {
+    align-items: flex-start;
+  }
+
+  body.mp-home-page .mp-navbar .navbar-collapse .nav-link {
+    width: fit-content;
+  }
+
   body.mp-home-page .mp-navbar .navbar-brand {
     margin-right: auto;
   }
@@ -11654,10 +11662,10 @@ body.mp-home-page .mp-navbar .navbar-nav:focus-within .nav-link.is-active:not(:f
 
   body.mp-home-page .mp-navbar .navbar-collapse .nav-link::after {
     display: block;
-    left: .1rem;
+    left: 0;
     right: auto;
     bottom: .15rem;
-    width: 2.4rem;
+    width: 100%;
     height: 2px;
   }
 }

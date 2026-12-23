@@ -485,7 +485,7 @@
                                                             <h2>Ready to explore your college options?</h2>
                                                             <p class="mb-0">Take the MunPath assessment and discover programs that fit you.</p>
                                                         </div>
-                                                        <a class="btn btn-primary btn-lg" href="/Login/Index">Take the assessment <i class="bi bi-arrow-right ms-1" aria-hidden="true"></i></a>
+                                                        <a class="btn btn-primary btn-lg" href="#login" data-home-assessment-cta>Take the assessment <i class="bi bi-arrow-right ms-1" aria-hidden="true"></i></a>
                                                     </div>
                                                 </div>
                                             </section>
@@ -703,20 +703,22 @@
 </script>
 <script>
     (() => {
-        const cta = document.querySelector('[data-home-assessment-cta]');
+        const ctas = [...document.querySelectorAll('[data-home-assessment-cta]')];
         const card = document.getElementById('login');
-        if (!cta || !card) return;
+        if (!ctas.length || !card) return;
 
-        cta.addEventListener('click', event => {
-            event.preventDefault();
-            card.scrollIntoView({ behavior: 'smooth', block: 'center' });
-            card.classList.remove('mp-home-auth-focus');
-            window.setTimeout(() => card.classList.add('mp-home-auth-focus'), 180);
+        ctas.forEach(cta => {
+            cta.addEventListener('click', event => {
+                event.preventDefault();
+                card.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                card.classList.remove('mp-home-auth-focus');
+                window.setTimeout(() => card.classList.add('mp-home-auth-focus'), 180);
+            });
         });
 
         card.addEventListener('click', () => card.classList.remove('mp-home-auth-focus'));
         document.addEventListener('click', event => {
-            if (!card.contains(event.target) && !cta.contains(event.target)) {
+            if (!card.contains(event.target) && !ctas.some(cta => cta.contains(event.target))) {
                 card.classList.remove('mp-home-auth-focus');
             }
         });
