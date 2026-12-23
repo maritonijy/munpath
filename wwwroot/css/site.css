@@ -13169,6 +13169,16 @@ body.mp-home-page .mp-overview-college-card__link {
   }
 }
 
+/* Give the floating center card enough room so its glow and border are never
+   clipped by the carousel viewport. */
+body.mp-home-page .mp-overview-college-strip {
+  margin-top: 1.65rem;
+}
+
+body.mp-home-page .mp-overview-college-carousel__viewport {
+  padding-top: 1.5rem;
+}
+
 /* Keep Overview on the same left and right boundaries as the sections below.
    The older wide side-padding rule made the hero look detached from About. */
 @media (min-width: 901px) {
