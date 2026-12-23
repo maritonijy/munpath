@@ -598,3 +598,94 @@
                                             </body>
 
                                         </html>
+<!-- MunPath terms dialog -->
+<div id="homeTermsModal" class="mp-terms-modal" hidden aria-hidden="true">
+    <div class="mp-terms-dialog" role="dialog" aria-modal="true" aria-labelledby="homeTermsTitle">
+        <div class="mp-terms-dialog-header">
+            <div>
+                <span class="mp-terms-kicker">MUNPATH</span>
+                <h2 id="homeTermsTitle">Terms and Conditions</h2>
+            </div>
+            <button type="button" class="mp-terms-close" aria-label="Close terms">&times;</button>
+        </div>
+        <div class="mp-terms-scroll">
+            <p>By creating a MunPath account, you agree to use the service responsibly and provide accurate information.</p>
+            <h3>1. About MunPath</h3>
+            <p>MunPath is a decision-support system that helps Senior High School students explore college programs and institutions in Muntinlupa. Its assessment results and recommendations are guides only. MunPath does not choose a course or guarantee a student’s future outcome.</p>
+            <h3>2. Your account</h3>
+            <p>You are responsible for keeping your account details and password secure. Please use your own information and tell us if you notice unauthorized account activity.</p>
+            <h3>3. Assessment and recommendations</h3>
+            <p>Your answers, SHS strand, interests, and strengths are used to provide personalized program suggestions. Recommendations depend on the information available in the current MunPath database. Always confirm program details, admission requirements, and availability through the school’s official channels.</p>
+            <h3>4. School information</h3>
+            <p>School and program details may change. MunPath provides a starting point for exploration and is not a replacement for official school advisories or guidance from a qualified counselor.</p>
+            <h3>5. Privacy</h3>
+            <p>Your account and assessment information are used to provide and improve your MunPath experience. We handle your information according to the system’s Privacy Policy and applicable privacy requirements.</p>
+            <h3>6. Responsible use</h3>
+            <p>Do not misuse the service, submit harmful or false information, attempt to access another person’s account, or interfere with the system.</p>
+            <h3>7. Updates</h3>
+            <p>These terms may be updated when the MunPath service or its policies change. Continued use of the service after an update means you accept the revised terms.</p>
+        </div>
+        <button type="button" class="mp-terms-done">I agree</button>
+    </div>
+</div>
+
+<script>
+    (() => {
+        const modal = document.getElementById('homeTermsModal');
+        if (!modal) return;
+
+        const openModal = () => {
+            modal.hidden = false;
+            modal.setAttribute('aria-hidden', 'false');
+            document.body.classList.add('mp-terms-open');
+            modal.querySelector('.mp-terms-close')?.focus();
+        };
+        const closeModal = () => {
+            modal.hidden = true;
+            modal.setAttribute('aria-hidden', 'true');
+            document.body.classList.remove('mp-terms-open');
+        };
+
+        modal.querySelector('.mp-terms-close')?.addEventListener('click', closeModal);
+        modal.querySelector('.mp-terms-done')?.addEventListener('click', () => {
+            const termsCheckbox = document.getElementById('HomeSignupTerms')
+                || document.querySelector('input[type="checkbox"][name*="Terms" i]');
+            if (termsCheckbox) {
+                termsCheckbox.checked = true;
+                termsCheckbox.dispatchEvent(new Event('change', { bubbles: true }));
+            }
+            closeModal();
+        });
+        modal.addEventListener('click', event => {
+            if (event.target === modal) closeModal();
+        });
+        document.addEventListener('keydown', event => {
+            if (event.key === 'Escape' && !modal.hidden) closeModal();
+        });
+
+        const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+        const textNodes = [];
+        while (walker.nextNode()) textNodes.push(walker.currentNode);
+        textNodes.forEach(node => {
+            const value = node.nodeValue || '';
+            const phrase = value.includes('I agree to the Terms and Privacy Policy.')
+                ? 'I agree to the Terms and Privacy Policy.'
+                : value.includes('I agree to the Terms and Privacy Policy')
+                    ? 'I agree to the Terms and Privacy Policy'
+                    : null;
+            if (!phrase || node.parentElement?.closest('#homeTermsModal')) return;
+
+            const start = value.indexOf(phrase);
+            const fragment = document.createDocumentFragment();
+            fragment.append(document.createTextNode(value.slice(0, start) + 'I agree to the '));
+            const link = document.createElement('button');
+            link.type = 'button';
+            link.className = 'mp-terms-link';
+            link.textContent = 'Terms and Privacy Policy';
+            link.addEventListener('click', openModal);
+            fragment.append(link);
+            fragment.append(document.createTextNode(value.slice(start + phrase.length)));
+            node.parentNode.replaceChild(fragment, node);
+        });
+    })();
+</script>

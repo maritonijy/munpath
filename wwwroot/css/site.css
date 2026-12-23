@@ -12035,3 +12035,133 @@ body.mp-home-page .mp-about-more__link:focus-visible {
     font-size: .9rem;
   }
 }
+body.mp-home-page .mp-terms-link {
+  appearance: none;
+  border: 0;
+  padding: 0;
+  background: transparent;
+  color: #a9c7ff;
+  font: inherit;
+  font-weight: 700;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+  cursor: pointer;
+}
+
+body.mp-home-page .mp-terms-link:hover,
+body.mp-home-page .mp-terms-link:focus-visible {
+  color: #ffd43b;
+}
+
+body.mp-home-page.mp-terms-open {
+  overflow: hidden;
+}
+
+body.mp-home-page .mp-terms-modal[hidden] {
+  display: none;
+}
+
+body.mp-home-page .mp-terms-modal {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  display: grid;
+  place-items: center;
+  padding: 1rem;
+  background: rgba(3, 12, 35, .78);
+}
+
+body.mp-home-page .mp-terms-dialog {
+  width: min(100%, 620px);
+  max-height: min(86vh, 720px);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  border: 1px solid #536f9f;
+  border-radius: 18px;
+  background: #14244b;
+  box-shadow: 0 22px 70px rgba(0, 0, 0, .4);
+}
+
+body.mp-home-page .mp-terms-dialog-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 1.25rem 1.4rem 1rem;
+  border-bottom: 1px solid rgba(155, 184, 233, .25);
+}
+
+body.mp-home-page .mp-terms-kicker {
+  color: #ffd43b;
+  font-size: .72rem;
+  font-weight: 800;
+  letter-spacing: .12em;
+}
+
+body.mp-home-page .mp-terms-dialog h2 {
+  margin: .25rem 0 0;
+  color: #fff;
+  font-size: 1.45rem;
+}
+
+body.mp-home-page .mp-terms-close {
+  border: 0;
+  background: transparent;
+  color: #c7d7f4;
+  font-size: 1.8rem;
+  line-height: 1;
+  cursor: pointer;
+}
+
+body.mp-home-page .mp-terms-scroll {
+  overflow-y: auto;
+  padding: 1rem 1.4rem;
+  color: #d7e3fb;
+  font-size: .92rem;
+  line-height: 1.55;
+}
+
+body.mp-home-page .mp-terms-scroll h3 {
+  margin: 1rem 0 .25rem;
+  color: #fff;
+  font-size: 1rem;
+}
+
+body.mp-home-page .mp-terms-scroll p {
+  margin: 0 0 .6rem;
+}
+
+body.mp-home-page .mp-terms-done {
+  align-self: flex-end;
+  margin: 0 1.4rem 1.2rem;
+  border: 0;
+  border-radius: 9px;
+  padding: .65rem 1.1rem;
+  background: #2f76ef;
+  color: #fff;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+body.mp-home-page .mp-terms-done:hover,
+body.mp-home-page .mp-terms-done:focus-visible {
+  background: #4285f4;
+}
+
+@media (max-width: 600px) {
+  body.mp-home-page .mp-terms-dialog {
+    max-height: 90vh;
+    border-radius: 14px;
+  }
+
+  body.mp-home-page .mp-terms-dialog-header,
+  body.mp-home-page .mp-terms-scroll {
+    padding-left: 1rem;
+    padding-right: 1rem;
+  }
+
+  body.mp-home-page .mp-terms-done {
+    margin-right: 1rem;
+  }
+}
