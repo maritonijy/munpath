@@ -12775,3 +12775,56 @@ body.mp-local-colleges-page .mp-program-modal__scroll .mp-catalog-program-list l
     padding: 1rem;
   }
 }
+/* Live catalog search: one clean bar with a right-side clear action. */
+body.mp-public-catalog-page .mp-catalog-search,
+body.mp-public-catalog-page .mp-local-colleges-search {
+  width: min(100%, 1040px);
+  max-width: 1040px;
+  margin: 0 auto;
+  padding: 0;
+  border: 0;
+  background: transparent;
+}
+
+body.mp-public-catalog-page .mp-catalog-search__bar {
+  width: 100%;
+  padding: .3rem .7rem .3rem 1.15rem;
+}
+
+body.mp-public-catalog-page .mp-catalog-search__button {
+  display: none;
+}
+
+body.mp-public-catalog-page .mp-catalog-search__clear {
+  display: inline-grid;
+  flex: 0 0 1.8rem;
+  width: 1.8rem;
+  height: 1.8rem;
+  place-items: center;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: #c7d7f4;
+  font-size: 1.45rem;
+  line-height: 1;
+  cursor: pointer;
+}
+
+body.mp-public-catalog-page .mp-catalog-search__clear:hover,
+body.mp-public-catalog-page .mp-catalog-search__clear:focus-visible {
+  background: #203968;
+  color: #fff;
+}
+
+body.mp-public-catalog-page .mp-catalog-toolbar {
+  justify-content: center;
+  margin-top: 1rem;
+}
+
+body.mp-public-catalog-page .mp-catalog-sector-filters {
+  justify-content: center;
+}
+
+body.mp-public-catalog-page .mp-catalog-sort {
+  display: none;
+}

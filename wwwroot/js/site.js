@@ -389,6 +389,7 @@
   // provides suggestions. Results are committed when Search is submitted.
   document.querySelectorAll('[data-catalog-search]').forEach(form => {
     const input = form.querySelector('[data-catalog-search-input]');
+    const clearButton = form.querySelector('[data-catalog-search-clear]');
     const status = form.querySelector('[data-catalog-search-status]');
     const empty = form.querySelector('[data-catalog-search-empty]');
     const suggestions = form.querySelector('[data-catalog-search-suggestions]');
@@ -441,6 +442,7 @@
       }
       if (empty) empty.hidden = !query || matches > 0;
       grid.hidden = Boolean(query) && matches === 0;
+      if (clearButton) clearButton.hidden = !typed;
     };
     sectorButtons.forEach(button => {
       button.addEventListener('click', () => {
@@ -452,6 +454,12 @@
     sortSelect?.addEventListener('change', () => {
       applySort();
       apply();
+    });
+    input.addEventListener('input', apply);
+    clearButton?.addEventListener('click', () => {
+      input.value = '';
+      apply();
+      input.focus();
     });
     form.addEventListener('submit', event => {
       event.preventDefault();
