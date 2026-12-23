@@ -1,4 +1,6 @@
 using System.Diagnostics;
+using Microsoft.EntityFrameworkCore;
+using MunPath.Data;
 using Microsoft.AspNetCore.Mvc;
 using MunPath.Models;
 using MunPath.Services.Recommendation;
@@ -8,18 +10,28 @@ namespace MunPath.Controllers;
 public class HomeController : Controller
 {
     private readonly ILogger<HomeController> _logger;
+    private readonly ApplicationDbContext _dbContext;
 
-    public HomeController(ILogger<HomeController> logger)
+    public HomeController(ILogger<HomeController> logger, ApplicationDbContext dbContext)
     {
         _logger = logger;
+        _dbContext = dbContext;
     }
 
-    public IActionResult Index()
+    public async Task<IActionResult> Index()
     {
         if (User.Identity?.IsAuthenticated == true)
         {
             return RedirectToAction("Index", "Dashboard");
         }
+
+        ViewBag.SchoolOptions = await _dbContext.Schools
+            .AsNoTracking()
+            .Where(school => school.IsActive)
+            .OrderBy(school => school.Name == "Other School (Outside Muntinlupa City)")
+            .ThenBy(school => school.Name)
+            .Select(school => school.Name)
+            .ToListAsync();
 
         return View();
     }

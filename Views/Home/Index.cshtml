@@ -217,6 +217,16 @@
                                                 </div>
                                             </div>
                                             <div class="mb-3">
+                                                <label class="form-label" for="HomeSignupSchool">School</label>
+                                                <select id="HomeSignupSchool" name="SchoolName" class="form-select" required>
+                                                    <option value="">Select your school</option>
+                                                    @foreach (var schoolName in (IEnumerable<string>)(ViewBag.SchoolOptions ?? Array.Empty<string>()))
+                                                    {
+                                                        <option value="@schoolName">@schoolName</option>
+                                                    }
+                                                </select>
+                                            </div>
+                                            <div class="mb-3">
                                                 <label class="form-label" for="HomeSignupPassword">Password</label>
                                                 <div class="mp-login-input mp-password-field">
                                                     <i class="bi bi-lock" aria-hidden="true"></i>
