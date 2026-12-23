@@ -1179,7 +1179,7 @@ body.mp-home-page .mp-home-auth-footer {
   height: 64px;
   flex: 0 0 auto;
   object-fit: cover;
-  border: 3px solid #fff;
+  border: 3px solid #ffd43b;
   border-radius: 50%;
   box-shadow: 0 3px 12px rgba(15, 27, 79, .18);
 }
