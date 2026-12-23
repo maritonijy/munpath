@@ -12940,3 +12940,6 @@ body.mp-public-catalog-page .mp-catalog-sector-filters .mp-catalog-search__statu
     text-align: center;
   }
 }
+body.mp-public-catalog-page .mp-navbar .navbar-brand::after {
+  display: none !important;
+}
