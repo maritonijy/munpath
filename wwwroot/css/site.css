@@ -12374,3 +12374,209 @@ body.mp-local-colleges-page .mp-local-college-card a {
     gap: .85rem;
   }
 }
+/* Shared dark catalog toolbar and card layout for Local Colleges and College Programs. */
+body.mp-public-catalog-page {
+  background: #07142f;
+  color: #f7faff;
+}
+
+body.mp-public-catalog-page .mp-catalog-hero {
+  padding: clamp(2.1rem, 4vw, 3.5rem) 0 1.4rem;
+  border-bottom: 0;
+  background: #07142f;
+  text-align: center;
+}
+
+body.mp-public-catalog-page .mp-catalog-hero > .container {
+  max-width: 1240px;
+}
+
+body.mp-public-catalog-page .mp-catalog-hero h1 {
+  margin: 0;
+  color: #f7faff;
+  font-size: clamp(2.25rem, 4.5vw, 3.45rem);
+  line-height: 1.08;
+  letter-spacing: -.035em;
+}
+
+body.mp-public-catalog-page .mp-catalog-hero > .container > p:not(.mp-catalog-note) {
+  max-width: none;
+  margin: .55rem 0 1.4rem;
+  color: #c7d7f4;
+  font-size: 1.05rem;
+}
+
+body.mp-public-catalog-page .mp-catalog-search {
+  max-width: 1040px;
+  margin: 0 auto;
+}
+
+body.mp-public-catalog-page .mp-catalog-search__bar {
+  padding: .3rem .35rem .3rem 1.15rem;
+  border-color: #6e88b5;
+  background: #14244b;
+  box-shadow: none;
+}
+
+body.mp-public-catalog-page .mp-catalog-search__bar:focus-within {
+  border-color: #2f76ef;
+  box-shadow: 0 0 0 3px rgba(47, 118, 239, .2);
+}
+
+body.mp-public-catalog-page .mp-catalog-search__icon,
+body.mp-public-catalog-page .mp-catalog-search__input {
+  color: #d7e3fb;
+}
+
+body.mp-public-catalog-page .mp-catalog-search__input::placeholder {
+  color: #b8c8e6;
+}
+
+body.mp-public-catalog-page .mp-catalog-search__button {
+  min-width: 110px;
+  background: #2f76ef;
+  border-color: #2f76ef;
+}
+
+body.mp-public-catalog-page .mp-catalog-toolbar {
+  max-width: 1040px;
+  margin: 1.1rem auto .75rem;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+body.mp-public-catalog-page .mp-catalog-sector-filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .65rem;
+}
+
+body.mp-public-catalog-page .mp-catalog-sector-filters button {
+  min-width: 76px;
+  border: 1px solid #9ab7e9;
+  border-radius: 999px;
+  padding: .48rem 1rem;
+  background: transparent;
+  color: #f7faff;
+  font-weight: 700;
+}
+
+body.mp-public-catalog-page .mp-catalog-sector-filters button:hover,
+body.mp-public-catalog-page .mp-catalog-sector-filters button:focus-visible,
+body.mp-public-catalog-page .mp-catalog-sector-filters button.is-active {
+  border-color: #2f76ef;
+  background: #2f76ef;
+  color: #fff;
+}
+
+body.mp-public-catalog-page .mp-catalog-sort {
+  display: flex;
+  align-items: center;
+  gap: .6rem;
+  color: #d7e3fb;
+  white-space: nowrap;
+}
+
+body.mp-public-catalog-page .mp-catalog-sort select {
+  min-width: 190px;
+  border: 1px solid #6e88b5;
+  border-radius: 999px;
+  padding: .48rem 2rem .48rem .9rem;
+  background-color: #14244b;
+  color: #f7faff;
+}
+
+body.mp-public-catalog-page .mp-catalog-note {
+  max-width: 1040px;
+  margin: .65rem auto 0 !important;
+  color: #c7d7f4 !important;
+  font-style: italic;
+  text-align: center;
+}
+
+body.mp-public-catalog-page .mp-catalog-content {
+  padding: 1.15rem 0 3.5rem;
+  background: #07142f;
+}
+
+body.mp-public-catalog-page .mp-catalog-content > .container {
+  max-width: 1600px;
+}
+
+body.mp-public-catalog-page .mp-catalog-grid {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 1.2rem;
+}
+
+body.mp-public-catalog-page .mp-catalog-card {
+  padding: 1.25rem;
+  border-color: #536f9f;
+  border-radius: 16px;
+  background: #14244b;
+  box-shadow: none;
+}
+
+body.mp-public-catalog-page .mp-catalog-card h2,
+body.mp-public-catalog-page .mp-catalog-card h3 {
+  color: #fff;
+}
+
+body.mp-public-catalog-page .mp-catalog-card h2 {
+  font-size: clamp(1.15rem, 1.8vw, 1.4rem);
+}
+
+body.mp-public-catalog-page .mp-catalog-card h3 {
+  margin-top: 1rem;
+}
+
+body.mp-public-catalog-page .mp-catalog-count,
+body.mp-public-catalog-page .mp-catalog-duration,
+body.mp-public-catalog-page .mp-catalog-card > p,
+body.mp-public-catalog-page .mp-catalog-program-note {
+  color: #c7d7f4;
+}
+
+body.mp-public-catalog-page .mp-catalog-program-list li,
+body.mp-public-catalog-page .mp-catalog-institution-list li {
+  border-color: #3f5a87;
+  background: #0f1f40;
+}
+
+body.mp-public-catalog-page .mp-catalog-program-list a,
+body.mp-public-catalog-page .mp-catalog-institution-list a,
+body.mp-public-catalog-page .mp-college-contact a {
+  color: #ffd43b;
+}
+
+@media (max-width: 991.98px) {
+  body.mp-public-catalog-page .mp-catalog-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 680px) {
+  body.mp-public-catalog-page .mp-catalog-hero {
+    padding-top: 1.6rem;
+  }
+
+  body.mp-public-catalog-page .mp-catalog-toolbar {
+    align-items: stretch;
+    flex-direction: column;
+  }
+
+  body.mp-public-catalog-page .mp-catalog-sort {
+    justify-content: space-between;
+  }
+
+  body.mp-public-catalog-page .mp-catalog-sort select {
+    flex: 1;
+    min-width: 0;
+  }
+
+  body.mp-public-catalog-page .mp-catalog-grid {
+    grid-template-columns: 1fr;
+    gap: .85rem;
+  }
+}

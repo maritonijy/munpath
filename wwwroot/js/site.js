@@ -397,6 +397,10 @@
     const cards = Array.from(grid.querySelectorAll('.mp-catalog-card'));
     const normalize = value => String(value).toLocaleLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
     const cardText = cards.map(card => normalize(card.textContent));
+    const toolbar = document.querySelector('[data-catalog-toolbar]');
+    const sectorButtons = toolbar ? Array.from(toolbar.querySelectorAll('[data-catalog-sector]')) : [];
+    const sortSelect = toolbar?.querySelector('[data-catalog-sort]');
+    let activeSector = 'all';
     if (suggestions) {
       const values = [...new Set(cards.flatMap(card =>
         Array.from(card.querySelectorAll('h2, a')).map(element => element.textContent.trim())
@@ -407,12 +411,26 @@
         return option;
       }));
     }
+    const applySort = () => {
+      if (!sortSelect) return;
+      const direction = sortSelect.value === 'count' ? 'count' : 'name';
+      [...cards]
+        .sort((a, b) => {
+          if (direction === 'count') {
+            return Number(b.dataset.catalogCount || 0) - Number(a.dataset.catalogCount || 0);
+          }
+          return (a.dataset.catalogName || '').localeCompare(b.dataset.catalogName || '');
+        })
+        .forEach(card => grid.appendChild(card));
+    };
     const apply = () => {
       const typed = input.value.trim();
       const query = normalize(typed);
       let matches = 0;
       cards.forEach((card, index) => {
-        const hit = !query || cardText[index].includes(query);
+        const sectors = normalize(card.dataset.catalogSector || '').split('|').filter(Boolean);
+        const sectorHit = activeSector === 'all' || sectors.includes(activeSector);
+        const hit = sectorHit && (!query || cardText[index].includes(query));
         card.hidden = !hit;
         if (hit) matches += 1;
       });
@@ -424,11 +442,23 @@
       if (empty) empty.hidden = !query || matches > 0;
       grid.hidden = Boolean(query) && matches === 0;
     };
+    sectorButtons.forEach(button => {
+      button.addEventListener('click', () => {
+        activeSector = normalize(button.dataset.catalogSector || 'all');
+        sectorButtons.forEach(item => item.classList.toggle('is-active', item === button));
+        apply();
+      });
+    });
+    sortSelect?.addEventListener('change', () => {
+      applySort();
+      apply();
+    });
     form.addEventListener('submit', event => {
       event.preventDefault();
       apply();
       input.focus();
     });
+    applySort();
   });
 
   window.addEventListener('storage', event => {

@@ -15,6 +15,20 @@
         <h1>Explore College Programs</h1>
         <p>Browse programs in MunPath’s Muntinlupa catalog and identify the institutions that list each offering.</p>
         <partial name="_CatalogSearch" />
+        <div class="mp-catalog-toolbar" data-catalog-toolbar>
+            <div class="mp-catalog-sector-filters" role="group" aria-label="Filter programs by institution sector">
+                <button type="button" class="is-active" data-catalog-sector="all">All</button>
+                <button type="button" data-catalog-sector="public">Public</button>
+                <button type="button" data-catalog-sector="private">Private</button>
+            </div>
+            <label class="mp-catalog-sort">
+                <span>Sort by:</span>
+                <select data-catalog-sort aria-label="Sort programs">
+                    <option value="name">Program name</option>
+                    <option value="count">Institution count</option>
+                </select>
+            </label>
+        </div>
         <p class="mp-catalog-note mb-0">Program descriptions and duration are general catalog information. Confirm the current curriculum and requirements with each institution.</p>
     </div>
 </section>
@@ -24,7 +38,14 @@
         <div class="mp-catalog-grid" data-catalog-search-results>
             @foreach (var program in Model)
             {
-                <article class="mp-catalog-card" id="@program.Code">
+                var programSectors = program.Institutions
+                    .Select(institution => institution.Sector)
+                    .Where(sector => !string.IsNullOrWhiteSpace(sector))
+                    .Distinct(StringComparer.OrdinalIgnoreCase);
+                <article class="mp-catalog-card" id="@program.Code"
+                         data-catalog-sector="@string.Join("|", programSectors)"
+                         data-catalog-name="@program.Name"
+                         data-catalog-count="@program.Institutions.Count">
                     <div class="mp-catalog-card__heading">
                         <div>
                             <span class="mp-chip mp-chip--code">@program.Code</span>

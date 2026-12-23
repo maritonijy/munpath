@@ -47,9 +47,6 @@
                     </ul>
                 }
                 <div class="d-flex flex-column flex-lg-row align-items-lg-center gap-2 mt-3 mt-lg-0 ms-lg-auto">
-                    <button class="mp-dash-theme-toggle" type="button" data-theme-toggle aria-label="Switch to dark mode" title="Switch to dark mode" aria-pressed="false">
-                        <svg class="mp-theme-icon mp-theme-icon--moon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8Z"></path></svg><svg class="mp-theme-icon mp-theme-icon--sun" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="5"></circle><path d="M12 1v2m0 18v2M4.22 4.22l1.42 1.42m12.72 12.72 1.42 1.42M1 12h2m18 0h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42"></path></svg><span class="mp-theme-menu-label mp-theme-menu-label--dark">Switch to Dark Mode</span><span class="mp-theme-menu-label mp-theme-menu-label--light">Switch to Light Mode</span>
-                    </button>
                     @if (User.Identity?.IsAuthenticated == true)
                     {
                         <a class="btn btn-outline-primary mp-home-nav-button" href="/Dashboard">Dashboard</a>
@@ -57,7 +54,6 @@
                     else
                     {
                         <a class="btn btn-outline-primary mp-home-nav-button" href="/Login/Index">Log in</a>
-                        <a class="btn btn-primary mp-home-nav-button" href="/SignUp">Get started</a>
                     }
                 </div>
             </div>
