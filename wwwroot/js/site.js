@@ -390,7 +390,8 @@
   document.querySelectorAll('[data-catalog-search]').forEach(form => {
     const input = form.querySelector('[data-catalog-search-input]');
     const clearButton = form.querySelector('[data-catalog-search-clear]');
-    const status = form.querySelector('[data-catalog-search-status]');
+    const status = form.querySelector('[data-catalog-search-status]')
+      || document.querySelector('[data-catalog-search-status]');
     const empty = form.querySelector('[data-catalog-search-empty]');
     const suggestions = form.querySelector('[data-catalog-search-suggestions]');
     const grid = document.querySelector('[data-catalog-search-results]');

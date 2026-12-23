@@ -12862,3 +12862,54 @@ body.mp-local-colleges-page .mp-college-card .mp-view-programs-button {
   margin-top: auto;
   padding-top: .85rem;
 }
+/* Keep the result count beside the filter pills and place clear beside search. */
+body.mp-public-catalog-page .mp-catalog-search {
+  display: flex;
+  align-items: center;
+  gap: .65rem;
+}
+
+body.mp-public-catalog-page .mp-catalog-search__bar {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+body.mp-public-catalog-page .mp-catalog-search__clear,
+body.mp-public-catalog-page .mp-local-colleges-search .mp-catalog-search__clear {
+  flex: 0 0 3rem !important;
+  width: 3rem !important;
+  min-width: 3rem !important;
+  height: 2.75rem !important;
+  border: 1px solid #9ab7e9 !important;
+  border-radius: 999px !important;
+  background: transparent !important;
+  color: #f7faff !important;
+  font-size: 1.55rem !important;
+}
+
+body.mp-public-catalog-page .mp-catalog-sector-filters .mp-catalog-search__status {
+  margin: 0 0 0 .35rem;
+  color: #d7e3fb;
+  font-size: .88rem;
+  line-height: 1;
+  white-space: nowrap;
+}
+
+@media (max-width: 680px) {
+  body.mp-public-catalog-page .mp-catalog-search {
+    gap: .45rem;
+  }
+
+  body.mp-public-catalog-page .mp-catalog-search__clear,
+  body.mp-public-catalog-page .mp-local-colleges-search .mp-catalog-search__clear {
+    flex-basis: 2.7rem !important;
+    width: 2.7rem !important;
+    min-width: 2.7rem !important;
+  }
+
+  body.mp-public-catalog-page .mp-catalog-sector-filters .mp-catalog-search__status {
+    flex-basis: 100%;
+    margin: .35rem 0 0;
+    text-align: center;
+  }
+}
