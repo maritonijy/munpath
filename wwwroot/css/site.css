@@ -12194,3 +12194,28 @@ body.mp-home-page .mp-home-login-card .mp-login-form input:-webkit-autofill:focu
   -webkit-box-shadow: 0 0 0 1000px #263853 inset !important;
   box-shadow: 0 0 0 1000px #263853 inset !important;
 }
+/* Clean authentication fields: keep icons out of the textboxes. */
+body.mp-home-page .mp-home-login-card .mp-login-form div:has(> input) > svg,
+body.mp-home-page .mp-home-login-card .mp-login-form div:has(> input) > i,
+body.mp-home-page .mp-home-login-card .mp-login-form div:has(> input) > button,
+body.mp-home-page .mp-home-login-card .mp-login-form div:has(> select) > svg,
+body.mp-home-page .mp-home-login-card .mp-login-form div:has(> select) > i,
+body.mp-home-page .mp-home-login-card .mp-login-form div:has(> textarea) > svg,
+body.mp-home-page .mp-home-login-card .mp-login-form div:has(> textarea) > i,
+body.mp-home-page .mp-home-login-card .mp-login-form .mp-input-icon,
+body.mp-home-page .mp-home-login-card .mp-login-form .mp-field-icon,
+body.mp-home-page .mp-home-login-card .mp-login-form [class*="input-icon"],
+body.mp-home-page .mp-home-login-card .mp-login-form [class*="field-icon"],
+body.mp-home-page .mp-home-login-card .mp-login-form [class*="password-toggle"],
+body.mp-home-page .mp-home-login-card .mp-login-form [class*="visibility-toggle"] {
+  display: none !important;
+}
+
+body.mp-home-page .mp-home-login-card .mp-login-form input,
+body.mp-home-page .mp-home-login-card .mp-login-form select,
+body.mp-home-page .mp-home-login-card .mp-login-form textarea,
+body.mp-home-page .mp-home-login-card .mp-login-form .form-control,
+body.mp-home-page .mp-home-login-card .mp-login-form .form-select {
+  padding-left: .9rem !important;
+  padding-right: .9rem !important;
+}
