@@ -291,37 +291,6 @@
                     </div>
                 </section>
 
-                            <section class="mp-section mp-home-anchor" id="how">
-                                <div class="container">
-                                    <div class="mp-section__head">
-                                        <h2>How MunPath works</h2>
-                                        <p>From a short assessment to a clearer list of options.</p>
-                                    </div>
-                                    <ol class="mp-journey">
-                                        <li>
-                                            <span class="mp-journey__dot">1</span>
-                                            <h3>Create an account</h3>
-                                            <p>Sign up to save your profile and results.</p>
-                                        </li>
-                                        <li>
-                                            <span class="mp-journey__dot">2</span>
-                                            <h3>Complete your profile</h3>
-                                            <p>Tell us your SHS strand and a few details about yourself.</p>
-                                        </li>
-                                        <li>
-                                            <span class="mp-journey__dot">3</span>
-                                            <h3>Take the assessment</h3>
-                                            <p>Answer questions about your interests, strengths, and reasoning.</p>
-                                        </li>
-                                        <li>
-                                            <span class="mp-journey__dot">4</span>
-                                            <h3>Get your recommendations</h3>
-                                            <p>Review recommended programs and the Muntinlupa institutions that offer them.</p>
-                                        </li>
-                                    </ol>
-                                </div>
-                            </section>
-
                             <section class="mp-section mp-home-anchor" id="about">
                                 <div class="container">
                                     <div class="mp-section__head">
@@ -356,6 +325,37 @@
                                             Learn more about MunPath <span aria-hidden="true">→</span>
                                         </a>
                                     </div>
+                                </div>
+                            </section>
+
+                            <section class="mp-section mp-home-anchor" id="how">
+                                <div class="container">
+                                    <div class="mp-section__head">
+                                        <h2>How MunPath works</h2>
+                                        <p>From a short assessment to a clearer list of options.</p>
+                                    </div>
+                                    <ol class="mp-journey">
+                                        <li>
+                                            <span class="mp-journey__dot">1</span>
+                                            <h3>Create an account</h3>
+                                            <p>Sign up to save your profile and results.</p>
+                                        </li>
+                                        <li>
+                                            <span class="mp-journey__dot">2</span>
+                                            <h3>Complete your profile</h3>
+                                            <p>Tell us your SHS strand and a few details about yourself.</p>
+                                        </li>
+                                        <li>
+                                            <span class="mp-journey__dot">3</span>
+                                            <h3>Take the assessment</h3>
+                                            <p>Answer questions about your interests, strengths, and reasoning.</p>
+                                        </li>
+                                        <li>
+                                            <span class="mp-journey__dot">4</span>
+                                            <h3>Get your recommendations</h3>
+                                            <p>Review recommended programs and the Muntinlupa institutions that offer them.</p>
+                                        </li>
+                                    </ol>
                                 </div>
                             </section>
 
@@ -567,6 +567,11 @@
                                                             });
 
                                                             const activeView = views.find(view => view.dataset.authView === name);
+                                                            if (activeView) {
+                                                                activeView.classList.add('is-switching');
+                                                                window.setTimeout(() => activeView.classList.remove('is-switching'), 240);
+                                                            }
+
                                                             const firstInput = activeView?.querySelector('input:not([type="hidden"])');
                                                             if (firstInput) window.setTimeout(() => firstInput.focus(), 120);
                                                         };

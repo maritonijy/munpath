@@ -721,7 +721,7 @@ body.mp-home-page .mp-home-auth-view[hidden] {
   display: none !important;
 }
 
-body.mp-home-page .mp-home-auth-view.is-active {
+body.mp-home-page .mp-home-auth-view.is-active.is-switching {
   animation: mp-home-auth-view-in .22s ease both;
 }
 
@@ -11940,6 +11940,12 @@ body.mp-home-page .mp-navbar .navbar-nav:focus-within .nav-link.is-active:not(:f
 
 .mp-footer .small {
   font-size: .82rem !important;
+}
+
+/* Prevent first-paint flicker on the landing page. Interaction animations are
+   restored immediately after the initial DOM setup finishes. */
+body.mp-home-page .mp-navbar .nav-link::after {
+  transition: none;
 }
 
 body.mp-home-page .mp-about-more {
