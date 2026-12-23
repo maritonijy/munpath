@@ -2160,7 +2160,7 @@ html[data-dashboard-theme="dark"] .mp-catalog-disclaimer {
 .mp-footer {
   position: relative;
   overflow: hidden;
-  padding: 4.5rem 0 2.75rem;
+  padding: 2.8rem 0 1.5rem;
   color: #e8eefc;
   background: #101d39 !important;
 }
@@ -2176,17 +2176,17 @@ html[data-dashboard-theme="dark"] .mp-catalog-disclaimer {
 }
 
 .mp-footer__h {
-  margin-bottom: 1.15rem;
+  margin-bottom: .65rem;
   color: #fff;
-  font-size: 1.25rem;
+  font-size: 1.08rem;
   font-weight: 800;
 }
 
 .mp-footer__text,
 .mp-footer a {
   color: #d7e1f5;
-  font-size: 1.05rem;
-  line-height: 1.55;
+  font-size: .94rem;
+  line-height: 1.4;
 }
 
 .mp-footer__text {
@@ -2194,18 +2194,22 @@ html[data-dashboard-theme="dark"] .mp-catalog-disclaimer {
 }
 
 .mp-footer li {
-  margin-bottom: .7rem;
+  margin-bottom: .3rem;
 }
 
 .mp-footer hr {
-  margin: 3.5rem 0 1.65rem;
+  margin: 1.6rem 0 .9rem;
   border-color: rgba(199, 213, 240, .45);
   opacity: 1;
 }
 
 .mp-footer .small {
   color: #e8eefc;
-  font-size: 1rem;
+  font-size: .88rem;
+}
+
+.mp-footer .row {
+  row-gap: .9rem !important;
 }
 
 .mp-footer a:hover {
@@ -2214,7 +2218,7 @@ html[data-dashboard-theme="dark"] .mp-catalog-disclaimer {
 
 @media (max-width: 767.98px) {
   .mp-footer {
-    padding: 3rem 0 1.75rem;
+    padding: 2.1rem 0 1.25rem;
   }
 
   .mp-footer__h {
@@ -2233,7 +2237,7 @@ html[data-dashboard-theme="dark"] .mp-catalog-disclaimer {
   }
 
   .mp-footer hr {
-    margin: 1.8rem 0 1rem;
+    margin: 1.25rem 0 .8rem;
   }
 }
 
@@ -11900,5 +11904,50 @@ body.mp-home-page .mp-navbar .navbar-nav:focus-within .nav-link.is-active:not(:f
   body.mp-home-page .mp-cta__box p {
     margin-bottom: .75rem;
     font-size: .86rem;
+  }
+}
+
+/* Final compact-footer override: placed last so the legacy footer rules and
+   Bootstrap's gy-4 gutter cannot expand the footer again. */
+.mp-footer {
+  padding: 2rem 0 1rem !important;
+}
+
+.mp-footer .row {
+  --bs-gutter-y: .5rem !important;
+  row-gap: .5rem !important;
+}
+
+.mp-footer__h {
+  margin-bottom: .45rem !important;
+  font-size: 1rem !important;
+}
+
+.mp-footer__text,
+.mp-footer a {
+  font-size: .9rem !important;
+  line-height: 1.35;
+}
+
+.mp-footer li {
+  margin-bottom: .15rem !important;
+}
+
+.mp-footer hr {
+  margin: 1.15rem 0 .65rem !important;
+}
+
+.mp-footer .small {
+  font-size: .82rem !important;
+}
+
+@media (max-width: 767.98px) {
+  .mp-footer {
+    padding: 1.5rem 0 .8rem !important;
+  }
+
+  .mp-footer .row {
+    --bs-gutter-y: .35rem !important;
+    row-gap: .35rem !important;
   }
 }
