@@ -12861,11 +12861,21 @@ body.mp-public-catalog-page .mp-catalog-search__clear:focus-visible {
 
 body.mp-local-colleges-page .mp-college-card .mp-view-programs-button {
   margin-top: auto;
-  padding-top: .85rem;
+  align-self: flex-end;
+  padding: .42rem .75rem;
+  border: 1px solid #9ab7e9;
+  border-radius: 8px;
+  background: transparent;
+  color: #ffd43b;
+}
+
+body.mp-local-colleges-page .mp-program-modal[hidden] {
+  display: none !important;
 }
 /* Keep the result count beside the filter pills and place clear beside search. */
 body.mp-public-catalog-page .mp-catalog-search {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   gap: .65rem;
 }
@@ -12873,6 +12883,13 @@ body.mp-public-catalog-page .mp-catalog-search {
 body.mp-public-catalog-page .mp-catalog-search__bar {
   flex: 1 1 auto;
   min-width: 0;
+}
+
+body.mp-public-catalog-page .mp-catalog-empty {
+  flex: 0 0 100%;
+  width: 100%;
+  order: 3;
+  margin: .65rem 0 0 !important;
 }
 
 body.mp-public-catalog-page .mp-catalog-search__clear,
