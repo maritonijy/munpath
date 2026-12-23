@@ -120,13 +120,13 @@
                                 helping them make more informed decisions about their future.
                             </p>
                             <div class="d-flex flex-wrap gap-3 mt-4">
-                                <a class="btn btn-primary btn-lg" href="/Login/Index">Take the assessment</a>
-                                <a class="btn btn-outline-primary btn-lg" href="#how">Learn more</a>
+                                <a class="btn btn-primary btn-lg" href="#login" data-home-assessment-cta>Take the assessment</a>
+                                <a class="btn btn-outline-primary btn-lg" href="#about">Learn more</a>
                             </div>
                         </div>
 
                         <div class="col-lg-6 order-1 order-lg-2">
-                            <div class="mp-authcard mp-login-card mp-home-login-card">
+                            <div id="login" class="mp-authcard mp-login-card mp-home-login-card">
                                 <div class="mp-home-auth-views">
                                     <section class="mp-home-auth-view is-active" data-auth-view="login" aria-labelledby="home-login-form-title">
                                         <div class="mp-login-card__header">
@@ -698,6 +698,21 @@
             fragment.append(link);
             fragment.append(document.createTextNode(value.slice(start + phrase.length)));
             node.parentNode.replaceChild(fragment, node);
+        });
+    })();
+</script>
+<script>
+    (() => {
+        const cta = document.querySelector('[data-home-assessment-cta]');
+        const card = document.getElementById('login');
+        if (!cta || !card) return;
+
+        cta.addEventListener('click', event => {
+            event.preventDefault();
+            card.scrollIntoView({ behavior: 'smooth', block: 'center' });
+            card.classList.remove('mp-home-auth-focus');
+            window.setTimeout(() => card.classList.add('mp-home-auth-focus'), 180);
+            window.setTimeout(() => card.classList.remove('mp-home-auth-focus'), 850);
         });
     })();
 </script>

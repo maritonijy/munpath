@@ -9,8 +9,6 @@ using Microsoft.AspNetCore.RateLimiting;
 using Microsoft.Extensions.Logging;
 using MunPath.DTOs.Auth;
 using MunPath.Services.Auth;
-using MunPath.Data;
-using Microsoft.EntityFrameworkCore;
 
 namespace MunPath.Controllers
 {
@@ -19,24 +17,20 @@ namespace MunPath.Controllers
     {
         private readonly ILogger<SignUpController> _logger; 
         private readonly AuthService _authService;
-        private readonly ApplicationDbContext _dbContext;
 
 
         public SignUpController(
             ILogger<SignUpController> logger,
-            AuthService authService,
-            ApplicationDbContext dbContext)
+            AuthService authService)
         {
             _logger = logger;
             _authService = authService;
-            _dbContext = dbContext;
         }
         
         [HttpGet]
-        public async Task<IActionResult> Index()
+        public IActionResult Index()
         {
-            await PopulateSchoolOptionsAsync();
-            return View();
+            return Redirect("/?auth=signup");
         }
 
         [HttpPost]
@@ -46,8 +40,7 @@ namespace MunPath.Controllers
         {
             if(!ModelState.IsValid)
             {
-                await PopulateSchoolOptionsAsync();
-                return View(signup);
+                return Redirect("/?auth=signup");
             }
 
             try
@@ -62,21 +55,10 @@ namespace MunPath.Controllers
             catch(InvalidOperationException ex)
             {
                 ModelState.AddModelError(string.Empty, ex.Message);
-                await PopulateSchoolOptionsAsync();
-                return View(signup);
+                return Redirect("/?auth=signup");
 
             }
             
-        }
-
-        private async Task PopulateSchoolOptionsAsync()
-        {
-            ViewBag.SchoolOptions = await _dbContext.Schools
-                .AsNoTracking()
-                .Where(school => school.IsActive)
-                .OrderBy(school => school.Name)
-                .Select(school => school.Name)
-                .ToListAsync();
         }
 
     }

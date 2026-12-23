@@ -55,10 +55,7 @@ namespace MunPathProject.Controllers
                 return RedirectToAction("Index", "Dashboard");
             }
 
-            SetExternalProviderAvailability();
-            ViewBag.ExternalLoginFailed = externalLoginFailed;
-
-            return View(new LoginRequestDto());
+            return Redirect("/?auth=login");
         }
 
         [HttpPost("ExternalLogin")]
@@ -320,8 +317,7 @@ namespace MunPathProject.Controllers
         {
             if (!ModelState.IsValid)
             {
-                SetExternalProviderAvailability();
-                return View("Index", model);
+                return Redirect("/?auth=login");
             }
 
             var user = await DbContext.Users
@@ -331,8 +327,7 @@ namespace MunPathProject.Controllers
             {
                 await _attackCounter.RecordAsync("Authentication", "Failed login");
                 ModelState.AddModelError("", "Invalid email or password.");
-                SetExternalProviderAvailability();
-                return View("Index", model);
+                return Redirect("/?auth=login");
             }
 
             // TODO: Verify password here
@@ -345,35 +340,22 @@ namespace MunPathProject.Controllers
         {
             await _attackCounter.RecordAsync("Authentication", "Failed login");
             ModelState.AddModelError("", "Invalid email or password.");
-            SetExternalProviderAvailability();
-            return View("Index", model);
+            return Redirect("/?auth=login");
         }
 
         if (!user.EmailVerified)
         {
             ModelState.AddModelError("", "Please verify your email before logging in.");
-            SetExternalProviderAvailability();
-            return View("Index", model);
+            return Redirect("/?auth=login");
         }
 
             if (!await SignInUserAsync(user, model.RememberMe))
             {
                 ModelState.AddModelError("", "This account has been deactivated. Contact an administrator.");
-                SetExternalProviderAvailability();
-                return View("Index", model);
+                return Redirect("/?auth=login");
             }
 
             return RedirectToAction("Index", "Dashboard");
-        }
-
-        private void SetExternalProviderAvailability()
-        {
-            ViewBag.GoogleEnabled =
-                !string.IsNullOrWhiteSpace(_configuration["Authentication:Google:ClientId"]) &&
-                !string.IsNullOrWhiteSpace(_configuration["Authentication:Google:ClientSecret"]);
-            ViewBag.FacebookEnabled =
-                !string.IsNullOrWhiteSpace(_configuration["Authentication:Facebook:AppId"]) &&
-                !string.IsNullOrWhiteSpace(_configuration["Authentication:Facebook:AppSecret"]);
         }
 
         private async Task<UserModel?> FindGoogleStudentWithoutSchoolAsync()
