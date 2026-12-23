@@ -12958,9 +12958,17 @@ body.mp-home-page .mp-home-login-card .mp-login-card__eyebrow {
   text-align: left;
 }
 body.mp-home-page #faq .mp-section__head h2 {
-  color: #ff4f6d !important;
+  color: #fff !important;
 }
 
 body.mp-home-page #developer-message .mp-section__head h2 {
+  color: #fff !important;
+}
+
+body.mp-home-page .mp-title-red {
+  color: #ff4f6d !important;
+}
+
+body.mp-home-page .mp-title-blue {
   color: #6e9dff !important;
 }
