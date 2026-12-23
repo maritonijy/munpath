@@ -937,6 +937,13 @@ html[data-dashboard-theme="dark"] .mp-about-hero {
   color: #ffd43b;
 }
 
+/* Override the older dark-theme copy color with the intended readable gray. */
+html[data-dashboard-theme="dark"] .mp-about-page .mp-about-toc > a,
+html[data-dashboard-theme="dark"] .mp-about-page .mp-about-article p,
+html[data-dashboard-theme="dark"] .mp-about-page .mp-about-article li {
+  color: #dbe4f2 !important;
+}
+
 .mp-about-hero h1 {
   max-width: none;
   margin: 0;
