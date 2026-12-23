@@ -797,3 +797,56 @@ html[data-dashboard-theme="dark"] .mp-about-pill-link:focus-visible {
     transform: none;
   }
 }
+/* MunPath landing-page treatment: keep the About intro minimal and navy. */
+.mp-about-page {
+  background: #07142f;
+  color: #d7e3fb;
+}
+
+.mp-about-hero {
+  padding: clamp(1.75rem, 4vw, 3rem) 0 1rem;
+  border-bottom: 0;
+  background: #07142f;
+}
+
+.mp-about-hero::after {
+  display: none;
+}
+
+.mp-about-hero h1 {
+  max-width: none;
+  margin: 0;
+  color: #fff;
+}
+
+.mp-about-hero h1 .mp-brand-mun {
+  color: #6e9dff;
+}
+
+.mp-about-hero h1 .mp-brand-path {
+  color: #ff4f6d;
+}
+
+.mp-about-content {
+  padding-top: 1rem;
+  background: #07142f;
+}
+
+.mp-about-toc,
+.mp-about-article {
+  border-color: #3f5a87;
+  background: #14244b;
+  box-shadow: none;
+}
+
+.mp-about-toc h2,
+.mp-about-section h2,
+.mp-about-section h3 {
+  color: #fff;
+}
+
+.mp-about-article p,
+.mp-about-article li,
+.mp-about-toc > a {
+  color: #c7d7f4;
+}
