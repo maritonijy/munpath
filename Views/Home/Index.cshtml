@@ -87,8 +87,9 @@
             </button>
             <div class="collapse navbar-collapse" id="publicNav">
                 <ul class="navbar-nav align-items-lg-center gap-lg-1 mp-home-primary-nav">
-                    <li class="nav-item"><a class="nav-link" href="#how">How it works</a></li>
+                    <li class="nav-item"><a class="nav-link" href="#overview">Overview</a></li>
                     <li class="nav-item"><a class="nav-link" href="#about">About</a></li>
+                    <li class="nav-item"><a class="nav-link" href="#how">How it works</a></li>
                     <li class="nav-item"><a class="nav-link" href="#faq">FAQs</a></li>
                     <li class="nav-item"><a class="nav-link" href="#developer-message">Developer</a></li>
                 </ul>
@@ -97,7 +98,7 @@
 </nav>
 
 <main id="main">
-    <section class="mp-hero mp-home-hero">
+    <section class="mp-hero mp-home-hero" id="overview">
         <div class="container">
             <div class="row align-items-center gy-5">
                 <div class="col-lg-6 order-2 order-lg-1">
@@ -492,16 +493,21 @@
 
                                                             collapse.querySelectorAll('a[href^="#"]').forEach(link => {
                                                                 link.addEventListener('click', event => {
-                                                                    if (!collapse.classList.contains('show')) return;
-
                                                                     const target = document.querySelector(link.getAttribute('href'));
                                                                     if (!target) return;
 
                                                                     event.preventDefault();
-                                                                    collapse.addEventListener('hidden.bs.collapse', () => {
+                                                                    const scrollToTarget = () => {
                                                                         history.pushState(null, '', link.getAttribute('href'));
                                                                         target.scrollIntoView({ behavior: 'smooth', block: 'start' });
-                                                                    }, { once: true });
+                                                                    };
+
+                                                                    if (!collapse.classList.contains('show')) {
+                                                                        scrollToTarget();
+                                                                        return;
+                                                                    }
+
+                                                                    collapse.addEventListener('hidden.bs.collapse', scrollToTarget, { once: true });
                                                                     window.bootstrap.Collapse.getOrCreateInstance(collapse).hide();
                                                                 });
                                                             });
@@ -542,6 +548,9 @@
 
                                                                 sections.forEach(section => sectionObserver.observe(section));
                                                             }
+
+                                                            const initialId = location.hash.slice(1);
+                                                            setActive(sections.some(section => section.id === initialId) ? initialId : 'overview');
                                                         })();
                                                 </script>
                                                 <script>

@@ -11509,6 +11509,7 @@ body.mp-home-page .mp-home-hero .btn-primary:focus-visible {
 
 body.mp-home-page .mp-home-hero {
   padding-top: 2rem;
+  scroll-margin-top: 5.5rem;
 }
 
 body.mp-home-page .mp-home-hero > .container > .row {
