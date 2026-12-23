@@ -12165,3 +12165,32 @@ body.mp-home-page .mp-terms-done:focus-visible {
     margin-right: 1rem;
   }
 }
+/* Keep every authentication field consistent across login, signup, and reset views. */
+body.mp-home-page .mp-home-login-card .mp-login-form input,
+body.mp-home-page .mp-home-login-card .mp-login-form select,
+body.mp-home-page .mp-home-login-card .mp-login-form textarea,
+body.mp-home-page .mp-home-login-card .mp-login-form .form-control,
+body.mp-home-page .mp-home-login-card .mp-login-form .form-select {
+  color: #f7faff !important;
+  border-color: #9ab7e9 !important;
+  background-color: #263853 !important;
+}
+
+body.mp-home-page .mp-home-login-card .mp-login-form input::placeholder,
+body.mp-home-page .mp-home-login-card .mp-login-form textarea::placeholder {
+  color: #c7d7f4 !important;
+  opacity: 1;
+}
+
+body.mp-home-page .mp-home-login-card .mp-login-form select option {
+  color: #14244b;
+  background-color: #e7efff;
+}
+
+body.mp-home-page .mp-home-login-card .mp-login-form input:-webkit-autofill,
+body.mp-home-page .mp-home-login-card .mp-login-form input:-webkit-autofill:hover,
+body.mp-home-page .mp-home-login-card .mp-login-form input:-webkit-autofill:focus {
+  -webkit-text-fill-color: #f7faff !important;
+  -webkit-box-shadow: 0 0 0 1000px #263853 inset !important;
+  box-shadow: 0 0 0 1000px #263853 inset !important;
+}
