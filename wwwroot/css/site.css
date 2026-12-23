@@ -12875,19 +12875,20 @@ body.mp-local-colleges-page .mp-program-modal[hidden] {
 }
 /* Keep the result count beside the filter pills and place clear beside search. */
 body.mp-public-catalog-page .mp-catalog-search {
-  display: flex;
-  flex-wrap: wrap;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
   align-items: center;
   gap: .65rem;
 }
 
 body.mp-public-catalog-page .mp-catalog-search__bar {
-  flex: 1 1 auto;
+  grid-column: 1;
+  width: auto !important;
   min-width: 0;
 }
 
 body.mp-public-catalog-page .mp-catalog-empty {
-  flex: 0 0 100%;
+  grid-column: 1 / -1;
   width: 100%;
   order: 3;
   margin: .65rem 0 0 !important;
@@ -12895,7 +12896,9 @@ body.mp-public-catalog-page .mp-catalog-empty {
 
 body.mp-public-catalog-page .mp-catalog-search__clear,
 body.mp-public-catalog-page .mp-local-colleges-search .mp-catalog-search__clear {
-  flex: 0 0 3rem !important;
+  grid-column: 2;
+  grid-row: 1;
+  flex: none !important;
   width: 3rem !important;
   min-width: 3rem !important;
   height: 2.75rem !important;

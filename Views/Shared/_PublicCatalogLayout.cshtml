@@ -34,17 +34,6 @@
                 <svg class="mp-navbar-toggler-icon" viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true" focusable="false"><path d="M4 7h16M4 12h16M4 17h16" /></svg>
             </button>
             <div class="collapse navbar-collapse" id="catalogNav">
-                @* Directory links belong to the three catalog pages; other public pages keep a brand-only header. *@
-                @{
-                    var catalogPage = ViewData["ActiveCatalogPage"] as string;
-                    var showCatalogNav = catalogPage == "colleges" || catalogPage == "programs" || catalogPage == "recommended";
-                }
-                @if (showCatalogNav)
-                {
-                    <ul class="navbar-nav me-lg-auto align-items-lg-center gap-lg-1">
-                        <li class="nav-item"><a class="nav-link @(catalogPage == "colleges" ? "is-active" : "")" aria-current="@(catalogPage == "colleges" ? "page" : null)" href="/DiscoverLocalColleges">Local Colleges</a></li>
-                    </ul>
-                }
                 <div class="d-flex flex-column flex-lg-row align-items-lg-center gap-2 mt-3 mt-lg-0 ms-lg-auto">
                     @if (User.Identity?.IsAuthenticated == true)
                     {
