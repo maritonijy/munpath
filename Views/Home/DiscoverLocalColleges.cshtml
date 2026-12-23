@@ -43,7 +43,7 @@
                          data-catalog-count="@college.Programs.Count">
                     <div class="mp-catalog-card__heading">
                         <div>
-                            <span class="mp-dash-eyebrow">@college.Sector INSTITUTION</span>
+                            <span class="mp-college-sector">@college.Sector</span>
                             <h2>@college.Name</h2>
                         </div>
                         <span class="mp-catalog-count">@college.Programs.Count @(college.Programs.Count == 1 ? "program" : "programs")</span>
@@ -53,30 +53,88 @@
                         <div class="mp-college-contact">
                             @if (!string.IsNullOrWhiteSpace(college.Address))
                             {
-                                <p><i class="bi bi-geo-alt-fill" aria-hidden="true"></i><span>@college.Address</span></p>
+                                <p><i class="bi bi-geo-alt" aria-hidden="true"></i><span>@college.Address</span></p>
                             }
                             @if (!string.IsNullOrWhiteSpace(college.Website))
                             {
-                                <p><i class="bi bi-globe2" aria-hidden="true"></i><a href="@college.Website" target="_blank" rel="noopener noreferrer">@(new Uri(college.Website).Host)<i class="bi bi-box-arrow-up-right" aria-hidden="true"></i></a></p>
+                                <p><i class="bi bi-link-45deg" aria-hidden="true"></i><a href="@college.Website" target="_blank" rel="noopener noreferrer">@college.Website</a></p>
                             }
                         </div>
                     }
-                    <h3>Programs listed</h3>
-                    <ul class="mp-catalog-program-list">
-                        @foreach (var program in college.Programs)
+                    <div class="mp-college-sample-programs">
+                        <h3>Sample programs:</h3>
+                        @if (college.Programs.Count == 0)
                         {
-                            <li>
-                                <a href="/CollegePrograms#@program.Code">@program.Name</a>
-                                @if (!string.IsNullOrWhiteSpace(program.Detail))
-                                {
-                                    <span class="mp-catalog-program-note">@program.Detail</span>
-                                }
-                            </li>
+                            <p class="mp-catalog-program-note">No programs are currently listed.</p>
                         }
-                    </ul>
+                        else
+                        {
+                            <ul>
+                                @foreach (var program in college.Programs.Take(2))
+                                {
+                                    <li><a href="/CollegePrograms#@program.Code">@program.Name</a></li>
+                                }
+                            </ul>
+                        }
+                    </div>
+                    <button type="button" class="mp-view-programs-button" data-program-modal-open="@college.Slug">
+                        View All Programs <span aria-hidden="true">→</span>
+                    </button>
                 </article>
+
+                <div class="mp-program-modal" data-program-modal="@college.Slug" hidden aria-hidden="true">
+                    <div class="mp-program-modal__dialog" role="dialog" aria-modal="true" aria-labelledby="@college.Slug-programs-title">
+                        <button type="button" class="mp-program-modal__close" data-program-modal-close aria-label="Close programs">&times;</button>
+                        <span class="mp-college-sector">@college.Sector</span>
+                        <h2 id="@college.Slug-programs-title">@college.Name Programs</h2>
+                        <div class="mp-program-modal__scroll">
+                            <ul class="mp-catalog-program-list">
+                                @foreach (var program in college.Programs)
+                                {
+                                    <li>
+                                        <a href="/CollegePrograms#@program.Code">@program.Name</a>
+                                        @if (!string.IsNullOrWhiteSpace(program.Detail))
+                                        {
+                                            <span class="mp-catalog-program-note">@program.Detail</span>
+                                        }
+                                    </li>
+                                }
+                            </ul>
+                        </div>
+                    </div>
+                </div>
             }
         </div>
         <p class="mp-catalog-source mt-4 mb-0">Program availability may change. Confirm current offerings and admission requirements with the institution.</p>
     </div>
 </section>
+<script>
+    (() => {
+        const modals = [...document.querySelectorAll('[data-program-modal]')];
+        const closeModal = modal => {
+            modal.hidden = true;
+            modal.setAttribute('aria-hidden', 'true');
+            document.body.classList.remove('mp-program-modal-open');
+        };
+
+        modals.forEach(modal => {
+            const openButton = document.querySelector(`[data-program-modal-open="${modal.dataset.programModal}"]`);
+            const closeButton = modal.querySelector('[data-program-modal-close]');
+            openButton?.addEventListener('click', () => {
+                modal.hidden = false;
+                modal.setAttribute('aria-hidden', 'false');
+                document.body.classList.add('mp-program-modal-open');
+                closeButton?.focus();
+            });
+            closeButton?.addEventListener('click', () => closeModal(modal));
+            modal.addEventListener('click', event => {
+                if (event.target === modal) closeModal(modal);
+            });
+        });
+
+        document.addEventListener('keydown', event => {
+            if (event.key !== 'Escape') return;
+            modals.filter(modal => !modal.hidden).forEach(closeModal);
+        });
+    })();
+</script>
