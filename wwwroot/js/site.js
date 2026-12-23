@@ -442,7 +442,6 @@
       }
       if (empty) empty.hidden = !query || matches > 0;
       grid.hidden = Boolean(query) && matches === 0;
-      if (clearButton) clearButton.hidden = !typed;
     };
     sectorButtons.forEach(button => {
       button.addEventListener('click', () => {

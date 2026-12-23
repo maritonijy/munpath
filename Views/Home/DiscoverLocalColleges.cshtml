@@ -54,24 +54,8 @@
                             }
                         </div>
                     }
-                    <div class="mp-college-sample-programs">
-                        <h3>Sample programs:</h3>
-                        @if (college.Programs.Count == 0)
-                        {
-                            <p class="mp-catalog-program-note">No programs are currently listed.</p>
-                        }
-                        else
-                        {
-                            <ul>
-                                @foreach (var program in college.Programs.Take(2))
-                                {
-                                    <li><a href="/CollegePrograms#@program.Code">@program.Name</a></li>
-                                }
-                            </ul>
-                        }
-                    </div>
                     <button type="button" class="mp-view-programs-button" data-program-modal-open="@college.Slug">
-                        View All Programs <span aria-hidden="true">→</span>
+                        Programs Offered <span aria-hidden="true">→</span>
                     </button>
                 </article>
 
@@ -79,7 +63,7 @@
                     <div class="mp-program-modal__dialog" role="dialog" aria-modal="true" aria-labelledby="@college.Slug-programs-title">
                         <button type="button" class="mp-program-modal__close" data-program-modal-close aria-label="Close programs">&times;</button>
                         <span class="mp-college-sector">@college.Sector</span>
-                        <h2 id="@college.Slug-programs-title">@college.Name Programs</h2>
+                        <h2 id="@college.Slug-programs-title">@college.Name — Programs Offered</h2>
                         <div class="mp-program-modal__scroll">
                             <ul class="mp-catalog-program-list">
                                 @foreach (var program in college.Programs)
