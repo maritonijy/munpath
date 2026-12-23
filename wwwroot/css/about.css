@@ -818,6 +818,125 @@ html[data-dashboard-theme="dark"] .mp-about-hero {
   display: none;
 }
 
+/* MunPath dark landing treatment for both the About and Privacy pages. */
+.mp-about-page {
+  color: #dbe8ff;
+  background: #07142f;
+}
+
+.mp-about-hero {
+  border-bottom: 1px solid #294d86;
+  background: linear-gradient(180deg, #12254b 0%, #0b1a39 100%);
+}
+
+.mp-about-hero h1 {
+  color: #fff;
+}
+
+.mp-about-hero h1 .mp-brand-mun {
+  color: #6e9dff;
+}
+
+.mp-about-hero h1 .mp-brand-path {
+  color: #ff5268;
+}
+
+.mp-about-content {
+  background: #07142f;
+}
+
+.mp-about-toc,
+.mp-about-article {
+  border-color: #315d9d;
+  background: #102349;
+  box-shadow: 0 20px 44px rgba(1, 8, 28, .3);
+}
+
+.mp-about-toc h2,
+.mp-about-section h2 {
+  color: #fff;
+}
+
+.mp-about-toc > a {
+  color: #a9c4ee;
+}
+
+.mp-about-toc > a:hover,
+.mp-about-toc > a:focus-visible,
+.mp-about-toc > a.is-active {
+  border-left-color: #ffd43b;
+  background: #203d75;
+  color: #fff;
+}
+
+.mp-about-article p,
+.mp-about-article li {
+  color: #c5d7f4;
+}
+
+.mp-about-article strong {
+  color: #fff;
+}
+
+.mp-about-article a:not(.mp-about-link):not(.mp-about-pill-link) {
+  color: #75a5ff;
+}
+
+.mp-about-article a:not(.mp-about-link):not(.mp-about-pill-link):hover,
+.mp-about-article a:not(.mp-about-link):not(.mp-about-pill-link):focus-visible {
+  color: #ffd43b;
+}
+
+.mp-about-section {
+  border-top-color: #315d9d;
+}
+
+.mp-about-section__number {
+  background: #203d75;
+  color: #b9d0ff;
+}
+
+.mp-about-section:nth-child(3n+2) .mp-about-section__number {
+  background: #514019;
+  color: #ffd43b;
+}
+
+.mp-about-section:nth-child(3n+3) .mp-about-section__number {
+  background: #512334;
+  color: #ff8f9c;
+}
+
+.mp-about-list li,
+.mp-about-facet,
+.mp-about-link,
+.mp-about-inline-note {
+  border-color: #315d9d;
+  background: #142b54;
+  box-shadow: 0 12px 28px rgba(1, 8, 28, .2);
+}
+
+.mp-about-list li:hover,
+.mp-about-link:hover,
+.mp-about-link:focus-visible {
+  border-color: #6e9dff;
+  background: #1b3970;
+}
+
+.mp-about-facet h3,
+.mp-about-link {
+  color: #fff;
+}
+
+.mp-about-facet__icon,
+.mp-about-link__icon {
+  background: #203d75;
+  color: #75a5ff;
+}
+
+.mp-about-link > .bi-arrow-right {
+  color: #ffd43b;
+}
+
 .mp-about-hero h1 {
   max-width: none;
   margin: 0;
