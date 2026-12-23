@@ -858,7 +858,7 @@ html[data-dashboard-theme="dark"] .mp-about-hero {
 }
 
 .mp-about-toc > a {
-  color: #a9c4ee;
+  color: #d1d5db;
 }
 
 .mp-about-toc > a:hover,
@@ -871,7 +871,7 @@ html[data-dashboard-theme="dark"] .mp-about-hero {
 
 .mp-about-article p,
 .mp-about-article li {
-  color: #c5d7f4;
+  color: #d1d5db;
 }
 
 .mp-about-article strong {
