@@ -820,11 +820,11 @@ html[data-dashboard-theme="dark"] .mp-about-pill-link:focus-visible {
 }
 
 .mp-about-hero h1 .mp-brand-mun {
-  color: #6e9dff;
+  color: #6e9dff !important;
 }
 
 .mp-about-hero h1 .mp-brand-path {
-  color: #ff4f6d;
+  color: #ff4f6d !important;
 }
 
 .mp-about-content {
@@ -849,4 +849,10 @@ html[data-dashboard-theme="dark"] .mp-about-pill-link:focus-visible {
 .mp-about-article li,
 .mp-about-toc > a {
   color: #c7d7f4;
+}
+
+.mp-about-toc > a.is-active {
+  border-left-color: #ffd43b;
+  background: #243968;
+  color: #fff;
 }

@@ -26,10 +26,6 @@
                     <a href="#recommendations">How recommendations are produced</a>
                     <a href="#coverage">Programs and institutions</a>
                     <a href="#privacy">Privacy and limits</a>
-                    <div class="mp-about-toc__note">
-                        <i class="bi bi-lightbulb" aria-hidden="true"></i>
-                        <span>New here? Start with how the assessment works.</span>
-                    </div>
                 </nav>
 
                 <article class="mp-about-article">
@@ -92,10 +88,6 @@
                                 </div>
                             </div>
 
-                            <div class="mp-about-inline-note">
-                                <i class="bi bi-info-circle" aria-hidden="true"></i>
-                                <p><strong>General weighted average (GWA).</strong> A student’s academic record can also hold an optional general weighted average (GWA). In the current public assessment flow, program matching uses the RIASEC and personality answers and the reasoning scores.</p>
-                            </div>
                         </div>
                     </section>
 
@@ -139,3 +131,35 @@
         </div>
     </section>
 </div>
+
+<script>
+    (() => {
+        const links = [...document.querySelectorAll('.mp-about-toc > a[href^="#"]')];
+        const sections = links
+            .map(link => document.getElementById(link.getAttribute('href').slice(1)))
+            .filter(Boolean);
+        if (!links.length || !sections.length) return;
+
+        const setActive = id => {
+            links.forEach(link => {
+                const active = link.getAttribute('href') === `#${id}`;
+                link.classList.toggle('is-active', active);
+                if (active) link.setAttribute('aria-current', 'location');
+                else link.removeAttribute('aria-current');
+            });
+        };
+
+        if ('IntersectionObserver' in window) {
+            const observer = new IntersectionObserver(entries => {
+                const visible = entries
+                    .filter(entry => entry.isIntersecting)
+                    .sort((a, b) => b.intersectionRatio - a.intersectionRatio)[0];
+                if (visible) setActive(visible.target.id);
+            }, { rootMargin: '-18% 0px -68% 0px', threshold: [0, .2, .5] });
+            sections.forEach(section => observer.observe(section));
+        }
+
+        links.forEach(link => link.addEventListener('click', () => setActive(link.getAttribute('href').slice(1))));
+        setActive(location.hash ? location.hash.slice(1) : sections[0].id);
+    })();
+</script>
