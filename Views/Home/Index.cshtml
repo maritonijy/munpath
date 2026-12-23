@@ -133,9 +133,16 @@
                                         <div class="mp-overview-college-carousel__track">
                                             @foreach (var college in new[]
                                             {
+                                                (Name: "Pamantasan ng Lungsod ng Muntinlupa (PLMun)", Sector: "Public Institution", Programs: "14 programs", Slug: "pamantasan-ng-lungsod-ng-muntinlupa-plmun"),
+                                                (Name: "Colegio de Muntinlupa", Sector: "Public Institution", Programs: "2 programs", Slug: "colegio-de-muntinlupa"),
+                                                (Name: "San Beda College – Alabang", Sector: "Private Institution", Programs: "13 programs", Slug: "san-beda-college-alabang"),
+                                                (Name: "FEU Alabang", Sector: "Private Institution", Programs: "5 programs", Slug: "feu-alabang"),
                                                 (Name: "Lyceum of Alabang", Sector: "Private Institution", Programs: "14 programs", Slug: "lyceum-of-alabang"),
-                                                (Name: "Pamantasan ng Lungsod ng Muntinlupa", Sector: "Public Institution", Programs: "18 programs", Slug: "pamantasan-ng-lungsod-ng-muntinlupa-plmun"),
-                                                (Name: "Saint Bernadette College", Sector: "Private Institution", Programs: "6 programs", Slug: "saint-bernadette-college-of-alabang")
+                                                (Name: "STI College Alabang", Sector: "Private Institution", Programs: "5 programs", Slug: "sti-college-alabang"),
+                                                (Name: "Saint Bernadette College of Alabang", Sector: "Private Institution", Programs: "6 programs", Slug: "saint-bernadette-college-of-alabang"),
+                                                (Name: "South Mansfield College", Sector: "Private Institution", Programs: "2 programs", Slug: "south-mansfield-college"),
+                                                (Name: "West Bay College", Sector: "Private Institution", Programs: "1 program", Slug: "west-bay-college"),
+                                                (Name: "International Electronics and Technical Institute (IETI) – Alabang", Sector: "Private Institution", Programs: "2 programs", Slug: "international-electronics-and-technical-institute-ieti-alabang"),
                                             })
                                             {
                                                 <a class="mp-overview-college-card" href="/DiscoverLocalColleges#@college.Slug">
