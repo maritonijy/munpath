@@ -12822,6 +12822,7 @@ body.mp-public-catalog-page .mp-catalog-toolbar {
 }
 
 body.mp-public-catalog-page .mp-catalog-sector-filters {
+  position: relative;
   justify-content: center;
 }
 
@@ -12888,7 +12889,11 @@ body.mp-public-catalog-page .mp-local-colleges-search .mp-catalog-search__clear 
 }
 
 body.mp-public-catalog-page .mp-catalog-sector-filters .mp-catalog-search__status {
-  margin: 0 0 0 .35rem;
+  position: absolute;
+  top: 50%;
+  left: calc(100% + .75rem);
+  margin: 0;
+  transform: translateY(-50%);
   color: #d7e3fb;
   font-size: .88rem;
   line-height: 1;
@@ -12908,8 +12913,9 @@ body.mp-public-catalog-page .mp-catalog-sector-filters .mp-catalog-search__statu
   }
 
   body.mp-public-catalog-page .mp-catalog-sector-filters .mp-catalog-search__status {
-    flex-basis: 100%;
+    position: static;
     margin: .35rem 0 0;
+    transform: none;
     text-align: center;
   }
 }
