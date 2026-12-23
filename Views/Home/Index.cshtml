@@ -736,18 +736,40 @@
         if (!carousel) return;
 
         const viewport = carousel.querySelector('.mp-overview-college-carousel__viewport');
-        const cards = [...carousel.querySelectorAll('.mp-overview-college-card')];
-        if (!viewport || cards.length < 2) return;
+        const track = carousel.querySelector('.mp-overview-college-carousel__track');
+        const originalCards = [...carousel.querySelectorAll('.mp-overview-college-card')];
+        if (!viewport || !track || originalCards.length < 2) return;
 
+        originalCards.forEach(card => track.appendChild(card.cloneNode(true)));
+        const cards = [...track.querySelectorAll('.mp-overview-college-card')];
+        let index = 0;
+        let resetTimer;
+
+        const stepSize = () => {
+            const gap = parseFloat(getComputedStyle(track).gap) || 0;
+            return cards[0].getBoundingClientRect().width + gap;
+        };
+        const setFeatured = () => {
+            cards.forEach((card, cardIndex) => card.classList.toggle('is-featured', cardIndex === index + 1));
+        };
         const move = () => {
-            if (window.innerWidth > 991.98) return;
-            const gap = parseFloat(getComputedStyle(viewport.firstElementChild).gap) || 0;
-            const step = cards[0].getBoundingClientRect().width + gap;
-            const atEnd = viewport.scrollLeft + viewport.clientWidth >= viewport.scrollWidth - 4;
-            viewport.scrollTo({ left: atEnd ? 0 : viewport.scrollLeft + step, behavior: 'smooth' });
+            index += 1;
+            viewport.scrollTo({ left: index * stepSize(), behavior: 'smooth' });
+            setFeatured();
+
+            if (index === originalCards.length) {
+                window.clearTimeout(resetTimer);
+                resetTimer = window.setTimeout(() => {
+                    index = 0;
+                    viewport.scrollTo({ left: 0, behavior: 'auto' });
+                    setFeatured();
+                }, 650);
+            }
         };
 
+        setFeatured();
         if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+
         let timer = window.setInterval(move, 4200);
         const pause = () => window.clearInterval(timer);
         const resume = () => {
@@ -758,6 +780,8 @@
         carousel.addEventListener('mouseleave', resume);
         carousel.addEventListener('focusin', pause);
         carousel.addEventListener('focusout', resume);
+        viewport.addEventListener('touchstart', pause, { passive: true });
+        viewport.addEventListener('touchend', resume, { passive: true });
     })();
 </script>
 <script>

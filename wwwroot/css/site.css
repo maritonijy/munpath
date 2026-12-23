@@ -13033,7 +13033,7 @@ body.mp-home-page .mp-overview-college-card {
   transition: border-color .15s ease, background-color .15s ease, box-shadow .15s ease, transform .15s ease;
 }
 
-body.mp-home-page .mp-overview-college-card:nth-child(2) {
+body.mp-home-page .mp-overview-college-card.is-featured {
   border-color: #6e9dff;
   box-shadow: 0 14px 28px rgba(3, 10, 33, .38);
   transform: translateY(-12px);
@@ -13046,8 +13046,8 @@ body.mp-home-page .mp-overview-college-card:focus-visible {
   transform: translateY(-2px);
 }
 
-body.mp-home-page .mp-overview-college-card:nth-child(2):hover,
-body.mp-home-page .mp-overview-college-card:nth-child(2):focus-visible {
+body.mp-home-page .mp-overview-college-card.is-featured:hover,
+body.mp-home-page .mp-overview-college-card.is-featured:focus-visible {
   transform: translateY(-14px);
 }
 
