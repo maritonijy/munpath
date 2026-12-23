@@ -13113,3 +13113,9 @@ body.mp-home-page .mp-overview-college-card__link {
     scroll-behavior: auto;
   }
 }
+
+@media (min-width: 992px) {
+  body.mp-home-page .mp-login-intro__line {
+    white-space: nowrap;
+  }
+}
