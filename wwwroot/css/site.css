@@ -12265,3 +12265,112 @@ body.mp-home-page .mp-home-login-card .mp-login-form input[type="checkbox"] {
   margin-left: 0 !important;
   transform: none !important;
 }
+/* Compact Local Colleges catalog styling. */
+body.mp-local-colleges-page {
+  background: #07142f;
+}
+
+body.mp-local-colleges-page .mp-local-colleges-main {
+  width: min(100% - 2rem, 1600px);
+  margin: 0 auto;
+  padding: 2.25rem 0 3.5rem;
+}
+
+body.mp-local-colleges-page .mp-local-colleges-main h1 {
+  margin: 0;
+  color: #f7faff;
+  font-size: clamp(2.2rem, 4vw, 3.5rem);
+  line-height: 1.05;
+  text-align: center;
+}
+
+body.mp-local-colleges-page .mp-local-colleges-main h1 + p {
+  margin: .65rem auto 1.4rem;
+  color: #c7d7f4;
+  font-size: 1.05rem;
+  text-align: center;
+}
+
+body.mp-local-colleges-page .mp-local-colleges-search {
+  width: min(100%, 1040px);
+  margin: 0 auto 1.7rem;
+  display: flex;
+  align-items: center;
+  gap: .5rem;
+  padding: .3rem .35rem .3rem 1rem;
+  border: 1px solid #6e88b5;
+  border-radius: 999px;
+  background: #14244b;
+}
+
+body.mp-local-colleges-page .mp-local-colleges-search input {
+  min-width: 0;
+  flex: 1;
+  border: 0 !important;
+  outline: 0;
+  background: transparent !important;
+  color: #f7faff !important;
+  box-shadow: none !important;
+}
+
+body.mp-local-colleges-page .mp-local-colleges-search input::placeholder {
+  color: #c7d7f4;
+}
+
+body.mp-local-colleges-page .mp-local-colleges-search button {
+  min-width: 110px;
+  border: 0;
+  border-radius: 999px;
+  padding: .65rem 1.2rem;
+  background: #2f76ef;
+  color: #fff;
+  font-weight: 700;
+}
+
+body.mp-local-colleges-page .mp-local-colleges-grid {
+  display: grid !important;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 1.25rem;
+  align-items: stretch;
+}
+
+body.mp-local-colleges-page .mp-local-college-card {
+  min-width: 0;
+  border: 1px solid #536f9f;
+  border-radius: 16px;
+  background: #14244b;
+  box-shadow: none;
+}
+
+body.mp-local-colleges-page .mp-local-college-card h2,
+body.mp-local-colleges-page .mp-local-college-card h3,
+body.mp-local-colleges-page .mp-local-college-card h4 {
+  color: #fff;
+  line-height: 1.15;
+}
+
+body.mp-local-colleges-page .mp-local-college-card a {
+  color: #ffd43b;
+}
+
+@media (max-width: 1050px) {
+  body.mp-local-colleges-page .mp-local-colleges-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 680px) {
+  body.mp-local-colleges-page .mp-local-colleges-main {
+    width: min(100% - 1.25rem, 1600px);
+    padding-top: 1.5rem;
+  }
+
+  body.mp-local-colleges-page .mp-local-colleges-search {
+    margin-bottom: 1.25rem;
+  }
+
+  body.mp-local-colleges-page .mp-local-colleges-grid {
+    grid-template-columns: 1fr;
+    gap: .85rem;
+  }
+}

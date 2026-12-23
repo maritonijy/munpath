@@ -109,3 +109,33 @@
         });
     });
 </script>
+<script>
+    (() => {
+        const heading = [...document.querySelectorAll('h1')]
+            .find(element => element.textContent.trim().toLowerCase().includes('discover local colleges'));
+        if (!heading) return;
+
+        document.body.classList.add('mp-local-colleges-page');
+        const main = heading.closest('main') || document.body;
+        main.classList.add('mp-local-colleges-main');
+
+        const searchInput = [...main.querySelectorAll('input')]
+            .find(input => (input.placeholder || '').toLowerCase().includes('college'));
+        searchInput?.closest('form')?.classList.add('mp-local-colleges-search');
+
+        [...main.querySelectorAll('article, .card, [class*="institution"], [class*="college-card"]')]
+            .filter(card => card.querySelector('h2, h3, h4'))
+            .forEach(card => card.classList.add('mp-local-college-card'));
+    })();
+</script>
+<script>
+    document.addEventListener('DOMContentLoaded', () => {
+        const getStarted = [...document.querySelectorAll('a, button')]
+            .find(control => (control.textContent || '').trim().toLowerCase().includes('get started'));
+        getStarted?.remove();
+
+        const cards = [...document.querySelectorAll('.mp-local-college-card')];
+        const grid = cards[0]?.parentElement;
+        if (grid && cards.length > 1) grid.classList.add('mp-local-colleges-grid');
+    });
+</script>
