@@ -70,7 +70,7 @@
                                 @foreach (var program in college.Programs)
                                 {
                                     <li>
-                                        <a href="/CollegePrograms#@program.Code">@program.Name</a>
+                                        <span class="mp-catalog-program-name">@program.Name</span>
                                         @if (!string.IsNullOrWhiteSpace(program.Detail))
                                         {
                                             <span class="mp-catalog-program-note">@program.Detail</span>

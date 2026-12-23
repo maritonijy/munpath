@@ -12546,7 +12546,8 @@ body.mp-public-catalog-page .mp-catalog-institution-list li {
 
 body.mp-public-catalog-page .mp-catalog-program-list a,
 body.mp-public-catalog-page .mp-catalog-institution-list a,
-body.mp-public-catalog-page .mp-college-contact a {
+body.mp-public-catalog-page .mp-college-contact a,
+body.mp-public-catalog-page .mp-catalog-program-name {
   color: #ffd43b;
 }
 

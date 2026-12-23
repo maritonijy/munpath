@@ -12,12 +12,6 @@ public sealed record PublicCollege(
     string? Website,
     IReadOnlyList<PublicCollegeProgram> Programs);
 
-public sealed record PublicProgram(
-    string Code,
-    string Name,
-    ProgramInformation Information,
-    IReadOnlyList<SchoolOffering> Institutions);
-
 public sealed record PublicProgramRecommendation(
     string Code,
     string Name,
@@ -77,17 +71,6 @@ public static class PublicCollegeCatalog
                         .OrderBy(program => program.Name, StringComparer.OrdinalIgnoreCase)
                         .ToArray());
             })
-            .ToArray();
-    }
-
-    public static IReadOnlyList<PublicProgram> GetPrograms()
-    {
-        return ProgramDisplayCatalog.GetAll()
-            .Select(entry => new PublicProgram(
-                entry.Key,
-                entry.Value,
-                ProgramInformationCatalog.Get(entry.Key),
-                SchoolOfferingCatalog.Get(entry.Key)))
             .ToArray();
     }
 

@@ -54,13 +54,6 @@ public class HomeController : Controller
         return View(PublicCollegeCatalog.GetColleges());
     }
 
-    [HttpGet("/CollegePrograms")]
-    public IActionResult CollegePrograms()
-    {
-        ViewData["ActiveCatalogPage"] = "programs";
-        return View(PublicCollegeCatalog.GetPrograms());
-    }
-
     [HttpGet("/RecommendedPrograms")]
     public IActionResult RecommendedPrograms([FromServices] RecommendationService recommender)
     {
