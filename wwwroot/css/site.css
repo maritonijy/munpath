@@ -11421,6 +11421,19 @@ body.mp-home-page .mp-home-login-card .mp-login-form .form-select {
   font-size: 1rem;
 }
 
+/* Keep the desktop hero columns balanced against the page edges. */
+body.mp-home-page .mp-home-login-card {
+  margin-left: auto;
+  margin-right: 0;
+}
+
+@media (max-width: 900px) {
+  body.mp-home-page .mp-home-login-card {
+    margin-left: auto;
+    margin-right: auto;
+  }
+}
+
 body.mp-home-page .mp-home-login-card .mp-login-form > .mb-3 {
   margin-bottom: .72rem !important;
 }
