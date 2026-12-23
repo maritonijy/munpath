@@ -13193,12 +13193,38 @@ body.mp-home-page .mp-overview-college-card__link {
   }
 
   body.mp-home-page .mp-home-hero .mp-hero__lead {
-    text-align: justify;
-    text-justify: inter-word;
+    text-align: left;
   }
 
   body.mp-home-page .mp-home-login-card {
     margin-left: auto;
     margin-right: 0;
+  }
+}
+
+/* Final Overview boundary reset: the legacy 11vw inset must not shift the
+   hero inward compared with About, FAQs, and the other landing sections. */
+@media (min-width: 901px) {
+  body.mp-home-page .mp-home-hero {
+    padding-inline: 0 !important;
+  }
+}
+
+@media (min-width: 992px) {
+  body.mp-home-page .mp-home-hero {
+    padding-top: 4rem;
+    padding-bottom: 7rem;
+  }
+
+  body.mp-home-page .mp-home-hero > .container > .row {
+    justify-content: space-between;
+  }
+
+  body.mp-home-page .mp-home-hero .row > .col-lg-6:first-child {
+    padding-left: 0;
+  }
+
+  body.mp-home-page .mp-home-hero .row > .col-lg-6:nth-child(2) {
+    padding-right: 0;
   }
 }
