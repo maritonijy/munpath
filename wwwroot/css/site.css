@@ -11948,6 +11948,19 @@ body.mp-home-page .mp-navbar .nav-link::after {
   transition: none;
 }
 
+/* Keep the landing page visually stable on reload. The auth-card switch below
+   is the only intentional motion left on this page. */
+body.mp-home-page *,
+body.mp-home-page *::before,
+body.mp-home-page *::after {
+  animation: none !important;
+  transition: none !important;
+}
+
+body.mp-home-page .mp-home-auth-view.is-active.is-switching {
+  animation: mp-home-auth-view-in .22s ease both !important;
+}
+
 body.mp-home-page .mp-about-more {
   display: flex;
   justify-content: flex-end;
