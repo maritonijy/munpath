@@ -31,6 +31,28 @@
 
   var chartRecords = [];
   var activeFilter = null;
+  var serverFilterState = null;
+
+  function dashboardFilterField(name) {
+    var form = document.querySelector('.mp-admin-filter');
+    return form && form.querySelector('[name="' + name + '"]');
+  }
+
+  function setDashboardFilterField(name, value) {
+    var field = dashboardFilterField(name);
+    if (field) field.value = value || '';
+  }
+
+  function isServerFilteredSelection(name, value) {
+    return !!serverFilterState &&
+      serverFilterState.name === name &&
+      String(serverFilterState.value) === String(value);
+  }
+
+  function dashboardBaseUrl() {
+    var form = document.querySelector('.mp-admin-filter');
+    return form && form.getAttribute('data-dashboard-base-url');
+  }
 
   function cloneArray(value) {
     return Array.isArray(value) ? value.slice() : value;
@@ -143,10 +165,22 @@
     });
     updateKpis(filterName, selectedIndex);
     if (filterName === 'schoolId') syncSchoolCoverage(selectedIndex);
+    setDashboardFilterField(filterName, value);
     document.body.dataset.dashboardFilter = String(value);
   }
 
   function clearVisualFilter() {
+    if (activeFilter && isServerFilteredSelection(activeFilter.filterName, selectedValue(
+      chartRecords.find(function (item) { return item.filterName === activeFilter.filterName; }),
+      activeFilter.selectedIndex))) {
+      var baseUrl = dashboardBaseUrl();
+      if (baseUrl) {
+        window.location.assign(baseUrl);
+        return;
+      }
+    }
+
+    if (activeFilter) setDashboardFilterField(activeFilter.filterName, '');
     activeFilter = null;
     chartRecords.forEach(restoreRecord);
     resetKpis();
@@ -294,6 +328,27 @@
       if (canvas.dataset.chartReady === 'true') return;
       canvas.dataset.chartReady = 'true';
       build(canvas);
+    });
+
+    ['schoolId', 'strand', 'program'].some(function (filterName) {
+      var field = dashboardFilterField(filterName);
+      if (!field || !field.value) return false;
+      var record = chartRecords.find(function (item) {
+        return item.filterName === filterName && item.filterValues.some(function (value) {
+          return String(value) === String(field.value);
+        });
+      });
+      if (!record) return false;
+      var selectedIndex = record.filterValues.findIndex(function (value) {
+        return String(value) === String(field.value);
+      });
+      activeFilter = {
+        key: filterName + ':' + String(field.value),
+        filterName: filterName,
+        selectedIndex: selectedIndex
+      };
+      serverFilterState = { name: filterName, value: field.value };
+      return true;
     });
 
   }

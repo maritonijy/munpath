@@ -27,7 +27,8 @@
     </a>
 </section>
 
-<form method="get" asp-controller="AdminDashboard" asp-action="Index" class="mp-admin-filter" role="search" aria-label="Dashboard filters">
+<form method="get" asp-controller="AdminDashboard" asp-action="Index" class="mp-admin-filter" role="search" aria-label="Dashboard filters"
+      data-dashboard-base-url="@Url.Action("Index", "AdminDashboard")">
     <div>
         <label for="schoolId">School</label>
         <select id="schoolId" name="schoolId" class="form-select">
