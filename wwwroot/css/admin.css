@@ -1216,9 +1216,9 @@ body.mp-dashboard--admin .mp-admin-visual-grid {
 body.mp-dashboard--admin .mp-admin-visual-card {
   min-height: 25rem;
   padding: 1rem 1.1rem .85rem;
-  border-color: #385d70;
+  border-color: #426b9f;
   border-radius: 14px;
-  background: #19313d;
+  background: #0d1e3a;
 }
 
 body.mp-dashboard--admin .mp-admin-visual-card .mp-admin-card__head {
