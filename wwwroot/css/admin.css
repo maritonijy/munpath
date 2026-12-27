@@ -230,8 +230,29 @@ html .mp-admin-filter .form-select {
   font-weight: 800;
   letter-spacing: .07em;
   text-transform: uppercase;
-  white-space: nowrap;
+  line-height: 1.25;
+  overflow-wrap: anywhere;
+  white-space: normal;
 }
+
+.mp-admin-table--programs {
+  table-layout: fixed;
+  font-size: .82rem;
+}
+
+.mp-admin-table--programs th,
+.mp-admin-table--programs td {
+  padding: .45rem .5rem;
+  overflow-wrap: anywhere;
+}
+
+.mp-admin-table--programs th:nth-child(1) { width: 21%; }
+.mp-admin-table--programs th:nth-child(2) { width: 8%; }
+.mp-admin-table--programs th:nth-child(3) { width: 24%; }
+.mp-admin-table--programs th:nth-child(4) { width: 10%; }
+.mp-admin-table--programs th:nth-child(5) { width: 14%; }
+.mp-admin-table--programs th:nth-child(6) { width: 13%; }
+.mp-admin-table--programs th:nth-child(7) { width: 10%; }
 
 .mp-admin-table tbody tr:hover {
   background: var(--mp-admin-surface-alt);
