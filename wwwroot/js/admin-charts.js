@@ -259,6 +259,31 @@
     delete document.body.dataset.dashboardFilter;
   }
 
+  function clearDashboardFilters() {
+    var form = document.querySelector('.mp-admin-filter');
+    if (!form) return;
+    var hasServerScope = !!serverFilterState || ['program', 'from', 'to'].some(function (name) {
+      var field = form.querySelector('[name="' + name + '"]');
+      return field && field.value;
+    });
+
+    ['schoolId', 'strand', 'program', 'from', 'to'].forEach(function (name) {
+      var field = form.querySelector('[name="' + name + '"]');
+      if (field) field.value = '';
+    });
+
+    if (hasServerScope) {
+      var baseUrl = dashboardBaseUrl();
+      if (baseUrl) window.location.assign(baseUrl);
+      return;
+    }
+
+    activeFilter = null;
+    chartRecords.forEach(restoreRecord);
+    resetKpis();
+    delete document.body.dataset.dashboardFilter;
+  }
+
   var centerTextPlugin = {
     id: 'adminCenterText',
     afterDraw: function (chart, args, options) {
@@ -454,6 +479,20 @@
         if (record && index >= 0) applyVisualFilter(filterName, index);
       });
     });
+
+    ['program', 'from', 'to'].forEach(function (filterName) {
+      var field = dashboardFilterField(filterName);
+      if (!field) return;
+      field.addEventListener('change', function () {
+        var form = document.querySelector('.mp-admin-filter');
+        if (!form) return;
+        if (typeof form.requestSubmit === 'function') form.requestSubmit();
+        else form.submit();
+      });
+    });
+
+    var clearButton = document.querySelector('[data-dashboard-clear-filters]');
+    if (clearButton) clearButton.addEventListener('click', clearDashboardFilters);
 
   }
 
