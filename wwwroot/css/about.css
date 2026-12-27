@@ -987,3 +987,65 @@ html[data-dashboard-theme="dark"] .mp-about-page .mp-about-article li {
   background: #243968;
   color: #fff;
 }
+
+/* Match the landing About section palette on the detailed About page. */
+.mp-about-page {
+  color: #d5def0;
+  background: #09142b;
+}
+
+.mp-about-hero,
+.mp-about-content {
+  background: #09142b;
+}
+
+.mp-about-hero {
+  border-bottom-color: rgba(61, 95, 156, .28);
+}
+
+.mp-about-hero h1 .mp-brand-mun {
+  color: #6e9dff !important;
+}
+
+.mp-about-hero h1 .mp-brand-path {
+  color: #ff5268 !important;
+}
+
+.mp-about-toc,
+.mp-about-article {
+  border-color: #4d668f;
+  background: #101d39;
+}
+
+.mp-about-toc h2,
+.mp-about-section h2,
+.mp-about-section h3 {
+  color: #f7f9ff;
+}
+
+.mp-about-article p,
+.mp-about-article li,
+.mp-about-toc > a {
+  color: #d5def0 !important;
+}
+
+.mp-about-toc > a.is-active {
+  border-left-color: #f4c542;
+  background: #203d75;
+  color: #fff;
+}
+
+.mp-about-list li,
+.mp-about-facet,
+.mp-about-link,
+.mp-about-inline-note {
+  border-color: #4d668f;
+  background: #101d39;
+}
+
+.mp-about-facet__icon,
+.mp-about-link__icon {
+  border-color: #355487;
+  background: #1e3d70;
+  color: #75a5ff;
+}
