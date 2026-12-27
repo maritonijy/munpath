@@ -872,6 +872,10 @@ body.mp-dashboard--admin .mp-stat-grid {
 }
 
 body.mp-dashboard--admin .mp-stat {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  justify-content: flex-start;
   min-height: 8.35rem;
   padding: 1.05rem .95rem;
   border: 1px solid #426b9f;
