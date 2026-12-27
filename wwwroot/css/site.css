@@ -13491,3 +13491,33 @@ body.mp-home-page .mp-home-hero .row > * {
     padding-right: 0;
   }
 }
+
+/* Final mobile public-header alignment: the catalog Login button sits on the
+   same center line as the MunPath logo with no shaded collapse surface. */
+@media (max-width: 991.98px) {
+  body.mp-home-page.mp-public-catalog-page .mp-navbar > .container {
+    align-items: center;
+  }
+
+  body.mp-home-page.mp-public-catalog-page .mp-navbar .navbar-brand,
+  body.mp-home-page.mp-public-catalog-page .mp-navbar .navbar-collapse {
+    align-self: center !important;
+  }
+
+  body.mp-home-page.mp-public-catalog-page .mp-navbar .navbar-collapse {
+    margin-top: 0 !important;
+    background: transparent !important;
+    border: 0 !important;
+    box-shadow: none !important;
+  }
+
+  body.mp-home-page.mp-public-catalog-page .mp-navbar .navbar-collapse > .d-flex {
+    align-items: center !important;
+    margin: 0 0 0 auto !important;
+  }
+
+  body.mp-home-page.mp-public-catalog-page .mp-navbar .mp-home-nav-button {
+    margin: 0 !important;
+    transform: translateY(0) !important;
+  }
+}
