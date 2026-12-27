@@ -56,6 +56,9 @@ public sealed class AdminSchoolsController : Controller
                 school.UpdatedAtUtc);
         }).ToList();
 
+        var highSchoolCount = rows.Count(row => string.Equals(row.Type, SchoolTypeCatalog.HighSchool, StringComparison.OrdinalIgnoreCase));
+        var collegeCount = rows.Count(row => string.Equals(row.Type, SchoolTypeCatalog.College, StringComparison.OrdinalIgnoreCase));
+
         if (!string.IsNullOrWhiteSpace(type) && !string.Equals(type, "all", StringComparison.OrdinalIgnoreCase))
         {
             rows = rows
@@ -70,6 +73,7 @@ public sealed class AdminSchoolsController : Controller
         var pagedRows = rows.Skip((page - 1) * pageSize).Take(pageSize).ToList();
 
         return View(new AdminSchoolsPageModel(pagedRows, total, page, pageSize, pageCount, q, status, type,
+            highSchoolCount, collegeCount,
             rows.Count(row => row.IsActive), rows.Sum(row => row.Students), data.TotalAssessments));
     }
 
@@ -224,4 +228,4 @@ public sealed record AdminSchoolRow(
 public sealed record AdminSchoolsPageModel(
     IReadOnlyList<AdminSchoolRow> Rows, int Total, int Page, int PageSize, int PageCount,
     string? Query, string? Status, string? Type,
-    int ActiveSchools, int TotalStudents, int TotalAssessments);
+    int HighSchools, int Colleges, int ActiveSchools, int TotalStudents, int TotalAssessments);

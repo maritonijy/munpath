@@ -19,11 +19,21 @@
     <div class="alert alert-success" role="status">@success</div>
 }
 
-<div class="mp-kpi-grid">
+<div class="mp-kpi-grid mp-kpi-grid--schools">
     <article class="mp-kpi">
         <span class="mp-kpi__label">Active schools</span>
         <span class="mp-kpi__value">@Model.ActiveSchools</span>
         <span class="mp-kpi__note">Offered at registration</span>
+    </article>
+    <article class="mp-kpi">
+        <span class="mp-kpi__label">High schools</span>
+        <span class="mp-kpi__value">@Model.HighSchools</span>
+        <span class="mp-kpi__note">Included in directory</span>
+    </article>
+    <article class="mp-kpi">
+        <span class="mp-kpi__label">Colleges</span>
+        <span class="mp-kpi__value">@Model.Colleges</span>
+        <span class="mp-kpi__note">Included in directory</span>
     </article>
     <article class="mp-kpi">
         <span class="mp-kpi__label">Students</span>
@@ -80,6 +90,7 @@
                 <thead>
                     <tr>
                         <th scope="col">School</th>
+                        <th scope="col">Type</th>
                         <th scope="col">Sector</th>
                         <th scope="col" class="is-numeric">Students</th>
                         <th scope="col" class="is-numeric">Assessments</th>
@@ -94,6 +105,7 @@
                 {
                     <tr>
                         <td>@row.Name</td>
+                        <td><span class="mp-admin-pill">@row.Type</span></td>
                         <td>@row.Sector</td>
                         <td class="is-numeric">@row.Students</td>
                         <td class="is-numeric">@row.Assessments</td>
