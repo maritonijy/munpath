@@ -754,7 +754,8 @@
             return cards[0].getBoundingClientRect().width + gap;
         };
         const setFeatured = () => {
-            cards.forEach((card, cardIndex) => card.classList.toggle('is-featured', cardIndex === index + 1));
+            const centerOffset = window.matchMedia('(max-width: 991.98px)').matches ? 0 : 1;
+            cards.forEach((card, cardIndex) => card.classList.toggle('is-featured', cardIndex === index + centerOffset));
         };
         const move = () => {
             index += 1;

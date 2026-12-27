@@ -13097,8 +13097,12 @@ body.mp-home-page .mp-overview-college-card__link {
   }
 
   body.mp-home-page .mp-overview-college-card {
-    flex-basis: calc((100% - .7rem) / 2);
+    flex-basis: min(78vw, 21rem);
     scroll-snap-align: center;
+  }
+
+  body.mp-home-page .mp-overview-college-carousel__track {
+    padding-inline: calc((100% - min(78vw, 21rem)) / 2);
   }
 }
 
