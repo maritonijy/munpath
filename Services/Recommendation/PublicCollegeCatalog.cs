@@ -65,7 +65,7 @@ public static class PublicCollegeCatalog
                                 new PublicCollegeProgram(
                                     ProgramDisplayCatalog.Normalize(programGroup.Key),
                                     programName,
-                                    detail)
+                                    CleanDetail(detail, programName))
                             };
                         })
                         .OrderBy(program => program.Name, StringComparer.OrdinalIgnoreCase)
@@ -93,4 +93,26 @@ public static class PublicCollegeCatalog
 
     public static string ToSlug(string value) =>
         Regex.Replace(value.Trim().ToLowerInvariant(), "[^a-z0-9]+", "-").Trim('-');
+
+    private static string? CleanDetail(string? detail, string programName)
+    {
+        if (string.IsNullOrWhiteSpace(detail))
+            return null;
+
+        var value = Regex.Replace(detail.Trim(), @"\s+", " ");
+        var majorMatch = Regex.Match(
+            value,
+            @"(?:,?\s*)majors?\s*(?:in|:)\s*(.+)$",
+            RegexOptions.IgnoreCase);
+
+        if (majorMatch.Success)
+            return $"Major in {majorMatch.Groups[1].Value.Trim().TrimEnd('.')}.";
+
+        var title = programName.Split('(', 2)[0].Trim();
+        if (string.Equals(value, programName, StringComparison.OrdinalIgnoreCase)
+            || (title.Length > 4 && value.Contains(title, StringComparison.OrdinalIgnoreCase)))
+            return null;
+
+        return value;
+    }
 }

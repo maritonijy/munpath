@@ -12648,6 +12648,18 @@ body.mp-public-catalog-page .mp-catalog-program-name {
   color: #ffd43b;
 }
 
+body.mp-public-catalog-page .mp-catalog-program-name {
+  display: block;
+  font-weight: 700;
+}
+
+body.mp-public-catalog-page .mp-catalog-program-note {
+  display: block;
+  margin-top: .2rem;
+  color: #dbe4f2 !important;
+  line-height: 1.45;
+}
+
 @media (max-width: 991.98px) {
   body.mp-public-catalog-page .mp-catalog-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
