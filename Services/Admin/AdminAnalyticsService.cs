@@ -200,11 +200,13 @@ public sealed class AdminAnalyticsService
 
         var strandRows = await _db.studentAcademicRecords.AsNoTracking()
             .Where(record => record.Strand != null && studentIds.Contains(record.UserId))
-            .Select(record => new { record.UserId, record.Strand })
+            .Select(record => new { record.Id, record.UserId, record.Strand })
             .ToListAsync(cancellationToken);
-        var strandByUser = strandRows.ToDictionary(
-            record => record.UserId,
-            record => NormalizeStrand(record.Strand));
+        var strandByUser = strandRows
+            .GroupBy(record => record.UserId)
+            .ToDictionary(
+                group => group.Key,
+                group => NormalizeStrand(group.OrderByDescending(record => record.Id).First().Strand));
 
         // The dashboard only ever reports a student's latest assessment, so read one
         // row per student rather than every assessment they have ever submitted.

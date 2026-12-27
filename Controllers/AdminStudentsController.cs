@@ -104,10 +104,15 @@ public sealed class AdminStudentsController : Controller
             .ToListAsync(cancellationToken);
 
         var ids = users.Select(user => user.Id).ToList();
-        var strands = await _db.studentAcademicRecords.AsNoTracking()
+        var strandRows = await _db.studentAcademicRecords.AsNoTracking()
             .Where(record => ids.Contains(record.UserId))
-            .Select(record => new { record.UserId, record.Strand })
-            .ToDictionaryAsync(record => record.UserId, record => record.Strand, cancellationToken);
+            .Select(record => new { record.Id, record.UserId, record.Strand })
+            .ToListAsync(cancellationToken);
+        var strands = strandRows
+            .GroupBy(record => record.UserId)
+            .ToDictionary(
+                group => group.Key,
+                group => group.OrderByDescending(record => record.Id).First().Strand);
 
         var assessments = await _db.AssessmentHistory.AsNoTracking()
             .Where(item => ids.Contains(item.UserId))
