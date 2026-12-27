@@ -204,7 +204,7 @@ public sealed class AdminAnalyticsService
             .ToListAsync(cancellationToken);
         var strandByUser = strandRows.ToDictionary(
             record => record.UserId,
-            record => NormalizeDashboardStrand(record.Strand));
+            record => NormalizeStrand(record.Strand));
 
         // The dashboard only ever reports a student's latest assessment, so read one
         // row per student rather than every assessment they have ever submitted.
@@ -601,7 +601,7 @@ public sealed class AdminAnalyticsService
         return parts.Count == 0 ? "All students and assessments" : string.Join(" · ", parts);
     }
 
-    private static string NormalizeDashboardStrand(string? strand) =>
+    public static string NormalizeStrand(string? strand) =>
         string.IsNullOrWhiteSpace(strand) ||
         strand.Equals("UNSPECIFIED", StringComparison.OrdinalIgnoreCase) ||
         strand.Equals("N/A", StringComparison.OrdinalIgnoreCase)

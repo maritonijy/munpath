@@ -51,7 +51,9 @@ public sealed class AdminStudentsController : Controller
         {
             var value = strand;
             query = query.Where(user => _db.studentAcademicRecords
-                .Any(record => record.UserId == user.Id && record.Strand == value));
+                .Any(record => record.UserId == user.Id &&
+                    (record.Strand == value ||
+                     (value == "GAS" && (record.Strand == null || record.Strand == "" || record.Strand == "UNSPECIFIED")))));
         }
 
         if (string.Equals(status, "active", StringComparison.OrdinalIgnoreCase))
@@ -130,7 +132,7 @@ public sealed class AdminStudentsController : Controller
                     user.Email,
                     user.SchoolId,
                     user.School,
-                    strands.GetValueOrDefault(user.Id),
+                    AdminAnalyticsService.NormalizeStrand(strands.GetValueOrDefault(user.Id)),
                     user.CreatedAtUtc,
                     user.IsActive,
                     assessments.Count(item => item.UserId == user.Id),

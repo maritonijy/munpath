@@ -118,7 +118,9 @@ public sealed class AdminRecordsService
         {
             var strand = filter.Strand;
             query = query.Where(item => _db.studentAcademicRecords
-                .Any(record => record.UserId == item.UserId && record.Strand == strand));
+                .Any(record => record.UserId == item.UserId &&
+                    (record.Strand == strand ||
+                     (strand == "GAS" && (record.Strand == null || record.Strand == "" || record.Strand == "UNSPECIFIED")))));
         }
 
         if (!string.IsNullOrWhiteSpace(filter.Search))
@@ -269,6 +271,7 @@ public sealed class AdminRecordsService
             .Where(record => record.UserId == id)
             .Select(record => record.Strand)
             .FirstOrDefaultAsync(cancellationToken);
+        strand = AdminAnalyticsService.NormalizeStrand(strand);
 
         var rows = await _db.AssessmentHistory.AsNoTracking()
             .Where(item => item.UserId == id)
@@ -362,7 +365,8 @@ public sealed class AdminRecordsService
                 $"{user.FirstName} {user.LastName}".Trim(),
                 user.Email,
                 user.School,
-                strands.FirstOrDefault(entry => entry.UserId == user.Id)?.Strand));
+                AdminAnalyticsService.NormalizeStrand(
+                    strands.FirstOrDefault(entry => entry.UserId == user.Id)?.Strand)));
     }
 
     private sealed record StudentLookup(string Name, string Email, string? School, string? Strand);

@@ -36,7 +36,7 @@ public static class ProgramDisplayCatalog
             ["POLSCI"] = "Bachelor of Arts in Political Science (BA Political Science)",
             ["PSYCH"] = "Psychology (BA Psychology / BS Psychology)",
             ["ARCH"] = "Bachelor of Science in Architecture (BS Arch)",
-            ["ENGR"] = "Engineering (Civil Engineering – BSCE, Computer Engineering – BSCpE, Electrical Engineering – BSEE, Electronics Engineering – BSECE, Environmental and Sanitary Engineering – BS EnSE, Industrial Engineering – BSIE, Mechanical Engineering – BSME)",
+            ["ENGR"] = "Engineering",
             ["PAD"] = "Bachelor of Public Administration (BPA)",
             ["BSMA"] = "Bachelor of Science in Management Accounting (BSMA)",
             ["BSISM"] = "Bachelor of Science in Industrial Security Management (BSISM)",
