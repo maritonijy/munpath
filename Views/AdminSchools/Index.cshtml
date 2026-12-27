@@ -13,7 +13,6 @@
     </div>
     <a class="btn btn-primary" asp-action="Create">Add school</a>
 </section>
-
 @if (TempData["AdminSchoolSuccess"] is string success)
 {
     <div class="alert alert-success" role="status">@success</div>
@@ -127,6 +126,3 @@
     }
 </section>
 
-<p class="mp-admin-note mt-3">
-    The seeded list follows the published Muntinlupa school scope used at registration. Address and website remain blank when the institution has not published a verifiable value.
-</p>
