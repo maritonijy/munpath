@@ -358,7 +358,7 @@
   };
   brandify(document.body);
 
-  // Public headers: show them again while moving down the page and hide them
+  // Public headers: hide them while moving down the page and show them again
   // while moving up, keeping the reading area clear on long mobile pages.
   const publicNav = document.querySelector('.mp-home-page .mp-navbar, .mp-public-catalog-page .mp-navbar');
   if (publicNav) {
@@ -366,9 +366,9 @@
     let scrollFrame = 0;
     const updatePublicNav = () => {
       const currentScrollY = window.scrollY;
-      if (currentScrollY <= 8 || currentScrollY > previousScrollY + 2) {
+      if (currentScrollY <= 8 || currentScrollY < previousScrollY - 2) {
         publicNav.classList.remove('mp-navbar--hidden');
-      } else if (currentScrollY < previousScrollY - 2) {
+      } else if (currentScrollY > previousScrollY + 2) {
         publicNav.classList.add('mp-navbar--hidden');
       }
       previousScrollY = currentScrollY;
