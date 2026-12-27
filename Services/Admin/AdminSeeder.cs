@@ -36,15 +36,34 @@ public static class AdminSeeder
     {
         await NormalizeDemoEmailDomainsAsync(db, cancellationToken);
 
-        var existingSchools = await db.Schools
-            .Select(school => school.Name)
-            .ToListAsync(cancellationToken);
-        var known = existingSchools.ToHashSet(StringComparer.OrdinalIgnoreCase);
+        var existingSchools = await db.Schools.ToListAsync(cancellationToken);
+        var existingByName = existingSchools.ToDictionary(
+            school => school.Name,
+            StringComparer.OrdinalIgnoreCase);
 
         foreach (var (name, sector) in Schools)
         {
-            if (known.Contains(name)) continue;
             var profile = SchoolProfileCatalog.Get(name);
+
+            if (existingByName.TryGetValue(name, out var existing))
+            {
+                var changed = false;
+                if (profile is not null && string.IsNullOrWhiteSpace(existing.Address) && !string.IsNullOrWhiteSpace(profile.Address))
+                {
+                    existing.Address = profile.Address;
+                    changed = true;
+                }
+
+                if (profile is not null && string.IsNullOrWhiteSpace(existing.Website) && !string.IsNullOrWhiteSpace(profile.Website))
+                {
+                    existing.Website = profile.Website;
+                    changed = true;
+                }
+
+                if (changed) existing.UpdatedAtUtc = DateTime.UtcNow;
+                continue;
+            }
+
             db.Schools.Add(new SchoolModel
             {
                 Name = name,

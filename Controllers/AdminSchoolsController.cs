@@ -5,6 +5,7 @@ using Microsoft.EntityFrameworkCore;
 using MunPath.Data;
 using MunPath.Models.Admin;
 using MunPath.Services.Admin;
+using MunPath.Services.Recommendation;
 
 namespace MunPath.Controllers;
 
@@ -111,13 +112,14 @@ public sealed class AdminSchoolsController : Controller
 
         ViewData["ActiveDashboardNav"] = "admin-schools";
         ViewData["Title"] = "Edit school";
+        var publishedProfile = SchoolProfileCatalog.Get(school.Name);
         return View(new AdminSchoolForm
         {
             Id = school.Id,
             Name = school.Name,
             Sector = school.Sector,
-            Address = school.Address,
-            Website = school.Website,
+            Address = string.IsNullOrWhiteSpace(school.Address) ? publishedProfile?.Address : school.Address,
+            Website = string.IsNullOrWhiteSpace(school.Website) ? publishedProfile?.Website : school.Website,
             IsActive = school.IsActive
         });
     }

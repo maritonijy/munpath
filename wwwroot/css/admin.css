@@ -105,22 +105,23 @@ html .mp-admin-filter .form-select {
 
 .mp-kpi-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
-  gap: .9rem;
-  margin-bottom: 1.4rem;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: .7rem;
+  margin-bottom: 1rem;
 }
 
 .mp-kpi {
-  padding: 1.05rem 1.15rem;
+  min-height: 5.6rem;
+  padding: .75rem 1rem;
   border: 1px solid var(--mp-admin-border);
-  border-radius: 14px;
+  border-radius: 12px;
   background: var(--mp-admin-surface);
   box-shadow: 0 1px 2px rgba(15, 27, 79, .04);
 }
 
 .mp-kpi__label {
   display: block;
-  margin-bottom: .4rem;
+  margin-bottom: .2rem;
   color: var(--mp-admin-muted);
   font-size: .72rem;
   font-weight: 700;
@@ -132,14 +133,14 @@ html .mp-admin-filter .form-select {
   display: block;
   color: var(--mp-admin-ink);
   font-family: var(--mp-display);
-  font-size: 1.9rem;
+  font-size: 1.65rem;
   font-weight: 800;
   line-height: 1.1;
 }
 
 .mp-kpi__note {
   display: block;
-  margin-top: .3rem;
+  margin-top: .2rem;
   color: var(--mp-admin-muted);
   font-size: .78rem;
 }
@@ -894,9 +895,9 @@ body.mp-dashboard--admin .mp-stat {
   flex-direction: row;
   align-items: center;
   justify-content: flex-start;
-  min-height: 8.35rem;
+  min-height: 5.85rem;
   position: relative;
-  padding: 1.05rem .95rem 1.05rem 1.45rem;
+  padding: .75rem .85rem .75rem 1.35rem;
   border: 1px solid #426b9f;
   border-radius: 14px;
   background: #0d1e3a;
@@ -923,7 +924,7 @@ body.mp-dashboard--admin .mp-stat__accent {
   left: .8rem;
   flex: 0 0 3px;
   width: 3px;
-  height: 3.75rem;
+  height: 2.7rem;
   margin: 0;
   border-radius: 3px;
   background: var(--mp-stat-accent);
@@ -942,7 +943,7 @@ body.mp-dashboard--admin .mp-stat__label {
 
 body.mp-dashboard--admin .mp-stat__value {
   color: #f9fbff;
-  font-size: 2rem;
+  font-size: 1.7rem;
 }
 
 body.mp-dashboard--admin .mp-stat__note {
