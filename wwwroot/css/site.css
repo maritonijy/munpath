@@ -1148,6 +1148,7 @@ body.mp-home-page .mp-home-auth-footer {
         position: static;
         display: flex !important;
         align-items: center;
+        align-self: center;
         justify-content: flex-end;
         flex-basis: auto;
         width: auto;
@@ -1175,8 +1176,11 @@ body.mp-home-page .mp-home-auth-footer {
 
     body.mp-public-catalog-page .mp-navbar .mp-home-nav-button {
         width: auto;
+        height: 38px;
         min-height: 38px;
         padding: .45rem .85rem;
+        line-height: 1;
+        align-self: center;
     }
 }
 
