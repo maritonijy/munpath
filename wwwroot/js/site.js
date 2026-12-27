@@ -513,7 +513,9 @@
     const pageKindFor = value => {
       const path = new URL(value, window.location.href).pathname.toLowerCase().replace(/\/+$/, '');
       const endsWith = suffix => path.endsWith(suffix);
-      if (path === '/admindashboard') return 'admin-dashboard';
+      if (path === '/admin' || path === '/admin/index' ||
+          path === '/admin/dashboard' || path === '/admin/dashboard/index' ||
+          path === '/admindashboard' || path === '/admindashboard/index') return 'admin-dashboard';
       if (path.startsWith('/adminanalytics')) return 'analytics';
       if (path.startsWith('/adminstudents')) return endsWith('/details') ? 'admin-detail' : 'admin-students';
       if (path.startsWith('/adminschools')) return endsWith('/create') || endsWith('/edit') ? 'admin-form' : 'admin-schools';
@@ -549,7 +551,7 @@
       return 'dashboard';
     };
     const isDashboardRoute = path =>
-      /^\/(?:dashboard|admin|assessmenthistory|recommendation|evaluation)(?:\/|$)/i.test(path);
+      /^\/(?:dashboard|admin(?:dashboard)?|assessmenthistory|recommendation|evaluation)(?:\/|$)/i.test(path);
     const isDownloadRoute = path => /(?:export|download|pdf)(?:\/|$)/i.test(path);
     const showDashboardLoading = value => {
       window.clearTimeout(loadingTimer);

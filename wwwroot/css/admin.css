@@ -685,6 +685,16 @@ body.mp-dashboard--admin .mp-dash-topbar {
   display: none;
 }
 
+@media (min-width: 992px) {
+  body.mp-dashboard--admin .mp-dashboard-loading {
+    inset: 0 0 0 240px;
+  }
+
+  html[data-dash-sidebar="collapsed"] body.mp-dashboard--admin .mp-dashboard-loading {
+    left: 84px;
+  }
+}
+
 body.mp-dashboard--admin .mp-dash-content {
   width: 100%;
   max-width: 1680px;
@@ -1243,6 +1253,22 @@ body.mp-dashboard--admin .mp-admin-visual-card canvas {
 
 body.mp-dashboard--admin .mp-admin-visual-card .mp-admin-empty {
   margin-top: 2rem;
+}
+
+body.mp-dashboard--admin .mp-load-visual-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: .85rem;
+}
+
+body.mp-dashboard--admin .mp-load-visual-card {
+  min-height: 25rem;
+}
+
+@media (max-width: 767.98px) {
+  body.mp-dashboard--admin .mp-load-visual-grid {
+    grid-template-columns: 1fr;
+  }
 }
 
 @media (max-width: 767.98px) {

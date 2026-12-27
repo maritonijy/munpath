@@ -128,32 +128,15 @@
             }
         </div>
 
-        <span class="mp-load-block mp-load-note"></span>
-
-        <section class="mp-load-card">
-            <div class="mp-load-heading">
-                <span class="mp-load-block mp-load-block--section-title"></span>
-                <span class="mp-load-block mp-load-block--meta"></span>
-            </div>
-            <span class="mp-load-block mp-load-block--chart"></span>
-        </section>
-
-        <div class="mp-load-columns">
-            <section class="mp-load-card"><span class="mp-load-block mp-load-block--section-title"></span><span class="mp-load-block mp-load-block--chart mp-load-block--chart-sm"></span></section>
-            <section class="mp-load-card"><span class="mp-load-block mp-load-block--section-title"></span><span class="mp-load-block mp-load-block--chart mp-load-block--chart-sm"></span></section>
-        </div>
-
-        <section class="mp-load-card">
-            <span class="mp-load-block mp-load-block--section-title"></span>
+        <div class="mp-load-visual-grid">
             @for (var index = 0; index < 4; index++)
             {
-                <div class="mp-load-list-item">
-                    <span class="mp-load-block mp-load-block--circle"></span>
-                    <div><span class="mp-load-block mp-load-block--line mp-load-block--short"></span><span class="mp-load-block mp-load-block--line mp-load-block--medium"></span></div>
-                    <span class="mp-load-block mp-load-block--meta"></span>
-                </div>
+                <section class="mp-load-card mp-load-visual-card">
+                    <span class="mp-load-block mp-load-block--section-title"></span>
+                    <span class="mp-load-block mp-load-block--chart"></span>
+                </section>
             }
-        </section>
+        </div>
     </div>
 </template>
 
