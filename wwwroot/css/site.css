@@ -1090,9 +1090,54 @@ body.mp-home-page .mp-home-auth-footer {
   position: sticky;
   top: 42px;
   z-index: 1030;
+  transition: transform .22s ease;
+  will-change: transform;
   background: #120041;
   border-bottom: 1px solid rgba(255, 255, 255, .06);
   padding: .85rem 0;
+}
+
+.mp-navbar.mp-navbar--hidden {
+  transform: translateY(-100%);
+}
+
+@media (max-width: 991.98px) {
+    body.mp-public-catalog-page .mp-navbar .navbar-toggler {
+        display: none !important;
+    }
+
+    body.mp-public-catalog-page .mp-navbar .navbar-collapse {
+        position: static;
+        display: flex !important;
+        flex-basis: auto;
+        width: auto;
+        max-height: none;
+        margin-left: auto;
+        padding: 0;
+        overflow: visible;
+        background: transparent;
+        border: 0;
+        border-radius: 0;
+        box-shadow: none;
+    }
+
+    body.mp-public-catalog-page .mp-navbar .navbar-collapse::before {
+        display: none;
+    }
+
+    body.mp-public-catalog-page .mp-navbar .navbar-collapse > .d-flex {
+        flex-direction: row;
+        align-items: center;
+        gap: .5rem !important;
+        margin: 0 !important;
+        border: 0;
+    }
+
+    body.mp-public-catalog-page .mp-navbar .mp-home-nav-button {
+        width: auto;
+        min-height: 38px;
+        padding: .45rem .85rem;
+    }
 }
 
 .mp-navbar .navbar-brand {

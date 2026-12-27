@@ -358,6 +358,28 @@
   };
   brandify(document.body);
 
+  // Public catalog header: show it again while moving down the page and hide
+  // it while moving up, keeping the reading area clear on long mobile pages.
+  const publicNav = document.querySelector('.mp-public-catalog-page .mp-navbar');
+  if (publicNav) {
+    let previousScrollY = window.scrollY;
+    let scrollFrame = 0;
+    const updatePublicNav = () => {
+      const currentScrollY = window.scrollY;
+      if (currentScrollY <= 8 || currentScrollY > previousScrollY + 2) {
+        publicNav.classList.remove('mp-navbar--hidden');
+      } else if (currentScrollY < previousScrollY - 2) {
+        publicNav.classList.add('mp-navbar--hidden');
+      }
+      previousScrollY = currentScrollY;
+      scrollFrame = 0;
+    };
+    window.addEventListener('scroll', () => {
+      if (scrollFrame) return;
+      scrollFrame = window.requestAnimationFrame(updatePublicNav);
+    }, { passive: true });
+  }
+
   // Public navigation: the collapsed menu is an overlay on small screens, so a
   // tap outside it or the Escape key should close it.
   document.querySelectorAll('.mp-navbar .navbar-collapse[id]').forEach(menu => {
