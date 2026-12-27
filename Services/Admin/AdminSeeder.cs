@@ -34,6 +34,8 @@ public static class AdminSeeder
 
     public static async Task SeedAsync(ApplicationDbContext db, CancellationToken cancellationToken = default)
     {
+        await NormalizeDemoEmailDomainsAsync(db, cancellationToken);
+
         var existingSchools = await db.Schools
             .Select(school => school.Name)
             .ToListAsync(cancellationToken);
@@ -75,5 +77,23 @@ public static class AdminSeeder
         }
 
         await db.SaveChangesAsync(cancellationToken);
+    }
+
+    private static async Task NormalizeDemoEmailDomainsAsync(
+        ApplicationDbContext db,
+        CancellationToken cancellationToken)
+    {
+        const string oldDomain = "@munpath.demo";
+        const string newDomain = "@gmail.com";
+
+        var demoUsers = await db.Users
+            .Where(user => EF.Functions.ILike(user.Email, "%@munpath.demo"))
+            .ToListAsync(cancellationToken);
+
+        foreach (var user in demoUsers)
+        {
+            var localPart = user.Email[..^oldDomain.Length];
+            user.Email = localPart + newDomain;
+        }
     }
 }
