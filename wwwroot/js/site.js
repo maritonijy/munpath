@@ -604,6 +604,30 @@
 
     window.addEventListener('pageshow', hideDashboardLoading);
   }
+
+  // Admin list/report filters apply as soon as a dropdown or date changes.
+  // Dashboard and analytics filters have richer client-side behavior in
+  // admin-charts.js, so this shared fallback intentionally handles the other
+  // admin filter forms only.
+  document.querySelectorAll('.mp-admin-filter:not([data-dashboard-base-url])').forEach(form => {
+    const clearButton = form.querySelector('[data-admin-clear-filters]');
+    if (clearButton) {
+      clearButton.addEventListener('click', () => {
+        const destination = new URL(form.action || window.location.href, window.location.href);
+        destination.search = '';
+        window.location.assign(destination.toString());
+      });
+    }
+
+    form.addEventListener('change', event => {
+      const field = event.target;
+      if (!(field instanceof HTMLSelectElement) &&
+          !(field instanceof HTMLInputElement && field.type === 'date')) return;
+      if (typeof form.requestSubmit === 'function') form.requestSubmit();
+      else form.submit();
+    });
+  });
+
   // Responsive tables: wrap any bare <table> in a horizontal-scroll container
   // so wide tables never force the whole page to scroll sideways on phones.
   document.querySelectorAll('table').forEach(table => {

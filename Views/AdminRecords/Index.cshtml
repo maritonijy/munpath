@@ -69,8 +69,7 @@
         <input id="to" type="date" name="to" class="form-control" value="@(Model.To?.ToString("yyyy-MM-dd"))" />
     </div>
     <div class="mp-admin-filter__actions">
-        <button type="submit" class="btn btn-primary">Apply</button>
-        <a class="btn btn-outline-secondary" asp-action="Index">Reset</a>
+        <button type="button" class="btn btn-primary" data-admin-clear-filters>Clear filters</button>
     </div>
 </form>
 
