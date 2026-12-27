@@ -877,7 +877,8 @@ body.mp-dashboard--admin .mp-stat {
   align-items: center;
   justify-content: flex-start;
   min-height: 8.35rem;
-  padding: 1.05rem .95rem;
+  position: relative;
+  padding: 1.05rem .95rem 1.05rem 1.45rem;
   border: 1px solid #426b9f;
   border-radius: 14px;
   background: #0d1e3a;
@@ -899,12 +900,16 @@ body.mp-dashboard--admin .mp-stat--crimson { --mp-stat-accent: #ff5268; }
 body.mp-dashboard--admin .mp-stat--slate { --mp-stat-accent: #78a9ff; }
 
 body.mp-dashboard--admin .mp-stat__accent {
+  position: absolute;
+  top: 50%;
+  left: .8rem;
   flex: 0 0 3px;
   width: 3px;
   height: 3.75rem;
-  margin-right: .75rem;
+  margin: 0;
   border-radius: 3px;
   background: var(--mp-stat-accent);
+  transform: translateY(-50%);
 }
 
 body.mp-dashboard--admin .mp-stat__body {
