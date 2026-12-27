@@ -3,6 +3,7 @@
     ViewData["Title"] = "Program management";
     ViewData["ActiveDashboardNav"] = "admin-programs";
     Layout = "_DashboardLearningLayout";
+    string PageUrl(int page) => Url.Action("Index", new { q = Model.Query, page }) ?? "#";
 }
 
 <section class="mp-admin-head">
@@ -25,8 +26,8 @@
 
 <section class="mp-admin-card" aria-labelledby="program-table-title">
     <div class="mp-admin-card__head">
-        <h2 id="program-table-title">@Model.Rows.Count program@(Model.Rows.Count == 1 ? string.Empty : "s")</h2>
-        <p>@Model.TotalStudents registered students in the system</p>
+        <h2 id="program-table-title">@Model.Total program@(Model.Total == 1 ? string.Empty : "s")</h2>
+        <p>Page @Model.Page of @Math.Max(Model.PageCount, 1)</p>
     </div>
     @if (Model.Rows.Count == 0)
     {
@@ -64,5 +65,38 @@
                 </tbody>
             </table>
         </div>
+
+        <nav class="mp-admin-pagination" aria-label="Program pages">
+            <span>Showing @(((Model.Page - 1) * Model.PageSize) + 1)–@Math.Min(Model.Page * Model.PageSize, Model.Total) of @Model.Total</span>
+            <span class="mp-admin-pagination__links">
+                @if (Model.Page > 1)
+                {
+                    <a href="@PageUrl(Model.Page - 1)">Previous</a>
+                }
+                else
+                {
+                    <span aria-disabled="true">Previous</span>
+                }
+                @for (var pageNumber = Math.Max(1, Model.Page - 2); pageNumber <= Math.Min(Model.PageCount, Model.Page + 2); pageNumber++)
+                {
+                    if (pageNumber == Model.Page)
+                    {
+                        <span aria-current="page">@pageNumber</span>
+                    }
+                    else
+                    {
+                        <a href="@PageUrl(pageNumber)">@pageNumber</a>
+                    }
+                }
+                @if (Model.Page < Model.PageCount)
+                {
+                    <a href="@PageUrl(Model.Page + 1)">Next</a>
+                }
+                else
+                {
+                    <span aria-disabled="true">Next</span>
+                }
+            </span>
+        </nav>
     }
 </section>

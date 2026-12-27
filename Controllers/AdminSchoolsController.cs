@@ -25,7 +25,7 @@ public sealed class AdminSchoolsController : Controller
     }
 
     [HttpGet("/Admin/Schools")]
-    public async Task<IActionResult> Index(string? q, string? status, CancellationToken cancellationToken)
+    public async Task<IActionResult> Index(string? q, string? status, int page = 1, CancellationToken cancellationToken = default)
     {
         ViewData["ActiveDashboardNav"] = "admin-schools";
         ViewData["Title"] = "School management";
@@ -56,7 +56,13 @@ public sealed class AdminSchoolsController : Controller
                 school.UpdatedAtUtc);
         }).ToList();
 
-        return View(new AdminSchoolsPageModel(rows.Take(10).ToList(), q, status,
+        const int pageSize = 10;
+        var total = rows.Count;
+        var pageCount = Math.Max(1, (int)Math.Ceiling(total / (double)pageSize));
+        page = Math.Clamp(page, 1, pageCount);
+        var pagedRows = rows.Skip((page - 1) * pageSize).Take(pageSize).ToList();
+
+        return View(new AdminSchoolsPageModel(pagedRows, total, page, pageSize, pageCount, q, status,
             rows.Count(row => row.IsActive), rows.Sum(row => row.Students), data.TotalAssessments));
     }
 
@@ -209,5 +215,6 @@ public sealed record AdminSchoolRow(
     string? TopProgram, int TopProgramCount, DateTime UpdatedAtUtc);
 
 public sealed record AdminSchoolsPageModel(
-    IReadOnlyList<AdminSchoolRow> Rows, string? Query, string? Status,
+    IReadOnlyList<AdminSchoolRow> Rows, int Total, int Page, int PageSize, int PageCount,
+    string? Query, string? Status,
     int ActiveSchools, int TotalStudents, int TotalAssessments);

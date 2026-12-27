@@ -28,7 +28,7 @@ public sealed class AdminProgramsController : Controller
     }
 
     [HttpGet("/Admin/Programs")]
-    public async Task<IActionResult> Index(string? q, CancellationToken cancellationToken)
+    public async Task<IActionResult> Index(string? q, int page = 1, CancellationToken cancellationToken = default)
     {
         ViewData["ActiveDashboardNav"] = "admin-programs";
         ViewData["Title"] = "Program management";
@@ -56,7 +56,13 @@ public sealed class AdminProgramsController : Controller
             .ThenBy(row => row.Name, StringComparer.OrdinalIgnoreCase)
             .ToList();
 
-        return View(new AdminProgramsPageModel(rows.Take(10).ToList(), q, data.TotalStudents));
+        const int pageSize = 10;
+        var total = rows.Count;
+        var pageCount = Math.Max(1, (int)Math.Ceiling(total / (double)pageSize));
+        page = Math.Clamp(page, 1, pageCount);
+        var pagedRows = rows.Skip((page - 1) * pageSize).Take(pageSize).ToList();
+
+        return View(new AdminProgramsPageModel(pagedRows, total, page, pageSize, pageCount, q, data.TotalStudents));
     }
 
     [HttpGet("/Admin/Programs/{code}/Edit")]
@@ -143,4 +149,5 @@ public sealed record AdminProgramRow(
     int TopRecommendationCount, int OfferingCount, DateTime UpdatedAtUtc);
 
 public sealed record AdminProgramsPageModel(
-    IReadOnlyList<AdminProgramRow> Rows, string? Query, int TotalStudents);
+    IReadOnlyList<AdminProgramRow> Rows, int Total, int Page, int PageSize, int PageCount,
+    string? Query, int TotalStudents);

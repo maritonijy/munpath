@@ -16,19 +16,26 @@ public static class AdminSeeder
     [
         ("APEC Schools", "Private"),
         ("Christ the King College of Science and Technology", "Private"),
+        ("Colegio de Muntinlupa", "Private"),
         ("Cupang Senior High School", "Public"),
         ("De La Salle Santiago Zobel", "Private"),
+        ("FEU Alabang", "Private"),
         ("Lyceum of Alabang", "Private"),
         ("Muntinlupa National High School", "Public"),
         ("Muntinlupa Science High School", "Public"),
+        ("Pamantasan ng Lungsod ng Muntinlupa (PLMun)", "Public"),
         ("PAREF Southridge School", "Private"),
         ("PAREF Woodrose School", "Private"),
         ("San Beda College Alabang", "Private"),
         ("Santo Niño School of Muntinlupa", "Private"),
+        ("Saint Bernadette College of Alabang", "Private"),
         ("South Crest School", "Private"),
+        ("South Mansfield College", "Private"),
         ("STI College Alabang", "Private"),
         ("Sucat Senior High School", "Public"),
         ("Tunasan National High School", "Public"),
+        ("West Bay College", "Private"),
+        ("International Electronics and Technical Institute (IETI) – Alabang", "Private"),
         ("Other School (Outside Muntinlupa City)", "Other")
     ];
 
