@@ -695,7 +695,7 @@ body.mp-dashboard--admin .mp-dash-topbar {
 
 @media (min-width: 992px) {
   body.mp-dashboard--admin .mp-dashboard-loading {
-    inset: 0 0 0 240px;
+    inset: 42px 0 0 240px;
   }
 
   html[data-dash-sidebar="collapsed"] body.mp-dashboard--admin .mp-dashboard-loading {
