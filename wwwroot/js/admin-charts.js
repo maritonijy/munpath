@@ -29,14 +29,128 @@
     };
   }
 
-  function submitDashboardFilter(name, value) {
-    if (!name || value === undefined || value === null || value === '') return;
-    var form = document.querySelector('.mp-admin-filter');
-    var field = form && form.querySelector('[name="' + name + '"]');
-    if (!field) return;
-    field.value = value;
-    if (typeof form.requestSubmit === 'function') form.requestSubmit();
-    else form.submit();
+  var chartRecords = [];
+  var activeFilter = null;
+
+  function cloneArray(value) {
+    return Array.isArray(value) ? value.slice() : value;
+  }
+
+  function cloneDatasets(datasets) {
+    return datasets.map(function (dataset) {
+      return {
+        data: cloneArray(dataset.data || []),
+        backgroundColor: cloneArray(dataset.backgroundColor),
+        borderColor: cloneArray(dataset.borderColor)
+      };
+    });
+  }
+
+  function colorWithAlpha(color, alpha) {
+    if (typeof color !== 'string') return color;
+    var match = color.match(/^#([0-9a-f]{6})$/i);
+    if (!match) return color;
+    var hex = match[1];
+    return 'rgba(' + parseInt(hex.slice(0, 2), 16) + ',' +
+      parseInt(hex.slice(2, 4), 16) + ',' +
+      parseInt(hex.slice(4, 6), 16) + ',' + alpha + ')';
+  }
+
+  function selectedValue(record, index) {
+    return record.filterValues[index] ?? record.chart.data.labels[index];
+  }
+
+  function restoreRecord(record) {
+    record.chart.data.datasets.forEach(function (dataset, datasetIndex) {
+      var base = record.baseDatasets[datasetIndex];
+      dataset.data = cloneArray(base.data);
+      dataset.backgroundColor = cloneArray(base.backgroundColor);
+      dataset.borderColor = cloneArray(base.borderColor);
+    });
+    record.chart.options.plugins.adminCenterText.text = record.centerText;
+    record.chart.options.plugins.adminCenterText.label = record.centerLabel;
+    record.chart.update('none');
+  }
+
+  function highlightRecord(record, selectedIndex) {
+    record.chart.data.datasets.forEach(function (dataset, datasetIndex) {
+      var base = record.baseDatasets[datasetIndex];
+      var baseBackground = base.backgroundColor;
+      var baseBorder = base.borderColor;
+      var count = dataset.data.length;
+      dataset.backgroundColor = Array.from({ length: count }, function (_, itemIndex) {
+        var color = Array.isArray(baseBackground) ? baseBackground[itemIndex] : baseBackground;
+        return itemIndex === selectedIndex ? color : colorWithAlpha(color, .22);
+      });
+      dataset.borderColor = Array.from({ length: count }, function (_, itemIndex) {
+        var color = Array.isArray(baseBorder) ? baseBorder[itemIndex] : baseBorder;
+        return itemIndex === selectedIndex ? color : colorWithAlpha(color, .28);
+      });
+    });
+    if (record.type === 'doughnut' || record.type === 'pie') {
+      record.chart.options.plugins.adminCenterText.text = String(record.chart.data.datasets[0].data[selectedIndex] ?? '');
+      record.chart.options.plugins.adminCenterText.label = record.centerLabel;
+    }
+    record.chart.update('none');
+  }
+
+  function updateKpis(filterName, selectedIndex) {
+    document.querySelectorAll('.mp-stat[data-kpi-default]').forEach(function (stat) {
+      var values = readJson(stat, 'data-kpi-' + (filterName === 'schoolId' ? 'school' : filterName) + '-values', null);
+      var value = values && values[selectedIndex] !== undefined
+        ? values[selectedIndex]
+        : stat.getAttribute('data-kpi-default');
+      var output = stat.querySelector('[data-kpi-value]');
+      if (output) output.textContent = value;
+    });
+  }
+
+  function resetKpis() {
+    document.querySelectorAll('.mp-stat[data-kpi-default]').forEach(function (stat) {
+      var output = stat.querySelector('[data-kpi-value]');
+      if (output) output.textContent = stat.getAttribute('data-kpi-default');
+    });
+  }
+
+  function syncSchoolCoverage(selectedIndex) {
+    chartRecords.forEach(function (record) {
+      if (!record.syncSchool) return;
+      var completed = record.schoolCompleted[selectedIndex] || 0;
+      var total = record.schoolTotal[selectedIndex] || 0;
+      record.chart.data.datasets[0].data = [completed, Math.max(0, total - completed)];
+      record.chart.options.plugins.adminCenterText.text = String(total);
+      record.chart.update('none');
+    });
+  }
+
+  function applyVisualFilter(filterName, selectedIndex) {
+    var record = chartRecords.find(function (item) {
+      return item.filterName === filterName && item.filterValues[selectedIndex] !== undefined;
+    });
+    if (!record) return;
+
+    var value = selectedValue(record, selectedIndex);
+    var key = filterName + ':' + String(value);
+    if (activeFilter && activeFilter.key === key) {
+      clearVisualFilter();
+      return;
+    }
+
+    activeFilter = { key: key, filterName: filterName, selectedIndex: selectedIndex };
+    chartRecords.forEach(restoreRecord);
+    chartRecords.forEach(function (item) {
+      if (item.filterName === filterName) highlightRecord(item, selectedIndex);
+    });
+    updateKpis(filterName, selectedIndex);
+    if (filterName === 'schoolId') syncSchoolCoverage(selectedIndex);
+    document.body.dataset.dashboardFilter = String(value);
+  }
+
+  function clearVisualFilter() {
+    activeFilter = null;
+    chartRecords.forEach(restoreRecord);
+    resetKpis();
+    delete document.body.dataset.dashboardFilter;
   }
 
   var centerTextPlugin = {
@@ -94,7 +208,7 @@
       };
     });
 
-    return new Chart(canvas.getContext('2d'), {
+    var chart = new Chart(canvas.getContext('2d'), {
       type: type,
       data: { labels: labels, datasets: prepared },
       plugins: [centerTextPlugin],
@@ -106,7 +220,7 @@
         onClick: function (event, elements) {
           if (!filterName || !elements || !elements.length) return;
           var index = elements[0].index;
-          submitDashboardFilter(filterName, filterValues[index] ?? labels[index]);
+          applyVisualFilter(filterName, index);
         },
         plugins: {
           adminCenterText: {
@@ -156,6 +270,22 @@
         }
       }
     });
+
+    chartRecords.push({
+      canvas: canvas,
+      chart: chart,
+      type: type,
+      filterName: filterName,
+      filterValues: filterValues,
+      baseDatasets: cloneDatasets(prepared),
+      centerText: canvas.getAttribute('data-chart-center-text'),
+      centerLabel: canvas.getAttribute('data-chart-center-label'),
+      syncSchool: canvas.hasAttribute('data-chart-sync-school'),
+      schoolCompleted: readJson(canvas, 'data-chart-school-completed', []),
+      schoolTotal: readJson(canvas, 'data-chart-school-total', [])
+    });
+
+    return chart;
   }
 
   function init() {
@@ -166,18 +296,6 @@
       build(canvas);
     });
 
-    document.querySelectorAll('[data-dashboard-filter][data-dashboard-filter-value]').forEach(function (item) {
-      var activate = function () {
-        submitDashboardFilter(item.dataset.dashboardFilter, item.dataset.dashboardFilterValue);
-      };
-      item.addEventListener('click', activate);
-      item.addEventListener('keydown', function (event) {
-        if (event.key === 'Enter' || event.key === ' ') {
-          event.preventDefault();
-          activate();
-        }
-      });
-    });
   }
 
   if (document.readyState === 'loading') {

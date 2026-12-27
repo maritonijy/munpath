@@ -13,6 +13,7 @@
     var strandValues = Model.StrandDistribution.Select(item => item.Count).ToList();
     var coverageLabels = new[] { "Completed assessments", "No assessment yet" };
     var coverageValues = new[] { Model.StudentsWithAssessment, Math.Max(0, Model.TotalStudents - Model.StudentsWithAssessment) };
+    var schoolParticipatingValues = Model.Schools.Select(_ => 1).ToList();
 }
 
 <section class="mp-admin-head">
@@ -72,42 +73,49 @@
 </form>
 
 <div class="mp-stat-grid">
-    <article class="mp-stat mp-stat--green">
+    <article class="mp-stat mp-stat--green"
+             data-kpi-default="@Model.TotalStudents"
+             data-kpi-school-values="@Html.Raw(AdminChartData.Attr(schoolStudents))"
+             data-kpi-strand-values="@Html.Raw(AdminChartData.Attr(strandValues))">
         <div class="mp-stat__body">
             <span class="mp-stat__label">Registered students</span>
-            <span class="mp-stat__value">@Model.TotalStudents</span>
+            <span class="mp-stat__value" data-kpi-value>@Model.TotalStudents</span>
             <span class="mp-stat__note">@Model.StudentsWithAssessment completed an assessment</span>
         </div>
         <span class="mp-stat__accent" aria-hidden="true"></span>
     </article>
-    <article class="mp-stat mp-stat--blue">
+    <article class="mp-stat mp-stat--blue"
+             data-kpi-default="@Model.TotalAssessments"
+             data-kpi-school-values="@Html.Raw(AdminChartData.Attr(schoolCompleted))">
         <div class="mp-stat__body">
             <span class="mp-stat__label">Completed assessments</span>
-            <span class="mp-stat__value">@Model.TotalAssessments</span>
+            <span class="mp-stat__value" data-kpi-value>@Model.TotalAssessments</span>
             <span class="mp-stat__note">Saved results in this scope</span>
         </div>
         <span class="mp-stat__accent" aria-hidden="true"></span>
     </article>
-    <article class="mp-stat mp-stat--amber">
+    <article class="mp-stat mp-stat--amber"
+             data-kpi-default="@Model.ParticipatingSchools"
+             data-kpi-school-values="@Html.Raw(AdminChartData.Attr(schoolParticipatingValues))">
         <div class="mp-stat__body">
             <span class="mp-stat__label">Participating schools</span>
-            <span class="mp-stat__value">@Model.ParticipatingSchools</span>
+            <span class="mp-stat__value" data-kpi-value>@Model.ParticipatingSchools</span>
             <span class="mp-stat__note">@Model.SchoolOptions.Count(school => school.IsActive) active in the directory</span>
         </div>
         <span class="mp-stat__accent" aria-hidden="true"></span>
     </article>
-    <article class="mp-stat mp-stat--crimson">
+    <article class="mp-stat mp-stat--crimson" data-kpi-default="@Model.RecentSubmissions">
         <div class="mp-stat__body">
             <span class="mp-stat__label">Recent submissions</span>
-            <span class="mp-stat__value">@Model.RecentSubmissions</span>
+            <span class="mp-stat__value" data-kpi-value>@Model.RecentSubmissions</span>
             <span class="mp-stat__note">Last 30 days</span>
         </div>
         <span class="mp-stat__accent" aria-hidden="true"></span>
     </article>
-    <article class="mp-stat mp-stat--slate">
+    <article class="mp-stat mp-stat--slate" data-kpi-default="@Model.TotalPrograms">
         <div class="mp-stat__body">
             <span class="mp-stat__label">Available programs</span>
-            <span class="mp-stat__value">@Model.TotalPrograms</span>
+            <span class="mp-stat__value" data-kpi-value>@Model.TotalPrograms</span>
             <span class="mp-stat__note">Programs with descriptions</span>
         </div>
         <span class="mp-stat__accent" aria-hidden="true"></span>
@@ -125,10 +133,11 @@
         {
             <div class="mp-admin-chart">
                 <canvas data-chart-type="bar"
-                        data-chart-uniform-color="#8FC4D7"
+                        data-chart-uniform-color="#5F96FF"
                         data-chart-show-legend
                         data-chart-filter="schoolId"
                         data-chart-filter-values="@Html.Raw(AdminChartData.Attr(Model.Schools.Select(school => school.SchoolId).ToList()))"
+                        data-chart-kpi-values="@Html.Raw(AdminChartData.Attr(schoolStudents))"
                         data-chart-labels="@Html.Raw(AdminChartData.Attr(schoolLabels))"
                         data-chart-datasets="@Html.Raw(AdminChartData.Attr(new[] { new { label = "Registered", data = schoolStudents } }))"></canvas>
             </div>
@@ -147,6 +156,7 @@
                 <canvas data-chart-type="doughnut"
                         data-chart-filter="strand"
                         data-chart-filter-values="@Html.Raw(AdminChartData.Attr(strandLabels))"
+                        data-chart-kpi-values="@Html.Raw(AdminChartData.Attr(strandValues))"
                         data-chart-center-text="@Model.TotalStudents"
                         data-chart-center-label="students"
                         data-chart-show-legend
@@ -166,6 +176,8 @@
         {
             <div class="mp-admin-chart">
                 <canvas data-chart-type="bar"
+                        data-chart-filter="schoolId"
+                        data-chart-filter-values="@Html.Raw(AdminChartData.Attr(Model.Schools.Select(school => school.SchoolId).ToList()))"
                         data-chart-labels="@Html.Raw(AdminChartData.Attr(schoolLabels))"
                         data-chart-datasets="@Html.Raw(AdminChartData.Attr(new[] {
                             new { label = "Completed", data = schoolCompleted },
@@ -179,6 +191,9 @@
         <div class="mp-admin-card__head"><h2 id="coverage-title">Assessment coverage</h2></div>
         <div class="mp-admin-chart mp-admin-chart--donut">
             <canvas data-chart-type="doughnut"
+                    data-chart-sync-school
+                    data-chart-school-completed="@Html.Raw(AdminChartData.Attr(schoolCompleted))"
+                    data-chart-school-total="@Html.Raw(AdminChartData.Attr(schoolStudents))"
                     data-chart-center-text="@Model.TotalStudents"
                     data-chart-center-label="students"
                     data-chart-show-legend
