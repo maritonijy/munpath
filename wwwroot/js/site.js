@@ -628,6 +628,12 @@
     });
   });
 
+  // Flash messages should confirm the action without remaining on screen.
+  // Pages may opt out with data-persist-alert when a message must stay visible.
+  document.querySelectorAll('.alert:not([data-persist-alert])').forEach(alert => {
+    window.setTimeout(() => alert.remove(), 3000);
+  });
+
   // Responsive tables: wrap any bare <table> in a horizontal-scroll container
   // so wide tables never force the whole page to scroll sideways on phones.
   document.querySelectorAll('table').forEach(table => {
