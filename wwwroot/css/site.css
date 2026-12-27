@@ -13385,6 +13385,86 @@ body.mp-home-page .mp-overview-college-carousel__viewport {
   }
 }
 
+/* Cross-device responsive safety layer. Keep existing page-specific layouts,
+   but make their shared containers and media safe at every viewport width. */
+html,
+body {
+  max-width: 100%;
+}
+
+body {
+  overflow-x: clip;
+}
+
+img,
+svg,
+video,
+canvas,
+iframe {
+  max-width: 100%;
+}
+
+button,
+input,
+select,
+textarea {
+  max-width: 100%;
+}
+
+body.mp-home-page .row > *,
+body.mp-home-page .mp-about-grid > *,
+body.mp-home-page .mp-catalog-grid > *,
+body.mp-home-page .mp-home-hero .row > * {
+  min-width: 0;
+}
+
+@media (max-width: 1199.98px) {
+  body.mp-home-page .mp-home-login-card,
+  body.mp-home-page .mp-login-intro,
+  body.mp-home-page .mp-home-hero .col-lg-6 {
+    max-width: 100%;
+  }
+
+  body.mp-home-page .mp-catalog-content > .container,
+  body.mp-home-page .mp-about-content > .container {
+    width: 100%;
+  }
+}
+
+@media (max-width: 991.98px) {
+  body.mp-home-page .mp-home-hero .row {
+    align-items: stretch;
+  }
+
+  body.mp-home-page .mp-home-login-card {
+    width: 100%;
+  }
+
+  body.mp-home-page .mp-catalog-card,
+  body.mp-home-page .mp-about-article,
+  body.mp-home-page .mp-about-toc {
+    min-width: 0;
+  }
+}
+
+@media (max-width: 575.98px) {
+  body.mp-home-page .mp-home-hero .container,
+  body.mp-home-page .mp-catalog-hero .container,
+  body.mp-home-page .mp-catalog-content .container,
+  body.mp-home-page .mp-about-hero .container,
+  body.mp-home-page .mp-about-content .container {
+    width: 100%;
+  }
+
+  body.mp-home-page .mp-login-card,
+  body.mp-home-page .mp-home-login-card,
+  body.mp-home-page .mp-catalog-card,
+  body.mp-home-page .mp-about-article,
+  body.mp-home-page .mp-about-toc {
+    overflow-wrap: anywhere;
+  }
+}
+
 /* Final Overview boundary reset: the legacy 11vw inset must not shift the
    hero inward compared with About, FAQs, and the other landing sections. */
 @media (min-width: 901px) {
