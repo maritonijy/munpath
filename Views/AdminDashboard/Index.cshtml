@@ -116,14 +116,6 @@
     </article>
 </div>
 
-<p class="mp-admin-note">
-    <strong>Active scope:</strong> @Model.FilterSummary.
-    @if (Model.TotalStudents == 0)
-    {
-        <span>No student matches this filter.</span>
-    }
-</p>
-
 <div class="mp-admin-dashboard-primary">
     <section class="mp-admin-card mp-admin-card--school-chart" aria-labelledby="students-per-school-title">
         <div class="mp-admin-card__head">
@@ -138,6 +130,8 @@
         {
             <div class="mp-admin-chart" style="min-height: 260px;">
                 <canvas data-chart-type="bar"
+                        data-chart-filter="schoolId"
+                        data-chart-filter-values="@Html.Raw(AdminChartData.Attr(Model.Schools.Select(school => school.SchoolId).ToList()))"
                         data-chart-labels="@Html.Raw(AdminChartData.Attr(schoolLabels))"
                         data-chart-datasets="@Html.Raw(AdminChartData.Attr(new[] {
                             new { label = "Registered students", data = schoolStudents },
@@ -166,7 +160,7 @@
                 @foreach (var (program, index) in topPrograms.Select((item, index) => (item, index)))
                 {
                     var share = (int)Math.Round(program.Count * 100d / topProgramTotal);
-                    <li class="mp-admin-ranking__item">
+                    <li class="mp-admin-ranking__item" data-dashboard-filter="program" data-dashboard-filter-value="@program.Code" tabindex="0" role="button" aria-label="Filter dashboard by @program.Label">
                         <span class="mp-admin-ranking__rank">@(index + 1)</span>
                         <span class="mp-admin-ranking__copy">
                             <strong>@program.Label</strong>
@@ -222,6 +216,8 @@
         {
             <div class="mp-admin-chart">
                 <canvas data-chart-type="doughnut"
+                        data-chart-filter="strand"
+                        data-chart-filter-values="@Html.Raw(AdminChartData.Attr(strandLabels))"
                         data-chart-labels="@Html.Raw(AdminChartData.Attr(strandLabels))"
                         data-chart-datasets="@Html.Raw(AdminChartData.Attr(new[] { new { label = "Students", data = strandValues } }))"></canvas>
             </div>
@@ -247,10 +243,6 @@
         }
     </section>
 </div>
-
-<p class="mp-admin-note mt-3">
-    Program figures describe model recommendations, not enrolment, stated preference or admission outcomes.
-</p>
 
 @section Scripts {
     <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>

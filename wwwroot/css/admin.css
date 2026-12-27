@@ -939,6 +939,27 @@ body.mp-dashboard--admin .mp-admin-note {
   font-size: .78rem;
 }
 
+/* The dashboard is a visual surface; filters and chart labels carry the
+   context, while explanatory paragraphs stay out of the primary canvas. */
+body.mp-dashboard--admin .mp-admin-head > div > p,
+body.mp-dashboard--admin .mp-admin-dashboard-primary .mp-admin-card__head p,
+body.mp-dashboard--admin .mp-admin-dashboard-secondary .mp-admin-card__head p,
+body.mp-dashboard--admin .mp-stat__note,
+body.mp-dashboard--admin .mp-admin-ranking__copy small,
+body.mp-dashboard--admin .mp-activity-list__copy small {
+  display: none;
+}
+
+body.mp-dashboard--admin .mp-admin-ranking__item {
+  cursor: pointer;
+}
+
+body.mp-dashboard--admin .mp-admin-ranking__item:hover,
+body.mp-dashboard--admin .mp-admin-ranking__item:focus-visible {
+  background: #14284a;
+  outline: none;
+}
+
 body.mp-dashboard--admin .mp-admin-dashboard-primary {
   display: grid;
   grid-template-columns: minmax(0, 1.48fr) minmax(290px, .92fr) minmax(270px, .78fr);

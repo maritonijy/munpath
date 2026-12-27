@@ -29,6 +29,16 @@
     };
   }
 
+  function submitDashboardFilter(name, value) {
+    if (!name || value === undefined || value === null || value === '') return;
+    var form = document.querySelector('.mp-admin-filter');
+    var field = form && form.querySelector('[name="' + name + '"]');
+    if (!field) return;
+    field.value = value;
+    if (typeof form.requestSubmit === 'function') form.requestSubmit();
+    else form.submit();
+  }
+
   function build(canvas) {
     var type = canvas.getAttribute('data-chart-type') || 'bar';
     var labels = readJson(canvas, 'data-chart-labels', []);
@@ -36,6 +46,8 @@
     var colors = themeColors();
     var horizontal = canvas.hasAttribute('data-chart-horizontal');
     var stacked = canvas.hasAttribute('data-chart-stacked');
+    var filterName = canvas.getAttribute('data-chart-filter');
+    var filterValues = readJson(canvas, 'data-chart-filter-values', []);
 
     var prepared = datasets.map(function (dataset, index) {
       var base = palette[index % palette.length];
@@ -64,6 +76,11 @@
         maintainAspectRatio: false,
         indexAxis: horizontal ? 'y' : 'x',
         interaction: { mode: 'index', intersect: false },
+        onClick: function (event, elements) {
+          if (!filterName || !elements || !elements.length) return;
+          var index = elements[0].index;
+          submitDashboardFilter(filterName, filterValues[index] ?? labels[index]);
+        },
         plugins: {
           legend: {
             display: datasets.length > 1,
@@ -114,6 +131,19 @@
       if (canvas.dataset.chartReady === 'true') return;
       canvas.dataset.chartReady = 'true';
       build(canvas);
+    });
+
+    document.querySelectorAll('[data-dashboard-filter][data-dashboard-filter-value]').forEach(function (item) {
+      var activate = function () {
+        submitDashboardFilter(item.dataset.dashboardFilter, item.dataset.dashboardFilterValue);
+      };
+      item.addEventListener('click', activate);
+      item.addEventListener('keydown', function (event) {
+        if (event.key === 'Enter' || event.key === ' ') {
+          event.preventDefault();
+          activate();
+        }
+      });
     });
   }
 
