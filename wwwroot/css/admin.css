@@ -1203,3 +1203,50 @@ body.mp-dashboard--admin .mp-admin-pagination__links span {
     grid-column: auto;
   }
 }
+
+/* Power BI-style visual canvas: four equal panels, restrained headings, and
+   charts doing most of the communication. */
+body.mp-dashboard--admin .mp-admin-visual-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: .85rem;
+  margin-bottom: .85rem;
+}
+
+body.mp-dashboard--admin .mp-admin-visual-card {
+  min-height: 25rem;
+  padding: 1rem 1.1rem .85rem;
+  border-color: #385d70;
+  border-radius: 14px;
+  background: #19313d;
+}
+
+body.mp-dashboard--admin .mp-admin-visual-card .mp-admin-card__head {
+  margin-bottom: .25rem;
+}
+
+body.mp-dashboard--admin .mp-admin-visual-card .mp-admin-card__head h2 {
+  color: #eef8ff;
+  font-family: Georgia, 'Times New Roman', serif;
+  font-size: 1.25rem;
+  letter-spacing: -.02em;
+}
+
+body.mp-dashboard--admin .mp-admin-visual-card .mp-admin-chart,
+body.mp-dashboard--admin .mp-admin-visual-card .mp-admin-chart--donut {
+  min-height: 20rem;
+}
+
+body.mp-dashboard--admin .mp-admin-visual-card canvas {
+  max-height: 20rem;
+}
+
+body.mp-dashboard--admin .mp-admin-visual-card .mp-admin-empty {
+  margin-top: 2rem;
+}
+
+@media (max-width: 767.98px) {
+  body.mp-dashboard--admin .mp-admin-visual-grid {
+    grid-template-columns: 1fr;
+  }
+}

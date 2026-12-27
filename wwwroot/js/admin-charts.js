@@ -39,6 +39,29 @@
     else form.submit();
   }
 
+  var centerTextPlugin = {
+    id: 'adminCenterText',
+    afterDraw: function (chart, args, options) {
+      if (!options || !options.text || !chart.chartArea) return;
+      var area = chart.chartArea;
+      var context = chart.ctx;
+      var x = (area.left + area.right) / 2;
+      var y = (area.top + area.bottom) / 2;
+      context.save();
+      context.textAlign = 'center';
+      context.textBaseline = 'middle';
+      context.fillStyle = '#F4F8FF';
+      context.font = '800 1.55rem Figtree, sans-serif';
+      context.fillText(options.text, x, y - 8);
+      if (options.label) {
+        context.fillStyle = '#AFC4D8';
+        context.font = '600 .62rem Figtree, sans-serif';
+        context.fillText(options.label, x, y + 14);
+      }
+      context.restore();
+    }
+  };
+
   function build(canvas) {
     var type = canvas.getAttribute('data-chart-type') || 'bar';
     var labels = readJson(canvas, 'data-chart-labels', []);
@@ -48,6 +71,7 @@
     var stacked = canvas.hasAttribute('data-chart-stacked');
     var filterName = canvas.getAttribute('data-chart-filter');
     var filterValues = readJson(canvas, 'data-chart-filter-values', []);
+    var uniformColor = canvas.getAttribute('data-chart-uniform-color');
 
     var prepared = datasets.map(function (dataset, index) {
       var base = palette[index % palette.length];
@@ -55,9 +79,11 @@
       return {
         label: dataset.label || '',
         data: dataset.data || [],
-        backgroundColor: isLine ? 'rgba(27,47,122,.12)' : (datasets.length === 1
-          ? labels.map(function (_, labelIndex) { return palette[labelIndex % palette.length]; })
-          : base),
+        backgroundColor: isLine ? 'rgba(27,47,122,.12)' : (uniformColor
+          ? uniformColor
+          : (datasets.length === 1
+            ? labels.map(function (_, labelIndex) { return palette[labelIndex % palette.length]; })
+            : base)),
         borderColor: isLine ? base : (datasets.length === 1 ? palette[index % palette.length] : base),
         borderWidth: isLine ? 2 : 1,
         borderRadius: isLine ? 0 : 6,
@@ -71,6 +97,7 @@
     return new Chart(canvas.getContext('2d'), {
       type: type,
       data: { labels: labels, datasets: prepared },
+      plugins: [centerTextPlugin],
       options: {
         responsive: true,
         maintainAspectRatio: false,
@@ -82,8 +109,12 @@
           submitDashboardFilter(filterName, filterValues[index] ?? labels[index]);
         },
         plugins: {
+          adminCenterText: {
+            text: canvas.getAttribute('data-chart-center-text'),
+            label: canvas.getAttribute('data-chart-center-label')
+          },
           legend: {
-            display: datasets.length > 1,
+            display: datasets.length > 1 || canvas.hasAttribute('data-chart-show-legend'),
             position: 'bottom',
             labels: {
               color: colors.muted,
