@@ -1097,6 +1097,101 @@ body.mp-dashboard--admin .mp-admin-card__head p {
   font-size: .74rem;
 }
 
+/* Evaluation submissions use the same compact blue workspace as the admin
+   dashboard instead of the softer public dashboard surfaces. */
+body.mp-dashboard--admin .mp-evaluation-submissions-page .mp-dash-welcome,
+body.mp-dashboard--admin .mp-evaluation-submissions-page .mp-dash-section {
+  border-color: #3f679b;
+  border-radius: 14px;
+  background: #0d1e3a;
+  box-shadow: none;
+}
+
+body.mp-dashboard--admin .mp-evaluation-submissions-page .mp-dash-welcome {
+  min-height: 0;
+  padding: 1.45rem 1.65rem;
+}
+
+body.mp-dashboard--admin .mp-evaluation-submissions-page .mp-dash-welcome h1,
+body.mp-dashboard--admin .mp-evaluation-submissions-page .mp-dash-section h2 {
+  color: #f5f7ff;
+}
+
+body.mp-dashboard--admin .mp-evaluation-submissions-page .mp-dash-welcome p,
+body.mp-dashboard--admin .mp-evaluation-submissions-page .mp-dash-section p,
+body.mp-dashboard--admin .mp-evaluation-submissions-page .mp-dash-eyebrow {
+  color: #b8c7e2;
+}
+
+body.mp-dashboard--admin .mp-evaluation-submissions-page .mp-dash-section {
+  padding: 1.05rem 1.1rem 1.15rem;
+}
+
+body.mp-dashboard--admin .mp-evaluation-submissions-page .mp-dash-section__heading {
+  margin: 0 0 .75rem;
+}
+
+body.mp-dashboard--admin .mp-evaluation-submissions-page .mp-evaluation-submission-table {
+  --bs-table-color: #edf3ff;
+  --bs-table-bg: transparent;
+  --bs-table-border-color: #294b79;
+  --bs-table-hover-color: #fff;
+  --bs-table-hover-bg: #14284a;
+  margin-bottom: 0;
+}
+
+body.mp-dashboard--admin .mp-evaluation-submissions-page .mp-evaluation-submission-table thead th {
+  color: #b8c7e2;
+  background: #091a34;
+  border-bottom-color: #3f679b;
+  font-size: .72rem;
+  font-weight: 800;
+  letter-spacing: .06em;
+  text-transform: uppercase;
+}
+
+body.mp-dashboard--admin .mp-evaluation-submissions-page .mp-evaluation-submission-table tbody th,
+body.mp-dashboard--admin .mp-evaluation-submissions-page .mp-evaluation-submission-table tbody td {
+  border-bottom-color: #294b79;
+  color: #edf3ff;
+}
+
+body.mp-dashboard--admin .mp-evaluation-submissions-page .mp-evaluation-submission-table tbody tr:last-child > * {
+  border-bottom: 0;
+}
+
+body.mp-dashboard--admin .mp-evaluation-submissions-page .mp-evaluation-submission-table .text-secondary {
+  color: #9db1d2 !important;
+}
+
+body.mp-dashboard--admin .mp-evaluation-submissions-page .btn-primary {
+  border-color: #2f6cf5;
+  background: #2f6cf5;
+}
+
+body.mp-dashboard--admin .mp-evaluation-submissions-page .btn-outline-primary {
+  color: #a9c8ff;
+  border-color: #557db8;
+}
+
+body.mp-dashboard--admin .mp-evaluation-submissions-page .btn-outline-primary:hover,
+body.mp-dashboard--admin .mp-evaluation-submissions-page .btn-outline-primary:focus-visible {
+  color: #fff;
+  border-color: #8ab0ff;
+  background: #2453a1;
+}
+
+body.mp-dashboard--admin .mp-evaluation-submissions-page .btn-outline-danger {
+  color: #ff7b8a;
+  border-color: #e8485d;
+}
+
+body.mp-dashboard--admin .mp-evaluation-submissions-page .btn-outline-danger:hover,
+body.mp-dashboard--admin .mp-evaluation-submissions-page .btn-outline-danger:focus-visible {
+  color: #fff;
+  background: #a1263b;
+}
+
 body.mp-dashboard--admin .mp-admin-chart {
   min-height: 250px;
 }
