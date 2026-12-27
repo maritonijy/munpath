@@ -394,6 +394,14 @@ html[data-dashboard-theme="dark"] .mp-admin-pill--info {
   border-color: var(--mp-gold);
 }
 
+.mp-admin-pagination__links span[aria-current="page"] {
+  border-color: #5f96ff;
+  color: #ffffff;
+  background: #2f6df6;
+  box-shadow: 0 0 0 2px rgba(95, 150, 255, .18);
+  font-weight: 700;
+}
+
 .mp-admin-progress {
   display: flex;
   align-items: center;
