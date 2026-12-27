@@ -343,8 +343,8 @@ html[data-dashboard-theme="dark"] .mp-admin-pill--info {
 .mp-admin-note {
   margin: 0 0 1rem;
   padding: .75rem .9rem;
-  border-left: 3px solid var(--mp-gold);
-  border-radius: 0 10px 10px 0;
+  border: 1px solid var(--mp-admin-border);
+  border-radius: 10px;
   background: var(--mp-admin-surface-alt);
   color: var(--mp-admin-muted);
   font-size: .84rem;
@@ -990,7 +990,7 @@ body.mp-dashboard--admin .mp-stat__note {
 
 body.mp-dashboard--admin .mp-admin-note {
   color: #b8c9e6;
-  border-left-color: #f4c542;
+  border-color: #29466d;
   background: transparent;
   font-size: .78rem;
 }
