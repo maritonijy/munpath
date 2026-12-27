@@ -13650,3 +13650,274 @@ body.mp-home-page .mp-home-hero .row > * {
     letter-spacing: -.02em;
   }
 }
+/* Compact public catalog footer spacing */
+@media (max-width: 680px) {
+  body.mp-public-catalog-page .mp-public-catalog-main,
+  body.mp-public-catalog-page .mp-catalog-content {
+    min-height: 0;
+  }
+
+  body.mp-public-catalog-page main {
+    min-height: 0 !important;
+  }
+
+  body.mp-public-catalog-page .mp-catalog-content {
+    padding-bottom: 1rem;
+  }
+
+  body.mp-public-catalog-page .mp-catalog-source {
+    margin-bottom: 0 !important;
+  }
+
+  body.mp-public-catalog-page .mp-footer {
+    margin-top: 0;
+    padding: 1rem 0 .6rem !important;
+  }
+
+  body.mp-public-catalog-page footer {
+    margin-top: 0 !important;
+    padding-top: 1rem !important;
+    padding-bottom: .75rem !important;
+  }
+}
+/* Mobile-wide title scale: keep pages readable and prevent oversized headings. */
+@media (max-width: 575.98px) {
+  body h1 {
+    font-size: clamp(1.65rem, 7.2vw, 2.05rem) !important;
+    line-height: 1.12 !important;
+  }
+
+  body h2 {
+    font-size: clamp(1.35rem, 6vw, 1.75rem) !important;
+    line-height: 1.18 !important;
+  }
+
+  body h3 {
+    font-size: clamp(1.05rem, 4.8vw, 1.35rem) !important;
+    line-height: 1.22 !important;
+  }
+
+  body h4 {
+    font-size: clamp(.98rem, 4.2vw, 1.15rem) !important;
+    line-height: 1.25 !important;
+  }
+
+  body #developer-message img,
+  body .developer-card img,
+  body .mp-developer-card img,
+  body [class*="developer-card"] img {
+    width: 48px !important;
+    height: 48px !important;
+    min-width: 48px !important;
+    min-height: 48px !important;
+  }
+
+  body #developer-message .developer-card h3,
+  body #developer-message .mp-developer-card h3,
+  body #developer-message [class*="developer-card"] h3,
+  body .developer-card h3,
+  body .mp-developer-card h3 {
+    font-size: 1.05rem !important;
+    line-height: 1.2 !important;
+  }
+}
+/* Apply the same compact title scale to tablet-sized mobile layouts. */
+@media (min-width: 576px) and (max-width: 767.98px) {
+  body h1 { font-size: 2rem !important; line-height: 1.12 !important; }
+  body h2 { font-size: 1.7rem !important; line-height: 1.18 !important; }
+  body h3 { font-size: 1.3rem !important; line-height: 1.22 !important; }
+  body h4 { font-size: 1.1rem !important; line-height: 1.25 !important; }
+
+  body #developer-message img,
+  body .developer-card img,
+  body .mp-developer-card img,
+  body [class*="developer-card"] img {
+    width: 52px !important;
+    height: 52px !important;
+    min-width: 52px !important;
+    min-height: 52px !important;
+  }
+}
+/* Mobile developer messages use a compact comment-style layout. */
+@media (max-width: 767.98px) {
+  body #developer-message .developer-card,
+  body #developer-message .mp-developer-card,
+  body #developer-message [class*="developer-card"] {
+    display: grid;
+    grid-template-columns: 48px minmax(0, 1fr);
+    column-gap: .7rem;
+    align-items: start;
+  }
+
+  body #developer-message .developer-card > img,
+  body #developer-message .mp-developer-card > img,
+  body #developer-message [class*="developer-card"] > img {
+    grid-column: 1;
+    grid-row: 1 / span 2;
+    width: 48px !important;
+    height: 48px !important;
+    min-width: 48px !important;
+    min-height: 48px !important;
+    margin: 0 !important;
+  }
+
+  body #developer-message .developer-card > h3,
+  body #developer-message .developer-card > h4,
+  body #developer-message .mp-developer-card > h3,
+  body #developer-message .mp-developer-card > h4,
+  body #developer-message [class*="developer-card"] > h3,
+  body #developer-message [class*="developer-card"] > h4 {
+    grid-column: 2;
+    margin: .15rem 0 .25rem !important;
+    align-self: center;
+    font-size: 1rem !important;
+    line-height: 1.2 !important;
+  }
+
+  body #developer-message .developer-card > p,
+  body #developer-message .mp-developer-card > p,
+  body #developer-message [class*="developer-card"] > p {
+    grid-column: 2;
+    margin: .1rem 0 0 !important;
+    font-size: .9rem !important;
+    line-height: 1.45 !important;
+  }
+}
+/* Keep the mobile landing navigation visually closer to the MunPath logo. */
+@media (max-width: 767.98px) {
+  body.mp-home-page:not(.mp-public-catalog-page) .mp-navbar > .container {
+    row-gap: .15rem !important;
+  }
+
+  body.mp-home-page:not(.mp-public-catalog-page) .mp-navbar .navbar-brand {
+    margin-bottom: -.15rem !important;
+  }
+
+  body.mp-home-page:not(.mp-public-catalog-page) .mp-navbar .navbar-collapse {
+    margin-top: -.45rem !important;
+    padding-top: 0 !important;
+  }
+}
+/* On small landing-page screens, place the navigation under the logo. */
+@media (max-width: 767.98px) {
+  body.mp-home-page:not(.mp-public-catalog-page) .mp-navbar > .container {
+    display: flex !important;
+    flex-wrap: wrap !important;
+    align-items: center !important;
+    row-gap: .2rem !important;
+  }
+
+  body.mp-home-page:not(.mp-public-catalog-page) .mp-navbar .navbar-brand {
+    flex: 0 0 100% !important;
+    width: 100% !important;
+    margin-bottom: 0 !important;
+  }
+
+  body.mp-home-page:not(.mp-public-catalog-page) .mp-navbar .navbar-collapse {
+    flex: 0 0 100% !important;
+    width: 100% !important;
+    margin-top: 0 !important;
+    padding-top: 0 !important;
+  }
+
+  body.mp-home-page:not(.mp-public-catalog-page) .mp-navbar .navbar-collapse > .d-flex {
+    width: 100% !important;
+    justify-content: flex-start !important;
+  }
+}
+/* Restore readable sizing after placing the landing navigation on its own row. */
+@media (max-width: 767.98px) {
+  body.mp-home-page:not(.mp-public-catalog-page) .mp-navbar .navbar-brand {
+    font-size: 1.35rem !important;
+    line-height: 1 !important;
+    gap: .35rem !important;
+  }
+
+  body.mp-home-page:not(.mp-public-catalog-page) .mp-navbar .navbar-brand img {
+    width: 34px !important;
+    height: 34px !important;
+  }
+
+  body.mp-home-page:not(.mp-public-catalog-page) .mp-navbar .navbar-collapse a {
+    font-size: .86rem !important;
+    line-height: 1.2 !important;
+  }
+
+  body.mp-home-page:not(.mp-public-catalog-page) .mp-navbar .navbar-collapse > .d-flex {
+    gap: .9rem !important;
+    padding: .2rem 0 .3rem !important;
+  }
+}
+
+@media (max-width: 767.98px) {
+  body.mp-home-page:not(.mp-public-catalog-page) .mp-navbar .navbar-brand {
+    font-size: 1.65rem !important;
+  }
+
+  body.mp-home-page:not(.mp-public-catalog-page) .mp-navbar .navbar-brand > *,
+  body.mp-home-page:not(.mp-public-catalog-page) .mp-navbar .navbar-brand strong,
+  body.mp-home-page:not(.mp-public-catalog-page) .mp-navbar .navbar-brand b {
+    font-size: 1.65rem !important;
+    line-height: 1 !important;
+  }
+}
+@media (max-width: 767.98px) {
+  body.mp-home-page:not(.mp-public-catalog-page) .mp-navbar .navbar-brand > span,
+  body.mp-home-page:not(.mp-public-catalog-page) .mp-navbar .navbar-brand .mp-brand-name,
+  body.mp-home-page:not(.mp-public-catalog-page) .mp-navbar .navbar-brand .brand-text {
+    font-size: 1.45rem !important;
+    line-height: 1 !important;
+  }
+}
+@media (max-width: 767.98px) {
+  body.mp-home-page:not(.mp-public-catalog-page) .mp-navbar .navbar-brand > span,
+  body.mp-home-page:not(.mp-public-catalog-page) .mp-navbar .navbar-brand .mp-brand-name,
+  body.mp-home-page:not(.mp-public-catalog-page) .mp-navbar .navbar-brand .brand-text {
+    font-size: 1.75rem !important;
+    line-height: 1 !important;
+  }
+}
+@media (max-width: 767.98px) {
+  body.mp-home-page:not(.mp-public-catalog-page) .mp-navbar .navbar-brand {
+    transform: scale(1.45) !important;
+    transform-origin: left center !important;
+    margin-right: 2rem !important;
+  }
+}
+@media (max-width: 767.98px) {
+  body.mp-home-page:not(.mp-public-catalog-page) .mp-navbar .navbar-brand {
+    transform: none !important;
+    margin-right: 0 !important;
+    font-size: 1.65rem !important;
+    line-height: 1 !important;
+  }
+
+  body.mp-home-page:not(.mp-public-catalog-page) .mp-navbar .navbar-brand > span,
+  body.mp-home-page:not(.mp-public-catalog-page) .mp-navbar .navbar-brand > strong,
+  body.mp-home-page:not(.mp-public-catalog-page) .mp-navbar .navbar-brand > b,
+  body.mp-home-page:not(.mp-public-catalog-page) .mp-navbar .navbar-brand .mp-brand-name,
+  body.mp-home-page:not(.mp-public-catalog-page) .mp-navbar .navbar-brand .brand-text {
+    font-size: 1.65rem !important;
+    line-height: 1 !important;
+  }
+}
+@media (max-width: 767.98px) {
+  body.mp-home-page:not(.mp-public-catalog-page) .mp-navbar .navbar-brand {
+    transform: none !important;
+  }
+
+  body.mp-home-page:not(.mp-public-catalog-page) .mp-navbar .navbar-brand > :not(img):not(svg),
+  body.mp-home-page:not(.mp-public-catalog-page) .mp-navbar .navbar-brand > :not(img):not(svg) *,
+  body.mp-home-page:not(.mp-public-catalog-page) .mp-navbar .navbar-brand .logo-text,
+  body.mp-home-page:not(.mp-public-catalog-page) .mp-navbar .navbar-brand .brand-name,
+  body.mp-home-page:not(.mp-public-catalog-page) .mp-navbar .navbar-brand .mp-logo-text,
+  body.mp-home-page:not(.mp-public-catalog-page) .mp-navbar .navbar-brand svg text {
+    font-size: 1.65rem !important;
+    line-height: 1 !important;
+  }
+
+  body.mp-home-page:not(.mp-public-catalog-page) .mp-navbar .navbar-brand > img,
+  body.mp-home-page:not(.mp-public-catalog-page) .mp-navbar .navbar-brand > svg {
+    transform: none !important;
+  }
+}
