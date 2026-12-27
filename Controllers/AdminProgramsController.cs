@@ -17,13 +17,11 @@ namespace MunPath.Controllers;
 public sealed class AdminProgramsController : Controller
 {
     private readonly ApplicationDbContext _db;
-    private readonly AdminAnalyticsService _analytics;
     private readonly AdminActivityLogger _log;
 
-    public AdminProgramsController(ApplicationDbContext db, AdminAnalyticsService analytics, AdminActivityLogger log)
+    public AdminProgramsController(ApplicationDbContext db, AdminActivityLogger log)
     {
         _db = db;
-        _analytics = analytics;
         _log = log;
     }
 
@@ -33,10 +31,27 @@ public sealed class AdminProgramsController : Controller
         ViewData["ActiveDashboardNav"] = "admin-programs";
         ViewData["Title"] = "Program management";
 
-        var data = await _analytics.LoadAsync(new AdminFilterState(), cancellationToken);
-        var topCounts = data.TopPrograms
-            .Where(item => item.Code is not null)
-            .ToDictionary(item => item.Code!, item => item.Count, StringComparer.OrdinalIgnoreCase);
+        var studentIds = await _db.Users.AsNoTracking()
+            .Where(user => user.RoleName == "Student")
+            .Select(user => user.Id)
+            .ToListAsync(cancellationToken);
+        var latestAssessmentRows = await _db.AssessmentHistory.AsNoTracking()
+            .Where(item => studentIds.Contains(item.UserId))
+            .Select(item => new { item.Id, item.UserId, item.CompletedAtUtc, item.RecommendationsJson })
+            .ToListAsync(cancellationToken);
+        var topCounts = latestAssessmentRows
+            .GroupBy(item => item.UserId)
+            .Select(group => group
+                .OrderByDescending(item => item.CompletedAtUtc)
+                .ThenByDescending(item => item.Id)
+                .First())
+            .Select(item => AdminAnalyticsService.DeserializeRecommendations(item.RecommendationsJson)
+                .OrderByDescending(score => score.Score)
+                .ThenBy(score => score.Program, StringComparer.OrdinalIgnoreCase)
+                .FirstOrDefault()?.Program)
+            .Where(code => !string.IsNullOrWhiteSpace(code))
+            .GroupBy(code => ProgramDisplayCatalog.Normalize(code!), StringComparer.OrdinalIgnoreCase)
+            .ToDictionary(group => group.Key, group => group.Count(), StringComparer.OrdinalIgnoreCase);
 
         var profiles = await _db.ProgramProfiles.AsNoTracking().ToListAsync(cancellationToken);
         var rows = profiles
@@ -62,7 +77,7 @@ public sealed class AdminProgramsController : Controller
         page = Math.Clamp(page, 1, pageCount);
         var pagedRows = rows.Skip((page - 1) * pageSize).Take(pageSize).ToList();
 
-        return View(new AdminProgramsPageModel(pagedRows, total, page, pageSize, pageCount, q, data.TotalStudents));
+        return View(new AdminProgramsPageModel(pagedRows, total, page, pageSize, pageCount, q, studentIds.Count));
     }
 
     [HttpGet("/Admin/Programs/{code}/Edit")]
