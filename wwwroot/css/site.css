@@ -1102,6 +1102,44 @@ body.mp-home-page .mp-home-auth-footer {
 }
 
 @media (max-width: 991.98px) {
+    body.mp-home-page .mp-navbar .navbar-toggler {
+        display: none !important;
+    }
+
+    body.mp-home-page .mp-navbar .navbar-collapse {
+        position: static;
+        display: flex !important;
+        flex-basis: 100%;
+        width: 100%;
+        max-height: none;
+        margin: .35rem 0 0 !important;
+        padding: 0;
+        overflow: visible;
+        background: transparent;
+        border: 0;
+        border-radius: 0;
+        box-shadow: none;
+    }
+
+    body.mp-home-page .mp-navbar .navbar-collapse::before {
+        display: none;
+    }
+
+    body.mp-home-page .mp-navbar .navbar-collapse > .navbar-nav {
+        display: flex;
+        flex-direction: row;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: .1rem .25rem !important;
+        width: 100%;
+    }
+
+    body.mp-home-page .mp-navbar .navbar-collapse .nav-link {
+        min-height: 34px;
+        padding: .35rem .45rem;
+        font-size: .85rem;
+    }
+
     body.mp-public-catalog-page .mp-navbar .navbar-toggler {
         display: none !important;
     }

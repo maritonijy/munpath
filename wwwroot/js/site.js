@@ -358,9 +358,9 @@
   };
   brandify(document.body);
 
-  // Public catalog header: show it again while moving down the page and hide
-  // it while moving up, keeping the reading area clear on long mobile pages.
-  const publicNav = document.querySelector('.mp-public-catalog-page .mp-navbar');
+  // Public headers: show them again while moving down the page and hide them
+  // while moving up, keeping the reading area clear on long mobile pages.
+  const publicNav = document.querySelector('.mp-home-page .mp-navbar, .mp-public-catalog-page .mp-navbar');
   if (publicNav) {
     let previousScrollY = window.scrollY;
     let scrollFrame = 0;
