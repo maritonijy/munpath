@@ -19,7 +19,8 @@
     </div>
 </section>
 
-<form method="get" asp-controller="AdminAnalytics" asp-action="Index" class="mp-admin-filter" role="search" aria-label="Analytics filters">
+<form method="get" asp-controller="AdminAnalytics" asp-action="Index" class="mp-admin-filter" role="search" aria-label="Analytics filters"
+      data-dashboard-base-url="@Url.Action("Index", "AdminAnalytics")">
     <div>
         <label for="schoolId">School</label>
         <select id="schoolId" name="schoolId" class="form-select">
@@ -59,8 +60,9 @@
         <input id="to" type="date" name="to" class="form-control" value="@(Model.Filter.To?.ToString("yyyy-MM-dd"))" />
     </div>
     <div class="mp-admin-filter__actions">
-        <button type="submit" class="btn btn-primary">Apply</button>
-        <a class="btn btn-outline-secondary" asp-controller="AdminAnalytics" asp-action="Index">Reset</a>
+        <button type="button" class="btn btn-outline-secondary" data-dashboard-clear-filters>
+            <i class="bi bi-x-circle me-1" aria-hidden="true"></i>Clear filters
+        </button>
     </div>
 </form>
 

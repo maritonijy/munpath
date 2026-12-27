@@ -179,7 +179,9 @@ public sealed class AdminAnalyticsService
         {
             var strand = filter.Strand;
             studentQuery = studentQuery.Where(user =>
-                _db.studentAcademicRecords.Any(record => record.UserId == user.Id && record.Strand == strand));
+                _db.studentAcademicRecords.Any(record => record.UserId == user.Id &&
+                    (record.Strand == strand ||
+                     (strand == "GAS" && (record.Strand == null || record.Strand == "" || record.Strand == "UNSPECIFIED")))));
         }
 
         var students = await studentQuery
@@ -196,10 +198,13 @@ public sealed class AdminAnalyticsService
 
         var studentIds = students.Select(student => student.Id).ToHashSet();
 
-        var strandByUser = await _db.studentAcademicRecords.AsNoTracking()
+        var strandRows = await _db.studentAcademicRecords.AsNoTracking()
             .Where(record => record.Strand != null && studentIds.Contains(record.UserId))
             .Select(record => new { record.UserId, record.Strand })
-            .ToDictionaryAsync(record => record.UserId, record => record.Strand!, cancellationToken);
+            .ToListAsync(cancellationToken);
+        var strandByUser = strandRows.ToDictionary(
+            record => record.UserId,
+            record => NormalizeDashboardStrand(record.Strand));
 
         // The dashboard only ever reports a student's latest assessment, so read one
         // row per student rather than every assessment they have ever submitted.
@@ -349,7 +354,7 @@ public sealed class AdminAnalyticsService
                 var schoolName = schoolId > 0 && schoolById.TryGetValue(schoolId, out var school)
                     ? school.Name
                     : "No school recorded";
-                var strand = strandByUser.GetValueOrDefault(student.Id) ?? "Not recorded";
+                var strand = strandByUser.GetValueOrDefault(student.Id) ?? "GAS";
                 return new
                 {
                     SchoolId = schoolId,
@@ -379,7 +384,7 @@ public sealed class AdminAnalyticsService
             .ToList();
 
         var strandDistribution = students
-            .Select(student => strandByUser.TryGetValue(student.Id, out var strand) ? strand : "Not recorded")
+            .Select(student => strandByUser.GetValueOrDefault(student.Id) ?? "GAS")
             .GroupBy(strand => strand, StringComparer.OrdinalIgnoreCase)
             .Select(group => new AdminLabelCount(group.Key, null, group.Count()))
             .OrderByDescending(item => item.Count)
@@ -595,6 +600,13 @@ public sealed class AdminAnalyticsService
 
         return parts.Count == 0 ? "All students and assessments" : string.Join(" · ", parts);
     }
+
+    private static string NormalizeDashboardStrand(string? strand) =>
+        string.IsNullOrWhiteSpace(strand) ||
+        strand.Equals("UNSPECIFIED", StringComparison.OrdinalIgnoreCase) ||
+        strand.Equals("N/A", StringComparison.OrdinalIgnoreCase)
+            ? "GAS"
+            : strand.Trim().ToUpperInvariant();
 
     public static double OverallAcademic(RecommendationRequestDto request) =>
         Subjects.Average(subject => subject.Score(request) * 100d / 2);

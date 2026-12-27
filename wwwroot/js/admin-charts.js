@@ -54,6 +54,13 @@
     return form && form.getAttribute('data-dashboard-base-url');
   }
 
+  function submitDashboardFilterForm() {
+    var form = document.querySelector('.mp-admin-filter');
+    if (!form) return;
+    if (typeof form.requestSubmit === 'function') form.requestSubmit();
+    else form.submit();
+  }
+
   function cloneArray(value) {
     return Array.isArray(value) ? value.slice() : value;
   }
@@ -262,7 +269,7 @@
   function clearDashboardFilters() {
     var form = document.querySelector('.mp-admin-filter');
     if (!form) return;
-    var hasServerScope = !!serverFilterState || ['program', 'from', 'to'].some(function (name) {
+    var hasServerScope = !!serverFilterState || !activeFilter && ['schoolId', 'strand', 'program', 'from', 'to'].some(function (name) {
       var field = form.querySelector('[name="' + name + '"]');
       return field && field.value;
     });
@@ -469,14 +476,13 @@
           return;
         }
         if (serverFilterState && String(serverFilterState.value) !== String(field.value)) {
-          var form = document.querySelector('.mp-admin-filter');
-          if (form && typeof form.requestSubmit === 'function') form.requestSubmit();
-          else if (form) form.submit();
+          submitDashboardFilterForm();
           return;
         }
         var record = findFilterRecord(filterName, field.value);
         var index = filterIndex(record, field.value);
         if (record && index >= 0) applyVisualFilter(filterName, index);
+        else submitDashboardFilterForm();
       });
     });
 
@@ -484,10 +490,7 @@
       var field = dashboardFilterField(filterName);
       if (!field) return;
       field.addEventListener('change', function () {
-        var form = document.querySelector('.mp-admin-filter');
-        if (!form) return;
-        if (typeof form.requestSubmit === 'function') form.requestSubmit();
-        else form.submit();
+        submitDashboardFilterForm();
       });
     });
 
