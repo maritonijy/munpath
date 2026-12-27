@@ -3,7 +3,7 @@
     ViewData["Title"] = "School management";
     ViewData["ActiveDashboardNav"] = "admin-schools";
     Layout = "_DashboardLearningLayout";
-    string PageUrl(int page) => Url.Action("Index", new { q = Model.Query, status = Model.Status, page }) ?? "#";
+    string PageUrl(int page) => Url.Action("Index", new { q = Model.Query, status = Model.Status, type = Model.Type, page }) ?? "#";
 }
 
 <section class="mp-admin-head">
@@ -48,6 +48,15 @@
             <option value="">All schools</option>
             <option value="active" selected="@(Model.Status == "active")">Active</option>
             <option value="inactive" selected="@(Model.Status == "inactive")">Inactive</option>
+        </select>
+    </div>
+    <div>
+        <label for="type">Institution type</label>
+        <select id="type" name="type" class="form-select">
+            <option value="">All types</option>
+            <option value="College" selected="@(Model.Type == "College")">College</option>
+            <option value="High school" selected="@(Model.Type == "High school")">High school</option>
+            <option value="Other" selected="@(Model.Type == "Other")">Other</option>
         </select>
     </div>
     <div class="mp-admin-filter__actions">

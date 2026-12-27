@@ -25,7 +25,7 @@ public sealed class AdminSchoolsController : Controller
     }
 
     [HttpGet("/Admin/Schools")]
-    public async Task<IActionResult> Index(string? q, string? status, int page = 1, CancellationToken cancellationToken = default)
+    public async Task<IActionResult> Index(string? q, string? status, string? type, int page = 1, CancellationToken cancellationToken = default)
     {
         ViewData["ActiveDashboardNav"] = "admin-schools";
         ViewData["Title"] = "School management";
@@ -50,11 +50,18 @@ public sealed class AdminSchoolsController : Controller
         {
             var stat = stats.GetValueOrDefault(school.Id);
             return new AdminSchoolRow(
-                school.Id, school.Name, school.Sector, school.Address, school.Website, school.IsActive,
+                school.Id, school.Name, school.Sector, SchoolTypeCatalog.Get(school.Name), school.Address, school.Website, school.IsActive,
                 stat?.Students ?? 0, stat?.Assessments ?? 0, stat?.CompletedStudents ?? 0,
                 stat?.CompletionRate ?? 0, stat?.TopProgram, stat?.TopProgramCount ?? 0,
                 school.UpdatedAtUtc);
         }).ToList();
+
+        if (!string.IsNullOrWhiteSpace(type) && !string.Equals(type, "all", StringComparison.OrdinalIgnoreCase))
+        {
+            rows = rows
+                .Where(row => string.Equals(row.Type, type, StringComparison.OrdinalIgnoreCase))
+                .ToList();
+        }
 
         const int pageSize = 10;
         var total = rows.Count;
@@ -62,7 +69,7 @@ public sealed class AdminSchoolsController : Controller
         page = Math.Clamp(page, 1, pageCount);
         var pagedRows = rows.Skip((page - 1) * pageSize).Take(pageSize).ToList();
 
-        return View(new AdminSchoolsPageModel(pagedRows, total, page, pageSize, pageCount, q, status,
+        return View(new AdminSchoolsPageModel(pagedRows, total, page, pageSize, pageCount, q, status, type,
             rows.Count(row => row.IsActive), rows.Sum(row => row.Students), data.TotalAssessments));
     }
 
@@ -210,11 +217,11 @@ public sealed class AdminSchoolForm
 }
 
 public sealed record AdminSchoolRow(
-    int Id, string Name, string Sector, string? Address, string? Website, bool IsActive,
+    int Id, string Name, string Sector, string Type, string? Address, string? Website, bool IsActive,
     int Students, int Assessments, int CompletedStudents, double CompletionRate,
     string? TopProgram, int TopProgramCount, DateTime UpdatedAtUtc);
 
 public sealed record AdminSchoolsPageModel(
     IReadOnlyList<AdminSchoolRow> Rows, int Total, int Page, int PageSize, int PageCount,
-    string? Query, string? Status,
+    string? Query, string? Status, string? Type,
     int ActiveSchools, int TotalStudents, int TotalAssessments);
