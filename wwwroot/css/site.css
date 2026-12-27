@@ -6906,6 +6906,7 @@ html[data-dashboard-theme="dark"] .mp-radar__label {
 }
 
 .mp-eval-table .mp-eval-question {
+  position: static;
   width: 52%;
   min-width: 19rem;
   font-weight: 500;
