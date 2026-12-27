@@ -15,7 +15,7 @@ public sealed record AdminRecordFilter(
     DateOnly? From = null,
     DateOnly? To = null,
     int Page = 1,
-    int PageSize = 20,
+    int PageSize = 10,
     string Sort = "date_desc");
 
 public sealed record AdminRecordRow(

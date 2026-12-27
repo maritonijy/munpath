@@ -55,7 +55,7 @@ public sealed class AdminSchoolsController : Controller
                 school.UpdatedAtUtc);
         }).ToList();
 
-        return View(new AdminSchoolsPageModel(rows, q, status,
+        return View(new AdminSchoolsPageModel(rows.Take(10).ToList(), q, status,
             rows.Count(row => row.IsActive), rows.Sum(row => row.Students), data.TotalAssessments));
     }
 

@@ -64,7 +64,7 @@
                     </tr>
                 </thead>
                 <tbody>
-                @for (var index = 0; index < program.Lessons.Count; index++)
+                @for (var index = 0; index < Math.Min(program.Lessons.Count, 10); index++)
                 {
                     var lesson = program.Lessons[index];
                     <tr>
@@ -97,7 +97,7 @@
                 <tr><th scope="col">Program</th><th scope="col">Duration</th><th scope="col" class="is-numeric">Lessons</th><th scope="col" class="is-numeric">Total completions</th><th scope="col">Open</th></tr>
             </thead>
             <tbody>
-            @foreach (var roadmap in Model.Programs)
+            @foreach (var roadmap in Model.Programs.Take(10))
             {
                 <tr>
                     <td>@roadmap.Title</td>

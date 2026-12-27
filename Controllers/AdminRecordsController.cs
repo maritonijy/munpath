@@ -46,7 +46,7 @@ public sealed class AdminRecordsController : Controller
         ViewData["ActiveDashboardNav"] = "admin-records";
         ViewData["Title"] = "Assessment records";
 
-        var filter = new AdminRecordFilter(q, schoolId, strand, program, from, to, page, 20, sort);
+        var filter = new AdminRecordFilter(q, schoolId, strand, program, from, to, page, 10, sort);
         var result = await _records.SearchAsync(filter, cancellationToken);
 
         return View(new AdminRecordsPageModel(

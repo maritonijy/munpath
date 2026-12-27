@@ -62,7 +62,7 @@
                     </tr>
                 </thead>
                 <tbody>
-                    @foreach (var counter in Model.Counters)
+                    @foreach (var counter in Model.Counters.Take(10))
                     {
                         <tr>
                             <td>@counter.AttackCategory</td>

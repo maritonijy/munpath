@@ -28,7 +28,7 @@ public sealed class AdminLogsController : Controller
         ViewData["ActiveDashboardNav"] = "admin-logs";
         ViewData["Title"] = "Activity logs";
 
-        const int pageSize = 25;
+        const int pageSize = 10;
         page = Math.Max(1, page);
         var query = _db.AdminActivityLogs.AsNoTracking();
 

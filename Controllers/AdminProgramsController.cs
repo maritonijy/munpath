@@ -56,7 +56,7 @@ public sealed class AdminProgramsController : Controller
             .ThenBy(row => row.Name, StringComparer.OrdinalIgnoreCase)
             .ToList();
 
-        return View(new AdminProgramsPageModel(rows, q, data.TotalStudents));
+        return View(new AdminProgramsPageModel(rows.Take(10).ToList(), q, data.TotalStudents));
     }
 
     [HttpGet("/Admin/Programs/{code}/Edit")]

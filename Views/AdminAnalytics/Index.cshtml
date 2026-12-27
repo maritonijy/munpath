@@ -5,10 +5,10 @@
     ViewData["ActiveDashboardNav"] = "admin-analytics";
     Layout = "_DashboardLearningLayout";
 
-    var rankedSchools = Model.Schools.OrderByDescending(school => school.Students).ToList();
+    var rankedSchools = Model.Schools.OrderByDescending(school => school.Students).Take(10).ToList();
     var subjectLabels = Model.SubjectAverages.Select(item => item.Subject).ToList();
-    var academicSchools = Model.SchoolAcademics.Where(school => school.AcademicRecords > 0).ToList();
-    var selectedProgramSchools = Model.SelectedProgramSchools;
+    var academicSchools = Model.SchoolAcademics.Where(school => school.AcademicRecords > 0).Take(10).ToList();
+    var selectedProgramSchools = Model.SelectedProgramSchools.Take(10).ToList();
 }
 
 <section class="mp-admin-head">
@@ -253,7 +253,7 @@
                 <caption>Average academic result per model recommendation</caption>
                 <thead><tr><th scope="col">Program</th><th scope="col" class="is-numeric">Students</th><th scope="col" class="is-numeric">Average result %</th></tr></thead>
                 <tbody>
-                @foreach (var program in Model.ProgramAcademics)
+                @foreach (var program in Model.ProgramAcademics.Take(10))
                 {
                     <tr>
                         <td>@program.Program</td>

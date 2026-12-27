@@ -35,7 +35,7 @@ public sealed class AdminStudentsController : Controller
         ViewData["ActiveDashboardNav"] = "admin-students";
         ViewData["Title"] = "Student management";
 
-        const int pageSize = 15;
+        const int pageSize = 10;
         page = Math.Max(1, page);
         var query = _db.Users.AsNoTracking().Where(user => user.RoleName == "Student");
 

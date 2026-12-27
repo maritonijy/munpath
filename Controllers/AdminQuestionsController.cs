@@ -52,7 +52,7 @@ public sealed class AdminQuestionsController : Controller
 
         var groups = questions
             .GroupBy(question => question.Section)
-            .Select(group => new AdminQuestionGroup(group.Key, group.ToList()))
+            .Select(group => new AdminQuestionGroup(group.Key, group.Take(10).ToList()))
             .ToList();
 
         return View(new AdminQuestionsPageModel(groups, section, q, archived, questions.Count));
