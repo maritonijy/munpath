@@ -126,6 +126,7 @@
             <div class="mp-admin-chart">
                 <canvas data-chart-type="bar"
                         data-chart-uniform-color="#8FC4D7"
+                        data-chart-show-legend
                         data-chart-filter="schoolId"
                         data-chart-filter-values="@Html.Raw(AdminChartData.Attr(Model.Schools.Select(school => school.SchoolId).ToList()))"
                         data-chart-labels="@Html.Raw(AdminChartData.Attr(schoolLabels))"

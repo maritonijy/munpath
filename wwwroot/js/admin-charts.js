@@ -133,7 +133,9 @@
             callbacks: {
               label: function (context) {
                 var label = context.dataset.label ? context.dataset.label + ': ' : '';
-                var value = context.parsed[horizontal ? 'x' : 'y'];
+                var value = type === 'doughnut' || type === 'pie'
+                  ? context.raw
+                  : context.parsed[horizontal ? 'x' : 'y'];
                 return label + value;
               }
             }
