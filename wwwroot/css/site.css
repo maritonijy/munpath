@@ -13521,3 +13521,18 @@ body.mp-home-page .mp-home-hero .row > * {
     transform: translateY(0) !important;
   }
 }
+
+@media (max-width: 575.98px) {
+  body.mp-home-page.mp-public-catalog-page .mp-navbar .navbar-collapse {
+    margin-right: -.5rem !important;
+  }
+
+  body.mp-home-page.mp-public-catalog-page .mp-navbar .mp-home-nav-button {
+    width: 76px;
+    height: 32px;
+    min-height: 32px;
+    padding: .2rem .55rem;
+    font-size: .85rem;
+    line-height: 1;
+  }
+}
