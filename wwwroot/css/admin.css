@@ -188,6 +188,17 @@ html .mp-admin-filter .form-select {
   }
 }
 
+@media (min-width: 992px) {
+  .mp-kpi-grid--record {
+    display: flex;
+    flex-wrap: nowrap;
+  }
+
+  .mp-kpi-grid--record .mp-kpi {
+    flex: 1 1 0;
+  }
+}
+
 .mp-kpi--accent {
   border-top: 3px solid var(--mp-gold);
 }
