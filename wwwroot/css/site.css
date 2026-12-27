@@ -13564,3 +13564,51 @@ body.mp-home-page .mp-home-hero .row > * {
     white-space: nowrap;
   }
 }
+
+/* Keep the landing navigation on the same horizontal line as the logo on
+   phones. The catalog header is intentionally excluded from this rule. */
+@media (max-width: 575.98px) {
+  body.mp-home-page:not(.mp-public-catalog-page) .mp-navbar > .container {
+    flex-wrap: nowrap;
+    align-items: center;
+  }
+
+  body.mp-home-page:not(.mp-public-catalog-page) .mp-navbar .navbar-brand {
+    flex: 0 0 auto;
+    margin-right: .35rem !important;
+  }
+
+  body.mp-home-page:not(.mp-public-catalog-page) .mp-navbar .mp-logo {
+    gap: .35rem;
+  }
+
+  body.mp-home-page:not(.mp-public-catalog-page) .mp-navbar .mp-logo__mark {
+    width: 27px;
+    height: 31px;
+  }
+
+  body.mp-home-page:not(.mp-public-catalog-page) .mp-navbar .mp-logo__word {
+    font-size: 1.2rem;
+  }
+
+  body.mp-home-page:not(.mp-public-catalog-page) .mp-navbar .navbar-collapse {
+    flex: 1 1 auto;
+    flex-basis: auto;
+    width: auto;
+    margin: 0 !important;
+  }
+
+  body.mp-home-page:not(.mp-public-catalog-page) .mp-navbar .navbar-collapse > .navbar-nav {
+    width: 100%;
+    flex-wrap: nowrap;
+    justify-content: space-between !important;
+    gap: 0 !important;
+  }
+
+  body.mp-home-page:not(.mp-public-catalog-page) .mp-navbar .navbar-collapse .nav-link {
+    min-height: 28px;
+    padding: .15rem .05rem;
+    font-size: .67rem;
+    line-height: 1.15;
+  }
+}
