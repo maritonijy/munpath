@@ -1112,7 +1112,7 @@ body.mp-home-page .mp-home-auth-footer {
         flex-basis: 100%;
         width: 100%;
         max-height: none;
-        margin: .35rem 0 0 !important;
+        margin: 0 !important;
         padding: 0;
         overflow: visible;
         background: transparent;
@@ -1130,13 +1130,13 @@ body.mp-home-page .mp-home-auth-footer {
         flex-direction: row;
         flex-wrap: wrap;
         align-items: center;
-        gap: .1rem .25rem !important;
+        gap: 0 .2rem !important;
         width: 100%;
     }
 
     body.mp-home-page .mp-navbar .navbar-collapse .nav-link {
-        min-height: 34px;
-        padding: .35rem .45rem;
+        min-height: 30px;
+        padding: .2rem .4rem;
         font-size: .85rem;
     }
 
