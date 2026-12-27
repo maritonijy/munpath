@@ -13143,6 +13143,13 @@ body.mp-home-page .mp-title-blue {
   color: #6e9dff !important;
 }
 
+/* Consistent, compact phone typography across the public mobile UI. */
+@media (max-width: 575.98px) {
+  html {
+    font-size: 93.75%;
+  }
+}
+
 /* Compact Overview college carousel. */
 body.mp-home-page .mp-overview-college-strip {
   margin-top: 1.35rem;
