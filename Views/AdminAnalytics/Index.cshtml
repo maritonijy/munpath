@@ -64,23 +64,21 @@
     </div>
 </form>
 
-<p class="mp-admin-note"><strong>Active scope:</strong> @Model.FilterSummary · @Model.TotalStudents students · @Model.TotalAssessments saved assessments.</p>
-
 <div class="mp-kpi-grid">
     <article class="mp-kpi">
-        <span class="mp-kpi__label">Schools in scope</span>
+        <span class="mp-kpi__label">Schools represented</span>
         <span class="mp-kpi__value">@Model.ParticipatingSchools</span>
-        <span class="mp-kpi__note">Schools linked to at least one student</span>
+        <span class="mp-kpi__note">Schools with at least one matching student</span>
     </article>
     <article class="mp-kpi">
-        <span class="mp-kpi__label">Students</span>
+        <span class="mp-kpi__label">Registered students</span>
         <span class="mp-kpi__value">@Model.TotalStudents</span>
-        <span class="mp-kpi__note">Filters applied</span>
+        <span class="mp-kpi__note">Students matching the current filters</span>
     </article>
     <article class="mp-kpi">
         <span class="mp-kpi__label">Assessment coverage</span>
         <span class="mp-kpi__value">@(Model.TotalStudents == 0 ? "0%" : Math.Round(Model.StudentsWithAssessment * 100d / Model.TotalStudents, 1).ToString("0.0") + "%")</span>
-        <span class="mp-kpi__note">@Model.StudentsWithAssessment of @Model.TotalStudents students</span>
+        <span class="mp-kpi__note">@Model.StudentsWithAssessment of @Model.TotalStudents students assessed</span>
     </article>
 </div>
 
