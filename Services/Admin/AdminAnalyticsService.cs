@@ -40,6 +40,13 @@ public sealed record AdminSchoolSummary(
     string? TopProgram,
     int TopProgramCount);
 
+public sealed record AdminSchoolStrandCount(
+    int SchoolId,
+    string School,
+    string Strand,
+    int Students,
+    int CompletedStudents);
+
 public sealed record AdminProgramRankShare(string Program, int Rank1, int Rank2, int Rank3);
 
 public sealed record AdminSchoolTopProgram(int SchoolId, string School, string Program, int Count, int Students);
@@ -86,6 +93,7 @@ public sealed record AdminDashboardData(
     int TotalPrograms,
     int RecentSubmissions,
     IReadOnlyList<AdminSchoolSummary> Schools,
+    IReadOnlyList<AdminSchoolStrandCount> SchoolStrandCounts,
     IReadOnlyList<AdminMonthPoint> RegistrationTrend,
     IReadOnlyList<AdminLabelCount> StrandDistribution,
     IReadOnlyList<AdminLabelCount> TopPrograms,
@@ -334,6 +342,33 @@ public sealed class AdminAnalyticsService
             .ThenBy(entry => entry.School, StringComparer.OrdinalIgnoreCase)
             .ToList();
 
+        var schoolStrandCounts = students
+            .Select(student =>
+            {
+                var schoolId = student.SchoolId ?? 0;
+                var schoolName = schoolId > 0 && schoolById.TryGetValue(schoolId, out var school)
+                    ? school.Name
+                    : "No school recorded";
+                var strand = strandByUser.GetValueOrDefault(student.Id) ?? "Not recorded";
+                return new
+                {
+                    SchoolId = schoolId,
+                    School = schoolName,
+                    Strand = strand,
+                    Completed = assessmentsByUser.ContainsKey(student.Id)
+                };
+            })
+            .GroupBy(item => new { item.SchoolId, item.School, item.Strand })
+            .Select(group => new AdminSchoolStrandCount(
+                group.Key.SchoolId,
+                group.Key.School,
+                group.Key.Strand,
+                group.Count(),
+                group.Count(item => item.Completed)))
+            .OrderBy(item => item.School, StringComparer.OrdinalIgnoreCase)
+            .ThenBy(item => item.Strand, StringComparer.OrdinalIgnoreCase)
+            .ToList();
+
         var registrationTrend = students
             .Where(student => student.CreatedAtUtc.Year > 2000 && student.CreatedAtUtc >= now.AddMonths(-11))
             .GroupBy(student => new { student.CreatedAtUtc.Year, student.CreatedAtUtc.Month })
@@ -524,6 +559,7 @@ public sealed class AdminAnalyticsService
             programOptions.Count,
             recentSubmissionCount,
             perSchool,
+            schoolStrandCounts,
             registrationTrend,
             strandDistribution,
             topPrograms,

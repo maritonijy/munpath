@@ -6,14 +6,42 @@
     Layout = "_DashboardLearningLayout";
 
     var schoolLabels = Model.Schools.Select(school => school.School).ToList();
+    var schoolIds = Model.Schools.Select(school => school.SchoolId).ToList();
     var schoolStudents = Model.Schools.Select(school => school.Students).ToList();
+    var schoolAssessments = Model.Schools.Select(school => school.Assessments).ToList();
     var schoolCompleted = Model.Schools.Select(school => school.CompletedStudents).ToList();
     var schoolWithoutAssessment = Model.Schools.Select(school => Math.Max(0, school.Students - school.CompletedStudents)).ToList();
     var strandLabels = Model.StrandDistribution.Select(item => item.Label).ToList();
     var strandValues = Model.StrandDistribution.Select(item => item.Count).ToList();
+    var strandCompletedValues = strandLabels
+        .Select(strand => Model.SchoolStrandCounts
+            .Where(item => string.Equals(item.Strand, strand, StringComparison.OrdinalIgnoreCase))
+            .Sum(item => item.CompletedStudents))
+        .ToList();
+    var strandParticipatingValues = strandLabels
+        .Select(strand => Model.SchoolStrandCounts
+            .Where(item => string.Equals(item.Strand, strand, StringComparison.OrdinalIgnoreCase))
+            .Select(item => item.SchoolId)
+            .Distinct()
+            .Count())
+        .ToList();
     var coverageLabels = new[] { "Completed assessments", "No assessment yet" };
     var coverageValues = new[] { Model.StudentsWithAssessment, Math.Max(0, Model.TotalStudents - Model.StudentsWithAssessment) };
     var schoolParticipatingValues = Model.Schools.Select(_ => 1).ToList();
+    var crossFilterData = new
+    {
+        schoolIds,
+        schoolLabels,
+        strandLabels,
+        matrix = Model.SchoolStrandCounts.Select(item => new
+        {
+            schoolId = item.SchoolId,
+            school = item.School,
+            strand = item.Strand,
+            students = item.Students,
+            completed = item.CompletedStudents
+        }).ToList()
+    };
 }
 
 <section class="mp-admin-head">
@@ -87,7 +115,8 @@
     </article>
     <article class="mp-stat mp-stat--blue"
              data-kpi-default="@Model.TotalAssessments"
-             data-kpi-school-values="@Html.Raw(AdminChartData.Attr(schoolCompleted))">
+             data-kpi-school-values="@Html.Raw(AdminChartData.Attr(schoolAssessments))"
+             data-kpi-strand-values="@Html.Raw(AdminChartData.Attr(strandCompletedValues))">
         <div class="mp-stat__body">
             <span class="mp-stat__label">Completed assessments</span>
             <span class="mp-stat__value" data-kpi-value>@Model.TotalAssessments</span>
@@ -97,7 +126,8 @@
     </article>
     <article class="mp-stat mp-stat--amber"
              data-kpi-default="@Model.ParticipatingSchools"
-             data-kpi-school-values="@Html.Raw(AdminChartData.Attr(schoolParticipatingValues))">
+             data-kpi-school-values="@Html.Raw(AdminChartData.Attr(schoolParticipatingValues))"
+             data-kpi-strand-values="@Html.Raw(AdminChartData.Attr(strandParticipatingValues))">
         <div class="mp-stat__body">
             <span class="mp-stat__label">Participating schools</span>
             <span class="mp-stat__value" data-kpi-value>@Model.ParticipatingSchools</span>
@@ -137,8 +167,9 @@
                         data-chart-uniform-color="#5F96FF"
                         data-chart-show-legend
                         data-chart-filter="schoolId"
-                        data-chart-filter-values="@Html.Raw(AdminChartData.Attr(Model.Schools.Select(school => school.SchoolId).ToList()))"
+                        data-chart-filter-values="@Html.Raw(AdminChartData.Attr(schoolIds))"
                         data-chart-kpi-values="@Html.Raw(AdminChartData.Attr(schoolStudents))"
+                        data-chart-cross-filter="@Html.Raw(AdminChartData.Attr(crossFilterData))"
                         data-chart-labels="@Html.Raw(AdminChartData.Attr(schoolLabels))"
                         data-chart-datasets="@Html.Raw(AdminChartData.Attr(new[] { new { label = "Registered", data = schoolStudents } }))"></canvas>
             </div>
@@ -158,6 +189,7 @@
                         data-chart-filter="strand"
                         data-chart-filter-values="@Html.Raw(AdminChartData.Attr(strandLabels))"
                         data-chart-kpi-values="@Html.Raw(AdminChartData.Attr(strandValues))"
+                        data-chart-cross-filter="@Html.Raw(AdminChartData.Attr(crossFilterData))"
                         data-chart-center-text="@Model.TotalStudents"
                         data-chart-center-label="students"
                         data-chart-show-legend
@@ -178,7 +210,8 @@
             <div class="mp-admin-chart">
                 <canvas data-chart-type="bar"
                         data-chart-filter="schoolId"
-                        data-chart-filter-values="@Html.Raw(AdminChartData.Attr(Model.Schools.Select(school => school.SchoolId).ToList()))"
+                        data-chart-filter-values="@Html.Raw(AdminChartData.Attr(schoolIds))"
+                        data-chart-cross-filter="@Html.Raw(AdminChartData.Attr(crossFilterData))"
                         data-chart-labels="@Html.Raw(AdminChartData.Attr(schoolLabels))"
                         data-chart-datasets="@Html.Raw(AdminChartData.Attr(new[] {
                             new { label = "Completed", data = schoolCompleted },
@@ -195,6 +228,7 @@
                     data-chart-sync-school
                     data-chart-school-completed="@Html.Raw(AdminChartData.Attr(schoolCompleted))"
                     data-chart-school-total="@Html.Raw(AdminChartData.Attr(schoolStudents))"
+                    data-chart-cross-filter="@Html.Raw(AdminChartData.Attr(crossFilterData))"
                     data-chart-center-text="@Model.TotalStudents"
                     data-chart-center-label="students"
                     data-chart-show-legend

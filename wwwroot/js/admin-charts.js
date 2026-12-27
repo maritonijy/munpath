@@ -82,6 +82,35 @@
     return record.filterValues[index] ?? record.chart.data.labels[index];
   }
 
+  function findFilterRecord(name, value) {
+    return chartRecords.find(function (record) {
+      return record.filterName === name && record.filterValues.some(function (item) {
+        return String(item) === String(value);
+      });
+    });
+  }
+
+  function filterIndex(record, value) {
+    return record ? record.filterValues.findIndex(function (item) {
+      return String(item) === String(value);
+    }) : -1;
+  }
+
+  function crossFilterContext() {
+    var record = chartRecords.find(function (item) { return item.crossFilter; });
+    return record && record.crossFilter;
+  }
+
+  function matrixTotal(context, schoolId, strand, field) {
+    if (!context || !Array.isArray(context.matrix)) return 0;
+    return context.matrix
+      .filter(function (item) {
+        return (schoolId === undefined || String(item.schoolId) === String(schoolId)) &&
+          (strand === undefined || String(item.strand) === String(strand));
+      })
+      .reduce(function (total, item) { return total + Number(item[field] || 0); }, 0);
+  }
+
   function restoreRecord(record) {
     record.chart.data.datasets.forEach(function (dataset, datasetIndex) {
       var base = record.baseDatasets[datasetIndex];
@@ -134,14 +163,52 @@
     });
   }
 
-  function syncSchoolCoverage(selectedIndex) {
+  function syncCrossFilteredCharts() {
+    if (!activeFilter) return;
+    var context = crossFilterContext();
+    if (!context) return;
+
+    var filterName = activeFilter.filterName;
+    var value = activeFilter.value;
+    var schoolId = filterName === 'schoolId' ? value : undefined;
+    var strand = filterName === 'strand' ? value : undefined;
+
     chartRecords.forEach(function (record) {
-      if (!record.syncSchool) return;
-      var completed = record.schoolCompleted[selectedIndex] || 0;
-      var total = record.schoolTotal[selectedIndex] || 0;
-      record.chart.data.datasets[0].data = [completed, Math.max(0, total - completed)];
-      record.chart.options.plugins.adminCenterText.text = String(total);
-      record.chart.update('none');
+      if (record.syncSchool) {
+        var coverageCompleted = matrixTotal(context, schoolId, strand, 'completed');
+        var coverageTotal = matrixTotal(context, schoolId, strand, 'students');
+        record.chart.data.datasets[0].data = [coverageCompleted, Math.max(0, coverageTotal - coverageCompleted)];
+        record.chart.options.plugins.adminCenterText.text = String(coverageTotal);
+        record.chart.update('none');
+        return;
+      }
+
+      if (record.filterName === 'strand' && filterName === 'schoolId') {
+        var strandValues = record.chart.data.labels.map(function (label) {
+          return matrixTotal(context, schoolId, label, 'students');
+        });
+        record.chart.data.datasets[0].data = strandValues;
+        record.chart.options.plugins.adminCenterText.text = String(strandValues.reduce(function (sum, item) { return sum + item; }, 0));
+        record.chart.update('none');
+        return;
+      }
+
+      if (record.filterName === 'schoolId' && filterName === 'strand') {
+        var schoolValues = record.filterValues.map(function (item) {
+          return matrixTotal(context, item, strand, 'students');
+        });
+        if (record.chart.data.datasets.length === 1) {
+          record.chart.data.datasets[0].data = schoolValues;
+        } else {
+          record.chart.data.datasets[0].data = record.filterValues.map(function (item) {
+            return matrixTotal(context, item, strand, 'completed');
+          });
+          record.chart.data.datasets[1].data = record.filterValues.map(function (item, index) {
+            return Math.max(0, schoolValues[index] - record.chart.data.datasets[0].data[index]);
+          });
+        }
+        record.chart.update('none');
+      }
     });
   }
 
@@ -158,21 +225,26 @@
       return;
     }
 
-    activeFilter = { key: key, filterName: filterName, selectedIndex: selectedIndex };
+    activeFilter = {
+      key: key,
+      filterName: filterName,
+      selectedIndex: selectedIndex,
+      value: value
+    };
     chartRecords.forEach(restoreRecord);
-    chartRecords.forEach(function (item) {
-      if (item.filterName === filterName) highlightRecord(item, selectedIndex);
-    });
     updateKpis(filterName, selectedIndex);
-    if (filterName === 'schoolId') syncSchoolCoverage(selectedIndex);
+    syncCrossFilteredCharts();
+    chartRecords.forEach(function (item) {
+      if (item.filterName !== filterName) return;
+      var index = filterIndex(item, value);
+      if (index >= 0) highlightRecord(item, index);
+    });
     setDashboardFilterField(filterName, value);
     document.body.dataset.dashboardFilter = String(value);
   }
 
   function clearVisualFilter() {
-    if (activeFilter && isServerFilteredSelection(activeFilter.filterName, selectedValue(
-      chartRecords.find(function (item) { return item.filterName === activeFilter.filterName; }),
-      activeFilter.selectedIndex))) {
+    if (activeFilter && isServerFilteredSelection(activeFilter.filterName, activeFilter.value)) {
       var baseUrl = dashboardBaseUrl();
       if (baseUrl) {
         window.location.assign(baseUrl);
@@ -250,11 +322,21 @@
         responsive: true,
         maintainAspectRatio: false,
         indexAxis: horizontal ? 'y' : 'x',
-        interaction: { mode: 'index', intersect: false },
-        onClick: function (event, elements) {
-          if (!filterName || !elements || !elements.length) return;
-          var index = elements[0].index;
+        interaction: { mode: 'nearest', intersect: true },
+        onClick: function (event, elements, chart) {
+          if (!filterName) return;
+          var hit = chart.getElementsAtEventForMode(
+            event,
+            'nearest',
+            { intersect: true },
+            true);
+          var selected = hit && hit.length ? hit[0] : (elements && elements[0]);
+          if (!selected) return;
+          var index = selected.index;
           applyVisualFilter(filterName, index);
+        },
+        onHover: function (event, elements, chart) {
+          chart.canvas.style.cursor = elements && elements.length ? 'pointer' : 'default';
         },
         plugins: {
           adminCenterText: {
@@ -316,7 +398,8 @@
       centerLabel: canvas.getAttribute('data-chart-center-label'),
       syncSchool: canvas.hasAttribute('data-chart-sync-school'),
       schoolCompleted: readJson(canvas, 'data-chart-school-completed', []),
-      schoolTotal: readJson(canvas, 'data-chart-school-total', [])
+      schoolTotal: readJson(canvas, 'data-chart-school-total', []),
+      crossFilter: readJson(canvas, 'data-chart-cross-filter', null)
     });
 
     return chart;
@@ -345,10 +428,31 @@
       activeFilter = {
         key: filterName + ':' + String(field.value),
         filterName: filterName,
-        selectedIndex: selectedIndex
+        selectedIndex: selectedIndex,
+        value: field.value
       };
       serverFilterState = { name: filterName, value: field.value };
       return true;
+    });
+
+    ['schoolId', 'strand'].forEach(function (filterName) {
+      var field = dashboardFilterField(filterName);
+      if (!field) return;
+      field.addEventListener('change', function () {
+        if (!field.value) {
+          clearVisualFilter();
+          return;
+        }
+        if (serverFilterState && String(serverFilterState.value) !== String(field.value)) {
+          var form = document.querySelector('.mp-admin-filter');
+          if (form && typeof form.requestSubmit === 'function') form.requestSubmit();
+          else if (form) form.submit();
+          return;
+        }
+        var record = findFilterRecord(filterName, field.value);
+        var index = filterIndex(record, field.value);
+        if (record && index >= 0) applyVisualFilter(filterName, index);
+      });
     });
 
   }
