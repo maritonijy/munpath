@@ -13534,6 +13534,7 @@ body.mp-home-page .mp-home-hero .row > * {
     padding: .2rem .55rem;
     font-size: .85rem;
     line-height: 1;
+    transform: translateY(-.4rem) !important;
   }
 }
 
