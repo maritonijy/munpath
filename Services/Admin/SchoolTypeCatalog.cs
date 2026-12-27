@@ -5,7 +5,6 @@ public static class SchoolTypeCatalog
 {
     public const string College = "College";
     public const string HighSchool = "High school";
-    public const string Other = "Other";
 
     private static readonly IReadOnlySet<string> CollegeSchools =
         new HashSet<string>(StringComparer.OrdinalIgnoreCase)
@@ -24,12 +23,8 @@ public static class SchoolTypeCatalog
             "West Bay College"
         };
 
-    public static IReadOnlyList<string> Types => [College, HighSchool, Other];
+    public static IReadOnlyList<string> Types => [College, HighSchool];
 
     public static string Get(string schoolName) =>
-        string.Equals(schoolName, "Other School (Outside Muntinlupa City)", StringComparison.OrdinalIgnoreCase)
-            ? Other
-            : CollegeSchools.Contains(schoolName)
-                ? College
-                : HighSchool;
+        CollegeSchools.Contains(schoolName) ? College : HighSchool;
 }
