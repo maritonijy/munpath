@@ -199,6 +199,13 @@ html .mp-admin-filter .form-select {
   }
 }
 
+@media (min-width: 768px) {
+  body.mp-dashboard--admin .mp-kpi-grid.mp-kpi-grid--record {
+    display: grid !important;
+    grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
+  }
+}
+
 .mp-kpi--accent {
   border-top: 3px solid var(--mp-gold);
 }
