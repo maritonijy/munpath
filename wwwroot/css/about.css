@@ -1049,3 +1049,39 @@ html[data-dashboard-theme="dark"] .mp-about-page .mp-about-article li {
   background: #1e3d70;
   color: #75a5ff;
 }
+
+/* Keep the detailed page in the same palette even when the global dark-theme
+   selectors have higher specificity than the base About styles. */
+body.mp-home-page.mp-public-catalog-page .mp-about-page {
+  color: #d5def0 !important;
+  background: #09142b !important;
+}
+
+body.mp-home-page.mp-public-catalog-page .mp-about-hero,
+body.mp-home-page.mp-public-catalog-page .mp-about-content {
+  background: #09142b !important;
+}
+
+body.mp-home-page.mp-public-catalog-page .mp-about-toc,
+body.mp-home-page.mp-public-catalog-page .mp-about-article {
+  border-color: #4d668f !important;
+  background: #101d39 !important;
+}
+
+body.mp-home-page.mp-public-catalog-page .mp-about-section {
+  border-top-color: #4d668f !important;
+}
+
+body.mp-home-page.mp-public-catalog-page .mp-about-article p,
+body.mp-home-page.mp-public-catalog-page .mp-about-article li,
+body.mp-home-page.mp-public-catalog-page .mp-about-toc > a {
+  color: #d5def0 !important;
+}
+
+body.mp-home-page.mp-public-catalog-page .mp-about-list li,
+body.mp-home-page.mp-public-catalog-page .mp-about-facet,
+body.mp-home-page.mp-public-catalog-page .mp-about-link,
+body.mp-home-page.mp-public-catalog-page .mp-about-inline-note {
+  border-color: #4d668f !important;
+  background: #101d39 !important;
+}
