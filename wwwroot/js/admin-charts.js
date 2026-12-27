@@ -5,7 +5,10 @@
 (function () {
   'use strict';
 
-  var palette = ['#1B2F7A', '#F4B63F', '#C2122B', '#2E7D6F', '#6B7CB8', '#8C5E2A', '#3F8F3F', '#9E1B25'];
+  var isAdminDashboard = document.body && document.body.classList.contains('mp-dashboard--admin');
+  var palette = isAdminDashboard
+    ? ['#4D7CFF', '#FFC530', '#FF5268', '#54C2A0', '#78A9FF', '#C7A3FF', '#6BD089', '#FF8A5B']
+    : ['#1B2F7A', '#F4B63F', '#C2122B', '#2E7D6F', '#6B7CB8', '#8C5E2A', '#3F8F3F', '#9E1B25'];
 
   function readJson(element, name, fallback) {
     var raw = element.getAttribute(name);

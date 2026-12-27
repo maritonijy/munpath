@@ -42,7 +42,7 @@
                 <li class="mb-3">
                     <p class="mb-1">@question.Text</p>
                     <strong>Rating:</strong>
-                    @(rating is >= 1 and <= 5 ? $"{rating} — {MunPath.Services.Evaluation.EvaluationPdfService.RatingName(rating.Value)}" : rating == 6 ? "N/A — Not Applicable" : "Not answered")
+                    @(rating is >= 1 and <= 4 ? $"{rating} — {MunPath.Services.Evaluation.EvaluationPdfService.RatingName(rating.Value)}" : "Not answered")
                 </li>
             }
         </ol>

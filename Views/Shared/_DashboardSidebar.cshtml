@@ -3,6 +3,14 @@
     var isAdmin = User.IsInRole("Admin");
     var accountName = User.Identity?.Name ?? "Admin";
     var accountInitial = string.IsNullOrWhiteSpace(accountName) ? "A" : accountName.Trim()[..1].ToUpperInvariant();
+    var activeAdminGroup = activeDashboardNav switch
+    {
+        "admin-schools" or "admin-programs" => "catalog",
+        "admin-questions" or "admin-records" or "admin-lessons" or "admin-evaluations" => "assessment",
+        "admin-analytics" or "admin-reports" => "reports",
+        "admin-logs" or "security-counters" or "settings" => "system",
+        _ => null
+    };
 }
 <aside class="mp-dash-sidebar" id="mp-dash-sidebar" aria-label="Dashboard navigation">
     <div class="mp-dash-sidebar__header">
@@ -19,63 +27,77 @@
         @if (isAdmin)
         {
             <nav class="mp-dash-nav mp-dash-nav--admin" aria-label="Administrator navigation">
-                <div class="mp-dash-nav__group">
-                    <p class="mp-dash-nav__heading">Main</p>
-                    <a class="mp-dash-nav__link @(activeDashboardNav == "admin-dashboard" ? "is-active" : "")" asp-controller="AdminDashboard" asp-action="Index" title="Dashboard" aria-current="@(activeDashboardNav == "admin-dashboard" ? "page" : null)">
-                        <i class="bi bi-grid-1x2-fill" aria-hidden="true"></i> <span class="mp-dash-nav__label">Dashboard</span>
-                    </a>
-                    <a class="mp-dash-nav__link @(activeDashboardNav == "admin-students" ? "is-active" : "")" asp-controller="AdminStudents" asp-action="Index" title="Student Management" aria-current="@(activeDashboardNav == "admin-students" ? "page" : null)">
-                        <i class="bi bi-people-fill" aria-hidden="true"></i> <span class="mp-dash-nav__label">Student Management</span>
-                    </a>
-                    <a class="mp-dash-nav__link @(activeDashboardNav == "admin-schools" ? "is-active" : "")" asp-controller="AdminSchools" asp-action="Index" title="School Management" aria-current="@(activeDashboardNav == "admin-schools" ? "page" : null)">
-                        <i class="bi bi-building-fill" aria-hidden="true"></i> <span class="mp-dash-nav__label">School Management</span>
-                    </a>
-                </div>
-                <div class="mp-dash-nav__group">
-                    <p class="mp-dash-nav__heading">Assessment Management</p>
-                    <a class="mp-dash-nav__link @(activeDashboardNav == "admin-questions" ? "is-active" : "")" asp-controller="AdminQuestions" asp-action="Index" title="Assessment Questions" aria-current="@(activeDashboardNav == "admin-questions" ? "page" : null)">
-                        <i class="bi bi-question-square-fill" aria-hidden="true"></i> <span class="mp-dash-nav__label">Assessment Questions</span>
-                    </a>
-                    <a class="mp-dash-nav__link @(activeDashboardNav == "admin-records" ? "is-active" : "")" asp-controller="AdminRecords" asp-action="Index" title="Assessment Records" aria-current="@(activeDashboardNav == "admin-records" ? "page" : null)">
-                        <i class="bi bi-clipboard2-data-fill" aria-hidden="true"></i> <span class="mp-dash-nav__label">Assessment Records</span>
-                    </a>
-                </div>
-                <div class="mp-dash-nav__group">
-                    <p class="mp-dash-nav__heading">Academic Management</p>
-                    <a class="mp-dash-nav__link @(activeDashboardNav == "admin-programs" ? "is-active" : "")" asp-controller="AdminPrograms" asp-action="Index" title="Program Management" aria-current="@(activeDashboardNav == "admin-programs" ? "page" : null)">
-                        <i class="bi bi-collection-fill" aria-hidden="true"></i> <span class="mp-dash-nav__label">Program Management</span>
-                    </a>
-                    <a class="mp-dash-nav__link @(activeDashboardNav == "admin-lessons" ? "is-active" : "")" asp-controller="AdminLessons" asp-action="Index" title="Roadmap &amp; Lesson Management" aria-current="@(activeDashboardNav == "admin-lessons" ? "page" : null)">
-                        <i class="bi bi-signpost-split-fill" aria-hidden="true"></i> <span class="mp-dash-nav__label">Roadmap &amp; Lesson Management</span>
-                    </a>
-                </div>
-                <div class="mp-dash-nav__group">
-                    <p class="mp-dash-nav__heading">Analytics &amp; Reports</p>
-                    <a class="mp-dash-nav__link @(activeDashboardNav == "admin-analytics" ? "is-active" : "")" asp-controller="AdminAnalytics" asp-action="Index" title="School &amp; Program Analytics" aria-current="@(activeDashboardNav == "admin-analytics" ? "page" : null)">
-                        <i class="bi bi-bar-chart-line-fill" aria-hidden="true"></i> <span class="mp-dash-nav__label">School &amp; Program Analytics</span>
-                    </a>
-                    <a class="mp-dash-nav__link @(activeDashboardNav == "admin-reports" ? "is-active" : "")" asp-controller="AdminReports" asp-action="Index" title="Report Generation" aria-current="@(activeDashboardNav == "admin-reports" ? "page" : null)">
-                        <i class="bi bi-file-earmark-bar-graph-fill" aria-hidden="true"></i> <span class="mp-dash-nav__label">Report Generation</span>
-                    </a>
-                </div>
-                <div class="mp-dash-nav__group">
-                    <p class="mp-dash-nav__heading">System Management</p>
-                    <a class="mp-dash-nav__link @(activeDashboardNav == "admin-logs" ? "is-active" : "")" asp-controller="AdminLogs" asp-action="Index" title="Activity Logs" aria-current="@(activeDashboardNav == "admin-logs" ? "page" : null)">
-                        <i class="bi bi-journal-text" aria-hidden="true"></i> <span class="mp-dash-nav__label">Activity Logs</span>
-                    </a>
-                    <a class="mp-dash-nav__link @(activeDashboardNav == "security-counters" ? "is-active" : "")" asp-controller="AdminSecurity" asp-action="Index" title="Security Monitoring" aria-current="@(activeDashboardNav == "security-counters" ? "page" : null)">
-                        <i class="bi bi-shield-check" aria-hidden="true"></i> <span class="mp-dash-nav__label">Security Monitoring</span>
-                    </a>
-                    <a class="mp-dash-nav__link @(activeDashboardNav == "admin-evaluations" ? "is-active" : "")" asp-controller="AdminEvaluations" asp-action="Index" title="System Evaluation Results" aria-current="@(activeDashboardNav == "admin-evaluations" ? "page" : null)">
-                        <i class="bi bi-clipboard-data" aria-hidden="true"></i> <span class="mp-dash-nav__label">System Evaluation Results</span>
-                    </a>
-                </div>
-                <div class="mp-dash-nav__group">
-                    <p class="mp-dash-nav__heading">Account</p>
-                    <a class="mp-dash-nav__link @(activeDashboardNav == "settings" ? "is-active" : "")" asp-controller="Dashboard" asp-action="Settings" title="Profile Settings" aria-current="@(activeDashboardNav == "settings" ? "page" : null)">
-                        <i class="bi bi-person-gear" aria-hidden="true"></i> <span class="mp-dash-nav__label">Profile Settings</span>
-                    </a>
-                </div>
+                <a class="mp-dash-nav__link @(activeDashboardNav == "admin-dashboard" ? "is-active" : "")" asp-controller="AdminDashboard" asp-action="Index" title="Dashboard" aria-current="@(activeDashboardNav == "admin-dashboard" ? "page" : null)">
+                    <i class="bi bi-grid-1x2-fill" aria-hidden="true"></i> <span class="mp-dash-nav__label">Dashboard</span>
+                </a>
+                <a class="mp-dash-nav__link @(activeDashboardNav == "admin-students" ? "is-active" : "")" asp-controller="AdminStudents" asp-action="Index" title="Students" aria-current="@(activeDashboardNav == "admin-students" ? "page" : null)">
+                    <i class="bi bi-people-fill" aria-hidden="true"></i> <span class="mp-dash-nav__label">Students</span>
+                </a>
+
+                <details class="mp-dash-nav__group mp-admin-nav-group" open="@(activeAdminGroup == "catalog" ? "open" : null)">
+                    <summary class="mp-dash-nav__link mp-admin-nav-group__summary @(activeAdminGroup == "catalog" ? "is-active" : "")">
+                        <i class="bi bi-building-fill" aria-hidden="true"></i> <span class="mp-dash-nav__label">College Catalog</span><i class="bi bi-chevron-down mp-admin-nav-group__chevron" aria-hidden="true"></i>
+                    </summary>
+                    <div class="mp-admin-nav-group__children">
+                        <a class="mp-dash-nav__link mp-admin-nav__sublink @(activeDashboardNav == "admin-schools" ? "is-active" : "")" asp-controller="AdminSchools" asp-action="Index" title="Schools and program offerings" aria-current="@(activeDashboardNav == "admin-schools" ? "page" : null)">
+                            <i class="bi bi-buildings" aria-hidden="true"></i> <span class="mp-dash-nav__label">Schools &amp; Offerings</span>
+                        </a>
+                        <a class="mp-dash-nav__link mp-admin-nav__sublink @(activeDashboardNav == "admin-programs" ? "is-active" : "")" asp-controller="AdminPrograms" asp-action="Index" title="Programs" aria-current="@(activeDashboardNav == "admin-programs" ? "page" : null)">
+                            <i class="bi bi-collection-fill" aria-hidden="true"></i> <span class="mp-dash-nav__label">Programs</span>
+                        </a>
+                    </div>
+                </details>
+
+                <details class="mp-dash-nav__group mp-admin-nav-group" open="@(activeAdminGroup == "assessment" ? "open" : null)">
+                    <summary class="mp-dash-nav__link mp-admin-nav-group__summary @(activeAdminGroup == "assessment" ? "is-active" : "")">
+                        <i class="bi bi-ui-checks-grid" aria-hidden="true"></i> <span class="mp-dash-nav__label">Assessment &amp; Recommendations</span><i class="bi bi-chevron-down mp-admin-nav-group__chevron" aria-hidden="true"></i>
+                    </summary>
+                    <div class="mp-admin-nav-group__children">
+                        <a class="mp-dash-nav__link mp-admin-nav__sublink @(activeDashboardNav == "admin-questions" ? "is-active" : "")" asp-controller="AdminQuestions" asp-action="Index" title="Assessment questions" aria-current="@(activeDashboardNav == "admin-questions" ? "page" : null)">
+                            <i class="bi bi-question-square-fill" aria-hidden="true"></i> <span class="mp-dash-nav__label">Questions</span>
+                        </a>
+                        <a class="mp-dash-nav__link mp-admin-nav__sublink @(activeDashboardNav == "admin-records" ? "is-active" : "")" asp-controller="AdminRecords" asp-action="Index" title="Assessment records" aria-current="@(activeDashboardNav == "admin-records" ? "page" : null)">
+                            <i class="bi bi-clipboard2-data-fill" aria-hidden="true"></i> <span class="mp-dash-nav__label">Assessment Records</span>
+                        </a>
+                        <a class="mp-dash-nav__link mp-admin-nav__sublink @(activeDashboardNav == "admin-lessons" ? "is-active" : "")" asp-controller="AdminLessons" asp-action="Index" title="Roadmaps and lessons" aria-current="@(activeDashboardNav == "admin-lessons" ? "page" : null)">
+                            <i class="bi bi-signpost-split-fill" aria-hidden="true"></i> <span class="mp-dash-nav__label">Roadmaps &amp; Lessons</span>
+                        </a>
+                        <a class="mp-dash-nav__link mp-admin-nav__sublink @(activeDashboardNav == "admin-evaluations" ? "is-active" : "")" asp-controller="AdminEvaluations" asp-action="Index" title="System evaluation results" aria-current="@(activeDashboardNav == "admin-evaluations" ? "page" : null)">
+                            <i class="bi bi-clipboard-data" aria-hidden="true"></i> <span class="mp-dash-nav__label">Evaluation Results</span>
+                        </a>
+                    </div>
+                </details>
+
+                <details class="mp-dash-nav__group mp-admin-nav-group" open="@(activeAdminGroup == "reports" ? "open" : null)">
+                    <summary class="mp-dash-nav__link mp-admin-nav-group__summary @(activeAdminGroup == "reports" ? "is-active" : "")">
+                        <i class="bi bi-bar-chart-line-fill" aria-hidden="true"></i> <span class="mp-dash-nav__label">Reports &amp; Analytics</span><i class="bi bi-chevron-down mp-admin-nav-group__chevron" aria-hidden="true"></i>
+                    </summary>
+                    <div class="mp-admin-nav-group__children">
+                        <a class="mp-dash-nav__link mp-admin-nav__sublink @(activeDashboardNav == "admin-analytics" ? "is-active" : "")" asp-controller="AdminAnalytics" asp-action="Index" title="School and program analytics" aria-current="@(activeDashboardNav == "admin-analytics" ? "page" : null)">
+                            <i class="bi bi-graph-up-arrow" aria-hidden="true"></i> <span class="mp-dash-nav__label">Analytics</span>
+                        </a>
+                        <a class="mp-dash-nav__link mp-admin-nav__sublink @(activeDashboardNav == "admin-reports" ? "is-active" : "")" asp-controller="AdminReports" asp-action="Index" title="Report generation" aria-current="@(activeDashboardNav == "admin-reports" ? "page" : null)">
+                            <i class="bi bi-file-earmark-bar-graph-fill" aria-hidden="true"></i> <span class="mp-dash-nav__label">Reports &amp; Exports</span>
+                        </a>
+                    </div>
+                </details>
+
+                <details class="mp-dash-nav__group mp-admin-nav-group" open="@(activeAdminGroup == "system" ? "open" : null)">
+                    <summary class="mp-dash-nav__link mp-admin-nav-group__summary @(activeAdminGroup == "system" ? "is-active" : "")">
+                        <i class="bi bi-sliders2-vertical" aria-hidden="true"></i> <span class="mp-dash-nav__label">System Management</span><i class="bi bi-chevron-down mp-admin-nav-group__chevron" aria-hidden="true"></i>
+                    </summary>
+                    <div class="mp-admin-nav-group__children">
+                        <a class="mp-dash-nav__link mp-admin-nav__sublink @(activeDashboardNav == "admin-logs" ? "is-active" : "")" asp-controller="AdminLogs" asp-action="Index" title="Activity logs" aria-current="@(activeDashboardNav == "admin-logs" ? "page" : null)">
+                            <i class="bi bi-journal-text" aria-hidden="true"></i> <span class="mp-dash-nav__label">Activity Logs</span>
+                        </a>
+                        <a class="mp-dash-nav__link mp-admin-nav__sublink @(activeDashboardNav == "security-counters" ? "is-active" : "")" asp-controller="AdminSecurity" asp-action="Index" title="Security monitoring" aria-current="@(activeDashboardNav == "security-counters" ? "page" : null)">
+                            <i class="bi bi-shield-check" aria-hidden="true"></i> <span class="mp-dash-nav__label">Security Monitoring</span>
+                        </a>
+                        <a class="mp-dash-nav__link mp-admin-nav__sublink @(activeDashboardNav == "settings" ? "is-active" : "")" asp-controller="Dashboard" asp-action="Settings" title="Profile and system settings" aria-current="@(activeDashboardNav == "settings" ? "page" : null)">
+                            <i class="bi bi-gear-fill" aria-hidden="true"></i> <span class="mp-dash-nav__label">Settings</span>
+                        </a>
+                    </div>
+                </details>
             </nav>
         }
         else
@@ -117,11 +139,12 @@
                 <a class="mp-dash-sidebar__account-link" asp-controller="Dashboard" asp-action="Settings" aria-label="Open admin profile">
                     <span class="mp-dash-sidebar__account-avatar" aria-hidden="true">@accountInitial</span>
                     <span class="mp-dash-sidebar__account-copy">
-                        <strong>@accountName</strong>
-                        <small>ADMIN</small>
+                            <strong title="@accountName">@accountName</strong>
+                            <small class="mp-dash-sidebar__account-role">ADMIN</small>
                     </span>
                 </a>
                 <form asp-controller="Login" asp-action="Logout" method="post" class="mp-dash-sidebar__account-logout">
+                    @Html.AntiForgeryToken()
                     <button type="submit" title="Log out" aria-label="Log out"><i class="bi bi-box-arrow-right" aria-hidden="true"></i></button>
                 </form>
             </div>
@@ -129,6 +152,7 @@
         else
         {
             <form asp-controller="Login" asp-action="Logout" method="post" class="mp-dash-sidebar__logout">
+                @Html.AntiForgeryToken()
                 <button type="submit" title="Log out" aria-label="Log out"><i class="bi bi-box-arrow-right" aria-hidden="true"></i> <span class="mp-dash-sidebar__logout-label">Log out</span></button>
             </form>
         }

@@ -20,7 +20,7 @@
     <link rel="stylesheet" href="~/css/admin.css" asp-append-version="true" />
     @await RenderSectionAsync("Styles", required: false)
 </head>
-<body class="mp-dashboard @(ViewData["ActiveDashboardNav"] as string == "settings" ? "mp-dashboard--settings" : "")">
+<body class="mp-dashboard @(ViewData["ActiveDashboardNav"] as string == "settings" ? "mp-dashboard--settings" : "") @(User.IsInRole("Admin") ? "mp-dashboard--admin" : "")">
     <a class="mp-skip visually-hidden-focusable" href="#main">Skip to main content</a>
     <div class="mp-stripe" aria-hidden="true"><span></span><span></span><span></span></div>
     <partial name="_DashboardSidebar" />

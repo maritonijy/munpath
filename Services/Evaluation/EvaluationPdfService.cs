@@ -190,7 +190,7 @@ public sealed class EvaluationPdfService
 
             var indicatorRows = tables[2].Elements(Word + "tr").ToArray();
             var questionRows = indicatorRows
-                .Where(row => row.Elements(Word + "tc").Count() == 7)
+                .Where(row => row.Elements(Word + "tc").Count() == 5)
                 .Where(row => !GetParagraphText(row).StartsWith("INDICATORS", StringComparison.OrdinalIgnoreCase))
                 .ToArray();
             if (questionRows.Length != instrument.QuestionCount || form.Ratings.Count != instrument.QuestionCount)
@@ -201,12 +201,10 @@ public sealed class EvaluationPdfService
                 var cells = questionRows[index].Elements(Word + "tc").ToArray();
                 var selectedCell = form.Ratings[index] switch
                 {
-                    5 => 1,
-                    4 => 2,
-                    3 => 3,
-                    2 => 4,
-                    1 => 5,
-                    6 => 6,
+                    4 => 1,
+                    3 => 2,
+                    2 => 3,
+                    1 => 4,
                     _ => -1
                 };
                 for (var cellIndex = 1; cellIndex < cells.Length; cellIndex++)
@@ -223,7 +221,7 @@ public sealed class EvaluationPdfService
                 var section = instrument.Sections[index];
                 var ratings = section.Questions
                     .Select(question => form.Ratings[question.Index])
-                    .Where(rating => rating is >= 1 and <= 5)
+                    .Where(rating => rating is >= 1 and <= 4)
                     .Select(rating => rating!.Value)
                     .ToArray();
                 allRatings.AddRange(ratings);
@@ -340,20 +338,18 @@ public sealed class EvaluationPdfService
 
     public static string RatingName(int rating) => rating switch
     {
-        5 => "Excellent",
-        4 => "Very Good",
+        4 => "Excellent",
         3 => "Good",
         2 => "Fair",
         1 => "Poor",
-        _ => "Not Applicable"
+        _ => "Not answered"
     };
 
     private static string Interpret(double mean) => mean switch
     {
-        >= 4.21 => "Excellent",
-        >= 3.41 => "Very Good",
-        >= 2.61 => "Good",
-        >= 1.81 => "Fair",
+        >= 3.26 => "Excellent",
+        >= 2.51 => "Good",
+        >= 1.76 => "Fair",
         _ => "Poor"
     };
 }

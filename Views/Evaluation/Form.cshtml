@@ -4,7 +4,7 @@
     ViewData["Title"] = instrument.Title;
     ViewData["ActiveDashboardNav"] = "evaluate";
     Layout = "_DashboardLearningLayout";
-    var scale = new[] { (Value: 5, Short: "5", Label: "Excellent"), (Value: 4, Short: "4", Label: "Very Good"), (Value: 3, Short: "3", Label: "Good"), (Value: 2, Short: "2", Label: "Fair"), (Value: 1, Short: "1", Label: "Poor"), (Value: 6, Short: "N/A", Label: "Not Applicable") };
+    var scale = new[] { (Value: 4, Short: "4", Label: "Excellent"), (Value: 3, Short: "3", Label: "Good"), (Value: 2, Short: "2", Label: "Fair"), (Value: 1, Short: "1", Label: "Poor") };
     var recommendationOptions = new[] { "Acceptable", "Acceptable with revisions", "Requires major improvement" };
 }
 
@@ -15,12 +15,12 @@
 <section class="mp-dash-welcome" aria-labelledby="evaluation-form-title">
     <div>
         <h1 id="evaluation-form-title">@instrument.Title</h1>
-        <p>Rate each statement based on your experience or professional assessment. Select N/A when an item does not apply or cannot reasonably be assessed.</p>
+        <p>Rate each statement based on your experience or professional assessment. Use the four-point scale below; there is no neutral option.</p>
     </div>
 </section>
 
 <div class="mp-theme-note mt-4" role="note">
-    <strong>Rating scale:</strong> 5 Excellent · 4 Very Good · 3 Good · 2 Fair · 1 Poor · N/A Not Applicable. Every indicator needs a selection. N/A is excluded from the mean calculation.
+    <strong>Rating scale:</strong> 4 Excellent · 3 Good · 2 Fair · 1 Poor. Every indicator needs a selection; the scale has no neutral option.
 </div>
 
 <form asp-action="Submit" method="post" class="mp-evaluation-form mt-4">

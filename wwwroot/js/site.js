@@ -566,6 +566,12 @@
       document.body.classList.remove('mp-dashboard-is-loading');
     };
 
+    // A completed page must never inherit the outgoing navigation skeleton.
+    // This also covers browsers that restore a document without replaying the
+    // pageshow event after a dashboard navigation.
+    hideDashboardLoading();
+    window.addEventListener('load', hideDashboardLoading, { once: true });
+
     document.addEventListener('click', event => {
       if (event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
       const target = event.target;

@@ -32,7 +32,7 @@ public sealed class AdminEvaluationsController : Controller
         var model = submissions.Select(item =>
         {
             var ratings = DeserializeRatings(item.RatingsJson);
-            var validRatings = ratings.Where(rating => rating is >= 1 and <= 5).Select(rating => rating!.Value).ToArray();
+            var validRatings = ratings.Where(rating => rating is >= 1 and <= 4).Select(rating => rating!.Value).ToArray();
             return new EvaluationSubmissionSummary(
                 item.Id,
                 item.RespondentType,

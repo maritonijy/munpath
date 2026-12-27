@@ -10978,6 +10978,382 @@ th {
   background: #120041;
 }
 
+/* Compact admin navigation: keep the six product areas visible while the
+   individual admin pages live one level underneath them. */
+.mp-dash-nav--admin {
+  gap: .35rem;
+}
+
+.mp-dash-nav--admin > .mp-dash-nav__link,
+.mp-admin-nav-group__summary {
+  min-height: 2.7rem;
+  padding: .7rem .85rem;
+}
+
+.mp-dash-nav--admin > .mp-dash-nav__link.is-active {
+  color: #fff;
+  background: var(--mp-blue);
+  box-shadow: none;
+}
+
+.mp-dash-nav--admin > .mp-dash-nav__link:hover,
+.mp-dash-nav--admin > .mp-dash-nav__link:focus-visible {
+  background: rgba(53, 96, 200, .42);
+}
+
+.mp-admin-nav-group {
+  display: grid;
+  gap: .15rem;
+}
+
+.mp-admin-nav-group > summary {
+  list-style: none;
+  cursor: pointer;
+}
+
+.mp-admin-nav-group > summary::-webkit-details-marker {
+  display: none;
+}
+
+.mp-admin-nav-group__summary {
+  position: relative;
+}
+
+.mp-admin-nav-group__summary:hover,
+.mp-admin-nav-group__summary:focus-visible {
+  background: rgba(53, 96, 200, .42);
+}
+
+.mp-admin-nav-group__summary.is-active {
+  color: #fff;
+  background: rgba(53, 96, 200, .3);
+  box-shadow: none;
+}
+
+.mp-admin-nav-group__chevron {
+  width: auto !important;
+  margin-left: auto;
+  color: #9cc9e6 !important;
+  font-size: .7rem !important;
+  transition: transform .15s ease;
+}
+
+.mp-admin-nav-group[open] > .mp-admin-nav-group__summary .mp-admin-nav-group__chevron {
+  transform: rotate(180deg);
+}
+
+.mp-admin-nav-group__children {
+  display: grid;
+  gap: .1rem;
+  margin: .05rem 0 .15rem 1.25rem;
+  padding: .15rem 0 .15rem .55rem;
+  border-left: 1px solid rgba(156, 201, 230, .35);
+}
+
+.mp-dash-nav--admin .mp-admin-nav__sublink {
+  min-height: 2.25rem;
+  padding: .55rem .7rem;
+  color: #d9e9f2;
+  font-size: .86rem;
+  font-weight: 500;
+}
+
+.mp-dash-nav--admin .mp-admin-nav__sublink:hover,
+.mp-dash-nav--admin .mp-admin-nav__sublink:focus-visible {
+  color: #fff;
+  background: rgba(53, 96, 200, .35);
+}
+
+.mp-dash-nav--admin .mp-admin-nav__sublink.is-active {
+  color: #fff;
+  background: var(--mp-blue);
+  box-shadow: none;
+}
+
+.mp-dash-nav--admin .mp-admin-nav__sublink i,
+.mp-dash-nav--admin .mp-admin-nav-group__summary > i:first-child {
+  color: #9cc9e6;
+}
+
+.mp-dash-nav--admin .mp-admin-nav__sublink.is-active i,
+.mp-dash-nav--admin .mp-admin-nav__link.is-active > i {
+  color: #fff;
+}
+
+@media (min-width: 992px) {
+  html[data-dash-sidebar="collapsed"] .mp-admin-nav-group__children,
+  html[data-dash-sidebar="collapsed"] .mp-admin-nav-group__chevron {
+    display: none;
+  }
+
+  html[data-dash-sidebar="collapsed"] .mp-admin-nav-group__summary {
+    justify-content: center;
+  }
+}
+
+/* Final admin-rail scale: lighter typography and smaller utility icons keep
+   the menu calm while the footer retains the richer account treatment. */
+.mp-dash-nav--admin,
+.mp-dash-nav--admin .mp-dash-nav__link,
+.mp-dash-sidebar__footer {
+  font-family: 'Figtree', system-ui, -apple-system, sans-serif;
+}
+
+.mp-dash-nav--admin {
+  gap: .2rem;
+}
+
+.mp-dash-nav--admin > .mp-dash-nav__link,
+.mp-dash-nav--admin .mp-admin-nav-group__summary {
+  min-height: 2.35rem;
+  padding: .55rem .7rem;
+  font-size: .86rem;
+  font-weight: 600;
+}
+
+.mp-dash-nav--admin .mp-dash-nav__link i {
+  width: 1.05rem;
+  font-size: .88rem;
+}
+
+.mp-dash-nav--admin .mp-admin-nav-group__chevron {
+  width: auto !important;
+  font-size: .62rem !important;
+}
+
+.mp-dash-nav--admin .mp-admin-nav-group__children {
+  gap: 0;
+  margin-left: 1rem;
+  padding-left: .4rem;
+}
+
+.mp-dash-nav--admin .mp-admin-nav__sublink {
+  min-height: 2rem;
+  padding: .42rem .6rem;
+  font-size: .79rem;
+}
+
+.mp-dash-nav--admin .mp-admin-nav__sublink i {
+  font-size: .78rem;
+}
+
+.mp-dash-sidebar__footer {
+  gap: .45rem;
+  margin-inline: .15rem;
+}
+
+.mp-dash-sidebar__theme,
+.mp-dash-sidebar__logout button {
+  min-height: 2rem;
+  gap: .55rem;
+  padding: .45rem .65rem;
+  color: #d9e9f2;
+  border: 1px solid rgba(156, 201, 230, .35);
+  border-radius: 8px;
+  font-size: .78rem;
+  font-weight: 600;
+}
+
+.mp-dash-sidebar__theme svg {
+  width: 16px;
+  height: 16px;
+  stroke: #9cc9e6;
+  stroke-width: 1.6;
+}
+
+.mp-dash-sidebar .mp-dash-sidebar__theme:hover,
+.mp-dash-sidebar .mp-dash-sidebar__logout button:hover {
+  color: #fff;
+  border-color: rgba(156, 201, 230, .65);
+  background: rgba(53, 96, 200, .28);
+}
+
+.mp-dash-sidebar__account {
+  display: grid;
+  gap: .45rem;
+  padding: .55rem .1rem 0;
+  border-top-color: rgba(156, 201, 230, .2);
+}
+
+.mp-dash-sidebar__account-link {
+  gap: .55rem;
+  padding: .1rem .2rem;
+}
+
+.mp-dash-sidebar__account-avatar {
+  width: 1.8rem;
+  height: 1.8rem;
+  flex-basis: 1.8rem;
+  font-size: .72rem;
+  background: var(--mp-blue);
+}
+
+.mp-dash-sidebar__account-copy {
+  gap: .06rem;
+  line-height: 1.1;
+}
+
+.mp-dash-sidebar__account-copy strong {
+  font-size: .74rem;
+  font-weight: 700;
+}
+
+.mp-dash-sidebar__account-copy small {
+  margin-top: 0;
+  font-size: .58rem;
+  letter-spacing: .02em;
+}
+
+.mp-dash-sidebar__account-email {
+  color: #9cc9e6 !important;
+  font-weight: 500 !important;
+  letter-spacing: 0 !important;
+}
+
+.mp-dash-sidebar__account-role {
+  color: #d9e9f2 !important;
+  font-size: .55rem !important;
+  font-weight: 700 !important;
+  letter-spacing: .08em !important;
+}
+
+.mp-dash-sidebar__account-logout {
+  width: 100%;
+}
+
+.mp-dash-sidebar__account-logout button {
+  justify-content: center;
+  width: 100%;
+  color: #fff;
+  border-color: var(--mp-blue);
+  background: var(--mp-blue);
+}
+
+.mp-dash-sidebar__account-logout button i {
+  font-size: .82rem;
+}
+
+@media (min-width: 992px) {
+  html[data-dash-sidebar="collapsed"] .mp-dash-sidebar__account {
+    display: flex;
+  }
+
+  html[data-dash-sidebar="collapsed"] .mp-dash-sidebar__account-logout {
+    width: auto;
+  }
+
+  html[data-dash-sidebar="collapsed"] .mp-dash-sidebar__account-logout button {
+    width: 2rem;
+    padding: 0;
+  }
+
+  html[data-dash-sidebar="collapsed"] .mp-dash-sidebar__account-logout button span {
+    display: none;
+  }
+}
+
+/* Keep the original, quieter footer treatment: the account row carries the
+   profile and icon-only logout, while Theme stays a plain sidebar control. */
+.mp-dash-sidebar__footer {
+  gap: .55rem;
+  margin: auto .3rem 0;
+}
+
+.mp-dash-sidebar__theme,
+.mp-dash-sidebar__logout button {
+  min-height: 0;
+  padding: .7rem .8rem;
+  color: #e9ebf7;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  font-size: .9rem;
+  font-weight: 700;
+}
+
+.mp-dash-sidebar .mp-dash-sidebar__theme:hover,
+.mp-dash-sidebar .mp-dash-sidebar__logout button:hover {
+  color: #fff;
+  border-color: transparent;
+  background: rgba(27, 47, 122, .8);
+}
+
+.mp-dash-sidebar__account {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  gap: .45rem;
+  padding: .35rem .25rem 0;
+  border-top: 1px solid rgba(255, 255, 255, .12);
+}
+
+.mp-dash-sidebar__account-link {
+  display: flex;
+  min-width: 0;
+  flex: 1 1 auto;
+  align-items: center;
+  gap: .65rem;
+  padding: .35rem .25rem;
+}
+
+.mp-dash-sidebar__account-avatar {
+  width: 2rem;
+  height: 2rem;
+  flex-basis: 2rem;
+  font-size: .82rem;
+}
+
+.mp-dash-sidebar__account-copy {
+  display: grid;
+  min-width: 0;
+  line-height: 1.2;
+}
+
+.mp-dash-sidebar__account-copy strong {
+  overflow: visible;
+  text-overflow: clip;
+  white-space: normal;
+  overflow-wrap: normal;
+  color: #fff;
+  font-size: .78rem;
+  font-weight: 700;
+}
+
+.mp-dash-sidebar__account-role {
+  margin-top: .15rem;
+  color: #9fb3d7 !important;
+  font-size: .65rem !important;
+  font-weight: 700 !important;
+  letter-spacing: .08em !important;
+}
+
+.mp-dash-sidebar__account-logout {
+  flex: 0 0 auto;
+  width: auto;
+  margin: 0;
+}
+
+.mp-dash-sidebar__account-logout button {
+  display: inline-flex;
+  width: 2rem;
+  height: 2rem;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  color: #9fb3d7;
+  border-radius: 7px;
+  background: transparent;
+}
+
+.mp-dash-sidebar__account-logout button:hover {
+  color: #fff;
+  background: rgba(27, 47, 122, .8);
+}
+
+.mp-dash-sidebar__account-logout button span {
+  display: none;
+}
+
 /* Phones and tablets: keep the masthead compact above the hamburger. */
 @media (max-width: 991.98px) {
   .mp-navbar {

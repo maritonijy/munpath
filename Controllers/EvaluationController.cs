@@ -57,9 +57,9 @@ public sealed class EvaluationController : Controller
         {
             for (var i = 0; i < form.Ratings.Count; i++)
             {
-                if (form.Ratings[i] is not (>= 1 and <= 6))
+                if (form.Ratings[i] is not (>= 1 and <= 4))
                 {
-                    ModelState.AddModelError($"Ratings[{i}]", "Choose a rating or N/A for this indicator.");
+                    ModelState.AddModelError($"Ratings[{i}]", "Choose a rating from 1 to 4 for this indicator.");
                 }
             }
         }
