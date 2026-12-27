@@ -13536,3 +13536,31 @@ body.mp-home-page .mp-home-hero .row > * {
     line-height: 1;
   }
 }
+
+/* Landing-only mobile navigation: use the full row and justify every menu
+   item across it instead of leaving the links clustered on the left. */
+@media (max-width: 575.98px) {
+  body.mp-home-page:not(.mp-public-catalog-page) .mp-navbar .navbar-collapse {
+    flex-basis: 100%;
+    width: 100%;
+    margin: 0 !important;
+    background: transparent !important;
+    border: 0 !important;
+    box-shadow: none !important;
+  }
+
+  body.mp-home-page:not(.mp-public-catalog-page) .mp-navbar .navbar-collapse > .navbar-nav {
+    width: 100%;
+    flex-wrap: nowrap;
+    align-items: center !important;
+    justify-content: space-between !important;
+    gap: 0 !important;
+  }
+
+  body.mp-home-page:not(.mp-public-catalog-page) .mp-navbar .navbar-collapse .nav-link {
+    width: auto !important;
+    padding: .2rem .15rem;
+    text-align: center;
+    white-space: nowrap;
+  }
+}
