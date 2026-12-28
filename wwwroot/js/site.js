@@ -849,10 +849,47 @@
     document.querySelectorAll(selector).forEach(option => { option.hidden = Boolean(query && !option.textContent.toLowerCase().includes(query)); });
   };
   document.querySelector('[data-roadmap-program-search]')?.addEventListener('input', event => filterPrograms(event.target, '[data-roadmap-program-select] option'));
-  document.querySelector('[data-roadmap-program-list-search]')?.addEventListener('input', event => {
-    const query = event.target.value.toLowerCase().trim();
-    document.querySelectorAll('[data-roadmap-program-list] [data-program-name]').forEach(item => { item.hidden = Boolean(query && !item.dataset.programName.includes(query)); });
-  });
+  const programDirectoryItems = [...document.querySelectorAll('[data-roadmap-program-list] [data-program-name]')];
+  const programDirectoryPageSize = 10;
+  let programDirectoryPage = 1;
+  const applyProgramDirectory = () => {
+    const query = document.querySelector('[data-roadmap-program-list-search]')?.value.toLowerCase().trim() || '';
+    const filteredItems = programDirectoryItems.filter(item => !query || item.dataset.programName.includes(query));
+    const pageCount = Math.max(1, Math.ceil(filteredItems.length / programDirectoryPageSize));
+    programDirectoryPage = Math.min(programDirectoryPage, pageCount);
+    programDirectoryItems.forEach(item => { item.hidden = true; });
+    filteredItems.slice((programDirectoryPage - 1) * programDirectoryPageSize, programDirectoryPage * programDirectoryPageSize)
+      .forEach(item => { item.hidden = false; });
+
+    const range = document.querySelector('[data-roadmap-program-range]');
+    if (range) {
+      const start = filteredItems.length === 0 ? 0 : (programDirectoryPage - 1) * programDirectoryPageSize + 1;
+      const end = Math.min(programDirectoryPage * programDirectoryPageSize, filteredItems.length);
+      range.textContent = `Showing ${start}–${end} of ${filteredItems.length}`;
+    }
+    const pageLinks = document.querySelector('[data-roadmap-program-pages]');
+    if (pageLinks) {
+      pageLinks.replaceChildren();
+      for (let page = 1; page <= pageCount; page += 1) {
+        const button = document.createElement('button');
+        button.type = 'button';
+        button.className = `btn btn-sm btn-outline-secondary${page === programDirectoryPage ? ' is-active' : ''}`;
+        button.textContent = String(page);
+        button.setAttribute('aria-label', `Program directory page ${page}`);
+        button.setAttribute('aria-current', page === programDirectoryPage ? 'page' : 'false');
+        button.addEventListener('click', () => { programDirectoryPage = page; applyProgramDirectory(); });
+        pageLinks.append(button);
+      }
+    }
+    const previous = document.querySelector('[data-roadmap-program-prev]');
+    const next = document.querySelector('[data-roadmap-program-next]');
+    if (previous) previous.disabled = programDirectoryPage <= 1;
+    if (next) next.disabled = programDirectoryPage >= pageCount;
+  };
+  document.querySelector('[data-roadmap-program-list-search]')?.addEventListener('input', () => { programDirectoryPage = 1; applyProgramDirectory(); });
+  document.querySelector('[data-roadmap-program-prev]')?.addEventListener('click', () => { programDirectoryPage -= 1; applyProgramDirectory(); });
+  document.querySelector('[data-roadmap-program-next]')?.addEventListener('click', () => { programDirectoryPage += 1; applyProgramDirectory(); });
+  applyProgramDirectory();
 
   let draggedRoadmapRow = null;
   document.querySelectorAll('[data-roadmap-lesson-row]').forEach(row => {

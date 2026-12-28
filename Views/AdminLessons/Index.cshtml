@@ -144,6 +144,14 @@
                 </a>
             }
         </div>
+        <div class="mp-roadmap-directory-footer">
+            <span data-roadmap-program-range>Showing 1–@Math.Min(10, Model.Programs.Count) of @Model.Programs.Count</span>
+            <nav class="mp-roadmap-directory-pagination" aria-label="Program directory pages">
+                <button type="button" class="btn btn-sm btn-outline-secondary" data-roadmap-program-prev>Previous</button>
+                <span data-roadmap-program-pages></span>
+                <button type="button" class="btn btn-sm btn-outline-secondary" data-roadmap-program-next>Next</button>
+            </nav>
+        </div>
     </section>
 </section>
 

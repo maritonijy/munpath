@@ -1470,6 +1470,47 @@ body.mp-dashboard--admin .mp-roadmap-program-list__link {
   font-weight: 800;
 }
 
+body.mp-dashboard--admin .mp-roadmap-directory-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding-top: .75rem;
+  color: #aebfdb;
+  font-size: .74rem;
+}
+
+body.mp-dashboard--admin .mp-roadmap-directory-pagination {
+  display: flex;
+  align-items: center;
+  gap: .3rem;
+}
+
+body.mp-dashboard--admin .mp-roadmap-directory-pagination > span {
+  display: flex;
+  gap: .3rem;
+}
+
+body.mp-dashboard--admin .mp-roadmap-directory-pagination .btn {
+  min-width: 2rem;
+  min-height: 2rem;
+  padding: .25rem .5rem;
+  border-radius: 8px;
+  font-size: .7rem;
+  font-weight: 800;
+}
+
+body.mp-dashboard--admin .mp-roadmap-directory-pagination .btn.is-active {
+  border-color: #2f6cf5;
+  color: #fff;
+  background: #2f6cf5;
+}
+
+body.mp-dashboard--admin .mp-roadmap-directory-pagination .btn:disabled {
+  cursor: not-allowed;
+  opacity: .45;
+}
+
 body.mp-dashboard--admin .mp-roadmap-modal[hidden] {
   display: none !important;
 }
@@ -1664,6 +1705,10 @@ body.mp-dashboard--admin .mp-roadmap-toast[hidden] {
   }
   body.mp-dashboard--admin .mp-roadmap-programs-card > .mp-admin-card__head .form-control {
     width: 100%;
+  }
+  body.mp-dashboard--admin .mp-roadmap-directory-footer {
+    align-items: flex-start;
+    flex-direction: column;
   }
   body.mp-dashboard--admin .mp-roadmap-modal__footer {
     flex-wrap: wrap;
