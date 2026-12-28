@@ -801,10 +801,9 @@ body.mp-dashboard--admin {
   font-family: 'Figtree', system-ui, -apple-system, sans-serif;
 }
 
-/* Keep the admin workspace visually equivalent to the compact 90% browser
-   view while the browser itself remains at its normal 100% zoom. */
+/* Keep the authenticated admin workspace at the browser's normal 100% scale. */
 html:has(body.mp-dashboard--admin) {
-  font-size: 90%;
+  font-size: 100%;
 }
 
 body.mp-dashboard--admin .mp-dash-sidebar {
