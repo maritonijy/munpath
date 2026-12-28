@@ -3417,3 +3417,67 @@ body.mp-dashboard--admin .mp-security-dialog__grid dd {
     grid-template-columns: 1fr;
   }
 }
+
+/* Readable admin content sizing ------------------------------------------ */
+body.mp-dashboard--admin .mp-roadmap-page {
+  font-size: 1.04rem;
+}
+
+body.mp-dashboard--admin .mp-roadmap-table {
+  font-size: .9rem;
+}
+
+body.mp-dashboard--admin .mp-roadmap-table td:nth-child(3) small {
+  font-size: .8rem;
+}
+
+body.mp-dashboard--admin .mp-roadmap-program-list__item strong {
+  font-size: .92rem;
+}
+
+body.mp-dashboard--admin .mp-roadmap-program-list__item small,
+body.mp-dashboard--admin .mp-roadmap-helper,
+body.mp-dashboard--admin .mp-roadmap-history {
+  font-size: .82rem;
+}
+
+body.mp-dashboard--admin .mp-roadmap-modal__hint,
+body.mp-dashboard--admin .mp-roadmap-confirm p,
+body.mp-dashboard--admin .mp-roadmap-field small {
+  font-size: .86rem;
+}
+
+body.mp-dashboard--admin .mp-admin-lesson-preview-page .mp-admin-card p,
+body.mp-dashboard--admin .mp-admin-lesson-preview-page .mp-admin-card li,
+body.mp-dashboard--admin .mp-admin-lesson-preview-page .mp-admin-option,
+body.mp-dashboard--admin .mp-admin-lesson-preview-page .mp-admin-question__prompt {
+  font-size: 1rem;
+  line-height: 1.65;
+}
+
+body.mp-dashboard--admin .mp-admin-lesson-preview-page .mp-admin-card h3 {
+  font-size: 1rem;
+}
+
+body.mp-dashboard--admin .mp-evaluation-page .mp-evaluation-submission-table {
+  font-size: .86rem;
+}
+
+body.mp-dashboard--admin .mp-evaluation-page .mp-evaluation-filterbar .form-control,
+body.mp-dashboard--admin .mp-evaluation-page .mp-evaluation-filterbar .form-select {
+  font-size: .88rem;
+}
+
+body.mp-dashboard--admin .mp-evaluation-page .mp-evaluation-table-card__head small,
+body.mp-dashboard--admin .mp-evaluation-page .mp-evaluation-pagination,
+body.mp-dashboard--admin .mp-evaluation-page .mp-evaluation-status {
+  font-size: .78rem;
+}
+
+body.mp-dashboard--admin .mp-evaluation-detail-page .mp-dash-section p,
+body.mp-dashboard--admin .mp-evaluation-detail-page .mp-dash-section li,
+body.mp-dashboard--admin .mp-evaluation-detail-page .mp-dash-section dd,
+body.mp-dashboard--admin .mp-evaluation-detail-page .mp-dash-section dt {
+  font-size: 1rem;
+  line-height: 1.65;
+}
