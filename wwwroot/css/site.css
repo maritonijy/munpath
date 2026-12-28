@@ -11531,6 +11531,12 @@ body.mp-home-page {
   background: var(--mp-home-bg);
 }
 
+/* Match the compact landing-page proportions seen at 90% browser zoom while
+   keeping the browser itself at 100%. */
+html:has(body.mp-home-page) {
+  font-size: 90%;
+}
+
 body.mp-home-page main {
   background: var(--mp-home-bg);
 }
