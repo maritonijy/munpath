@@ -3652,11 +3652,15 @@ body.mp-dashboard--admin .mp-evaluation-page .mp-evaluation-actions .btn {
 }
 
 body.mp-dashboard--admin .mp-evaluation-more summary span {
-  margin-left: .2rem;
-  font-size: .95em;
   display: inline-block;
-  line-height: 1;
-  transform: translateY(-.04em);
+  width: .42rem;
+  height: .42rem;
+  margin: -.18rem 0 0 .2rem;
+  border-right: 2px solid currentColor;
+  border-bottom: 2px solid currentColor;
+  font-size: 0;
+  line-height: 0;
+  transform: rotate(45deg);
 }
 
 body.mp-dashboard--admin .mp-evaluation-more__menu {
