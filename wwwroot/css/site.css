@@ -1406,6 +1406,54 @@ body.mp-home-page .mp-home-auth-footer {
   }
 }
 
+/* Final desktop landing alignment. This selector also outranks the legacy
+   first-section inset, which used a more specific main > section selector. */
+@media (min-width: 992px) {
+  body.mp-home-page main > section.mp-home-hero:first-child {
+    padding-top: 2rem;
+    padding-right: 0 !important;
+    padding-bottom: 2rem;
+    padding-left: 0 !important;
+  }
+
+  body.mp-home-page main > section.mp-home-hero:first-child > .container {
+    width: calc(100% - 2rem);
+    max-width: 1456px;
+    padding-inline: 0;
+  }
+
+  body.mp-home-page main > section.mp-home-hero:first-child > .container > .row {
+    display: grid;
+    grid-template-columns: minmax(0, 1.72fr) minmax(31rem, 1fr);
+    align-items: start !important;
+    column-gap: clamp(2rem, 4vw, 4.5rem);
+    margin-inline: 0;
+    --bs-gutter-x: 0;
+    --bs-gutter-y: 0;
+  }
+
+  body.mp-home-page main > section.mp-home-hero:first-child > .container > .row > .col-lg-6 {
+    width: auto;
+    max-width: none;
+    flex: none;
+    padding-inline: 0;
+  }
+
+  body.mp-home-page main > section.mp-home-hero .mp-login-intro__title {
+    max-width: none;
+    font-size: clamp(2.85rem, 3.5vw, 3.6rem);
+    line-height: 1.05;
+  }
+
+  body.mp-home-page main > section.mp-home-hero .mp-home-hero .mp-hero__lead,
+  body.mp-home-page main > section.mp-home-hero .mp-hero__lead {
+    max-width: 54rem;
+    margin-top: .95rem;
+    font-size: 1.05rem;
+    line-height: 1.46;
+  }
+}
+
 .mp-hero {
   position: relative;
   padding: 4.5rem 0 4rem;
@@ -13896,6 +13944,132 @@ body.mp-home-page .mp-home-hero .row > * {
 @media (min-width: 901px) {
   body.mp-home-page .mp-home-hero {
     padding-inline: 0 !important;
+  }
+}
+
+/* Desktop landing composition: the intro and authentication card share one
+   top edge, while the college carousel stays directly under the left copy. */
+@media (min-width: 992px) {
+  body.mp-home-page .mp-home-hero {
+    padding-top: 2rem;
+    padding-bottom: 2rem;
+  }
+
+  body.mp-home-page .mp-home-hero > .container {
+    width: min(100% - 2rem, 1456px);
+    max-width: 1456px;
+    padding-inline: 0;
+  }
+
+  body.mp-home-page .mp-home-hero > .container > .row {
+    display: grid;
+    grid-template-columns: minmax(0, 1.72fr) minmax(31rem, 1fr);
+    align-items: start !important;
+    column-gap: clamp(2rem, 4vw, 4.5rem);
+    margin-inline: 0;
+    --bs-gutter-x: 0;
+    --bs-gutter-y: 0;
+  }
+
+  body.mp-home-page .mp-home-hero > .container > .row > .col-lg-6 {
+    width: auto;
+    max-width: none;
+    flex: none;
+    padding-inline: 0;
+  }
+
+  body.mp-home-page .mp-home-hero .row > .col-lg-6:first-child,
+  body.mp-home-page .mp-home-hero .row > .col-lg-6:nth-child(2) {
+    flex: none;
+    max-width: none;
+  }
+
+  body.mp-home-page .mp-login-intro__title {
+    max-width: none;
+    font-size: clamp(3rem, 4.25vw, 4.25rem);
+    line-height: 1.05;
+  }
+
+  body.mp-home-page .mp-login-intro__line {
+    white-space: nowrap;
+  }
+
+  body.mp-home-page .mp-home-hero .mp-hero__lead {
+    max-width: 54rem;
+    margin-top: .95rem;
+    font-size: 1.05rem;
+    line-height: 1.46;
+  }
+
+  body.mp-home-page .mp-home-hero .d-flex {
+    margin-top: 1rem !important;
+  }
+
+  body.mp-home-page .mp-overview-college-strip {
+    margin-top: 1rem;
+  }
+
+  body.mp-home-page .mp-overview-college-carousel__viewport {
+    padding-top: 1.15rem;
+  }
+
+  body.mp-home-page .mp-overview-college-carousel__controls {
+    display: grid;
+    grid-template-columns: 2rem 1fr 2rem;
+    align-items: center;
+    gap: .6rem;
+    margin-top: .6rem;
+  }
+
+  body.mp-home-page .mp-overview-college-carousel__arrow,
+  body.mp-home-page .mp-overview-college-carousel__indicator {
+    border: 0;
+    color: #dbe7ff;
+    background: transparent;
+  }
+
+  body.mp-home-page .mp-overview-college-carousel__arrow {
+    display: grid;
+    width: 2rem;
+    height: 2rem;
+    place-items: center;
+    border: 1px solid #4167a1;
+    border-radius: 50%;
+    background: #14244b;
+    font-size: .85rem;
+  }
+
+  body.mp-home-page .mp-overview-college-carousel__arrow:hover,
+  body.mp-home-page .mp-overview-college-carousel__arrow:focus-visible {
+    border-color: #8fb5ff;
+    color: #fff;
+    background: #1b315e;
+  }
+
+  body.mp-home-page .mp-overview-college-carousel__indicators {
+    display: flex;
+    justify-content: center;
+    gap: .45rem;
+  }
+
+  body.mp-home-page .mp-overview-college-carousel__indicator {
+    width: .55rem;
+    height: .55rem;
+    padding: 0;
+    border-radius: 50%;
+    background: #566078;
+  }
+
+  body.mp-home-page .mp-overview-college-carousel__indicator.is-active,
+  body.mp-home-page .mp-overview-college-carousel__indicator:hover,
+  body.mp-home-page .mp-overview-college-carousel__indicator:focus-visible {
+    background: #6e9dff;
+  }
+}
+
+@media (max-width: 991.98px) {
+  body.mp-home-page .mp-overview-college-carousel__controls {
+    display: none;
   }
 }
 
