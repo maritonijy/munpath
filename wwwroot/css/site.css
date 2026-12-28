@@ -14098,6 +14098,20 @@ body.mp-home-page .mp-home-hero .row > * {
   }
 }
 
+/* Give the compact landing composition a comfortable desktop gutter instead
+   of letting the hero touch the viewport edges. */
+@media (min-width: 1200px) {
+  body.mp-home-page main > section.mp-home-hero:first-child {
+    padding-right: clamp(2rem, 6.5vw, 8rem) !important;
+    padding-left: clamp(2rem, 6.5vw, 8rem) !important;
+  }
+
+  body.mp-home-page main > section.mp-home-hero:first-child > .container {
+    width: 100%;
+    max-width: none;
+  }
+}
+
 /* Final mobile public-header alignment: the catalog Login button sits on the
    same center line as the MunPath logo with no shaded collapse surface. */
 @media (max-width: 991.98px) {
