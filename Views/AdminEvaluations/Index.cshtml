@@ -1,63 +1,172 @@
 @model MunPath.Models.Evaluation.EvaluationSubmissionGroups
+@using System.Globalization
 @{
-    ViewData["Title"] = "Evaluation submissions";
+    ViewData["Title"] = "System Evaluation Results";
     ViewData["ActiveDashboardNav"] = "admin-evaluations";
     ViewData["ContentClass"] = "mp-evaluation-submissions-page";
     Layout = "_DashboardLearningLayout";
+
+    var ratedItems = Model.Items.Where(item => item.OverallMean.HasValue).ToArray();
+    var averageRating = ratedItems.Length == 0 ? (double?)null : ratedItems.Average(item => item.OverallMean!.Value);
+    var latest = Model.Items.OrderByDescending(item => item.SubmittedAtUtc).FirstOrDefault();
+    var exportUrl = Url.Action("FilteredPdf", "AdminEvaluations", new
+    {
+        evaluatorGroup = Model.EvaluatorGroup,
+        q = Model.Query,
+        from = Model.From?.ToString("yyyy-MM-dd"),
+        to = Model.To?.ToString("yyyy-MM-dd"),
+        status = Model.Status
+    });
 }
 
-<section class="mp-dash-welcome" aria-labelledby="admin-evaluations-title">
-    <div>
-        <span class="mp-admin-eyebrow">System management</span>
-        <h1 id="admin-evaluations-title">System Evaluation Results</h1>
-        <p>Review saved system evaluation responses and download individual or grouped PDF reports.</p>
+<section class="mp-evaluation-page" aria-labelledby="admin-evaluations-title">
+    <header class="mp-evaluation-head">
+        <div>
+            <span class="mp-admin-eyebrow">System management</span>
+            <h1 id="admin-evaluations-title">System Evaluation Results</h1>
+            <p>Review evaluator feedback, compare scores, and generate evaluation reports.</p>
+        </div>
+        <div class="mp-evaluation-head__actions">
+            <a class="btn btn-outline-primary" href="@exportUrl"><i class="bi bi-file-earmark-pdf me-1" aria-hidden="true"></i> Export filtered PDF</a>
+            <a class="btn btn-outline-secondary" href="@($"{Context.Request.Path}{Context.Request.QueryString}")">Refresh</a>
+        </div>
+    </header>
+
+    <div class="mp-evaluation-summary-grid" aria-label="Evaluation summary">
+        <div class="mp-evaluation-summary-card"><span>Total submissions</span><strong>@Model.Items.Count</strong></div>
+        <div class="mp-evaluation-summary-card"><span>Average rating</span><strong>@(averageRating?.ToString("0.00", CultureInfo.InvariantCulture) ?? "N/A") <small>/ 4</small></strong></div>
+        <div class="mp-evaluation-summary-card"><span>Evaluator groups</span><strong>@Model.Items.Select(item => item.RespondentType).Distinct(StringComparer.OrdinalIgnoreCase).Count()</strong></div>
+        <div class="mp-evaluation-summary-card"><span>Latest submission</span><strong>@(latest is null ? "N/A" : latest.SubmittedAtUtc.ToLocalTime().ToString("MMM d, yyyy"))</strong></div>
     </div>
+
+    <form method="get" asp-action="Index" class="mp-evaluation-filterbar" role="search" aria-label="Evaluation result filters">
+        <div class="mp-evaluation-filterbar__search">
+            <label class="visually-hidden" for="q">Search respondent or role</label>
+            <input id="q" type="search" name="q" class="form-control" value="@Model.Query" placeholder="Search respondent or role" />
+        </div>
+        <div>
+            <label class="visually-hidden" for="evaluatorGroup">Evaluator group</label>
+            <select id="evaluatorGroup" name="evaluatorGroup" class="form-select" onchange="this.form.requestSubmit()">
+                <option value="" selected="@(string.IsNullOrWhiteSpace(Model.EvaluatorGroup))">All evaluator groups</option>
+                <option value="actual-user" selected="@(Model.EvaluatorGroup == "actual-user")">Actual users</option>
+                <option value="it-professional" selected="@(Model.EvaluatorGroup == "it-professional")">IT professionals</option>
+            </select>
+        </div>
+        <div class="mp-evaluation-date-range">
+            <label class="visually-hidden" for="from">Date from</label>
+            <input id="from" type="date" name="from" class="form-control" value="@(Model.From?.ToString("yyyy-MM-dd"))" onchange="this.form.requestSubmit()" aria-label="Date from" />
+            <span aria-hidden="true">–</span>
+            <label class="visually-hidden" for="to">Date to</label>
+            <input id="to" type="date" name="to" class="form-control" value="@(Model.To?.ToString("yyyy-MM-dd"))" onchange="this.form.requestSubmit()" aria-label="Date to" />
+        </div>
+        <div>
+            <label class="visually-hidden" for="status">Rating or status</label>
+            <select id="status" name="status" class="form-select" onchange="this.form.requestSubmit()">
+                <option value="" selected="@(string.IsNullOrWhiteSpace(Model.Status))">All ratings / status</option>
+                <option value="submitted" selected="@(Model.Status == "submitted")">Submitted</option>
+                <option value="complete" selected="@(Model.Status == "complete")">Complete</option>
+                <option value="incomplete" selected="@(Model.Status == "incomplete")">Incomplete</option>
+            </select>
+        </div>
+        <button type="button" class="btn btn-primary" data-admin-clear-filters>Clear filters</button>
+    </form>
+
+    @if (TempData["EvaluationDeleted"] is string deletedMessage)
+    {
+        <div class="alert alert-success mt-3" role="status">@deletedMessage</div>
+    }
+
+    <section class="mp-evaluation-table-card" aria-labelledby="evaluation-table-title">
+        <div class="mp-evaluation-table-card__head">
+            <div><h2 id="evaluation-table-title">Evaluation submissions <span>@Model.Items.Count</span></h2></div>
+            <small>Use the row actions to review or download an individual submission.</small>
+        </div>
+        @if (Model.Items.Count == 0)
+        {
+            <div class="mp-admin-empty">No evaluation submissions match the selected filters.</div>
+        }
+        else
+        {
+            <div class="mp-evaluation-table-wrap">
+                <table class="mp-evaluation-submission-table" data-evaluation-table>
+                    <caption class="visually-hidden">Unified evaluation submissions</caption>
+                    <thead>
+                        <tr>
+                            <th scope="col"><button type="button" data-evaluation-sort="respondent">Respondent</button></th>
+                            <th scope="col">Role / Profession</th>
+                            <th scope="col">Evaluator Group</th>
+                            <th scope="col"><button type="button" data-evaluation-sort="date">Evaluation Date</button></th>
+                            <th scope="col"><button type="button" data-evaluation-sort="mean">Overall Mean</button></th>
+                            <th scope="col">Status</th>
+                            <th scope="col">Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody data-evaluation-rows>
+                    @foreach (var item in Model.Items)
+                    {
+                        var groupLabel = item.RespondentType == "actual-user" ? "Actual User" : "IT Professional";
+                        <tr data-evaluation-row data-respondent="@item.RespondentName.ToLowerInvariant()" data-evaluation-date="@item.EvaluationDate.ToString("yyyy-MM-dd")" data-overall-mean="@(item.OverallMean?.ToString(CultureInfo.InvariantCulture) ?? "-1")">
+                            <th scope="row">@item.RespondentName</th>
+                            <td>@item.Position</td>
+                            <td>@groupLabel</td>
+                            <td>@item.EvaluationDate.ToString("MMM d, yyyy")</td>
+                            <td>@(item.OverallMean?.ToString("0.00", CultureInfo.InvariantCulture) ?? "N/A")</td>
+                            <td><span class="mp-evaluation-status">Submitted</span></td>
+                            <td class="mp-evaluation-actions">
+                                <button type="button" class="btn btn-sm btn-outline-primary" data-evaluation-review-open="@item.Id">Review</button>
+                                <a class="btn btn-sm btn-primary" asp-action="Pdf" asp-route-id="@item.Id">Download PDF</a>
+                                <details class="mp-evaluation-more">
+                                    <summary class="btn btn-sm btn-outline-secondary" aria-label="More actions for @item.RespondentName">More</summary>
+                                    <div class="mp-evaluation-more__menu"><button type="button" class="is-danger" data-evaluation-delete="@item.Id" data-evaluation-name="@item.RespondentName">Delete</button></div>
+                                </details>
+                            </td>
+                        </tr>
+                    }
+                    </tbody>
+                </table>
+            </div>
+            <div class="mp-evaluation-pagination">
+                <span data-evaluation-range>Showing 1–@Math.Min(10, Model.Items.Count) of @Model.Items.Count</span>
+                <nav aria-label="Evaluation pages"><button type="button" class="btn btn-sm btn-outline-secondary" data-evaluation-prev>Previous</button><span data-evaluation-pages></span><button type="button" class="btn btn-sm btn-outline-secondary" data-evaluation-next>Next</button></nav>
+            </div>
+        }
+    </section>
 </section>
 
-<form method="get" asp-action="Index" class="mp-admin-filter mp-evaluation-filters" role="search" aria-label="Evaluation result filters">
-    <div>
-        <label for="evaluatorGroup">Evaluator group / type</label>
-        <select id="evaluatorGroup" name="evaluatorGroup" class="form-select" onchange="this.form.requestSubmit()">
-            <option value="" selected="@(string.IsNullOrWhiteSpace(Model.EvaluatorGroup))">All evaluator groups</option>
-            <option value="actual-user" selected="@(Model.EvaluatorGroup == "actual-user")">Actual users</option>
-            <option value="it-professional" selected="@(Model.EvaluatorGroup == "it-professional")">IT professionals</option>
-        </select>
-    </div>
-    <div>
-        <label for="q">Search respondent</label>
-        <input id="q" type="search" name="q" class="form-control" value="@Model.Query" placeholder="Search by name or role" />
-    </div>
-    <div>
-        <label for="from">Evaluation date from</label>
-        <input id="from" type="date" name="from" class="form-control" value="@(Model.From?.ToString("yyyy-MM-dd"))" onchange="this.form.requestSubmit()" />
-    </div>
-    <div>
-        <label for="to">Evaluation date to</label>
-        <input id="to" type="date" name="to" class="form-control" value="@(Model.To?.ToString("yyyy-MM-dd"))" onchange="this.form.requestSubmit()" />
-    </div>
-    <div>
-        <label for="status">Status</label>
-        <select id="status" name="status" class="form-select" onchange="this.form.requestSubmit()">
-            <option value="" selected="@(string.IsNullOrWhiteSpace(Model.Status))">All statuses</option>
-            <option value="complete" selected="@(Model.Status == "complete")">Complete</option>
-            <option value="incomplete" selected="@(Model.Status == "incomplete")">Incomplete</option>
-        </select>
-    </div>
-    <div class="mp-admin-filter__actions">
-        <button type="button" class="btn btn-primary" data-admin-clear-filters>Clear filters</button>
-    </div>
-</form>
-
-@if (TempData["EvaluationDeleted"] is string deletedMessage)
+@foreach (var item in Model.Items.Where(item => item.Details is not null))
 {
-    <div class="alert alert-success mt-4" role="status">@deletedMessage</div>
+    var details = item.Details!;
+    <div class="mp-evaluation-modal" data-evaluation-review-modal="@item.Id" hidden>
+        <div class="mp-evaluation-modal__dialog" role="dialog" aria-modal="true" aria-labelledby="evaluation-review-title-@item.Id">
+            <button type="button" class="mp-evaluation-modal__close" data-evaluation-close aria-label="Close review">&times;</button>
+            <span class="mp-admin-eyebrow">Evaluation review</span>
+            <h2 id="evaluation-review-title-@item.Id">@details.Form.Name</h2>
+            <p class="mp-evaluation-modal__meta">@details.Instrument.Title · Submitted @item.SubmittedAtUtc.ToLocalTime().ToString("MMM d, yyyy h:mm tt")</p>
+            <div class="mp-evaluation-review-summary"><div><span>Overall mean</span><strong>@(item.OverallMean?.ToString("0.00", CultureInfo.InvariantCulture) ?? "N/A") / 4</strong></div><div><span>Evaluation date</span><strong>@item.EvaluationDate.ToString("MMM d, yyyy")</strong></div><div><span>Status</span><strong>Submitted</strong></div></div>
+            <div class="mp-evaluation-review-sections">
+            @foreach (var area in details.Instrument.Sections)
+            {
+                var categoryRatings = area.Questions.Select(question => details.Form.Ratings.ElementAtOrDefault(question.Index)).Where(rating => rating is >= 1 and <= 4).Select(rating => rating!.Value).ToArray();
+                <section><div class="mp-evaluation-review-section-head"><h3>@area.Name</h3><strong>@(categoryRatings.Length == 0 ? "N/A" : categoryRatings.Average().ToString("0.00", CultureInfo.InvariantCulture))</strong></div><ol>
+                    @foreach (var question in area.Questions)
+                    {
+                        var rating = details.Form.Ratings.ElementAtOrDefault(question.Index);
+                        <li><span>@question.Text</span><b>@(rating is >= 1 and <= 4 ? $"{rating}/4" : "Not answered")</b></li>
+                    }
+                </ol></section>
+            }
+            </div>
+            <section class="mp-evaluation-review-comments"><h3>Comments and recommendations</h3><p><strong>Comments:</strong> @(string.IsNullOrWhiteSpace(details.Form.Comments) ? "None provided" : details.Form.Comments)</p><p><strong>Action taken:</strong> @(string.IsNullOrWhiteSpace(details.Form.ActionTaken) ? "Not provided" : details.Form.ActionTaken)</p><p><strong>Overall recommendation:</strong> @(string.IsNullOrWhiteSpace(details.Form.OverallRecommendation) ? "Not provided" : details.Form.OverallRecommendation)</p></section>
+            <div class="mp-evaluation-modal__footer"><a class="btn btn-outline-primary" asp-action="Details" asp-route-id="@item.Id">Open full review</a><a class="btn btn-primary" asp-action="Pdf" asp-route-id="@item.Id">Download PDF</a></div>
+        </div>
+    </div>
 }
 
-@if (string.IsNullOrWhiteSpace(Model.EvaluatorGroup) || Model.EvaluatorGroup == "actual-user")
-{
-    @await Html.PartialAsync("_SubmissionTable", (Title: "Actual User Results", Items: Model.ActualUsers, Id: "actual-users"))
-}
-@if (string.IsNullOrWhiteSpace(Model.EvaluatorGroup) || Model.EvaluatorGroup == "it-professional")
-{
-    @await Html.PartialAsync("_SubmissionTable", (Title: "IT Professional Results", Items: Model.ItProfessionals, Id: "it-professionals"))
-}
+<div class="mp-evaluation-modal" data-evaluation-delete-modal hidden>
+    <div class="mp-evaluation-modal__dialog mp-evaluation-confirm" role="dialog" aria-modal="true" aria-labelledby="evaluation-delete-title">
+        <button type="button" class="mp-evaluation-modal__close" data-evaluation-close aria-label="Close delete confirmation">&times;</button>
+        <span class="mp-admin-eyebrow">Confirm action</span><h2 id="evaluation-delete-title">Delete evaluation?</h2>
+        <p data-evaluation-delete-message>This submission will be permanently removed.</p>
+        <form asp-action="DeleteConfirmed" method="post"><input type="hidden" name="id" data-evaluation-delete-id />@Html.AntiForgeryToken()<div class="mp-evaluation-modal__footer"><button type="button" class="btn btn-outline-secondary" data-evaluation-close>Cancel</button><button type="submit" class="btn btn-outline-danger">Delete</button></div></form>
+    </div>
+</div>

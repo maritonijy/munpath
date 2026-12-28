@@ -32,7 +32,7 @@ public sealed class AdminEvaluationsController : Controller
         var normalizedGroup = evaluatorGroup is "actual-user" or "it-professional"
             ? evaluatorGroup
             : null;
-        var normalizedStatus = status is "complete" or "incomplete"
+        var normalizedStatus = status is "complete" or "incomplete" or "submitted"
             ? status
             : null;
         var query = _dbContext.SystemEvaluations
@@ -64,8 +64,7 @@ public sealed class AdminEvaluationsController : Controller
             var ratings = DeserializeRatings(item.RatingsJson);
             var validRatings = ratings.Where(rating => rating is >= 1 and <= 4).Select(rating => rating!.Value).ToArray();
             var instrument = EvaluationInstrument.Find(item.RespondentType);
-            var isComplete = instrument is not null
-                && validRatings.Length >= instrument.QuestionCount;
+            var details = ToDetailsPage(item);
             return new EvaluationSubmissionSummary(
                 item.Id,
                 item.RespondentType,
@@ -74,17 +73,11 @@ public sealed class AdminEvaluationsController : Controller
                 item.EvaluationDate,
                 item.SubmittedAtUtc,
                 validRatings.Length == 0 ? null : validRatings.Average(),
-                isComplete ? "complete" : "incomplete");
-        }).Where(item => normalizedStatus is null || item.Status == normalizedStatus).ToArray();
+                SubmissionStatus(item, instrument),
+                details);
+        }).Where(item => normalizedStatus is null || normalizedStatus == "submitted" || item.Status == normalizedStatus).ToArray();
 
-        return View(new EvaluationSubmissionGroups(
-            model.Where(item => item.RespondentType == "actual-user").ToArray(),
-            model.Where(item => item.RespondentType == "it-professional").ToArray(),
-            normalizedGroup,
-            q,
-            from,
-            to,
-            normalizedStatus));
+        return View(new EvaluationSubmissionGroups(model, normalizedGroup, q, from, to, normalizedStatus));
     }
 
     [HttpGet]
@@ -130,6 +123,40 @@ public sealed class AdminEvaluationsController : Controller
         Response.Headers.CacheControl = "no-store, no-cache, must-revalidate";
         var respondentType = type == "actual-user" ? "ActualUser" : "ITProfessional";
         return File(pdf, "application/pdf", $"MunPath-Evaluations-{respondentType}-All.pdf");
+    }
+
+    [HttpGet]
+    [ResponseCache(NoStore = true, Location = ResponseCacheLocation.None)]
+    public async Task<IActionResult> FilteredPdf(
+        string? evaluatorGroup,
+        string? q,
+        DateOnly? from,
+        DateOnly? to,
+        string? status)
+    {
+        var query = _dbContext.SystemEvaluations.AsNoTracking().AsQueryable();
+        var normalizedGroup = evaluatorGroup is "actual-user" or "it-professional" ? evaluatorGroup : null;
+        var normalizedStatus = status is "complete" or "incomplete" or "submitted" ? status : null;
+
+        if (normalizedGroup is not null) query = query.Where(item => item.RespondentType == normalizedGroup);
+        if (!string.IsNullOrWhiteSpace(q))
+        {
+            var term = q.Trim();
+            query = query.Where(item => item.RespondentName.Contains(term) || item.Position.Contains(term));
+        }
+        if (from.HasValue) query = query.Where(item => item.EvaluationDate >= from.Value);
+        if (to.HasValue) query = query.Where(item => item.EvaluationDate <= to.Value);
+
+        var pages = (await query.OrderByDescending(item => item.SubmittedAtUtc).ToListAsync())
+            .Select(item => new { Item = item, Page = ToDetailsPage(item) })
+            .Where(entry => entry.Page is not null && (normalizedStatus is null || normalizedStatus == "submitted" || SubmissionStatus(entry.Item, entry.Page!.Instrument) == normalizedStatus))
+            .Select(entry => entry.Page!)
+            .ToArray();
+
+        if (pages.Length == 0) return NotFound();
+        var pdf = await _pdfService.GenerateConsolidatedAsync(pages, HttpContext.RequestAborted);
+        Response.Headers.CacheControl = "no-store, no-cache, must-revalidate";
+        return File(pdf, "application/pdf", "MunPath-Evaluations-Filtered.pdf");
     }
 
     [HttpGet]
@@ -190,5 +217,12 @@ public sealed class AdminEvaluationsController : Controller
         {
             return [];
         }
+    }
+
+    private static string SubmissionStatus(SystemEvaluationModel item, EvaluationInstrument? instrument)
+    {
+        var ratings = DeserializeRatings(item.RatingsJson);
+        var validRatings = ratings.Count(rating => rating is >= 1 and <= 4);
+        return instrument is not null && validRatings >= instrument.QuestionCount ? "complete" : "incomplete";
     }
 }

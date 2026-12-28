@@ -128,16 +128,20 @@ public sealed record EvaluationSubmissionSummary(
     DateOnly EvaluationDate,
     DateTimeOffset SubmittedAtUtc,
     double? OverallMean,
-    string Status);
+    string Status,
+    EvaluationDetailsPageViewModel? Details = null);
 
 public sealed record EvaluationSubmissionGroups(
-    IReadOnlyList<EvaluationSubmissionSummary> ActualUsers,
-    IReadOnlyList<EvaluationSubmissionSummary> ItProfessionals,
+    IReadOnlyList<EvaluationSubmissionSummary> Items,
     string? EvaluatorGroup = null,
     string? Query = null,
     DateOnly? From = null,
     DateOnly? To = null,
-    string? Status = null);
+    string? Status = null)
+{
+    public IReadOnlyList<EvaluationSubmissionSummary> ActualUsers => Items.Where(item => item.RespondentType == "actual-user").ToArray();
+    public IReadOnlyList<EvaluationSubmissionSummary> ItProfessionals => Items.Where(item => item.RespondentType == "it-professional").ToArray();
+}
 
 public sealed record EvaluationDetailsPageViewModel(
     int Id,

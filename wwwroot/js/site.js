@@ -907,6 +907,118 @@
     if (openModal) closeRoadmapModal(openModal);
   });
 
+  // Unified system-evaluation table: modal review, safe delete confirmation,
+  // sorting, and compact client-side pagination over the filtered result set.
+  const evaluationReviewModals = [...document.querySelectorAll('[data-evaluation-review-modal]')];
+  const evaluationDeleteModal = document.querySelector('[data-evaluation-delete-modal]');
+  let lastEvaluationTrigger = null;
+  const evaluationOpenModal = modal => {
+    if (!modal) return;
+    modal.hidden = false;
+    document.body.classList.add('mp-evaluation-modal-open');
+    modal.querySelector('[data-evaluation-close]')?.focus();
+  };
+  const evaluationCloseModal = modal => {
+    if (!modal) return;
+    modal.hidden = true;
+    document.body.classList.remove('mp-evaluation-modal-open');
+    lastEvaluationTrigger?.focus();
+    lastEvaluationTrigger = null;
+  };
+  document.querySelectorAll('[data-evaluation-review-open]').forEach(trigger => {
+    trigger.addEventListener('click', () => {
+      lastEvaluationTrigger = trigger;
+      evaluationOpenModal(document.querySelector(`[data-evaluation-review-modal="${trigger.dataset.evaluationReviewOpen}"]`));
+    });
+  });
+  document.querySelectorAll('[data-evaluation-delete]').forEach(trigger => {
+    trigger.addEventListener('click', () => {
+      lastEvaluationTrigger = trigger;
+      if (!evaluationDeleteModal) return;
+      evaluationDeleteModal.querySelector('[data-evaluation-delete-id]').value = trigger.dataset.evaluationDelete;
+      evaluationDeleteModal.querySelector('[data-evaluation-delete-message]').textContent = `Delete the evaluation submitted by ${trigger.dataset.evaluationName}? This action cannot be undone.`;
+      evaluationOpenModal(evaluationDeleteModal);
+    });
+  });
+  [...evaluationReviewModals, evaluationDeleteModal].filter(Boolean).forEach(modal => {
+    modal.addEventListener('click', event => { if (event.target === modal) evaluationCloseModal(modal); });
+    modal.querySelectorAll('[data-evaluation-close]').forEach(button => button.addEventListener('click', () => evaluationCloseModal(modal)));
+  });
+
+  const evaluationRows = [...document.querySelectorAll('[data-evaluation-row]')];
+  const evaluationPageSize = 10;
+  let evaluationPage = 1;
+  let evaluationSort = 'date';
+  let evaluationDirection = 'desc';
+  const applyEvaluationTable = () => {
+    const sorted = [...evaluationRows].sort((a, b) => {
+      let left = a.dataset.evaluationDate;
+      let right = b.dataset.evaluationDate;
+      if (evaluationSort === 'respondent') {
+        left = a.dataset.respondent;
+        right = b.dataset.respondent;
+      } else if (evaluationSort === 'mean') {
+        left = Number(a.dataset.overallMean);
+        right = Number(b.dataset.overallMean);
+      }
+      const result = left < right ? -1 : left > right ? 1 : 0;
+      return evaluationDirection === 'asc' ? result : -result;
+    });
+    const tbody = document.querySelector('[data-evaluation-rows]');
+    if (tbody) tbody.replaceChildren(...sorted);
+    const pageCount = Math.max(1, Math.ceil(sorted.length / evaluationPageSize));
+    evaluationPage = Math.min(evaluationPage, pageCount);
+    evaluationRows.forEach(row => { row.hidden = true; });
+    sorted.slice((evaluationPage - 1) * evaluationPageSize, evaluationPage * evaluationPageSize).forEach(row => { row.hidden = false; });
+    const range = document.querySelector('[data-evaluation-range]');
+    if (range) {
+      const start = sorted.length === 0 ? 0 : (evaluationPage - 1) * evaluationPageSize + 1;
+      const end = Math.min(evaluationPage * evaluationPageSize, sorted.length);
+      range.textContent = `Showing ${start}–${end} of ${sorted.length}`;
+    }
+    const pages = document.querySelector('[data-evaluation-pages]');
+    if (pages) {
+      pages.replaceChildren();
+      for (let page = 1; page <= pageCount; page += 1) {
+        const button = document.createElement('button');
+        button.type = 'button';
+        button.className = `btn btn-sm btn-outline-secondary${page === evaluationPage ? ' is-active' : ''}`;
+        button.textContent = String(page);
+        button.setAttribute('aria-label', `Evaluation page ${page}`);
+        button.setAttribute('aria-current', page === evaluationPage ? 'page' : 'false');
+        button.addEventListener('click', () => { evaluationPage = page; applyEvaluationTable(); });
+        pages.append(button);
+      }
+    }
+    const previous = document.querySelector('[data-evaluation-prev]');
+    const next = document.querySelector('[data-evaluation-next]');
+    if (previous) previous.disabled = evaluationPage <= 1;
+    if (next) next.disabled = evaluationPage >= pageCount;
+  };
+  document.querySelectorAll('[data-evaluation-sort]').forEach(button => {
+    button.addEventListener('click', () => {
+      const key = button.dataset.evaluationSort;
+      evaluationDirection = evaluationSort === key && evaluationDirection === 'asc' ? 'desc' : 'asc';
+      evaluationSort = key;
+      evaluationPage = 1;
+      applyEvaluationTable();
+    });
+  });
+  document.querySelector('[data-evaluation-prev]')?.addEventListener('click', () => { evaluationPage -= 1; applyEvaluationTable(); });
+  document.querySelector('[data-evaluation-next]')?.addEventListener('click', () => { evaluationPage += 1; applyEvaluationTable(); });
+  applyEvaluationTable();
+  const evaluationFilterForm = document.querySelector('.mp-evaluation-filterbar');
+  evaluationFilterForm?.querySelector('[data-admin-clear-filters]')?.addEventListener('click', () => {
+    const destination = new URL(evaluationFilterForm.action || window.location.href, window.location.href);
+    destination.search = '';
+    window.location.assign(destination.toString());
+  });
+  document.addEventListener('keydown', event => {
+    if (event.key !== 'Escape') return;
+    const openModal = [...evaluationReviewModals, evaluationDeleteModal].find(modal => modal && !modal.hidden);
+    if (openModal) evaluationCloseModal(openModal);
+  });
+
   // Flash messages should confirm the action without remaining on screen.
   // Pages may opt out with data-persist-alert when a message must stay visible.
   document.querySelectorAll('.alert:not([data-persist-alert])').forEach(alert => {
