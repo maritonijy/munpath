@@ -777,6 +777,12 @@ body.mp-dashboard--admin .mp-dash-main {
     left: 234px;
   }
 
+  html[data-dash-sidebar="collapsed"] body.mp-dashboard--admin .mp-dash-sidebar {
+    width: 84px;
+    padding-right: .7rem;
+    padding-left: .7rem;
+  }
+
   html[data-dash-sidebar="collapsed"] body.mp-dashboard--admin .mp-dash-main {
     margin-left: 84px;
   }

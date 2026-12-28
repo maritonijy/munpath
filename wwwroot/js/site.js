@@ -555,6 +555,11 @@
     const isDownloadRoute = path => /(?:export|download|pdf)(?:\/|$)/i.test(path);
     const showDashboardLoading = value => {
       window.clearTimeout(loadingTimer);
+      // Navigation can begin while the current page is scrolled near its
+      // footer. Reset both surfaces before painting the destination skeleton
+      // so old lower-page content never shows above the loading state.
+      window.scrollTo(0, 0);
+      dashboardLoading.scrollTop = 0;
       document.body.classList.add('mp-dashboard-is-loading');
       const template = loadingTemplates.get(pageKindFor(value)) || loadingTemplates.get('dashboard');
       loadingTimer = window.setTimeout(() => {
