@@ -2309,6 +2309,17 @@ body.mp-dashboard--admin .mp-admin-table tbody tr:hover {
   background: #14284a;
 }
 
+body.mp-dashboard--admin .mp-activity-timestamp span,
+body.mp-dashboard--admin .mp-activity-timestamp small {
+  display: block;
+}
+
+body.mp-dashboard--admin .mp-activity-timestamp small {
+  margin-top: .16rem;
+  color: #b8c7e2;
+  font-size: .9em;
+}
+
 body.mp-dashboard--admin .mp-admin-empty {
   color: #aebfdb;
   border-color: #416795;

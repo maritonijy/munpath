@@ -79,10 +79,14 @@
                 <tbody>
                 @foreach (var log in Model.Rows)
                 {
+                    var philippinesTimestamp = TimeZoneInfo.ConvertTimeFromUtc(
+                        DateTime.SpecifyKind(log.CreatedAtUtc, DateTimeKind.Utc),
+                        philippinesTimeZone);
                     <tr>
-                        <td>@TimeZoneInfo.ConvertTimeFromUtc(
-                                 DateTime.SpecifyKind(log.CreatedAtUtc, DateTimeKind.Utc),
-                                 philippinesTimeZone).ToString("MMM d, yyyy h:mm tt")</td>
+                        <td class="mp-activity-timestamp">
+                            <span>@philippinesTimestamp.ToString("MMM d, yyyy")</span>
+                            <small>@philippinesTimestamp.ToString("h:mm tt")</small>
+                        </td>
                         <td><span class="mp-admin-pill">@log.Category</span></td>
                         <td>@log.Action</td>
                         <td>@log.Description</td>
