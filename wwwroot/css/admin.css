@@ -315,6 +315,17 @@ html .mp-admin-filter .form-select {
 .mp-admin-table--programs th:nth-child(6) { width: 13%; }
 .mp-admin-table--programs th:nth-child(7) { width: 10%; }
 
+/* Keep directory column labels readable on one line; the surrounding scroll
+   container handles narrower screens without forcing header words to split. */
+.mp-admin-table--students {
+  min-width: 72rem;
+}
+
+.mp-admin-table--students thead th {
+  white-space: nowrap;
+  overflow-wrap: normal;
+}
+
 .mp-admin-table tbody tr:hover {
   background: var(--mp-admin-surface-alt);
 }
