@@ -20,7 +20,7 @@
     Lesson content, quiz answer keys, unlocking order and XP awards ship with the validated curriculum release. Editing them requires a curriculum version because lesson order controls unlocking and quiz passing controls XP. This page reports the live lessons and their completion so content changes can be planned against real usage.
 </p>
 
-<form method="get" asp-action="Index" class="mp-admin-filter" aria-label="Program filter">
+<form method="get" asp-action="Index" class="mp-admin-filter mp-admin-filter--program" aria-label="Program filter">
     <div>
         <label for="program">Program</label>
         <select id="program" name="program" class="form-select" onchange="this.form.requestSubmit()">

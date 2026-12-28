@@ -954,6 +954,22 @@ body.mp-dashboard--admin .mp-admin-filter {
   body.mp-dashboard--admin .mp-admin-filter--schools {
     grid-template-columns: minmax(260px, 2fr) minmax(180px, 1fr) minmax(180px, 1fr) auto;
   }
+
+  body.mp-dashboard--admin .mp-admin-filter--program {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  body.mp-dashboard--admin .mp-admin-filter--program > div {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    align-items: center;
+    gap: 1rem;
+  }
+
+  body.mp-dashboard--admin .mp-admin-filter--program > div > label {
+    margin-bottom: 0;
+    white-space: nowrap;
+  }
 }
 
 body.mp-dashboard--admin .mp-admin-filter label {
