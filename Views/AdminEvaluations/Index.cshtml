@@ -115,14 +115,16 @@
                             <td>@(item.OverallMean?.ToString("0.00", CultureInfo.InvariantCulture) ?? "N/A")</td>
                             <td><span class="mp-evaluation-status">Submitted</span></td>
                             <td class="mp-evaluation-actions">
-                                <button type="button" class="btn btn-sm btn-outline-primary" data-evaluation-review-open="@item.Id">Review</button>
-                                <details class="mp-evaluation-more">
-                                    <summary class="btn btn-sm btn-outline-secondary" aria-label="More actions for @item.RespondentName">More <span aria-hidden="true">⌄</span></summary>
-                                    <div class="mp-evaluation-more__menu">
-                                        <a asp-action="Pdf" asp-route-id="@item.Id" aria-label="Download PDF for @item.RespondentName">Download PDF</a>
-                                        <button type="button" class="is-danger" data-evaluation-delete="@item.Id" data-evaluation-name="@item.RespondentName">Delete</button>
-                                    </div>
-                                </details>
+                                <div class="mp-evaluation-actions__inner">
+                                    <button type="button" class="btn btn-sm btn-outline-primary" data-evaluation-review-open="@item.Id">Review</button>
+                                    <details class="mp-evaluation-more">
+                                        <summary class="btn btn-sm btn-outline-secondary" aria-label="More actions for @item.RespondentName">More <span aria-hidden="true">⌄</span></summary>
+                                        <div class="mp-evaluation-more__menu">
+                                            <a asp-action="Pdf" asp-route-id="@item.Id" aria-label="Download PDF for @item.RespondentName">Download PDF</a>
+                                            <button type="button" class="is-danger" data-evaluation-delete="@item.Id" data-evaluation-name="@item.RespondentName">Delete</button>
+                                        </div>
+                                    </details>
+                                </div>
                             </td>
                         </tr>
                     }

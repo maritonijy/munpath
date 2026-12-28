@@ -3654,6 +3654,9 @@ body.mp-dashboard--admin .mp-evaluation-page .mp-evaluation-actions .btn {
 body.mp-dashboard--admin .mp-evaluation-more summary span {
   margin-left: .2rem;
   font-size: .95em;
+  display: inline-block;
+  line-height: 1;
+  transform: translateY(-.04em);
 }
 
 body.mp-dashboard--admin .mp-evaluation-more__menu {
@@ -3688,20 +3691,24 @@ body.mp-dashboard--admin .mp-evaluation-more__menu button.is-danger {
 /* Keep row actions readable at every supported width. The details element
    must remain a real flex item so its More label cannot collapse into Review. */
 body.mp-dashboard--admin .mp-evaluation-page .mp-evaluation-actions {
-  display: flex;
+  display: table-cell;
   min-width: 0;
+}
+
+body.mp-dashboard--admin .mp-evaluation-page .mp-evaluation-actions__inner {
+  display: flex;
   align-items: center;
   gap: .55rem;
   white-space: nowrap;
 }
 
-body.mp-dashboard--admin .mp-evaluation-page .mp-evaluation-actions > *,
-body.mp-dashboard--admin .mp-evaluation-page .mp-evaluation-more {
+body.mp-dashboard--admin .mp-evaluation-page .mp-evaluation-actions__inner > *,
+body.mp-dashboard--admin .mp-evaluation-page .mp-evaluation-actions__inner .mp-evaluation-more {
   flex: 0 0 auto;
   min-width: max-content;
 }
 
-body.mp-dashboard--admin .mp-evaluation-page .mp-evaluation-actions > * + * {
+body.mp-dashboard--admin .mp-evaluation-page .mp-evaluation-actions__inner > * + * {
   margin-left: 0;
   padding-left: .55rem;
   border-left: 1px solid #3d6497;
