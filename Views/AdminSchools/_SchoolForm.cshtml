@@ -8,12 +8,20 @@
     <div asp-validation-summary="ModelOnly" class="text-danger" role="alert"></div>
 
     <div class="row g-3">
-        <div class="col-md-8">
+        <div class="col-md-6">
             <label asp-for="Name" class="form-label">School name</label>
             <input asp-for="Name" class="form-control" autocomplete="organization" />
             <span asp-validation-for="Name" class="text-danger"></span>
         </div>
-        <div class="col-md-4">
+        <div class="col-md-3">
+            <label asp-for="InstitutionType" class="form-label">Institution type</label>
+            <select asp-for="InstitutionType" class="form-select">
+                <option value="College">College</option>
+                <option value="High school">High school</option>
+            </select>
+            <span asp-validation-for="InstitutionType" class="text-danger"></span>
+        </div>
+        <div class="col-md-3">
             <label asp-for="Sector" class="form-label">Sector</label>
             <select asp-for="Sector" class="form-select">
                 <option value="Public">Public</option>
@@ -37,6 +45,22 @@
                 <input asp-for="IsActive" class="form-check-input" />
                 <label asp-for="IsActive" class="form-check-label">Available at registration</label>
             </div>
+        </div>
+        <div class="col-12">
+            <fieldset class="mp-admin-program-picker">
+                <legend>Programs offered <span class="text-muted">(for colleges)</span></legend>
+                <p class="mp-admin-form__hint">Select every program this institution offers. These assignments appear in the school directory and on each program’s institution list.</p>
+                <div class="mp-admin-program-picker__grid">
+                    @foreach (var option in Model.ProgramOptions)
+                    {
+                        var isSelected = Model.ProgramCodes.Contains(option.Code, StringComparer.OrdinalIgnoreCase);
+                        <label class="mp-admin-program-picker__option">
+                            <input type="checkbox" name="ProgramCodes" value="@option.Code" @(isSelected ? "checked" : null) />
+                            <span>@option.Name</span>
+                        </label>
+                    }
+                </div>
+            </fieldset>
         </div>
     </div>
 

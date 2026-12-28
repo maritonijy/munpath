@@ -22,6 +22,10 @@ public sealed class SchoolModel
     [Column("sector")]
     public string Sector { get; set; } = "Private";
 
+    [Required, MaxLength(20)]
+    [Column("institution_type")]
+    public string InstitutionType { get; set; } = "High school";
+
     [MaxLength(240)]
     [Column("address")]
     public string? Address { get; set; }

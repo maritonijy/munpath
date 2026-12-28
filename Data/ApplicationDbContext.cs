@@ -31,6 +31,7 @@ namespace MunPath.Data
         public DbSet<SecurityAttackCounterModel> SecurityAttackCounters { get; set; }
         public DbSet<MunPathToken> MunPathTokens { get; set; }
         public DbSet<MunPath.Models.Admin.SchoolModel> Schools { get; set; }
+        public DbSet<MunPath.Models.Admin.SchoolProgramOfferingModel> SchoolProgramOfferings { get; set; }
         public DbSet<MunPath.Models.Admin.ProgramProfileModel> ProgramProfiles { get; set; }
         public DbSet<MunPath.Models.Admin.AssessmentQuestionModel> AssessmentQuestions { get; set; }
         public DbSet<MunPath.Models.Admin.AssessmentQuestionOptionModel> AssessmentQuestionOptions { get; set; }
@@ -186,6 +187,17 @@ namespace MunPath.Data
             modelBuilder.Entity<MunPath.Models.Admin.SchoolModel>(entity =>
             {
                 entity.HasIndex(school => school.Name).IsUnique();
+            });
+
+            modelBuilder.Entity<MunPath.Models.Admin.SchoolProgramOfferingModel>(entity =>
+            {
+                entity.HasIndex(offering => new { offering.SchoolId, offering.ProgramCode })
+                    .IsUnique();
+
+                entity.HasOne(offering => offering.School)
+                    .WithMany()
+                    .HasForeignKey(offering => offering.SchoolId)
+                    .OnDelete(DeleteBehavior.Cascade);
             });
 
             modelBuilder.Entity<MunPath.Models.Admin.ProgramProfileModel>(entity =>

@@ -92,6 +92,7 @@
                         <th scope="col">School</th>
                         <th scope="col">Type</th>
                         <th scope="col">Sector</th>
+                        <th scope="col">Programs offered</th>
                         <th scope="col" class="is-numeric">Students</th>
                         <th scope="col" class="is-numeric">Assessments</th>
                         <th scope="col">Completion</th>
@@ -107,6 +108,16 @@
                         <td>@row.Name</td>
                         <td><span class="mp-admin-pill">@row.Type</span></td>
                         <td>@row.Sector</td>
+                        <td>
+                            @if (row.Programs.Count == 0)
+                            {
+                                <span>—</span>
+                            }
+                            else
+                            {
+                                <span title="@string.Join(", ", row.Programs)">@string.Join(", ", row.Programs)</span>
+                            }
+                        </td>
                         <td class="is-numeric">@row.Students</td>
                         <td class="is-numeric">@row.Assessments</td>
                         <td>

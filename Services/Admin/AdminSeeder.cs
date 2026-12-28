@@ -103,7 +103,45 @@ public static class AdminSeeder
         }
 
         await db.SaveChangesAsync(cancellationToken);
+        await SeedSchoolProgramOfferingsAsync(db, cancellationToken);
     }
+
+    private static async Task SeedSchoolProgramOfferingsAsync(
+        ApplicationDbContext db,
+        CancellationToken cancellationToken)
+    {
+        if (await db.SchoolProgramOfferings.AnyAsync(cancellationToken)) return;
+
+        var schools = await db.Schools.ToListAsync(cancellationToken);
+        var schoolsByKey = schools.ToDictionary(school => SchoolKey(school.Name), StringComparer.OrdinalIgnoreCase);
+        var now = DateTime.UtcNow;
+        var offerings = new List<SchoolProgramOfferingModel>();
+
+        foreach (var program in SchoolOfferingCatalog.GetAll())
+        {
+            foreach (var offering in program.Value)
+            {
+                if (!schoolsByKey.TryGetValue(SchoolKey(offering.School), out var school)) continue;
+
+                offerings.Add(new SchoolProgramOfferingModel
+                {
+                    SchoolId = school.Id,
+                    ProgramCode = ProgramDisplayCatalog.Normalize(program.Key),
+                    Detail = offering.Detail,
+                    CreatedAtUtc = now,
+                    UpdatedAtUtc = now
+                });
+            }
+        }
+
+        db.SchoolProgramOfferings.AddRange(offerings
+            .GroupBy(offering => new { offering.SchoolId, offering.ProgramCode })
+            .Select(group => group.First()));
+        await db.SaveChangesAsync(cancellationToken);
+    }
+
+    private static string SchoolKey(string value) =>
+        new(value.Where(char.IsLetterOrDigit).Select(char.ToLowerInvariant).ToArray());
 
     private static async Task NormalizeDemoEmailDomainsAsync(
         ApplicationDbContext db,

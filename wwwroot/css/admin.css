@@ -435,6 +435,71 @@ html[data-dashboard-theme="dark"] .mp-admin-pill--info {
   font-size: .85rem;
 }
 
+.mp-admin-program-picker {
+  margin: .25rem 0 0;
+  padding: 1rem;
+  border: 1px solid #315c94;
+  border-radius: .8rem;
+  background: rgba(9, 27, 58, .55);
+}
+
+.mp-admin-program-picker legend {
+  float: none;
+  width: auto;
+  margin: 0;
+  color: #eaf2ff;
+  font-size: .78rem;
+  font-weight: 800;
+  letter-spacing: .08em;
+  text-transform: uppercase;
+}
+
+.mp-admin-form__hint {
+  margin: .35rem 0 .75rem;
+  color: var(--mp-admin-muted);
+  font-size: .8rem;
+}
+
+.mp-admin-program-picker__grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: .55rem .75rem;
+  max-height: 16rem;
+  overflow: auto;
+  padding-right: .25rem;
+}
+
+.mp-admin-program-picker__option {
+  display: flex;
+  align-items: flex-start;
+  gap: .55rem;
+  min-width: 0;
+  padding: .55rem .65rem;
+  border: 1px solid rgba(82, 132, 198, .48);
+  border-radius: .55rem;
+  color: #dce9ff;
+  font-size: .88rem;
+  line-height: 1.25;
+  cursor: pointer;
+}
+
+.mp-admin-program-picker__option:hover {
+  border-color: #5c91ff;
+  background: rgba(45, 103, 221, .16);
+}
+
+.mp-admin-program-picker__option input {
+  flex: 0 0 auto;
+  margin-top: .12rem;
+  accent-color: #3472f5;
+}
+
+@media (max-width: 767.98px) {
+  .mp-admin-program-picker__grid {
+    grid-template-columns: 1fr;
+  }
+}
+
 .mp-admin-actions {
   display: flex;
   flex-wrap: wrap;

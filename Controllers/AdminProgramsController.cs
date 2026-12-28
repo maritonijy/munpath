@@ -54,6 +54,10 @@ public sealed class AdminProgramsController : Controller
             .ToDictionary(group => group.Key, group => group.Count(), StringComparer.OrdinalIgnoreCase);
 
         var profiles = await _db.ProgramProfiles.AsNoTracking().ToListAsync(cancellationToken);
+        var offeringCounts = await _db.SchoolProgramOfferings
+            .AsNoTracking()
+            .GroupBy(offering => offering.ProgramCode)
+            .ToDictionaryAsync(group => group.Key, group => group.Count(), StringComparer.OrdinalIgnoreCase, cancellationToken);
         var rows = profiles
             .Select(profile => new AdminProgramRow(
                 profile.ProgramCode,
@@ -62,7 +66,7 @@ public sealed class AdminProgramsController : Controller
                 profile.TypicalDuration,
                 profile.CareerPaths,
                 topCounts.GetValueOrDefault(profile.ProgramCode),
-                SchoolOfferingCatalog.Get(profile.ProgramCode).Count,
+                offeringCounts.GetValueOrDefault(profile.ProgramCode),
                 profile.UpdatedAtUtc))
             .Where(row => string.IsNullOrWhiteSpace(q) ||
                 row.Name.Contains(q, StringComparison.OrdinalIgnoreCase) ||
@@ -90,6 +94,16 @@ public sealed class AdminProgramsController : Controller
 
         ViewData["ActiveDashboardNav"] = "admin-programs";
         ViewData["Title"] = ProgramDisplayCatalog.GetName(normalized);
+        var institutions = await _db.SchoolProgramOfferings
+            .AsNoTracking()
+            .Where(offering => offering.ProgramCode == normalized)
+            .Include(offering => offering.School)
+            .OrderBy(offering => offering.School!.Name)
+            .Select(offering => string.IsNullOrWhiteSpace(offering.Detail)
+                ? offering.School!.Name
+                : $"{offering.School!.Name} — {offering.Detail}")
+            .ToListAsync(cancellationToken);
+
         return View(new AdminProgramForm
         {
             ProgramCode = normalized,
@@ -97,10 +111,7 @@ public sealed class AdminProgramsController : Controller
             Description = profile?.Description ?? information.MainFocus,
             TypicalDuration = profile?.TypicalDuration ?? information.TypicalDuration,
             CareerPaths = profile?.CareerPaths ?? string.Join(Environment.NewLine, information.CareerPaths),
-            Institutions = SchoolOfferingCatalog.Get(normalized)
-                .Select(offering => offering.School)
-                .Distinct(StringComparer.OrdinalIgnoreCase)
-                .ToList()
+            Institutions = institutions
         });
     }
 
@@ -119,7 +130,15 @@ public sealed class AdminProgramsController : Controller
         {
             form.ProgramCode = normalized;
             form.Name = ProgramDisplayCatalog.GetName(normalized);
-            form.Institutions = SchoolOfferingCatalog.Get(normalized).Select(offering => offering.School).Distinct().ToList();
+            form.Institutions = await _db.SchoolProgramOfferings
+                .AsNoTracking()
+                .Where(offering => offering.ProgramCode == normalized)
+                .Include(offering => offering.School)
+                .OrderBy(offering => offering.School!.Name)
+                .Select(offering => string.IsNullOrWhiteSpace(offering.Detail)
+                    ? offering.School!.Name
+                    : $"{offering.School!.Name} — {offering.Detail}")
+                .ToListAsync(cancellationToken);
             return View(form);
         }
 
