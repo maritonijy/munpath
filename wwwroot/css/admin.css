@@ -1026,6 +1026,10 @@ body.mp-dashboard--admin .mp-admin-filter {
     grid-template-columns: minmax(260px, 2fr) minmax(180px, 1fr) minmax(180px, 1fr) auto;
   }
 
+  body.mp-dashboard--admin .mp-admin-filter--logs {
+    grid-template-columns: minmax(380px, 2.4fr) minmax(190px, 1fr) minmax(180px, 1fr) minmax(180px, 1fr) auto;
+  }
+
   body.mp-dashboard--admin .mp-admin-filter--program {
     grid-template-columns: minmax(0, 1fr);
   }

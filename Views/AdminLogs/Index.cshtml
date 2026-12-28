@@ -3,6 +3,8 @@
     ViewData["Title"] = "Activity logs";
     ViewData["ActiveDashboardNav"] = "admin-logs";
     Layout = "_DashboardLearningLayout";
+    var philippinesTimeZone = TimeZoneInfo.FindSystemTimeZoneById(
+        OperatingSystem.IsWindows() ? "Singapore Standard Time" : "Asia/Manila");
 
     string PageUrl(int page) => Url.Action("Index", "AdminLogs", new
     {
@@ -22,7 +24,7 @@
     </div>
 </section>
 
-<form method="get" asp-action="Index" class="mp-admin-filter" role="search" aria-label="Activity log filters">
+<form method="get" asp-action="Index" class="mp-admin-filter mp-admin-filter--logs" role="search" aria-label="Activity log filters">
     <div>
         <label for="q">Search</label>
         <input id="q" type="search" name="q" class="form-control" value="@Model.Query" placeholder="Description, actor or record id" />
@@ -66,7 +68,7 @@
                 <caption>Administrative activity trail</caption>
                 <thead>
                     <tr>
-                        <th scope="col">When (UTC)</th>
+                        <th scope="col">When (Philippine time)</th>
                         <th scope="col">Category</th>
                         <th scope="col">Action</th>
                         <th scope="col">Description</th>
@@ -78,7 +80,9 @@
                 @foreach (var log in Model.Rows)
                 {
                     <tr>
-                        <td>@log.CreatedAtUtc.ToString("MMM d, yyyy HH:mm")</td>
+                        <td>@TimeZoneInfo.ConvertTimeFromUtc(
+                                 DateTime.SpecifyKind(log.CreatedAtUtc, DateTimeKind.Utc),
+                                 philippinesTimeZone).ToString("MMM d, yyyy h:mm tt")</td>
                         <td><span class="mp-admin-pill">@log.Category</span></td>
                         <td>@log.Action</td>
                         <td>@log.Description</td>
