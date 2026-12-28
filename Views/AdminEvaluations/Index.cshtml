@@ -27,7 +27,7 @@
             <p>Review evaluator feedback, compare scores, and generate evaluation reports.</p>
         </div>
         <div class="mp-evaluation-head__actions">
-            <a class="btn btn-outline-primary" href="@exportUrl"><i class="bi bi-file-earmark-pdf me-1" aria-hidden="true"></i> Export filtered PDF</a>
+            <a class="btn btn-outline-primary" href="@exportUrl">Export filtered PDF</a>
             <a class="btn btn-outline-secondary" href="@($"{Context.Request.Path}{Context.Request.QueryString}")">Refresh</a>
         </div>
     </header>
@@ -41,28 +41,29 @@
 
     <form method="get" asp-action="Index" class="mp-evaluation-filterbar" role="search" aria-label="Evaluation result filters">
         <div class="mp-evaluation-filterbar__search">
-            <label class="visually-hidden" for="q">Search respondent or role</label>
-            <input id="q" type="search" name="q" class="form-control" value="@Model.Query" placeholder="Search respondent or role" />
+            <label for="q">Search respondent or role</label>
+            <input id="q" type="search" name="q" class="form-control" value="@Model.Query" placeholder="Enter name, role, or keyword" />
         </div>
         <div>
-            <label class="visually-hidden" for="evaluatorGroup">Evaluator group</label>
+            <label for="evaluatorGroup">Evaluator group</label>
             <select id="evaluatorGroup" name="evaluatorGroup" class="form-select" onchange="this.form.requestSubmit()">
                 <option value="" selected="@(string.IsNullOrWhiteSpace(Model.EvaluatorGroup))">All evaluator groups</option>
                 <option value="actual-user" selected="@(Model.EvaluatorGroup == "actual-user")">Actual users</option>
                 <option value="it-professional" selected="@(Model.EvaluatorGroup == "it-professional")">IT professionals</option>
             </select>
         </div>
-        <div class="mp-evaluation-date-range">
-            <label class="visually-hidden" for="from">Date from</label>
+        <div>
+            <label for="from">Date from</label>
             <input id="from" type="date" name="from" class="form-control" value="@(Model.From?.ToString("yyyy-MM-dd"))" onchange="this.form.requestSubmit()" aria-label="Date from" />
-            <span aria-hidden="true">–</span>
-            <label class="visually-hidden" for="to">Date to</label>
+        </div>
+        <div>
+            <label for="to">Date to</label>
             <input id="to" type="date" name="to" class="form-control" value="@(Model.To?.ToString("yyyy-MM-dd"))" onchange="this.form.requestSubmit()" aria-label="Date to" />
         </div>
         <div>
-            <label class="visually-hidden" for="status">Rating or status</label>
+            <label for="status">Status</label>
             <select id="status" name="status" class="form-select" onchange="this.form.requestSubmit()">
-                <option value="" selected="@(string.IsNullOrWhiteSpace(Model.Status))">All ratings / status</option>
+                <option value="" selected="@(string.IsNullOrWhiteSpace(Model.Status))">All statuses</option>
                 <option value="submitted" selected="@(Model.Status == "submitted")">Submitted</option>
                 <option value="complete" selected="@(Model.Status == "complete")">Complete</option>
                 <option value="incomplete" selected="@(Model.Status == "incomplete")">Incomplete</option>
@@ -93,10 +94,9 @@
                     <thead>
                         <tr>
                             <th scope="col"><button type="button" data-evaluation-sort="respondent">Respondent</button></th>
-                            <th scope="col">Role / Profession</th>
-                            <th scope="col">Group</th>
-                            <th scope="col"><button type="button" data-evaluation-sort="date">Date</button></th>
-                            <th scope="col"><button type="button" data-evaluation-sort="mean">Mean</button></th>
+                            <th scope="col">Role and evaluator group</th>
+                            <th scope="col"><button type="button" data-evaluation-sort="date">Evaluation date</button></th>
+                            <th scope="col"><button type="button" data-evaluation-sort="mean">Overall mean</button></th>
                             <th scope="col">Status</th>
                             <th scope="col">Actions</th>
                         </tr>
@@ -107,14 +107,16 @@
                         var groupLabel = item.RespondentType == "actual-user" ? "Actual User" : "IT Professional";
                         <tr data-evaluation-row data-respondent="@item.RespondentName.ToLowerInvariant()" data-evaluation-date="@item.EvaluationDate.ToString("yyyy-MM-dd")" data-overall-mean="@(item.OverallMean?.ToString(CultureInfo.InvariantCulture) ?? "-1")">
                             <th scope="row">@item.RespondentName</th>
-                            <td>@item.Position</td>
-                            <td>@groupLabel</td>
+                            <td>
+                                <span class="mp-evaluation-role">@item.Position</span>
+                                <small class="mp-evaluation-group">@groupLabel</small>
+                            </td>
                             <td>@item.EvaluationDate.ToString("MMM d, yyyy")</td>
                             <td>@(item.OverallMean?.ToString("0.00", CultureInfo.InvariantCulture) ?? "N/A")</td>
                             <td><span class="mp-evaluation-status">Submitted</span></td>
                             <td class="mp-evaluation-actions">
                                 <button type="button" class="btn btn-sm btn-outline-primary" data-evaluation-review-open="@item.Id">Review</button>
-                                <a class="btn btn-sm btn-primary" asp-action="Pdf" asp-route-id="@item.Id" aria-label="Download PDF for @item.RespondentName">Download</a>
+                                <a class="btn btn-sm btn-primary" asp-action="Pdf" asp-route-id="@item.Id" aria-label="Download PDF for @item.RespondentName">Download PDF</a>
                                 <details class="mp-evaluation-more">
                                     <summary class="btn btn-sm btn-outline-secondary" aria-label="More actions for @item.RespondentName">More</summary>
                                     <div class="mp-evaluation-more__menu"><button type="button" class="is-danger" data-evaluation-delete="@item.Id" data-evaluation-name="@item.RespondentName">Delete</button></div>
