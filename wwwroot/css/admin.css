@@ -879,8 +879,8 @@ body.mp-dashboard--admin .mp-dash-topbar {
 
 body.mp-dashboard--admin .mp-dash-content {
   width: 100%;
-  max-width: 1680px;
-  padding: 2.4rem clamp(1.35rem, 2.4vw, 2.8rem) 2rem;
+  max-width: 1848px;
+  padding: 2.4rem clamp(1.2rem, 2.15vw, 2.5rem) 2rem;
 }
 
 body.mp-dashboard--admin .mp-dash-footer {
@@ -1087,7 +1087,7 @@ body.mp-dashboard--admin .mp-admin-program-modal__list li {
 
 /* Roadmap management workspace ------------------------------------------ */
 body.mp-dashboard--admin .mp-roadmap-page {
-  max-width: 1440px;
+  max-width: 1584px;
   margin: 0 auto;
 }
 
@@ -2491,7 +2491,7 @@ body.mp-dashboard--admin .mp-security-head {
 
 /* Unified evaluation-management workspace -------------------------------- */
 body.mp-dashboard--admin .mp-evaluation-page {
-  max-width: 1250px;
+  max-width: 1375px;
   margin: 0 auto;
   overflow-x: clip;
 }
