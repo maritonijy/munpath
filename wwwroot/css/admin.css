@@ -2490,7 +2490,7 @@ body.mp-dashboard--admin .mp-security-head {
 
 /* Unified evaluation-management workspace -------------------------------- */
 body.mp-dashboard--admin .mp-evaluation-page {
-  max-width: 1375px;
+  max-width: 1250px;
   margin: 0 auto;
   overflow-x: clip;
 }
@@ -3552,4 +3552,135 @@ body.mp-dashboard--admin .mp-evaluation-page .mp-evaluation-actions .btn {
 
 body.mp-dashboard--admin .mp-evaluation-page .mp-evaluation-pagination {
   padding-top: .45rem;
+}
+
+/* Evaluation reference styling: stronger KPI accents, clean controls, and
+   the compact desktop proportions shown in the admin design reference. */
+body.mp-dashboard--admin .mp-evaluation-summary-card {
+  position: relative;
+  min-height: 6.15rem;
+  padding: .95rem 1rem .85rem 3rem;
+}
+
+body.mp-dashboard--admin .mp-evaluation-summary-card::before {
+  position: absolute;
+  top: 1rem;
+  bottom: 1rem;
+  left: 1rem;
+  width: .42rem;
+  border-radius: 999px;
+  background: #1598e8;
+  content: "";
+}
+
+body.mp-dashboard--admin .mp-evaluation-summary-card:nth-child(2)::before {
+  background: #2fce6d;
+}
+
+body.mp-dashboard--admin .mp-evaluation-summary-card:nth-child(3)::before {
+  background: #f4c542;
+}
+
+body.mp-dashboard--admin .mp-evaluation-summary-card:nth-child(4)::before {
+  background: #ff4d5f;
+}
+
+body.mp-dashboard--admin .mp-evaluation-summary-card span {
+  font-size: .82rem;
+}
+
+body.mp-dashboard--admin .mp-evaluation-summary-card strong {
+  font-size: 1.75rem;
+}
+
+body.mp-dashboard--admin .mp-evaluation-filterbar {
+  grid-template-columns: 1.65fr 1fr 1fr;
+  padding: 0;
+  border: 0;
+  background: transparent;
+}
+
+body.mp-dashboard--admin .mp-evaluation-filterbar .form-control,
+body.mp-dashboard--admin .mp-evaluation-filterbar .form-select {
+  min-height: 2.8rem;
+  font-size: .95rem;
+}
+
+body.mp-dashboard--admin .mp-evaluation-filterbar .btn {
+  min-height: 2.8rem;
+  font-size: .9rem;
+}
+
+body.mp-dashboard--admin .mp-evaluation-table-card {
+  padding: 0 .15rem .8rem;
+}
+
+body.mp-dashboard--admin .mp-evaluation-table-card__head {
+  padding: .9rem .85rem .75rem;
+}
+
+body.mp-dashboard--admin .mp-evaluation-table-card__head h2 {
+  font-size: 1.5rem;
+}
+
+body.mp-dashboard--admin .mp-evaluation-page .mp-evaluation-submission-table {
+  font-size: .98rem;
+}
+
+body.mp-dashboard--admin .mp-evaluation-page .mp-evaluation-submission-table th,
+body.mp-dashboard--admin .mp-evaluation-page .mp-evaluation-submission-table td {
+  padding: .62rem .65rem;
+}
+
+body.mp-dashboard--admin .mp-evaluation-page .mp-evaluation-submission-table thead th {
+  padding-top: .7rem;
+  padding-bottom: .7rem;
+  font-size: .82rem;
+}
+
+body.mp-dashboard--admin .mp-evaluation-page .mp-evaluation-group {
+  font-size: .86rem;
+}
+
+body.mp-dashboard--admin .mp-evaluation-page .mp-evaluation-status {
+  padding: .2rem .6rem;
+  font-size: .78rem;
+}
+
+body.mp-dashboard--admin .mp-evaluation-page .mp-evaluation-actions .btn {
+  font-size: .86rem;
+}
+
+body.mp-dashboard--admin .mp-evaluation-more summary span {
+  margin-left: .2rem;
+  font-size: .95em;
+}
+
+body.mp-dashboard--admin .mp-evaluation-more__menu {
+  min-width: 9rem;
+}
+
+body.mp-dashboard--admin .mp-evaluation-more__menu a,
+body.mp-dashboard--admin .mp-evaluation-more__menu button {
+  display: block;
+  width: 100%;
+  padding: .5rem .6rem;
+  border: 0;
+  border-radius: 6px;
+  color: #dce9ff;
+  background: transparent;
+  font-size: .82rem;
+  text-align: left;
+  text-decoration: none;
+}
+
+body.mp-dashboard--admin .mp-evaluation-more__menu a:hover,
+body.mp-dashboard--admin .mp-evaluation-more__menu a:focus-visible,
+body.mp-dashboard--admin .mp-evaluation-more__menu button:hover,
+body.mp-dashboard--admin .mp-evaluation-more__menu button:focus-visible {
+  background: #2453a1;
+}
+
+body.mp-dashboard--admin .mp-evaluation-more__menu button.is-danger {
+  color: #ff7885;
 }

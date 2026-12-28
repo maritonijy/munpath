@@ -41,11 +41,11 @@
 
     <form method="get" asp-action="Index" class="mp-evaluation-filterbar" role="search" aria-label="Evaluation result filters">
         <div class="mp-evaluation-filterbar__search">
-            <label for="q">Search respondent or role</label>
-            <input id="q" type="search" name="q" class="form-control" value="@Model.Query" placeholder="Enter name, role, or keyword" />
+            <label class="visually-hidden" for="q">Search respondent or role</label>
+            <input id="q" type="search" name="q" class="form-control" value="@Model.Query" placeholder="Search respondent or role" />
         </div>
         <div>
-            <label for="evaluatorGroup">Evaluator group</label>
+            <label class="visually-hidden" for="evaluatorGroup">Evaluator group</label>
             <select id="evaluatorGroup" name="evaluatorGroup" class="form-select" onchange="this.form.requestSubmit()">
                 <option value="" selected="@(string.IsNullOrWhiteSpace(Model.EvaluatorGroup))">All evaluator groups</option>
                 <option value="actual-user" selected="@(Model.EvaluatorGroup == "actual-user")">Actual users</option>
@@ -53,21 +53,21 @@
             </select>
         </div>
         <div>
-            <label for="from">Date from</label>
-            <input id="from" type="date" name="from" class="form-control" value="@(Model.From?.ToString("yyyy-MM-dd"))" onchange="this.form.requestSubmit()" aria-label="Date from" />
-        </div>
-        <div>
-            <label for="to">Date to</label>
-            <input id="to" type="date" name="to" class="form-control" value="@(Model.To?.ToString("yyyy-MM-dd"))" onchange="this.form.requestSubmit()" aria-label="Date to" />
-        </div>
-        <div>
-            <label for="status">Status</label>
+            <label class="visually-hidden" for="status">Status</label>
             <select id="status" name="status" class="form-select" onchange="this.form.requestSubmit()">
                 <option value="" selected="@(string.IsNullOrWhiteSpace(Model.Status))">All statuses</option>
                 <option value="submitted" selected="@(Model.Status == "submitted")">Submitted</option>
                 <option value="complete" selected="@(Model.Status == "complete")">Complete</option>
                 <option value="incomplete" selected="@(Model.Status == "incomplete")">Incomplete</option>
             </select>
+        </div>
+        <div>
+            <label class="visually-hidden" for="from">Date from</label>
+            <input id="from" type="date" name="from" class="form-control" value="@(Model.From?.ToString("yyyy-MM-dd"))" onchange="this.form.requestSubmit()" aria-label="Date from" />
+        </div>
+        <div>
+            <label class="visually-hidden" for="to">Date to</label>
+            <input id="to" type="date" name="to" class="form-control" value="@(Model.To?.ToString("yyyy-MM-dd"))" onchange="this.form.requestSubmit()" aria-label="Date to" />
         </div>
         <button type="button" class="btn btn-primary" data-admin-clear-filters>Clear filters</button>
     </form>
@@ -116,10 +116,12 @@
                             <td><span class="mp-evaluation-status">Submitted</span></td>
                             <td class="mp-evaluation-actions">
                                 <button type="button" class="btn btn-sm btn-outline-primary" data-evaluation-review-open="@item.Id">Review</button>
-                                <a class="btn btn-sm btn-primary" asp-action="Pdf" asp-route-id="@item.Id" aria-label="Download PDF for @item.RespondentName">Download PDF</a>
                                 <details class="mp-evaluation-more">
-                                    <summary class="btn btn-sm btn-outline-secondary" aria-label="More actions for @item.RespondentName">More</summary>
-                                    <div class="mp-evaluation-more__menu"><button type="button" class="is-danger" data-evaluation-delete="@item.Id" data-evaluation-name="@item.RespondentName">Delete</button></div>
+                                    <summary class="btn btn-sm btn-outline-secondary" aria-label="More actions for @item.RespondentName">More <span aria-hidden="true">⌄</span></summary>
+                                    <div class="mp-evaluation-more__menu">
+                                        <a asp-action="Pdf" asp-route-id="@item.Id" aria-label="Download PDF for @item.RespondentName">Download PDF</a>
+                                        <button type="button" class="is-danger" data-evaluation-delete="@item.Id" data-evaluation-name="@item.RespondentName">Delete</button>
+                                    </div>
                                 </details>
                             </td>
                         </tr>
