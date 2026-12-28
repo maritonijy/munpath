@@ -55,6 +55,9 @@ public sealed class AdminLessonsController : Controller
             roadmap.Title,
             roadmap.Duration,
             roadmap.Lessons.Count,
+            roadmap.Lessons.Sum(lesson => lesson.Units),
+            audiences.Where(entry => string.Equals(entry.Key, roadmap.Code, StringComparison.OrdinalIgnoreCase))
+                .Sum(entry => entry.Count),
             roadmap.Lessons.Select(lesson => new AdminLessonRow(
                 lesson.Id,
                 lesson.Title,
@@ -90,7 +93,13 @@ public sealed record AdminLessonRow(
     string Id, string Title, int Units, int QuizQuestions, int Completions, int Audience);
 
 public sealed record AdminProgramRoadmapRow(
-    string Code, string Title, string Duration, int LessonCount, IReadOnlyList<AdminLessonRow> Lessons);
+    string Code,
+    string Title,
+    string Duration,
+    int LessonCount,
+    int TotalUnits,
+    int StudentsUsingRoadmap,
+    IReadOnlyList<AdminLessonRow> Lessons);
 
 public sealed record AdminLessonsPageModel(
     IReadOnlyList<AdminProgramRoadmapRow> Programs,

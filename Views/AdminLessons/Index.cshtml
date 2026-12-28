@@ -3,111 +3,204 @@
     ViewData["Title"] = "Roadmap & lesson management";
     ViewData["ActiveDashboardNav"] = "admin-lessons";
     Layout = "_DashboardLearningLayout";
+
     var program = Model.SelectedProgram is null
         ? null
         : Model.Programs.FirstOrDefault(entry => entry.Code == Model.SelectedProgram.Code);
 }
 
-<section class="mp-admin-head">
-    <div>
-        <span class="mp-admin-eyebrow">Academic management</span>
-        <h1>Roadmap &amp; lesson management</h1>
-        <p>@Model.TotalLessons validated lessons across @Model.Programs.Count programs, with completion counts and a student-view preview for each lesson.</p>
-    </div>
-</section>
-
-<p class="mp-admin-note">
-    Lesson content, quiz answer keys, unlocking order and XP awards ship with the validated curriculum release. Editing them requires a curriculum version because lesson order controls unlocking and quiz passing controls XP. This page reports the live lessons and their completion so content changes can be planned against real usage.
-</p>
-
-<form method="get" asp-action="Index" class="mp-admin-filter mp-admin-filter--program" aria-label="Program filter">
-    <div>
-        <label for="program">Program</label>
-        <select id="program" name="program" class="form-select" onchange="this.form.requestSubmit()">
-            @foreach (var program in Model.Programs)
-            {
-                <option value="@program.Code" selected="@(Model.SelectedProgramCode == program.Code)">@program.Title</option>
-            }
-        </select>
-    </div>
-    <noscript><button type="submit" class="btn btn-primary">Show</button></noscript>
-</form>
-
-<section class="mp-admin-card" aria-labelledby="lesson-table-title">
-    <div class="mp-admin-card__head">
-        <h2 id="lesson-table-title">@(Model.SelectedProgram?.Title ?? "Lessons")</h2>
-        <p>@Model.Programs.Count programs · @Model.TotalLessons lessons in total</p>
-    </div>
-
-    @if (program is null)
-    {
-        <div class="mp-admin-empty">No program roadmap is available.</div>
-    }
-    else
-    {
-        <p class="mp-admin-metadata">
-            <span><strong>Duration:</strong> @program.Duration</span>
-            <span><strong>Lessons:</strong> @program.LessonCount</span>
-            <span><strong>Students whose top recommendation is this program:</strong> @program.Lessons.FirstOrDefault()?.Audience</span>
-        </p>
-        <div class="mp-admin-scroll">
-            <table class="mp-admin-table">
-                <caption>Lessons in curriculum order with quiz count and completions</caption>
-                <thead>
-                    <tr>
-                        <th scope="col" class="is-numeric">#</th>
-                        <th scope="col">Lesson</th>
-                        <th scope="col" class="is-numeric">Units</th>
-                        <th scope="col" class="is-numeric">Quiz questions</th>
-                        <th scope="col" class="is-numeric">Completions</th>
-                        <th scope="col">Preview</th>
-                    </tr>
-                </thead>
-                <tbody>
-                @for (var index = 0; index < Math.Min(program.Lessons.Count, 10); index++)
-                {
-                    var lesson = program.Lessons[index];
-                    <tr>
-                        <td class="is-numeric">@(index + 1)</td>
-                        <td>@lesson.Title</td>
-                        <td class="is-numeric">@lesson.Units</td>
-                        <td class="is-numeric">@lesson.QuizQuestions</td>
-                        <td class="is-numeric">@lesson.Completions</td>
-                        <td>
-                            <a class="btn btn-sm btn-outline-secondary"
-                               asp-action="Preview" asp-route-programCode="@program.Code" asp-route-lessonId="@lesson.Id">Preview</a>
-                        </td>
-                    </tr>
-                }
-                </tbody>
-            </table>
+<section class="mp-roadmap-page" aria-labelledby="roadmap-page-title">
+    <header class="mp-admin-head mp-roadmap-head">
+        <div>
+            <span class="mp-admin-eyebrow">Academic management</span>
+            <h1 id="roadmap-page-title">Roadmap &amp; lesson management</h1>
+            <p>Manage program roadmaps, lesson content, quizzes, XP rewards, and lesson unlocking order.</p>
         </div>
-    }
+        <div class="mp-roadmap-head__actions" aria-label="Roadmap actions">
+            <button type="button" class="btn btn-primary" data-roadmap-open="lesson-editor"><span aria-hidden="true">+</span> Add lesson</button>
+            <a class="btn btn-outline-secondary" href="#roadmap-program-selector">Manage roadmap</a>
+            <button type="button" class="btn mp-roadmap-publish-button" data-roadmap-open="publish-modal">Publish changes</button>
+        </div>
+    </header>
+
+    <section id="roadmap-program-selector" class="mp-roadmap-selector" aria-labelledby="roadmap-selector-title">
+        <div class="mp-roadmap-selector__control">
+            <div class="mp-roadmap-selector__label" id="roadmap-selector-title">Program</div>
+            <div class="mp-roadmap-selector__select-row">
+                <label class="visually-hidden" for="roadmap-program-search">Search programs</label>
+                <input id="roadmap-program-search" class="form-control" type="search" placeholder="Search programs" data-roadmap-program-search />
+                <form method="get" asp-action="Index" aria-label="Select program">
+                    <label class="visually-hidden" for="program">Selected program</label>
+                    <select id="program" name="program" class="form-select" data-roadmap-program-select onchange="this.form.requestSubmit()">
+                        @foreach (var roadmap in Model.Programs)
+                        {
+                            <option value="@roadmap.Code" selected="@(Model.SelectedProgramCode == roadmap.Code)">@roadmap.Title</option>
+                        }
+                    </select>
+                </form>
+            </div>
+        </div>
+        @if (program is not null)
+        {
+            <div class="mp-roadmap-selector__meta" aria-label="Selected program metadata">
+                <div><strong>@program.LessonCount</strong><span>Lessons</span></div>
+                <div><strong>@program.TotalUnits</strong><span>Units</span></div>
+                <div><strong>@program.StudentsUsingRoadmap</strong><span>Students</span></div>
+                <div><strong>Not recorded</strong><span>Last updated</span></div>
+            </div>
+        }
+    </section>
+
+    <section class="mp-admin-card mp-roadmap-lessons-card" aria-labelledby="lesson-table-title">
+        <div class="mp-admin-card__head mp-roadmap-section-head">
+            <div><span class="mp-admin-eyebrow">Selected roadmap</span><h2 id="lesson-table-title">Lessons</h2></div>
+            <div class="mp-roadmap-table-tools">
+                <label class="visually-hidden" for="lesson-search">Search lessons</label>
+                <input id="lesson-search" class="form-control" type="search" placeholder="Search lessons" data-roadmap-lesson-search />
+                <label class="visually-hidden" for="lesson-status-filter">Filter lesson status</label>
+                <select id="lesson-status-filter" class="form-select" data-roadmap-status-filter>
+                    <option value="all">All statuses</option>
+                    <option value="published">Published</option>
+                    <option value="draft">Draft</option>
+                    <option value="archived">Archived</option>
+                </select>
+            </div>
+        </div>
+
+        @if (program is null)
+        {
+            <div class="mp-admin-empty">No program roadmap is available.</div>
+        }
+        else
+        {
+            <div class="mp-roadmap-table-wrap">
+                <table class="mp-admin-table mp-roadmap-table">
+                    <caption class="visually-hidden">Lessons in unlocking order</caption>
+                    <thead>
+                        <tr>
+                            <th scope="col" class="mp-roadmap-table__drag" aria-label="Reorder"></th>
+                            <th scope="col" class="is-numeric">Order</th>
+                            <th scope="col">Lesson</th>
+                            <th scope="col" class="is-numeric">Units</th>
+                            <th scope="col" class="is-numeric">Quiz</th>
+                            <th scope="col" class="is-numeric">XP</th>
+                            <th scope="col">Status</th>
+                            <th scope="col">Last updated</th>
+                            <th scope="col">Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody data-roadmap-lesson-list>
+                    @for (var index = 0; index < Model.SelectedProgram!.Lessons.Count; index++)
+                    {
+                        var lesson = Model.SelectedProgram.Lessons[index];
+                        var lessonRow = program.Lessons[index];
+                        <tr draggable="true" data-roadmap-lesson-row data-lesson-title="@lesson.Title" data-lesson-status="published"
+                            data-lesson-id="@lesson.Id" data-lesson-focus="@lesson.LearningFocus" data-lesson-units="@lesson.Units"
+                            data-lesson-quiz="@lesson.Quiz.Count" data-lesson-completions="@lessonRow.Completions" data-lesson-order="@(index + 1)">
+                            <td class="mp-roadmap-table__drag"><button type="button" class="mp-roadmap-drag-handle" aria-label="Drag @lesson.Title to reorder">⠿</button></td>
+                            <td class="is-numeric mp-roadmap-order">@(index + 1)</td>
+                            <td><strong>@lesson.Title</strong><small>@lesson.LearningFocus</small></td>
+                            <td class="is-numeric">@lesson.Units</td>
+                            <td class="is-numeric">@lesson.Quiz.Count</td>
+                            <td class="is-numeric">—</td>
+                            <td><span class="mp-roadmap-status mp-roadmap-status--published">Published</span></td>
+                            <td class="mp-roadmap-updated">Not recorded</td>
+                            <td>
+                                <div class="mp-roadmap-actions">
+                                    <a class="btn btn-sm btn-outline-secondary" asp-action="Preview" asp-route-programCode="@program.Code" asp-route-lessonId="@lesson.Id">Preview</a>
+                                    <button type="button" class="btn btn-sm btn-outline-secondary" data-roadmap-edit>Edit</button>
+                                    <button type="button" class="btn btn-sm btn-outline-secondary" data-roadmap-duplicate>Duplicate</button>
+                                    <details class="mp-roadmap-more">
+                                        <summary class="btn btn-sm btn-outline-secondary" aria-label="More actions for @lesson.Title">•••</summary>
+                                        <div class="mp-roadmap-more__menu"><button type="button" data-roadmap-archive>Archive</button><button type="button" class="is-danger" data-roadmap-delete>Delete</button></div>
+                                    </details>
+                                </div>
+                            </td>
+                        </tr>
+                    }
+                    </tbody>
+                </table>
+            </div>
+            <p class="mp-roadmap-helper"><span aria-hidden="true">ⓘ</span> Drag lessons to change the unlocking order. Existing catalog content is shown as Published.</p>
+        }
+        <details class="mp-roadmap-history">
+            <summary>Change history</summary>
+            <div><strong>Validated curriculum catalog</strong><span>Editor and timestamp history is not recorded for the current catalog.</span></div>
+        </details>
+    </section>
+
+    <section class="mp-admin-card mp-roadmap-programs-card" aria-labelledby="manage-programs-title">
+        <div class="mp-admin-card__head mp-roadmap-section-head">
+            <div><span class="mp-admin-eyebrow">Program directory</span><h2 id="manage-programs-title">Manage another program</h2></div>
+            <label class="visually-hidden" for="roadmap-program-list-search">Search programs</label>
+            <input id="roadmap-program-list-search" class="form-control" type="search" placeholder="Search programs" data-roadmap-program-list-search />
+        </div>
+        <div class="mp-roadmap-program-list" data-roadmap-program-list>
+            @foreach (var roadmap in Model.Programs)
+            {
+                <a class="mp-roadmap-program-list__item" href="@Url.Action("Index", new { program = roadmap.Code })" data-program-name="@roadmap.Title.ToLowerInvariant()">
+                    <span><strong>@roadmap.Title</strong><small>@roadmap.LessonCount lessons · @roadmap.Duration</small></span>
+                    <span class="mp-roadmap-program-list__link">Manage</span>
+                </a>
+            }
+        </div>
+    </section>
 </section>
 
-<section class="mp-admin-card mt-3" aria-labelledby="all-programs-title">
-    <div class="mp-admin-card__head">
-        <h2 id="all-programs-title">All programs</h2>
-        <p>Lesson counts and completions per program</p>
+<div class="mp-roadmap-modal" data-roadmap-modal="lesson-editor" hidden>
+    <div class="mp-roadmap-modal__dialog mp-roadmap-editor" role="dialog" aria-modal="true" aria-labelledby="lesson-editor-title">
+        <button type="button" class="mp-roadmap-modal__close" data-roadmap-close aria-label="Close lesson editor">&times;</button>
+        <span class="mp-admin-eyebrow">Lesson editor</span><h2 id="lesson-editor-title">Add lesson</h2>
+        <p class="mp-roadmap-modal__hint">Changes are staged in this page session until a curriculum release is published.</p>
+        <form data-roadmap-editor-form novalidate>
+            <input type="hidden" name="lessonId" data-editor-lesson-id />
+            <div class="mp-roadmap-tabs" role="tablist" aria-label="Lesson editor sections">
+                <button type="button" class="is-active" role="tab" aria-selected="true" data-roadmap-tab="content">Content</button>
+                <button type="button" role="tab" aria-selected="false" data-roadmap-tab="quiz">Quiz</button>
+                <button type="button" role="tab" aria-selected="false" data-roadmap-tab="settings">Settings</button>
+            </div>
+            <div class="mp-roadmap-tab-panel is-active" data-roadmap-tab-panel="content">
+                <div class="mp-roadmap-form-grid">
+                    <div class="mp-roadmap-field mp-roadmap-field--wide"><label for="lesson-title">Lesson title</label><input id="lesson-title" class="form-control" name="title" required data-editor-title /></div>
+                    <div class="mp-roadmap-field mp-roadmap-field--wide"><label for="lesson-description">Description</label><textarea id="lesson-description" class="form-control" name="description" rows="2" data-editor-focus></textarea></div>
+                    <div class="mp-roadmap-field mp-roadmap-field--wide"><label for="lesson-content">Lesson content</label><textarea id="lesson-content" class="form-control" name="content" rows="5" placeholder="Add the lesson guide and examples"></textarea></div>
+                </div>
+            </div>
+            <div class="mp-roadmap-tab-panel" data-roadmap-tab-panel="quiz" hidden>
+                <div class="mp-roadmap-form-grid">
+                    <div class="mp-roadmap-field mp-roadmap-field--wide"><label for="lesson-quiz-question">Quiz questions</label><textarea id="lesson-quiz-question" class="form-control" rows="5" placeholder="Add one question per line"></textarea></div>
+                    <div class="mp-roadmap-field mp-roadmap-field--wide"><label for="lesson-answer-key">Answer key</label><textarea id="lesson-answer-key" class="form-control" rows="3" placeholder="Add the matching answer for each question"></textarea><small>Every quiz question needs a complete answer key before publishing.</small></div>
+                </div>
+            </div>
+            <div class="mp-roadmap-tab-panel" data-roadmap-tab-panel="settings" hidden>
+                <div class="mp-roadmap-form-grid mp-roadmap-form-grid--four">
+                    <div class="mp-roadmap-field"><label for="lesson-order">Order</label><input id="lesson-order" class="form-control" name="order" type="number" min="1" data-editor-order /></div>
+                    <div class="mp-roadmap-field"><label for="lesson-units">Units</label><input id="lesson-units" class="form-control" name="units" type="number" min="0" value="3" /></div>
+                    <div class="mp-roadmap-field"><label for="lesson-xp">XP reward</label><input id="lesson-xp" class="form-control" name="xp" type="number" min="0" placeholder="Not set" /></div>
+                    <div class="mp-roadmap-field"><label for="lesson-status">Status</label><select id="lesson-status" class="form-select"><option>Draft</option><option>Published</option><option>Archived</option></select></div>
+                    <div class="mp-roadmap-field mp-roadmap-field--wide"><label for="lesson-prerequisite">Prerequisite lesson</label><select id="lesson-prerequisite" class="form-select"><option value="">None</option>@if (Model.SelectedProgram is not null) { foreach (var lesson in Model.SelectedProgram.Lessons) { <option value="@lesson.Id">@lesson.Title</option> } }</select></div>
+                </div>
+            </div>
+            <div class="mp-roadmap-form-error" data-roadmap-form-error role="alert" hidden></div>
+            <div class="mp-roadmap-modal__footer"><button type="button" class="btn btn-outline-secondary" data-roadmap-close>Cancel</button><button type="button" class="btn btn-outline-secondary" data-roadmap-save-draft>Save as draft</button><button type="button" class="btn btn-primary" data-roadmap-publish-lesson>Publish</button></div>
+        </form>
     </div>
-    <div class="mp-admin-scroll">
-        <table class="mp-admin-table">
-            <caption>Roadmaps in the curriculum</caption>
-            <thead>
-                <tr><th scope="col">Program</th><th scope="col">Duration</th><th scope="col" class="is-numeric">Lessons</th><th scope="col" class="is-numeric">Total completions</th><th scope="col">Open</th></tr>
-            </thead>
-            <tbody>
-            @foreach (var roadmap in Model.Programs.Take(10))
-            {
-                <tr>
-                    <td>@roadmap.Title</td>
-                    <td>@roadmap.Duration</td>
-                    <td class="is-numeric">@roadmap.LessonCount</td>
-                    <td class="is-numeric">@roadmap.Lessons.Sum(lesson => lesson.Completions)</td>
-                    <td><a asp-action="Index" asp-route-program="@roadmap.Code">Manage</a></td>
-                </tr>
-            }
-            </tbody>
-        </table>
+</div>
+
+<div class="mp-roadmap-modal" data-roadmap-modal="confirm" hidden>
+    <div class="mp-roadmap-modal__dialog mp-roadmap-confirm" role="dialog" aria-modal="true" aria-labelledby="roadmap-confirm-title">
+        <button type="button" class="mp-roadmap-modal__close" data-roadmap-close aria-label="Close confirmation">&times;</button>
+        <span class="mp-admin-eyebrow">Confirm action</span><h2 id="roadmap-confirm-title">Archive lesson?</h2>
+        <p data-roadmap-confirm-message></p>
+        <div class="mp-roadmap-modal__footer"><button type="button" class="btn btn-outline-secondary" data-roadmap-close>Cancel</button><button type="button" class="btn btn-primary" data-roadmap-confirm-action>Confirm</button></div>
     </div>
-</section>
+</div>
+
+<div class="mp-roadmap-modal" data-roadmap-modal="publish-modal" hidden>
+    <div class="mp-roadmap-modal__dialog mp-roadmap-confirm" role="dialog" aria-modal="true" aria-labelledby="publish-modal-title">
+        <button type="button" class="mp-roadmap-modal__close" data-roadmap-close aria-label="Close publish dialog">&times;</button>
+        <span class="mp-admin-eyebrow">Curriculum release</span><h2 id="publish-modal-title">Publish changes?</h2>
+        <p>Review lesson validation before publishing. Existing student progress will be preserved, and lessons already started will remain available to those students.</p>
+        <div class="mp-roadmap-modal__footer"><button type="button" class="btn btn-outline-secondary" data-roadmap-close>Cancel</button><button type="button" class="btn mp-roadmap-publish-button" data-roadmap-publish-all>Publish changes</button></div>
+    </div>
+</div>

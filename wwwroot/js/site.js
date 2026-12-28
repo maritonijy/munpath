@@ -669,6 +669,207 @@
     if (openModal) closeProgramModal(openModal);
   });
 
+  // Roadmap management workspace controls. The catalog is validated application
+  // content, so these controls stage UI changes in the current page session;
+  // persistence still belongs to a curriculum-release workflow.
+  const roadmapModals = [...document.querySelectorAll('[data-roadmap-modal]')];
+  const roadmapEditor = document.querySelector('[data-roadmap-editor-form]');
+  const roadmapLessonRows = () => [...document.querySelectorAll('[data-roadmap-lesson-row]')];
+  let lastRoadmapTrigger = null;
+  let roadmapConfirmTarget = null;
+  let roadmapConfirmAction = null;
+
+  const roadmapModal = name => roadmapModals.find(modal => modal.dataset.roadmapModal === name);
+  const closeRoadmapModal = modal => {
+    if (!modal) return;
+    modal.hidden = true;
+    document.body.classList.remove('mp-roadmap-modal-open');
+    lastRoadmapTrigger?.focus();
+    lastRoadmapTrigger = null;
+  };
+  const openRoadmapModal = (name, trigger = null) => {
+    const modal = roadmapModal(name);
+    if (!modal) return null;
+    lastRoadmapTrigger = trigger;
+    modal.hidden = false;
+    document.body.classList.add('mp-roadmap-modal-open');
+    modal.querySelector('[data-roadmap-close]')?.focus();
+    return modal;
+  };
+  const roadmapToast = message => {
+    let toast = document.querySelector('[data-roadmap-toast]');
+    if (!toast) {
+      toast = document.createElement('div');
+      toast.dataset.roadmapToast = 'true';
+      toast.className = 'mp-roadmap-toast';
+      toast.setAttribute('role', 'status');
+      toast.setAttribute('aria-live', 'polite');
+      document.body.append(toast);
+    }
+    toast.textContent = message;
+    toast.hidden = false;
+    window.clearTimeout(toast._hideTimer);
+    toast._hideTimer = window.setTimeout(() => { toast.hidden = true; }, 3000);
+  };
+
+  document.querySelectorAll('[data-roadmap-open]').forEach(trigger => {
+    trigger.addEventListener('click', () => {
+      const modal = openRoadmapModal(trigger.dataset.roadmapOpen, trigger);
+      if (trigger.dataset.roadmapOpen !== 'lesson-editor' || !roadmapEditor || !modal) return;
+      roadmapEditor.reset();
+      modal.querySelector('#lesson-editor-title').textContent = 'Add lesson';
+      modal.querySelector('[data-editor-order]').value = String(roadmapLessonRows().length + 1);
+      modal.querySelector('[data-editor-lesson-id]').value = '';
+      modal.querySelector('[data-roadmap-form-error]').hidden = true;
+    });
+  });
+
+  roadmapModals.forEach(modal => {
+    modal.addEventListener('click', event => {
+      if (event.target === modal) closeRoadmapModal(modal);
+    });
+    modal.querySelectorAll('[data-roadmap-close]').forEach(button => {
+      button.addEventListener('click', () => closeRoadmapModal(modal));
+    });
+  });
+
+  const fillRoadmapEditor = row => {
+    if (!roadmapEditor || !row) return;
+    const modal = roadmapModal('lesson-editor');
+    roadmapEditor.reset();
+    modal.querySelector('#lesson-editor-title').textContent = 'Edit lesson';
+    modal.querySelector('[data-editor-lesson-id]').value = row.dataset.lessonId || '';
+    modal.querySelector('[data-editor-title]').value = row.dataset.lessonTitle || '';
+    modal.querySelector('[data-editor-focus]').value = row.dataset.lessonFocus || '';
+    modal.querySelector('[data-editor-order]').value = row.dataset.lessonOrder || '';
+    modal.querySelector('#lesson-units').value = row.dataset.lessonUnits || '0';
+    modal.querySelector('#lesson-status').value = row.dataset.lessonStatus === 'archived' ? 'Archived' : 'Published';
+    modal.querySelector('[data-roadmap-form-error]').hidden = true;
+    openRoadmapModal('lesson-editor', row.querySelector('[data-roadmap-edit]'));
+  };
+
+  document.querySelectorAll('[data-roadmap-edit]').forEach(button => {
+    button.addEventListener('click', () => fillRoadmapEditor(button.closest('[data-roadmap-lesson-row]')));
+  });
+  document.querySelectorAll('[data-roadmap-duplicate]').forEach(button => {
+    button.addEventListener('click', () => {
+      const row = button.closest('[data-roadmap-lesson-row]');
+      if (!row || !roadmapEditor) return;
+      fillRoadmapEditor(row);
+      roadmapModal('lesson-editor').querySelector('#lesson-editor-title').textContent = 'Duplicate lesson';
+      roadmapModal('lesson-editor').querySelector('[data-editor-lesson-id]').value = '';
+      roadmapModal('lesson-editor').querySelector('[data-editor-title]').value = `Copy of ${row.dataset.lessonTitle}`;
+      roadmapModal('lesson-editor').querySelector('[data-editor-order]').value = String(roadmapLessonRows().length + 1);
+    });
+  });
+
+  const validateRoadmapEditor = (publishing = false) => {
+    if (!roadmapEditor) return false;
+    const title = roadmapEditor.querySelector('[data-editor-title]').value.trim();
+    const order = Number(roadmapEditor.querySelector('[data-editor-order]').value);
+    const currentId = roadmapEditor.querySelector('[data-editor-lesson-id]').value;
+    const questions = roadmapEditor.querySelector('#lesson-quiz-question').value.split('\n').map(value => value.trim()).filter(Boolean);
+    const answers = roadmapEditor.querySelector('#lesson-answer-key').value.split('\n').map(value => value.trim()).filter(Boolean);
+    let error = '';
+    if (!title) error = 'Add a lesson title before saving.';
+    else if (!Number.isInteger(order) || order < 1) error = 'Order must be a whole number greater than zero.';
+    else if (roadmapLessonRows().some(row => row.dataset.lessonId !== currentId && Number(row.dataset.lessonOrder) === order)) error = 'That order number is already used by another lesson.';
+    else if (publishing && questions.length > 0 && answers.length < questions.length) error = 'Complete the answer key for every quiz question before publishing.';
+    const errorBox = roadmapEditor.querySelector('[data-roadmap-form-error]');
+    errorBox.textContent = error;
+    errorBox.hidden = !error;
+    return !error;
+  };
+
+  const stageEditor = publishing => {
+    if (!validateRoadmapEditor(publishing)) return;
+    const title = roadmapEditor.querySelector('[data-editor-title]').value.trim();
+    const status = publishing ? 'published' : 'draft';
+    const currentId = roadmapEditor.querySelector('[data-editor-lesson-id]').value;
+    const row = roadmapLessonRows().find(item => item.dataset.lessonId === currentId);
+    if (row) {
+      row.dataset.lessonTitle = title;
+      row.dataset.lessonStatus = status;
+      row.dataset.lessonOrder = roadmapEditor.querySelector('[data-editor-order]').value;
+      row.querySelector('td:nth-child(3) strong').textContent = title;
+      const statusBadge = row.querySelector('.mp-roadmap-status');
+      statusBadge.textContent = publishing ? 'Published' : 'Draft';
+      statusBadge.className = `mp-roadmap-status mp-roadmap-status--${status}`;
+    }
+    closeRoadmapModal(roadmapModal('lesson-editor'));
+    roadmapToast(`${publishing ? 'Published' : 'Draft'} changes staged for ${title}.`);
+  };
+  roadmapEditor?.querySelector('[data-roadmap-save-draft]')?.addEventListener('click', () => stageEditor(false));
+  roadmapEditor?.querySelector('[data-roadmap-publish-lesson]')?.addEventListener('click', () => stageEditor(true));
+
+  const openRoadmapConfirmation = (row, action, trigger) => {
+    roadmapConfirmTarget = row;
+    roadmapConfirmAction = action;
+    const modal = openRoadmapModal('confirm', trigger);
+    const started = Number(row?.dataset.lessonCompletions || 0) > 0;
+    modal.querySelector('#roadmap-confirm-title').textContent = action === 'delete' ? 'Delete lesson?' : 'Archive lesson?';
+    modal.querySelector('[data-roadmap-confirm-message]').textContent = started
+      ? `${row.dataset.lessonTitle} has student progress. ${action === 'delete' ? 'Deleting it may break that history.' : 'Students who started it will keep access.'} Continue?`
+      : `${action === 'delete' ? 'Delete' : 'Archive'} ${row.dataset.lessonTitle}? You can review this action before publishing.`;
+    modal.querySelector('[data-roadmap-confirm-action]').textContent = action === 'delete' ? 'Delete' : 'Archive';
+  };
+  document.querySelectorAll('[data-roadmap-archive], [data-roadmap-delete]').forEach(button => {
+    button.addEventListener('click', () => openRoadmapConfirmation(button.closest('[data-roadmap-lesson-row]'), button.hasAttribute('data-roadmap-delete') ? 'delete' : 'archive', button));
+  });
+  roadmapModal('confirm')?.querySelector('[data-roadmap-confirm-action]')?.addEventListener('click', () => {
+    if (!roadmapConfirmTarget) return;
+    if (roadmapConfirmAction === 'delete') roadmapConfirmTarget.remove();
+    else {
+      roadmapConfirmTarget.dataset.lessonStatus = 'archived';
+      const badge = roadmapConfirmTarget.querySelector('.mp-roadmap-status');
+      badge.textContent = 'Archived';
+      badge.className = 'mp-roadmap-status mp-roadmap-status--archived';
+    }
+    closeRoadmapModal(roadmapModal('confirm'));
+    roadmapToast(`${roadmapConfirmAction === 'delete' ? 'Deleted' : 'Archived'} lesson staged for this session.`);
+    roadmapConfirmTarget = null;
+  });
+
+  document.querySelectorAll('[data-roadmap-tab]').forEach(tab => {
+    tab.addEventListener('click', () => {
+      document.querySelectorAll('[data-roadmap-tab]').forEach(item => { item.classList.toggle('is-active', item === tab); item.setAttribute('aria-selected', String(item === tab)); });
+      document.querySelectorAll('[data-roadmap-tab-panel]').forEach(panel => { panel.hidden = panel.dataset.roadmapTabPanel !== tab.dataset.roadmapTab; panel.classList.toggle('is-active', panel.dataset.roadmapTabPanel === tab.dataset.roadmapTab); });
+    });
+  });
+
+  const applyRoadmapFilters = () => {
+    const query = document.querySelector('[data-roadmap-lesson-search]')?.value.toLowerCase().trim() || '';
+    const status = document.querySelector('[data-roadmap-status-filter]')?.value || 'all';
+    roadmapLessonRows().forEach(row => { row.hidden = Boolean((query && !row.dataset.lessonTitle.toLowerCase().includes(query)) || (status !== 'all' && row.dataset.lessonStatus !== status)); });
+  };
+  document.querySelector('[data-roadmap-lesson-search]')?.addEventListener('input', applyRoadmapFilters);
+  document.querySelector('[data-roadmap-status-filter]')?.addEventListener('change', applyRoadmapFilters);
+  const filterPrograms = (input, selector) => {
+    const query = input.value.toLowerCase().trim();
+    document.querySelectorAll(selector).forEach(option => { option.hidden = Boolean(query && !option.textContent.toLowerCase().includes(query)); });
+  };
+  document.querySelector('[data-roadmap-program-search]')?.addEventListener('input', event => filterPrograms(event.target, '[data-roadmap-program-select] option'));
+  document.querySelector('[data-roadmap-program-list-search]')?.addEventListener('input', event => {
+    const query = event.target.value.toLowerCase().trim();
+    document.querySelectorAll('[data-roadmap-program-list] [data-program-name]').forEach(item => { item.hidden = Boolean(query && !item.dataset.programName.includes(query)); });
+  });
+
+  let draggedRoadmapRow = null;
+  document.querySelectorAll('[data-roadmap-lesson-row]').forEach(row => {
+    row.addEventListener('dragstart', () => { draggedRoadmapRow = row; row.classList.add('is-dragging'); });
+    row.addEventListener('dragend', () => { row.classList.remove('is-dragging'); document.querySelectorAll('.is-drop-target').forEach(item => item.classList.remove('is-drop-target')); draggedRoadmapRow = null; });
+    row.addEventListener('dragover', event => { event.preventDefault(); if (draggedRoadmapRow && draggedRoadmapRow !== row) row.classList.add('is-drop-target'); });
+    row.addEventListener('dragleave', () => row.classList.remove('is-drop-target'));
+    row.addEventListener('drop', event => { event.preventDefault(); row.classList.remove('is-drop-target'); if (!draggedRoadmapRow || draggedRoadmapRow === row) return; row.parentNode.insertBefore(draggedRoadmapRow, row); roadmapLessonRows().forEach((item, index) => { item.dataset.lessonOrder = String(index + 1); item.querySelector('.mp-roadmap-order').textContent = String(index + 1); }); roadmapToast('Lesson order staged for this session.'); });
+  });
+
+  document.querySelector('[data-roadmap-publish-all]')?.addEventListener('click', () => { closeRoadmapModal(roadmapModal('publish-modal')); roadmapToast('Publish review staged for this session.'); });
+  document.addEventListener('keydown', event => {
+    if (event.key !== 'Escape') return;
+    const openModal = roadmapModals.find(modal => !modal.hidden);
+    if (openModal) closeRoadmapModal(openModal);
+  });
+
   // Flash messages should confirm the action without remaining on screen.
   // Pages may opt out with data-persist-alert when a message must stay visible.
   document.querySelectorAll('.alert:not([data-persist-alert])').forEach(alert => {
