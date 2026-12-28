@@ -8,14 +8,56 @@
 
 <section class="mp-dash-welcome" aria-labelledby="admin-evaluations-title">
     <div>
-        <h1 id="admin-evaluations-title">Evaluation submissions</h1>
+        <span class="mp-admin-eyebrow">System management</span>
+        <h1 id="admin-evaluations-title">System Evaluation Results</h1>
+        <p>Review saved system evaluation responses and download individual or grouped PDF reports.</p>
     </div>
 </section>
+
+<form method="get" asp-action="Index" class="mp-admin-filter mp-evaluation-filters" role="search" aria-label="Evaluation result filters">
+    <div>
+        <label for="evaluatorGroup">Evaluator group / type</label>
+        <select id="evaluatorGroup" name="evaluatorGroup" class="form-select" onchange="this.form.requestSubmit()">
+            <option value="" selected="@(string.IsNullOrWhiteSpace(Model.EvaluatorGroup))">All evaluator groups</option>
+            <option value="actual-user" selected="@(Model.EvaluatorGroup == "actual-user")">Actual users</option>
+            <option value="it-professional" selected="@(Model.EvaluatorGroup == "it-professional")">IT professionals</option>
+        </select>
+    </div>
+    <div>
+        <label for="q">Search respondent</label>
+        <input id="q" type="search" name="q" class="form-control" value="@Model.Query" placeholder="Search by name or role" />
+    </div>
+    <div>
+        <label for="from">Evaluation date from</label>
+        <input id="from" type="date" name="from" class="form-control" value="@(Model.From?.ToString("yyyy-MM-dd"))" onchange="this.form.requestSubmit()" />
+    </div>
+    <div>
+        <label for="to">Evaluation date to</label>
+        <input id="to" type="date" name="to" class="form-control" value="@(Model.To?.ToString("yyyy-MM-dd"))" onchange="this.form.requestSubmit()" />
+    </div>
+    <div>
+        <label for="status">Status</label>
+        <select id="status" name="status" class="form-select" onchange="this.form.requestSubmit()">
+            <option value="" selected="@(string.IsNullOrWhiteSpace(Model.Status))">All statuses</option>
+            <option value="complete" selected="@(Model.Status == "complete")">Complete</option>
+            <option value="incomplete" selected="@(Model.Status == "incomplete")">Incomplete</option>
+        </select>
+    </div>
+    <div class="mp-admin-filter__actions">
+        <button type="button" class="btn btn-primary" data-admin-clear-filters>Clear filters</button>
+    </div>
+</form>
 
 @if (TempData["EvaluationDeleted"] is string deletedMessage)
 {
     <div class="alert alert-success mt-4" role="status">@deletedMessage</div>
 }
 
-@await Html.PartialAsync("_SubmissionTable", (Title: "Actual User Results", Items: Model.ActualUsers, Id: "actual-users"))
-@await Html.PartialAsync("_SubmissionTable", (Title: "IT Professional Results", Items: Model.ItProfessionals, Id: "it-professionals"))
+@if (string.IsNullOrWhiteSpace(Model.EvaluatorGroup) || Model.EvaluatorGroup == "actual-user")
+{
+    @await Html.PartialAsync("_SubmissionTable", (Title: "Actual User Results", Items: Model.ActualUsers, Id: "actual-users"))
+}
+@if (string.IsNullOrWhiteSpace(Model.EvaluatorGroup) || Model.EvaluatorGroup == "it-professional")
+{
+    @await Html.PartialAsync("_SubmissionTable", (Title: "IT Professional Results", Items: Model.ItProfessionals, Id: "it-professionals"))
+}

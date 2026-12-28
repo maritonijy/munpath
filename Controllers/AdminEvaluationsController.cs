@@ -21,11 +21,41 @@ public sealed class AdminEvaluationsController : Controller
     }
 
     [HttpGet]
-    public async Task<IActionResult> Index()
+    public async Task<IActionResult> Index(
+        string? evaluatorGroup,
+        string? q,
+        DateOnly? from,
+        DateOnly? to,
+        string? status)
     {
         ViewData["ActiveDashboardNav"] = "admin-evaluations";
-        var submissions = await _dbContext.SystemEvaluations
+        var normalizedGroup = evaluatorGroup is "actual-user" or "it-professional"
+            ? evaluatorGroup
+            : null;
+        var normalizedStatus = status is "complete" or "incomplete"
+            ? status
+            : null;
+        var query = _dbContext.SystemEvaluations
             .AsNoTracking()
+            .AsQueryable();
+
+        if (normalizedGroup is not null)
+            query = query.Where(item => item.RespondentType == normalizedGroup);
+
+        if (!string.IsNullOrWhiteSpace(q))
+        {
+            var term = q.Trim();
+            query = query.Where(item => item.RespondentName.Contains(term) || item.Position.Contains(term));
+            q = term;
+        }
+
+        if (from.HasValue)
+            query = query.Where(item => item.EvaluationDate >= from.Value);
+
+        if (to.HasValue)
+            query = query.Where(item => item.EvaluationDate <= to.Value);
+
+        var submissions = await query
             .OrderByDescending(item => item.SubmittedAtUtc)
             .ToListAsync();
 
@@ -33,6 +63,9 @@ public sealed class AdminEvaluationsController : Controller
         {
             var ratings = DeserializeRatings(item.RatingsJson);
             var validRatings = ratings.Where(rating => rating is >= 1 and <= 4).Select(rating => rating!.Value).ToArray();
+            var instrument = EvaluationInstrument.Find(item.RespondentType);
+            var isComplete = instrument is not null
+                && validRatings.Length >= instrument.QuestionCount;
             return new EvaluationSubmissionSummary(
                 item.Id,
                 item.RespondentType,
@@ -40,12 +73,18 @@ public sealed class AdminEvaluationsController : Controller
                 item.Position,
                 item.EvaluationDate,
                 item.SubmittedAtUtc,
-                validRatings.Length == 0 ? null : validRatings.Average());
-        }).ToArray();
+                validRatings.Length == 0 ? null : validRatings.Average(),
+                isComplete ? "complete" : "incomplete");
+        }).Where(item => normalizedStatus is null || item.Status == normalizedStatus).ToArray();
 
         return View(new EvaluationSubmissionGroups(
             model.Where(item => item.RespondentType == "actual-user").ToArray(),
-            model.Where(item => item.RespondentType == "it-professional").ToArray()));
+            model.Where(item => item.RespondentType == "it-professional").ToArray(),
+            normalizedGroup,
+            q,
+            from,
+            to,
+            normalizedStatus));
     }
 
     [HttpGet]

@@ -3,13 +3,13 @@
     <div class="mp-dash-section__heading">
         <div>
             <span class="mp-dash-eyebrow">SAVED RESPONSES</span>
-            <h2 id="@Model.Id-title">@Model.Title <span class="text-secondary">(@Model.Items.Count)</span></h2>
+            <h2 id="@Model.Id-title">@Model.Title <span class="mp-evaluation-count">@Model.Items.Count</span></h2>
         </div>
         @if (Model.Items.Count > 0)
         {
             var respondentType = Model.Id == "actual-users" ? "actual-user" : "it-professional";
             <a class="btn btn-primary" asp-controller="AdminEvaluations" asp-action="AllPdf" asp-route-type="@respondentType">
-                <i class="bi bi-file-earmark-pdf me-1" aria-hidden="true"></i> Save all as PDF
+                <i class="bi bi-file-earmark-pdf me-1" aria-hidden="true"></i> Export all as PDF
             </a>
         }
     </div>
@@ -20,12 +20,13 @@
     }
     else
     {
-        <div class="table-responsive mt-3" role="region" aria-label="@Model.Title" tabindex="0">
+        <div class="mp-evaluation-table-wrap mt-3" role="region" aria-label="@Model.Title">
             <table class="table align-middle mp-evaluation-submission-table">
                 <caption class="visually-hidden">@Model.Title submissions</caption>
                 <thead>
                     <tr>
                         <th scope="col">Respondent</th>
+                        <th scope="col">Role / Profession</th>
                         <th scope="col">Evaluation date</th>
                         <th scope="col">Overall mean</th>
                         <th scope="col">Submitted</th>
@@ -36,11 +37,12 @@
                     @foreach (var item in Model.Items)
                     {
                         <tr>
-                            <th scope="row">@item.RespondentName <span class="d-block small text-secondary fw-normal">@item.Position</span></th>
+                            <th scope="row">@item.RespondentName</th>
+                            <td>@item.Position</td>
                             <td>@item.EvaluationDate.ToString("MMM d, yyyy")</td>
                             <td>@(item.OverallMean?.ToString("0.00") ?? "N/A")</td>
                             <td>@item.SubmittedAtUtc.ToLocalTime().ToString("MMM d, yyyy h:mm tt")</td>
-                            <td class="text-nowrap">
+                            <td class="mp-evaluation-actions">
                                 <a class="btn btn-sm btn-outline-primary" asp-controller="AdminEvaluations" asp-action="Details" asp-route-id="@item.Id">Review</a>
                                 <a class="btn btn-sm btn-primary" asp-controller="AdminEvaluations" asp-action="Pdf" asp-route-id="@item.Id"><i class="bi bi-file-earmark-pdf me-1" aria-hidden="true"></i> Save PDF</a>
                                 <a class="btn btn-sm btn-outline-danger" asp-controller="AdminEvaluations" asp-action="Delete" asp-route-id="@item.Id">Delete</a>

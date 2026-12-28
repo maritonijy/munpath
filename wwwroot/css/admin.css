@@ -1230,6 +1230,45 @@ body.mp-dashboard--admin .mp-evaluation-submissions-page .mp-dash-welcome {
   padding: 1.45rem 1.65rem;
 }
 
+body.mp-dashboard--admin .mp-evaluation-submissions-page .mp-dash-welcome .mp-admin-eyebrow {
+  display: block;
+  margin-bottom: .45rem;
+  color: #f4b63f;
+  font-size: .7rem;
+  font-weight: 800;
+  letter-spacing: .14em;
+  text-transform: uppercase;
+}
+
+body.mp-dashboard--admin .mp-evaluation-submissions-page .mp-dash-welcome p {
+  max-width: 52rem;
+  margin: .45rem 0 0;
+  color: #b8c7e2;
+}
+
+body.mp-dashboard--admin .mp-evaluation-filters {
+  grid-template-columns: minmax(180px, 1.15fr) minmax(220px, 1.65fr) repeat(2, minmax(155px, 1fr)) minmax(150px, 1fr) auto;
+  margin-top: 1rem;
+  border-color: #3f679b;
+  background: #0c1d39;
+}
+
+body.mp-dashboard--admin .mp-evaluation-filters .form-control,
+body.mp-dashboard--admin .mp-evaluation-filters .form-select {
+  min-height: 2.65rem;
+}
+
+body.mp-dashboard--admin .mp-evaluation-filters .mp-admin-filter__actions {
+  align-self: end;
+}
+
+body.mp-dashboard--admin .mp-evaluation-filters .btn-primary {
+  min-height: 2.65rem;
+  border-color: #2f6cf5;
+  background: #2f6cf5;
+  white-space: nowrap;
+}
+
 body.mp-dashboard--admin .mp-evaluation-submissions-page .mp-dash-welcome h1,
 body.mp-dashboard--admin .mp-evaluation-submissions-page .mp-dash-section h2 {
   color: #f5f7ff;
@@ -1243,10 +1282,36 @@ body.mp-dashboard--admin .mp-evaluation-submissions-page .mp-dash-eyebrow {
 
 body.mp-dashboard--admin .mp-evaluation-submissions-page .mp-dash-section {
   padding: 1.05rem 1.1rem 1.15rem;
+  overflow: visible;
 }
 
 body.mp-dashboard--admin .mp-evaluation-submissions-page .mp-dash-section__heading {
   margin: 0 0 .75rem;
+}
+
+body.mp-dashboard--admin .mp-evaluation-submissions-page .mp-dash-section__heading h2 {
+  display: flex;
+  align-items: center;
+  gap: .55rem;
+}
+
+body.mp-dashboard--admin .mp-evaluation-count {
+  display: inline-grid;
+  min-width: 1.8rem;
+  min-height: 1.8rem;
+  padding: .1rem .45rem;
+  place-items: center;
+  border: 1px solid #4d78b4;
+  border-radius: 999px;
+  color: #d9e8ff;
+  background: #193665;
+  font-size: .78rem;
+  font-weight: 800;
+}
+
+body.mp-dashboard--admin .mp-evaluation-table-wrap {
+  width: 100%;
+  overflow: visible;
 }
 
 body.mp-dashboard--admin .mp-evaluation-submissions-page .mp-evaluation-submission-table {
@@ -1256,6 +1321,8 @@ body.mp-dashboard--admin .mp-evaluation-submissions-page .mp-evaluation-submissi
   --bs-table-hover-color: #fff;
   --bs-table-hover-bg: #14284a;
   margin-bottom: 0;
+  width: 100%;
+  table-layout: fixed;
 }
 
 body.mp-dashboard--admin .mp-evaluation-submissions-page .mp-evaluation-submission-table thead th {
@@ -1266,12 +1333,32 @@ body.mp-dashboard--admin .mp-evaluation-submissions-page .mp-evaluation-submissi
   font-weight: 800;
   letter-spacing: .06em;
   text-transform: uppercase;
+  white-space: nowrap;
 }
 
 body.mp-dashboard--admin .mp-evaluation-submissions-page .mp-evaluation-submission-table tbody th,
 body.mp-dashboard--admin .mp-evaluation-submissions-page .mp-evaluation-submission-table tbody td {
   border-bottom-color: #294b79;
   color: #edf3ff;
+  overflow-wrap: anywhere;
+  vertical-align: middle;
+}
+
+body.mp-dashboard--admin .mp-evaluation-submissions-page .mp-evaluation-submission-table tbody tr > :nth-child(1) { width: 18%; }
+body.mp-dashboard--admin .mp-evaluation-submissions-page .mp-evaluation-submission-table tbody tr > :nth-child(2) { width: 16%; }
+body.mp-dashboard--admin .mp-evaluation-submissions-page .mp-evaluation-submission-table tbody tr > :nth-child(3) { width: 13%; }
+body.mp-dashboard--admin .mp-evaluation-submissions-page .mp-evaluation-submission-table tbody tr > :nth-child(4) { width: 11%; }
+body.mp-dashboard--admin .mp-evaluation-submissions-page .mp-evaluation-submission-table tbody tr > :nth-child(5) { width: 18%; }
+body.mp-dashboard--admin .mp-evaluation-submissions-page .mp-evaluation-submission-table tbody tr > :nth-child(6) { width: 24%; }
+
+body.mp-dashboard--admin .mp-evaluation-submissions-page .mp-evaluation-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .35rem;
+}
+
+body.mp-dashboard--admin .mp-evaluation-submissions-page .mp-evaluation-actions .btn {
+  white-space: nowrap;
 }
 
 body.mp-dashboard--admin .mp-evaluation-submissions-page .mp-evaluation-submission-table tbody tr:last-child > * {
@@ -1578,5 +1665,35 @@ body.mp-dashboard--admin .mp-load-visual-card {
 @media (max-width: 767.98px) {
   body.mp-dashboard--admin .mp-admin-visual-grid {
     grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 1199.98px) {
+  body.mp-dashboard--admin .mp-evaluation-filters {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  body.mp-dashboard--admin .mp-evaluation-filters .mp-admin-filter__actions {
+    grid-column: 1 / -1;
+  }
+}
+
+@media (max-width: 767.98px) {
+  body.mp-dashboard--admin .mp-evaluation-filters {
+    grid-template-columns: 1fr;
+  }
+
+  body.mp-dashboard--admin .mp-evaluation-submissions-page .mp-evaluation-submission-table {
+    font-size: .78rem;
+  }
+
+  body.mp-dashboard--admin .mp-evaluation-submissions-page .mp-evaluation-submission-table thead th,
+  body.mp-dashboard--admin .mp-evaluation-submissions-page .mp-evaluation-submission-table tbody th,
+  body.mp-dashboard--admin .mp-evaluation-submissions-page .mp-evaluation-submission-table tbody td {
+    padding: .6rem .45rem;
+  }
+
+  body.mp-dashboard--admin .mp-evaluation-submissions-page .mp-evaluation-actions .btn {
+    flex: 1 1 auto;
   }
 }

@@ -127,11 +127,17 @@ public sealed record EvaluationSubmissionSummary(
     string Position,
     DateOnly EvaluationDate,
     DateTimeOffset SubmittedAtUtc,
-    double? OverallMean);
+    double? OverallMean,
+    string Status);
 
 public sealed record EvaluationSubmissionGroups(
     IReadOnlyList<EvaluationSubmissionSummary> ActualUsers,
-    IReadOnlyList<EvaluationSubmissionSummary> ItProfessionals);
+    IReadOnlyList<EvaluationSubmissionSummary> ItProfessionals,
+    string? EvaluatorGroup = null,
+    string? Query = null,
+    DateOnly? From = null,
+    DateOnly? To = null,
+    string? Status = null);
 
 public sealed record EvaluationDetailsPageViewModel(
     int Id,
