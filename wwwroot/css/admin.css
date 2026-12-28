@@ -3506,3 +3506,51 @@ body.mp-dashboard--admin .mp-evaluation-detail-page .mp-dash-section dt {
   font-size: 1rem;
   line-height: 1.65;
 }
+
+/* Final evaluation table fit: keep scrolling on the page, not inside the card. */
+body.mp-dashboard--admin .mp-evaluation-submissions-page,
+body.mp-dashboard--admin .mp-evaluation-page,
+body.mp-dashboard--admin .mp-evaluation-table-card,
+body.mp-dashboard--admin .mp-evaluation-table-wrap {
+  max-height: none;
+  overflow: visible;
+}
+
+body.mp-dashboard--admin .mp-evaluation-page .mp-evaluation-submission-table {
+  font-size: .9rem;
+  line-height: 1.25;
+}
+
+body.mp-dashboard--admin .mp-evaluation-page .mp-evaluation-submission-table th,
+body.mp-dashboard--admin .mp-evaluation-page .mp-evaluation-submission-table td {
+  padding: .34rem .5rem;
+}
+
+body.mp-dashboard--admin .mp-evaluation-page .mp-evaluation-submission-table thead th {
+  font-size: .72rem;
+}
+
+body.mp-dashboard--admin .mp-evaluation-page .mp-evaluation-submission-table tbody tr > :nth-child(1) { width: 18%; }
+body.mp-dashboard--admin .mp-evaluation-page .mp-evaluation-submission-table tbody tr > :nth-child(2) { width: 28%; }
+body.mp-dashboard--admin .mp-evaluation-page .mp-evaluation-submission-table tbody tr > :nth-child(3) { width: 15%; }
+body.mp-dashboard--admin .mp-evaluation-page .mp-evaluation-submission-table tbody tr > :nth-child(4) { width: 12%; }
+body.mp-dashboard--admin .mp-evaluation-page .mp-evaluation-submission-table tbody tr > :nth-child(5) { width: 10%; }
+body.mp-dashboard--admin .mp-evaluation-page .mp-evaluation-submission-table tbody tr > :nth-child(6) { width: 17%; }
+
+body.mp-dashboard--admin .mp-evaluation-page .mp-evaluation-role {
+  line-height: 1.25;
+}
+
+body.mp-dashboard--admin .mp-evaluation-page .mp-evaluation-group {
+  margin-top: .04rem;
+  font-size: .76rem;
+  line-height: 1.2;
+}
+
+body.mp-dashboard--admin .mp-evaluation-page .mp-evaluation-actions .btn {
+  font-size: .76rem;
+}
+
+body.mp-dashboard--admin .mp-evaluation-page .mp-evaluation-pagination {
+  padding-top: .45rem;
+}
