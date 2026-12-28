@@ -109,7 +109,6 @@
                                 <div class="mp-roadmap-actions">
                                     <a class="btn btn-sm btn-outline-secondary" asp-action="Preview" asp-route-programCode="@program.Code" asp-route-lessonId="@lesson.Id">Preview</a>
                                     <button type="button" class="btn btn-sm btn-outline-secondary" data-roadmap-edit>Edit</button>
-                                    <button type="button" class="btn btn-sm btn-outline-secondary" data-roadmap-duplicate>Duplicate</button>
                                     <details class="mp-roadmap-more">
                                         <summary class="btn btn-sm btn-outline-secondary" aria-label="More actions for @lesson.Title">•••</summary>
                                         <div class="mp-roadmap-more__menu"><button type="button" data-roadmap-archive>Archive</button><button type="button" class="is-danger" data-roadmap-delete>Delete</button></div>
@@ -169,6 +168,7 @@
             </div>
             <div class="mp-roadmap-tab-panel is-active" data-roadmap-tab-panel="content">
                 <div class="mp-roadmap-form-grid">
+                    <div class="mp-roadmap-field mp-roadmap-field--wide"><label for="lesson-template">Lesson template</label><select id="lesson-template" class="form-select" data-editor-template><option value="blank">Blank lesson</option><option value="concept">Concept lesson</option><option value="practice">Practical activity</option><option value="quiz">Quiz lesson</option></select><small>Choose a starting structure for the new lesson, then customize the content.</small></div>
                     <div class="mp-roadmap-field mp-roadmap-field--wide"><label for="lesson-title">Lesson title</label><input id="lesson-title" class="form-control" name="title" required data-editor-title /></div>
                     <div class="mp-roadmap-field mp-roadmap-field--wide"><label for="lesson-description">Description</label><textarea id="lesson-description" class="form-control" name="description" rows="2" data-editor-focus></textarea></div>
                     <div class="mp-roadmap-field mp-roadmap-field--wide"><label for="lesson-content">Lesson content</label><textarea id="lesson-content" class="form-control" name="content" rows="5" placeholder="Add the lesson guide and examples"></textarea></div>

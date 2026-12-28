@@ -720,6 +720,7 @@
       modal.querySelector('#lesson-editor-title').textContent = 'Add lesson';
       modal.querySelector('[data-editor-order]').value = String(roadmapLessonRows().length + 1);
       modal.querySelector('[data-editor-lesson-id]').value = '';
+      modal.querySelector('[data-editor-template]').value = 'blank';
       modal.querySelector('[data-roadmap-form-error]').hidden = true;
     });
   });
@@ -744,6 +745,7 @@
     modal.querySelector('[data-editor-order]').value = row.dataset.lessonOrder || '';
     modal.querySelector('#lesson-units').value = row.dataset.lessonUnits || '0';
     modal.querySelector('#lesson-status').value = row.dataset.lessonStatus === 'archived' ? 'Archived' : 'Published';
+    modal.querySelector('[data-editor-template]').value = 'blank';
     modal.querySelector('[data-roadmap-form-error]').hidden = true;
     openRoadmapModal('lesson-editor', row.querySelector('[data-roadmap-edit]'));
   };
@@ -751,16 +753,43 @@
   document.querySelectorAll('[data-roadmap-edit]').forEach(button => {
     button.addEventListener('click', () => fillRoadmapEditor(button.closest('[data-roadmap-lesson-row]')));
   });
-  document.querySelectorAll('[data-roadmap-duplicate]').forEach(button => {
-    button.addEventListener('click', () => {
-      const row = button.closest('[data-roadmap-lesson-row]');
-      if (!row || !roadmapEditor) return;
-      fillRoadmapEditor(row);
-      roadmapModal('lesson-editor').querySelector('#lesson-editor-title').textContent = 'Duplicate lesson';
-      roadmapModal('lesson-editor').querySelector('[data-editor-lesson-id]').value = '';
-      roadmapModal('lesson-editor').querySelector('[data-editor-title]').value = `Copy of ${row.dataset.lessonTitle}`;
-      roadmapModal('lesson-editor').querySelector('[data-editor-order]').value = String(roadmapLessonRows().length + 1);
-    });
+  const roadmapTemplates = {
+    blank: { title: '', description: '', content: '', questions: '', answers: '' },
+    concept: {
+      title: 'New concept lesson',
+      description: 'Introduce the main concept and explain why it matters.',
+      content: 'Overview\n\nKey concepts\n\nExamples and guided explanation',
+      questions: 'What is the main concept?\nHow is it applied?',
+      answers: 'Add the correct answer\nAdd the correct answer'
+    },
+    practice: {
+      title: 'New practical activity',
+      description: 'Guide students through a focused activity and expected output.',
+      content: 'Activity objective\n\nSteps\n1. \n2. \n3. \n\nExpected output',
+      questions: 'What is the first step?\nWhat should the student submit?',
+      answers: 'Add the correct answer\nAdd the correct answer'
+    },
+    quiz: {
+      title: 'New quiz lesson',
+      description: 'Review the topic with a short set of questions.',
+      content: 'Review notes\n\nKey reminders',
+      questions: 'Question 1\nQuestion 2\nQuestion 3',
+      answers: 'Answer 1\nAnswer 2\nAnswer 3'
+    }
+  };
+
+  const applyRoadmapTemplate = templateName => {
+    if (!roadmapEditor) return;
+    const template = roadmapTemplates[templateName] || roadmapTemplates.blank;
+    roadmapEditor.querySelector('[data-editor-title]').value = template.title;
+    roadmapEditor.querySelector('[data-editor-focus]').value = template.description;
+    roadmapEditor.querySelector('#lesson-content').value = template.content;
+    roadmapEditor.querySelector('#lesson-quiz-question').value = template.questions;
+    roadmapEditor.querySelector('#lesson-answer-key').value = template.answers;
+  };
+
+  roadmapEditor?.querySelector('[data-editor-template]')?.addEventListener('change', event => {
+    if (!roadmapEditor.querySelector('[data-editor-lesson-id]').value) applyRoadmapTemplate(event.target.value);
   });
 
   const validateRoadmapEditor = (publishing = false) => {
