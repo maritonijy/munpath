@@ -10151,8 +10151,8 @@ html[data-dashboard-theme="dark"] .mp-terms a {
   position: fixed;
   z-index: 2000;
   inset: 112px 0 0 var(--mp-sidebar-width, 250px);
-  overflow: auto;
-  overscroll-behavior: contain;
+  overflow: hidden;
+  overscroll-behavior: none;
   color: var(--mp-ink);
   background: var(--mp-cream);
   animation: mp-dashboard-loading-enter .12s ease-out both;
@@ -10160,6 +10160,11 @@ html[data-dashboard-theme="dark"] .mp-terms a {
 
 .mp-dashboard-loading[hidden] {
   display: none;
+}
+
+/* The skeleton is a visual transition, not a second scroll surface. */
+body.mp-dashboard-is-loading {
+  overflow: hidden;
 }
 
 /* Once navigation has started, keep the sidebar from showing a second hover
