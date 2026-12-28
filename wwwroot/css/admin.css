@@ -977,19 +977,31 @@ body.mp-dashboard--admin .mp-dash-sidebar__account-copy {
 
 body.mp-dashboard--admin .mp-dash-sidebar__account-copy strong {
   display: block;
-  overflow: hidden;
+  overflow: visible;
   color: #fff;
-  font-size: .76rem;
+  font-size: .72rem;
   font-weight: 700;
   letter-spacing: .02em;
   line-height: 1.2;
-  text-overflow: ellipsis;
+  text-overflow: clip;
   text-transform: uppercase;
   white-space: nowrap;
 }
 
 body.mp-dashboard--admin .mp-dash-sidebar__account-link {
   gap: 0;
+}
+
+body.mp-dashboard--admin .mp-dash-sidebar__account-copy small {
+  display: block;
+  margin-top: .12rem;
+  overflow: visible;
+  color: #9fb3d7;
+  font-size: .62rem;
+  font-weight: 700;
+  letter-spacing: .1em;
+  line-height: 1.1;
+  white-space: nowrap;
 }
 
 @media (min-width: 992px) {

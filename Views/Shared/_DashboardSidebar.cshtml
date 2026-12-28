@@ -138,6 +138,7 @@
                 <a class="mp-dash-sidebar__account-link" asp-controller="Dashboard" asp-action="Settings" aria-label="Open admin profile settings">
                     <span class="mp-dash-sidebar__account-copy">
                         <strong title="@accountName">@accountName.ToUpperInvariant()</strong>
+                        <small>ADMIN</small>
                     </span>
                 </a>
                 <form asp-controller="Login" asp-action="Logout" method="post" class="mp-dash-sidebar__account-logout">
