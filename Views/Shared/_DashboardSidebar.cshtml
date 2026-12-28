@@ -2,7 +2,7 @@
     var activeDashboardNav = ViewData["ActiveDashboardNav"] as string;
     var isAdmin = User.IsInRole("Admin");
     var accountName = User.Identity?.Name ?? "Admin";
-    var accountInitial = string.IsNullOrWhiteSpace(accountName) ? "A" : accountName.Trim()[..1].ToUpperInvariant();
+    var accountEmail = User.FindFirst(System.Security.Claims.ClaimTypes.Email)?.Value ?? "";
     var activeAdminGroup = activeDashboardNav switch
     {
         "admin-schools" or "admin-programs" => "catalog",
@@ -136,11 +136,12 @@
         @if (isAdmin)
         {
             <div class="mp-dash-sidebar__account">
-                <a class="mp-dash-sidebar__account-link" asp-controller="Dashboard" asp-action="Settings" aria-label="Open admin profile">
-                    <span class="mp-dash-sidebar__account-avatar" aria-hidden="true">@accountInitial</span>
+                <a class="mp-dash-sidebar__account-link" asp-controller="Dashboard" asp-action="Settings" aria-label="Open admin profile settings">
+                    <span class="mp-dash-sidebar__account-avatar" aria-hidden="true"><i class="bi bi-person-circle"></i></span>
                     <span class="mp-dash-sidebar__account-copy">
-                            <strong title="@accountName">@accountName</strong>
-                            <small class="mp-dash-sidebar__account-role">ADMIN</small>
+                        <strong title="@accountName">@accountName</strong>
+                        <small class="mp-dash-sidebar__account-email" title="@accountEmail">@accountEmail</small>
+                        <small class="mp-dash-sidebar__account-role">ADMIN</small>
                     </span>
                 </a>
                 <form asp-controller="Login" asp-action="Logout" method="post" class="mp-dash-sidebar__account-logout">
