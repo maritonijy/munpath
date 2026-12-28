@@ -4,16 +4,15 @@
     ViewData["Title"] = "Settings";
     ViewData["ActiveDashboardNav"] = "settings";
     Layout = "_DashboardLearningLayout";
-    var isAdmin = User.IsInRole("Admin");
 }
 
             <!-- Profile section -->
             <section id="profile" class="mp-dash-section mt-4 mp-settings-section" aria-labelledby="profile-title">
                 <div class="mp-dash-section__heading">
                     <div>
-                        <span class="mp-dash-eyebrow">PROFILE</span>
-                        <h2 id="profile-title">@(isAdmin ? "Admin profile" : "Student profile")</h2>
-                        <p>@(isAdmin ? "The name and email address connected to your MunPath administrator account." : "The name and email address connected to your MunPath account.")</p>
+                        <span class="mp-dash-eyebrow">ACCOUNT SETTINGS</span>
+                        <h2 id="profile-title">Account settings</h2>
+                        <p>Manage the name, sign-in email, profile photo, and password connected to your MunPath account.</p>
                     </div>
                     <span class="mp-dash-heading-icon" aria-hidden="true"><i class="bi bi-person-vcard" aria-hidden="true"></i></span>
                 </div>
@@ -101,6 +100,8 @@
                             </button>
                         </form>
                     </details>
+
+                    <partial name="_ChangePasswordSettings" model="Model" />
                 </div>
             </section>
 
@@ -116,7 +117,7 @@
                 </div>
 
                 <div class="row g-3">
-                    <div class="col-12 col-xl-5">
+                    <div class="col-12">
                         <div class="mp-preview h-100">
                             <h3 class="h5 mb-3">Account status</h3>
                             <dl class="mp-settings-list">
@@ -146,55 +147,6 @@
                         </div>
                     </div>
 
-                    <div class="col-12 col-xl-7">
-                        <div class="mp-preview h-100">
-                            <h3 class="h5 mb-1">Change password</h3>
-                            <p class="text-muted small">Use 8–100 characters. Your current password is required.</p>
-                            <form asp-controller="Dashboard" asp-action="ChangePassword" method="post"
-                                  data-password-live-validation data-current-password-check-url="@Url.Action("ValidateCurrentPassword", "Dashboard")">
-                                <div asp-validation-summary="All" class="text-danger mb-2" role="alert"></div>
-                                <div class="mb-3">
-                                    <label class="form-label" asp-for="Password.CurrentPassword">Current password</label>
-                                    <div class="mp-password-field">
-                                        <input class="form-control" asp-for="Password.CurrentPassword" autocomplete="current-password" aria-describedby="Password_CurrentPassword-error" />
-                                        <button class="mp-password-field__toggle" type="button" data-password-toggle data-password-target="Password_CurrentPassword" aria-label="Show current password" aria-pressed="false">
-                                            <i class="bi bi-eye" aria-hidden="true"></i>
-                                        </button>
-                                    </div>
-                                    <span class="text-danger small" asp-validation-for="Password.CurrentPassword" id="Password_CurrentPassword-error" aria-live="polite"></span>
-                                </div>
-                                <div class="row g-3">
-                                    <div class="col-12 col-sm-6">
-                                        <label class="form-label" asp-for="Password.NewPassword">New password</label>
-                                        <div class="mp-password-field">
-                                            <input class="form-control" asp-for="Password.NewPassword" autocomplete="new-password" aria-describedby="password-help" />
-                                            <button class="mp-password-field__toggle" type="button" data-password-toggle data-password-target="Password_NewPassword" aria-label="Show new password" aria-pressed="false">
-                                                <i class="bi bi-eye" aria-hidden="true"></i>
-                                            </button>
-                                        </div>
-                                        <span class="text-danger small" asp-validation-for="Password.NewPassword"></span>
-                                    </div>
-                                    <div class="col-12 col-sm-6">
-                                        <label class="form-label" asp-for="Password.ConfirmPassword">Confirm new password</label>
-                                        <div class="mp-password-field">
-                                            <input class="form-control" asp-for="Password.ConfirmPassword" autocomplete="new-password" />
-                                            <button class="mp-password-field__toggle" type="button" data-password-toggle data-password-target="Password_ConfirmPassword" aria-label="Show confirmed password" aria-pressed="false">
-                                                <i class="bi bi-eye" aria-hidden="true"></i>
-                                            </button>
-                                        </div>
-                                        <span class="text-danger small" asp-validation-for="Password.ConfirmPassword" id="Password_ConfirmPassword-error" aria-live="polite"></span>
-                                    </div>
-                                </div>
-                                <p class="text-muted small mb-0 mt-2" id="password-help">
-                                    Passwords are stored only as a one-way hash. Nobody at MunPath can read your password.
-                                </p>
-                                <button class="btn btn-outline-primary mt-3" type="submit">
-                                    <i class="bi bi-shield-lock me-1" aria-hidden="true"></i> Update password
-                                </button>
-                                
-                            </form>
-                        </div>
-                    </div>
                 </div>
             </section>
 
