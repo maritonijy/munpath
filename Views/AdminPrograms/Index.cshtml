@@ -14,13 +14,10 @@
     </div>
 </section>
 
-<form method="get" asp-action="Index" class="mp-admin-filter" role="search" aria-label="Program filters">
+<form method="get" asp-action="Index" class="mp-admin-filter mp-admin-filter--program" role="search" aria-label="Program search">
     <div>
         <label for="q">Search</label>
-        <input id="q" type="search" name="q" class="form-control" value="@Model.Query" placeholder="Program name or code" />
-    </div>
-    <div class="mp-admin-filter__actions">
-        <button type="button" class="btn btn-primary" data-admin-clear-filters>Clear filters</button>
+        <input id="q" type="search" name="q" class="form-control" value="@Model.Query" placeholder="Search program keyword" />
     </div>
 </form>
 
