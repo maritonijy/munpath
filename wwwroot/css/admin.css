@@ -2734,7 +2734,12 @@ body.mp-dashboard--admin .mp-evaluation-actions {
 
 body.mp-dashboard--admin .mp-evaluation-submissions-page .mp-evaluation-actions {
   flex-wrap: nowrap;
-  min-width: 15rem;
+  min-width: 0;
+}
+
+body.mp-dashboard--admin .mp-evaluation-submission-table td:last-child {
+  min-width: 0;
+  overflow: visible;
 }
 
 body.mp-dashboard--admin .mp-evaluation-actions .btn {
