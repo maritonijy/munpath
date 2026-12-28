@@ -13759,8 +13759,8 @@ body.mp-home-page .mp-overview-college-carousel__viewport {
 
 @media (min-width: 992px) {
   body.mp-home-page .mp-home-hero {
-    padding-top: 3.5rem;
-    padding-bottom: 4.5rem;
+    padding-top: 2.35rem;
+    padding-bottom: 3.5rem;
   }
 
   body.mp-home-page .mp-home-hero > .container > .row {
@@ -13778,6 +13778,36 @@ body.mp-home-page .mp-overview-college-carousel__viewport {
   body.mp-home-page .mp-home-login-card {
     margin-left: auto;
     margin-right: 0;
+  }
+
+  /* Keep the hero copy and carousel on one clean left edge. */
+  body.mp-home-page .mp-login-intro,
+  body.mp-home-page .mp-home-hero .mp-hero__lead,
+  body.mp-home-page .mp-home-hero .d-flex,
+  body.mp-home-page .mp-overview-college-strip {
+    margin-left: 0;
+    padding-left: 0;
+  }
+
+  body.mp-home-page .mp-login-intro {
+    margin-bottom: .75rem;
+  }
+
+  body.mp-home-page .mp-home-hero .d-flex {
+    margin-top: .95rem !important;
+  }
+
+  body.mp-home-page .mp-overview-college-strip {
+    margin-top: .85rem;
+  }
+
+  body.mp-home-page .mp-overview-college-carousel__topline {
+    margin-left: 0;
+    padding-left: 0;
+  }
+
+  body.mp-home-page .mp-overview-college-carousel__viewport {
+    padding-top: .8rem;
   }
 }
 
