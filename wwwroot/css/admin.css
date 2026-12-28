@@ -998,6 +998,93 @@ body.mp-dashboard--admin .mp-dash-sidebar__account-link {
   gap: 0;
 }
 
+body.mp-dashboard--admin.mp-admin-program-modal-open {
+  overflow: hidden;
+}
+
+body.mp-dashboard--admin .mp-admin-programs-trigger {
+  white-space: nowrap;
+}
+
+body.mp-dashboard--admin .mp-admin-program-modal[hidden] {
+  display: none !important;
+}
+
+body.mp-dashboard--admin .mp-admin-program-modal {
+  position: fixed;
+  inset: 0;
+  z-index: 1200;
+  display: grid;
+  place-items: center;
+  padding: 1rem;
+  background: rgba(3, 12, 28, .78);
+}
+
+body.mp-dashboard--admin .mp-admin-program-modal__dialog {
+  position: relative;
+  width: min(640px, calc(100vw - 2rem));
+  max-height: min(78vh, 640px);
+  padding: 1.35rem;
+  border: 1px solid #4877b3;
+  border-radius: 16px;
+  background: #10264a;
+  color: #f7f9ff;
+  box-shadow: 0 1rem 4rem rgba(0, 0, 0, .45);
+}
+
+body.mp-dashboard--admin .mp-admin-program-modal__dialog h2 {
+  margin: .25rem 2.4rem 1rem 0;
+  color: #fff;
+  font-size: 1.35rem;
+}
+
+body.mp-dashboard--admin .mp-admin-program-modal__close {
+  position: absolute;
+  top: .8rem;
+  right: .9rem;
+  display: grid;
+  width: 2rem;
+  height: 2rem;
+  place-items: center;
+  padding: 0;
+  border: 1px solid #4877b3;
+  border-radius: 50%;
+  color: #cfe0ff;
+  background: #142f58;
+  font-size: 1.35rem;
+  line-height: 1;
+  cursor: pointer;
+}
+
+body.mp-dashboard--admin .mp-admin-program-modal__close:hover,
+body.mp-dashboard--admin .mp-admin-program-modal__close:focus-visible {
+  border-color: #8fb5ff;
+  color: #fff;
+  background: #2453a1;
+}
+
+body.mp-dashboard--admin .mp-admin-program-modal__scroll {
+  max-height: min(58vh, 460px);
+  overflow-y: auto;
+  padding-right: .35rem;
+}
+
+body.mp-dashboard--admin .mp-admin-program-modal__list {
+  display: grid;
+  gap: .45rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+body.mp-dashboard--admin .mp-admin-program-modal__list li {
+  padding: .65rem .75rem;
+  border: 1px solid rgba(72, 119, 179, .55);
+  border-radius: 9px;
+  color: #e8f0ff;
+  background: #0d2144;
+}
+
 body.mp-dashboard--admin .mp-dash-sidebar__account-copy small {
   display: block;
   margin-top: .12rem;

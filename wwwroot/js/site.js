@@ -633,6 +633,42 @@
     });
   });
 
+  // Keep the school directory compact while still exposing the complete
+  // offering list on demand.
+  const programModals = [...document.querySelectorAll('[data-admin-program-modal]')];
+  let lastProgramTrigger = null;
+  const closeProgramModal = modal => {
+    if (!modal) return;
+    modal.hidden = true;
+    document.body.classList.remove('mp-admin-program-modal-open');
+    lastProgramTrigger?.focus();
+    lastProgramTrigger = null;
+  };
+
+  document.querySelectorAll('[data-admin-programs-open]').forEach(trigger => {
+    trigger.addEventListener('click', () => {
+      const modal = document.getElementById(trigger.dataset.adminProgramsOpen);
+      if (!modal) return;
+      lastProgramTrigger = trigger;
+      modal.hidden = false;
+      document.body.classList.add('mp-admin-program-modal-open');
+      modal.querySelector('[data-admin-programs-close]')?.focus();
+    });
+  });
+
+  programModals.forEach(modal => {
+    modal.querySelector('[data-admin-programs-close]')?.addEventListener('click', () => closeProgramModal(modal));
+    modal.addEventListener('click', event => {
+      if (event.target === modal) closeProgramModal(modal);
+    });
+  });
+
+  document.addEventListener('keydown', event => {
+    if (event.key !== 'Escape') return;
+    const openModal = programModals.find(modal => !modal.hidden);
+    if (openModal) closeProgramModal(openModal);
+  });
+
   // Flash messages should confirm the action without remaining on screen.
   // Pages may opt out with data-persist-alert when a message must stay visible.
   document.querySelectorAll('.alert:not([data-persist-alert])').forEach(alert => {

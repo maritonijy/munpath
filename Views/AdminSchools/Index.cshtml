@@ -115,7 +115,11 @@
                             }
                             else
                             {
-                                <span title="@string.Join(", ", row.Programs)">@string.Join(", ", row.Programs)</span>
+                                <button type="button" class="btn btn-sm btn-outline-secondary mp-admin-programs-trigger"
+                                        data-admin-programs-open="school-programs-@row.Id"
+                                        aria-haspopup="dialog">
+                                    View @row.Programs.Count program@(row.Programs.Count == 1 ? string.Empty : "s")
+                                </button>
                             }
                         </td>
                         <td class="is-numeric">@row.Students</td>
@@ -155,6 +159,27 @@
                 </tbody>
             </table>
         </div>
+
+        @foreach (var row in Model.Rows.Where(item => item.Programs.Count > 0))
+        {
+            var dialogId = $"school-programs-{row.Id}";
+            var titleId = $"{dialogId}-title";
+            <div id="@dialogId" class="mp-admin-program-modal" data-admin-program-modal hidden>
+                <div class="mp-admin-program-modal__dialog" role="dialog" aria-modal="true" aria-labelledby="@titleId">
+                    <button type="button" class="mp-admin-program-modal__close" data-admin-programs-close aria-label="Close programs">&times;</button>
+                    <span class="mp-admin-eyebrow">PROGRAMS OFFERED</span>
+                    <h2 id="@titleId">@row.Name</h2>
+                    <div class="mp-admin-program-modal__scroll">
+                        <ul class="mp-admin-program-modal__list">
+                            @foreach (var program in row.Programs)
+                            {
+                                <li>@program</li>
+                            }
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        }
 
         <nav class="mp-admin-pagination" aria-label="School pages">
             <span>Showing @(((Model.Page - 1) * Model.PageSize) + 1)–@Math.Min(Model.Page * Model.PageSize, Model.Total) of @Model.Total</span>
