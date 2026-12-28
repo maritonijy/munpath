@@ -325,7 +325,11 @@ namespace MunPathProject.Controllers
 
             if (user == null)
             {
-                await _attackCounter.RecordAsync("Authentication", "Failed login");
+                await _attackCounter.RecordAsync(
+                    "Authentication",
+                    "Failed login",
+                    routeFeature: "Login",
+                    result: "Rejected");
                 ModelState.AddModelError("", "Invalid email or password.");
                 return Redirect("/?auth=login");
             }
@@ -338,7 +342,12 @@ namespace MunPathProject.Controllers
 
         if (passwordResult == PasswordVerificationResult.Failed)
         {
-            await _attackCounter.RecordAsync("Authentication", "Failed login");
+            await _attackCounter.RecordAsync(
+                "Authentication",
+                "Failed login",
+                userId: user.Id,
+                routeFeature: "Login",
+                result: "Rejected");
             ModelState.AddModelError("", "Invalid email or password.");
             return Redirect("/?auth=login");
         }

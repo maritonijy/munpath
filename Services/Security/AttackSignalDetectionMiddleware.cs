@@ -1,3 +1,4 @@
+using System.Security.Claims;
 using System.Text.RegularExpressions;
 using MunPath.Services.Security;
 
@@ -36,7 +37,13 @@ public sealed class AttackSignalDetectionMiddleware : IMiddleware
             try
             {
                 if (pattern.IsMatch(requestTarget))
-                    await _counter.RecordAsync(category, attackType, context.RequestAborted);
+                    await _counter.RecordAsync(
+                        category,
+                        attackType,
+                        context.RequestAborted,
+                        CurrentUserId(context),
+                        SafeFeature(context),
+                        "Detected");
             }
             catch (RegexMatchTimeoutException)
             {
@@ -47,7 +54,26 @@ public sealed class AttackSignalDetectionMiddleware : IMiddleware
         await next(context);
 
         if (context.Response.StatusCode == StatusCodes.Status403Forbidden)
-            await _counter.RecordAsync("Authorization", "Forbidden response", context.RequestAborted);
+            await _counter.RecordAsync(
+                "Authorization",
+                "Forbidden response",
+                context.RequestAborted,
+                CurrentUserId(context),
+                SafeFeature(context),
+                "Forbidden response");
+    }
+
+    private static int? CurrentUserId(HttpContext context)
+        => int.TryParse(context.User.FindFirstValue(ClaimTypes.NameIdentifier), out var userId)
+            ? userId
+            : null;
+
+    private static string SafeFeature(HttpContext context)
+    {
+        var displayName = context.GetEndpoint()?.DisplayName;
+        return string.IsNullOrWhiteSpace(displayName)
+            ? "Request pipeline"
+            : displayName[..Math.Min(displayName.Length, 160)];
     }
 
     private static string DecodeTarget(string target)

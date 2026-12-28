@@ -1,79 +1,258 @@
 @model MunPath.Models.Security.SecurityCountersPageViewModel
 @{
-    ViewData["Title"] = "Security counters";
+    ViewData["Title"] = "Security Monitoring";
     ViewData["ActiveDashboardNav"] = "security-counters";
+    ViewData["ContentClass"] = "mp-security-content";
     Layout = "_DashboardLearningLayout";
+
+    var failedLogins = Model.Counters.FirstOrDefault(counter => counter.AttackType == "Failed login")?.EventCount ?? 0;
+    var rateLimitRejections = Model.Counters.FirstOrDefault(counter => counter.AttackType == "Rate limit rejection")?.EventCount ?? 0;
+    var forbiddenResponses = Model.Counters.FirstOrDefault(counter => counter.AttackType == "Forbidden response")?.EventCount ?? 0;
+    var maxSignalCount = Math.Max(1, Model.Counters.Max(counter => counter.EventCount));
+    var philippinesTimeZone = TimeZoneInfo.FindSystemTimeZoneById(
+        OperatingSystem.IsWindows() ? "Singapore Standard Time" : "Asia/Manila");
 }
 
-<section class="mp-dash-welcome" aria-labelledby="security-counters-title">
-    <div>
-        <h1 id="security-counters-title">Security counters</h1>
-        <p>Review suspicious request signals, failed sign-ins, blocked requests, and rate-limit rejections detected by MunPath.</p>
-    </div>
-</section>
-
-<div class="mp-theme-note mt-4" role="note">
-    These are aggregate counts of observable signals, not proof that an attack succeeded. MunPath checks request paths and query strings for selected patterns, counts failed password logins, HTTP 403 responses, and rate-limit rejections. It does not detect network scans, phishing, compromised infrastructure, or every attack listed in the security notes. Request payloads and source IP addresses are not stored.
-</div>
-
-<section class="mp-dash-section mt-4" aria-labelledby="counter-summary-title">
-    <div class="row g-3">
-        <div class="col-12 col-md-6">
-            <article class="mp-preview h-100">
-                <span class="mp-dash-eyebrow">OBSERVED SIGNALS</span>
-                <h2 id="counter-summary-title" class="mt-2">@Model.TotalEvents</h2>
-                <p class="mb-0">Total counter events</p>
-            </article>
-        </div>
-        <div class="col-12 col-md-6">
-            <article class="mp-preview h-100">
-                <span class="mp-dash-eyebrow">SIGNAL TYPES</span>
-                <h2 class="mt-2">@Model.Counters.Count</h2>
-                <p class="mb-0">Types detected so far</p>
-            </article>
-        </div>
-    </div>
-</section>
-
-<section class="mp-dash-section mt-4" aria-labelledby="counter-details-title">
-    <div class="mp-dash-section__heading">
+<section class="mp-security-page" aria-labelledby="security-monitoring-title">
+    <div class="mp-admin-head mp-security-head">
         <div>
-            <span class="mp-dash-eyebrow">AGGREGATED BY SIGNAL</span>
-            <h2 id="counter-details-title">Detected event counts</h2>
+            <span class="mp-admin-eyebrow">SYSTEM MANAGEMENT</span>
+            <h1 id="security-monitoring-title">Security Monitoring</h1>
+            <p>Review observed security signals and inspect the safe event details MunPath has recorded.</p>
         </div>
     </div>
 
-    @if (Model.Counters.Count == 0)
-    {
-        <p class="mb-0 mt-3">No monitored security signals have been recorded yet.</p>
-    }
-    else
-    {
-        <div class="table-responsive mt-3" role="region" aria-label="Detected security event counts" tabindex="0">
-            <table class="table align-middle">
-                <caption class="visually-hidden">Security signals detected by MunPath</caption>
-                <thead>
-                    <tr>
-                        <th scope="col">Category</th>
-                        <th scope="col">Detected signal</th>
-                        <th scope="col">Count</th>
-                        <th scope="col">First detected</th>
-                        <th scope="col">Last detected</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    @foreach (var counter in Model.Counters.Take(10))
-                    {
-                        <tr>
-                            <td>@counter.AttackCategory</td>
-                            <th scope="row">@counter.AttackType</th>
-                            <td><strong>@counter.EventCount</strong></td>
-                            <td>@counter.FirstDetectedAtUtc.ToLocalTime().ToString("MMM d, yyyy h:mm tt")</td>
-                            <td>@counter.LastDetectedAtUtc.ToLocalTime().ToString("MMM d, yyyy h:mm tt")</td>
-                        </tr>
-                    }
-                </tbody>
-            </table>
+    <form class="mp-admin-filter mp-security-filter" method="get" asp-controller="AdminSecurity" asp-action="Index">
+        <div>
+            <label for="security-from">From</label>
+            <input id="security-from" name="from" class="form-control" type="date"
+                   value="@Model.From?.ToString("yyyy-MM-dd")" />
         </div>
-    }
+        <div>
+            <label for="security-to">To</label>
+            <input id="security-to" name="to" class="form-control" type="date"
+                   value="@Model.To?.ToString("yyyy-MM-dd")" />
+        </div>
+        <div>
+            <label for="security-category">Signal category</label>
+            <select id="security-category" name="category" class="form-select">
+                <option value="">All categories</option>
+                @foreach (var item in Model.Categories)
+                {
+                    if (string.Equals(Model.SelectedCategory, item, StringComparison.OrdinalIgnoreCase))
+                    {
+                        <option value="@item" selected>@item</option>
+                    }
+                    else
+                    {
+                        <option value="@item">@item</option>
+                    }
+                }
+            </select>
+        </div>
+        <div class="mp-admin-filter__actions">
+            <a class="btn btn-primary" asp-controller="AdminSecurity" asp-action="Index">Clear filters</a>
+        </div>
+    </form>
+
+    <div class="mp-security-note" role="note">
+        Aggregate counts are not proof that an attack succeeded. MunPath does not store request payloads or source IP addresses.
+        Location is shown only when reliable data exists; this installation does not record a location for these signals.
+    </div>
+
+    <section class="mp-security-kpis" aria-label="Security signal totals">
+        <button type="button" class="mp-security-kpi mp-security-kpi--blue" data-security-kpi-filter="">
+            <span class="mp-security-kpi__accent" aria-hidden="true"></span>
+            <span class="mp-security-kpi__body">
+                <span class="mp-security-kpi__label">TOTAL OBSERVED SIGNALS</span>
+                <strong class="mp-security-kpi__value">@Model.TotalEvents</strong>
+                <span class="mp-security-kpi__note">In the selected period</span>
+            </span>
+        </button>
+        <button type="button" class="mp-security-kpi mp-security-kpi--red" data-security-kpi-filter="Failed login">
+            <span class="mp-security-kpi__accent" aria-hidden="true"></span>
+            <span class="mp-security-kpi__body">
+                <span class="mp-security-kpi__label">FAILED LOGINS</span>
+                <strong class="mp-security-kpi__value">@failedLogins</strong>
+                <span class="mp-security-kpi__note">In the selected period</span>
+            </span>
+        </button>
+        <button type="button" class="mp-security-kpi mp-security-kpi--yellow" data-security-kpi-filter="Rate limit rejection">
+            <span class="mp-security-kpi__accent" aria-hidden="true"></span>
+            <span class="mp-security-kpi__body">
+                <span class="mp-security-kpi__label">RATE LIMIT REJECTIONS</span>
+                <strong class="mp-security-kpi__value">@rateLimitRejections</strong>
+                <span class="mp-security-kpi__note">In the selected period</span>
+            </span>
+        </button>
+        <button type="button" class="mp-security-kpi mp-security-kpi--blue" data-security-kpi-filter="Forbidden response">
+            <span class="mp-security-kpi__accent" aria-hidden="true"></span>
+            <span class="mp-security-kpi__body">
+                <span class="mp-security-kpi__label">FORBIDDEN RESPONSES</span>
+                <strong class="mp-security-kpi__value">@forbiddenResponses</strong>
+                <span class="mp-security-kpi__note">In the selected period</span>
+            </span>
+        </button>
+    </section>
+
+    <section class="mp-admin-card mp-security-breakdown" aria-labelledby="security-breakdown-title">
+        <div class="mp-admin-card__head">
+            <div>
+                <span class="mp-admin-eyebrow">SIGNAL BREAKDOWN</span>
+                <h2 id="security-breakdown-title">Observed signals by type</h2>
+            </div>
+            <span class="mp-security-card-note">@Model.Counters.Count signal types</span>
+        </div>
+        @if (Model.Counters.Count == 0)
+        {
+            <p class="mp-admin-empty">No monitored security signals match the selected filters.</p>
+        }
+        else
+        {
+            <div class="mp-security-breakdown__list">
+                @foreach (var counter in Model.Counters)
+                {
+                    var width = Math.Max(4, (int)Math.Round(counter.EventCount * 100d / maxSignalCount));
+                    <div class="mp-security-breakdown__item">
+                        <div class="mp-security-breakdown__copy">
+                            <strong>@counter.AttackType</strong>
+                            <span>@counter.AttackCategory</span>
+                        </div>
+                        <div class="mp-security-breakdown__bar" aria-hidden="true"><span style="width:@width%"></span></div>
+                        <strong class="mp-security-breakdown__count">@counter.EventCount</strong>
+                    </div>
+                }
+            </div>
+        }
+    </section>
+
+    <section class="mp-admin-card mp-security-events" aria-labelledby="security-events-title">
+        <div class="mp-admin-card__head">
+            <div>
+                <span class="mp-admin-eyebrow">STRUCTURED EVENTS</span>
+                <h2 id="security-events-title">Recent signal details</h2>
+            </div>
+            <span class="mp-security-card-note">Click a row to inspect safe details</span>
+        </div>
+        @if (Model.Events.Count == 0)
+        {
+            <p class="mp-admin-empty">No structured event details match the selected filters.</p>
+        }
+        else
+        {
+            <div class="mp-security-table-wrap">
+                <table class="mp-admin-table mp-security-table">
+                    <caption class="visually-hidden">Recent structured security events</caption>
+                    <thead>
+                        <tr>
+                            <th scope="col">Signal</th>
+                            <th scope="col">Category</th>
+                            <th scope="col">When (Philippine time)</th>
+                            <th scope="col">Account</th>
+                            <th scope="col">Result</th>
+                            <th scope="col">Feature</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var signal in Model.Events)
+                        {
+                            <tr tabindex="0" role="button" data-security-detail
+                                data-details-available="true"
+                                data-signal="@signal.AttackType"
+                                data-category="@signal.AttackCategory"
+                                data-time="@signal.OccurredAtDisplay"
+                                data-account="@signal.Account"
+                                data-result="@signal.Result"
+                                data-feature="@signal.RouteFeature"
+                                data-location="@signal.Location">
+                                <th scope="row">@signal.AttackType</th>
+                                <td>@signal.AttackCategory</td>
+                                <td>@signal.OccurredAtDisplay</td>
+                                <td>@signal.Account</td>
+                                <td>@signal.Result</td>
+                                <td>@signal.RouteFeature</td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+            <p class="mp-security-table-note">Only safe structured event metadata is shown. Raw IP addresses and request payloads are never displayed.</p>
+        }
+    </section>
+
+    <section class="mp-admin-card mp-security-aggregates" aria-labelledby="security-aggregates-title">
+        <div class="mp-admin-card__head">
+            <div>
+                <span class="mp-admin-eyebrow">AGGREGATED HISTORY</span>
+                <h2 id="security-aggregates-title">Detected event counts</h2>
+            </div>
+            <span class="mp-security-card-note">Older records contain counters only</span>
+        </div>
+        @if (Model.Counters.Count == 0)
+        {
+            <p class="mp-admin-empty">No aggregate counters match the selected filters.</p>
+        }
+        else
+        {
+            <div class="mp-security-table-wrap">
+                <table class="mp-admin-table mp-security-table">
+                    <caption class="visually-hidden">Aggregate security signals</caption>
+                    <thead>
+                        <tr>
+                            <th scope="col">Signal</th>
+                            <th scope="col">Category</th>
+                            <th scope="col">Count</th>
+                            <th scope="col">First detected</th>
+                            <th scope="col">Last detected</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var counter in Model.Counters)
+                        {
+                            <tr tabindex="0" role="button" data-security-detail
+                                data-details-available="false"
+                                data-signal="@counter.AttackType"
+                                data-category="@counter.AttackCategory"
+                                data-time="@TimeZoneInfo.ConvertTime(counter.LastDetectedAtUtc, philippinesTimeZone).ToString("MMM d, yyyy h:mm tt")"
+                                data-account="Unknown / unauthenticated"
+                                data-result="Aggregate counter"
+                                data-feature="Not recorded"
+                                data-location="Not recorded">
+                                <th scope="row">@counter.AttackType</th>
+                                <td>@counter.AttackCategory</td>
+                                <td><strong>@counter.EventCount</strong></td>
+                                <td>@TimeZoneInfo.ConvertTime(counter.FirstDetectedAtUtc, philippinesTimeZone).ToString("MMM d, yyyy h:mm tt")</td>
+                                <td>@TimeZoneInfo.ConvertTime(counter.LastDetectedAtUtc, philippinesTimeZone).ToString("MMM d, yyyy h:mm tt")</td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        }
+    </section>
 </section>
+
+<dialog id="security-event-dialog" class="mp-security-dialog" aria-labelledby="security-dialog-title">
+    <div class="mp-security-dialog__head">
+        <div>
+            <span class="mp-admin-eyebrow">EVENT DETAILS</span>
+            <h2 id="security-dialog-title" data-security-dialog-signal>Security signal</h2>
+        </div>
+        <button type="button" class="btn btn-sm btn-outline-secondary" data-security-dialog-close aria-label="Close details">Close</button>
+    </div>
+    <p class="mp-security-dialog__unavailable" data-security-dialog-unavailable hidden>
+        Details unavailable for older events. This row is an aggregate counter without per-event metadata.
+    </p>
+    <dl class="mp-security-dialog__grid">
+        <div><dt>Category</dt><dd data-security-dialog-category>—</dd></div>
+        <div><dt>Timestamp</dt><dd data-security-dialog-time>—</dd></div>
+        <div><dt>Account / user</dt><dd data-security-dialog-account>—</dd></div>
+        <div><dt>Result</dt><dd data-security-dialog-result>—</dd></div>
+        <div><dt>Route / feature</dt><dd data-security-dialog-feature>—</dd></div>
+        <div><dt>Location</dt><dd data-security-dialog-location>—</dd></div>
+    </dl>
+</dialog>
+
+@section Scripts {
+    <script src="~/js/security-monitoring.js" asp-append-version="true"></script>
+}

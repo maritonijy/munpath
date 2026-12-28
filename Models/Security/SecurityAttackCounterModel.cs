@@ -26,4 +26,19 @@ public sealed class SecurityAttackCounterModel
 
 public sealed record SecurityCountersPageViewModel(
     long TotalEvents,
-    IReadOnlyList<SecurityAttackCounterModel> Counters);
+    IReadOnlyList<SecurityAttackCounterModel> Counters,
+    IReadOnlyList<SecuritySignalEventRowViewModel> Events,
+    IReadOnlyList<string> Categories,
+    string? SelectedCategory,
+    DateOnly? From,
+    DateOnly? To);
+
+public sealed record SecuritySignalEventRowViewModel(
+    long Id,
+    string AttackType,
+    string AttackCategory,
+    string OccurredAtDisplay,
+    string Account,
+    string Result,
+    string RouteFeature,
+    string Location);

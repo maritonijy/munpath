@@ -29,6 +29,7 @@ namespace MunPath.Data
         public DbSet<AssessmentHistoryModel> AssessmentHistory { get; set; }
         public DbSet<SystemEvaluationModel> SystemEvaluations { get; set; }
         public DbSet<SecurityAttackCounterModel> SecurityAttackCounters { get; set; }
+        public DbSet<SecuritySignalEventModel> SecuritySignalEvents { get; set; }
         public DbSet<MunPathToken> MunPathTokens { get; set; }
         public DbSet<MunPath.Models.Admin.SchoolModel> Schools { get; set; }
         public DbSet<MunPath.Models.Admin.SchoolProgramOfferingModel> SchoolProgramOfferings { get; set; }
@@ -126,6 +127,14 @@ namespace MunPath.Data
             {
                 entity.HasKey(counter => counter.AttackType);
                 entity.HasIndex(counter => counter.AttackCategory);
+            });
+
+            modelBuilder.Entity<SecuritySignalEventModel>(entity =>
+            {
+                entity.HasKey(signal => signal.Id);
+                entity.HasIndex(signal => signal.OccurredAtUtc);
+                entity.HasIndex(signal => signal.AttackType);
+                entity.HasIndex(signal => signal.AttackCategory);
             });
 
             // Email verification constraints

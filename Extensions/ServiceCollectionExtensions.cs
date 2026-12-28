@@ -94,7 +94,21 @@ namespace MunPath.Extensions
                 options.OnRejected = async (context, cancellationToken) =>
                 {
                     var attackCounter = context.HttpContext.RequestServices.GetRequiredService<SecurityAttackCounterService>();
-                    await attackCounter.RecordAsync("Availability", "Rate limit rejection", cancellationToken);
+                    var userId = int.TryParse(
+                        context.HttpContext.User.FindFirst(System.Security.Claims.ClaimTypes.NameIdentifier)?.Value,
+                        out var parsedUserId)
+                        ? parsedUserId
+                        : (int?)null;
+                    var feature = context.HttpContext.GetEndpoint()?.DisplayName;
+                    await attackCounter.RecordAsync(
+                        "Availability",
+                        "Rate limit rejection",
+                        cancellationToken,
+                        userId,
+                        string.IsNullOrWhiteSpace(feature)
+                            ? "Request pipeline"
+                            : feature[..Math.Min(feature.Length, 160)],
+                        "Rejected");
 
                     var response = context.HttpContext.Response;
                     response.StatusCode = StatusCodes.Status429TooManyRequests;
