@@ -2737,6 +2737,73 @@ body.mp-dashboard--admin .mp-evaluation-submissions-page .mp-evaluation-actions 
   min-width: 0;
 }
 
+body.mp-dashboard--admin .mp-evaluation-table-card {
+  padding: 0 .35rem .35rem;
+}
+
+body.mp-dashboard--admin .mp-evaluation-table-card__head {
+  padding: .7rem .65rem .55rem;
+}
+
+body.mp-dashboard--admin .mp-evaluation-table-card__head h2 {
+  font-size: 1.05rem;
+}
+
+body.mp-dashboard--admin .mp-evaluation-submission-table {
+  font-size: .76rem;
+}
+
+body.mp-dashboard--admin .mp-evaluation-submission-table th,
+body.mp-dashboard--admin .mp-evaluation-submission-table td {
+  padding: .42rem .5rem;
+}
+
+body.mp-dashboard--admin .mp-evaluation-submission-table thead th {
+  font-size: .66rem;
+}
+
+body.mp-dashboard--admin .mp-evaluation-status {
+  border-color: #23794e;
+  color: #b9f2d0;
+  background: #145536;
+  font-size: .64rem;
+}
+
+body.mp-dashboard--admin .mp-evaluation-submissions-page .mp-evaluation-actions {
+  display: flex;
+  align-items: center;
+  gap: 0;
+  white-space: nowrap;
+}
+
+body.mp-dashboard--admin .mp-evaluation-submissions-page .mp-evaluation-actions > * + * {
+  margin-left: .42rem;
+  padding-left: .42rem;
+  border-left: 1px solid #3d6497;
+}
+
+body.mp-dashboard--admin .mp-evaluation-submissions-page .mp-evaluation-actions .btn {
+  min-height: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  color: #75b0ff;
+  background: transparent;
+  font-size: .72rem;
+  font-weight: 700;
+}
+
+body.mp-dashboard--admin .mp-evaluation-submissions-page .mp-evaluation-actions .btn:hover,
+body.mp-dashboard--admin .mp-evaluation-submissions-page .mp-evaluation-actions .btn:focus-visible {
+  color: #fff;
+  background: transparent;
+  text-decoration: underline;
+}
+
+body.mp-dashboard--admin .mp-evaluation-more__menu {
+  border-left: 0;
+}
+
 body.mp-dashboard--admin .mp-evaluation-submission-table td:last-child {
   min-width: 0;
   overflow: visible;
