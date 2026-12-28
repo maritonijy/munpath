@@ -926,6 +926,16 @@ body.mp-dashboard--admin .mp-admin-head .btn-outline-primary:focus-visible {
   background: #3670f1;
 }
 
+@media (min-width: 768px) {
+  body.mp-dashboard--admin .mp-admin-head--school {
+    align-items: flex-start;
+  }
+
+  body.mp-dashboard--admin .mp-admin-head--school > .btn {
+    margin-top: 1.05rem;
+  }
+}
+
 body.mp-dashboard--admin .mp-admin-filter {
   grid-template-columns: repeat(5, minmax(130px, 1fr)) auto;
   gap: .7rem;
