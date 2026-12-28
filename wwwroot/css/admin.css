@@ -3684,3 +3684,32 @@ body.mp-dashboard--admin .mp-evaluation-more__menu button:focus-visible {
 body.mp-dashboard--admin .mp-evaluation-more__menu button.is-danger {
   color: #ff7885;
 }
+
+/* Keep row actions readable at every supported width. The details element
+   must remain a real flex item so its More label cannot collapse into Review. */
+body.mp-dashboard--admin .mp-evaluation-page .mp-evaluation-actions {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  gap: .55rem;
+  white-space: nowrap;
+}
+
+body.mp-dashboard--admin .mp-evaluation-page .mp-evaluation-actions > *,
+body.mp-dashboard--admin .mp-evaluation-page .mp-evaluation-more {
+  flex: 0 0 auto;
+  min-width: max-content;
+}
+
+body.mp-dashboard--admin .mp-evaluation-page .mp-evaluation-actions > * + * {
+  margin-left: 0;
+  padding-left: .55rem;
+  border-left: 1px solid #3d6497;
+}
+
+body.mp-dashboard--admin .mp-evaluation-page .mp-evaluation-more summary {
+  display: inline-flex;
+  align-items: center;
+  gap: .15rem;
+  white-space: nowrap;
+}
