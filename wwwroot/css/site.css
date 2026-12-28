@@ -13684,8 +13684,10 @@ body.mp-home-page .mp-overview-college-card__link {
 }
 
 @media (min-width: 992px) {
+  /* Keep the landing headline inside its column instead of letting a long
+     line run underneath the authentication card. */
   body.mp-home-page .mp-login-intro__line {
-    white-space: nowrap;
+    white-space: normal;
   }
 }
 
