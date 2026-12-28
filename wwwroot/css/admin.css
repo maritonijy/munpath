@@ -801,8 +801,14 @@ body.mp-dashboard--admin {
   font-family: 'Figtree', system-ui, -apple-system, sans-serif;
 }
 
+/* Keep the admin workspace visually equivalent to the compact 90% browser
+   view while the browser itself remains at its normal 100% zoom. */
+html:has(body.mp-dashboard--admin) {
+  font-size: 90%;
+}
+
 body.mp-dashboard--admin .mp-dash-sidebar {
-  width: 240px;
+  width: 216px;
   padding: 2.55rem .85rem 1rem;
   color: #f5f7ff;
   border-right: 1px solid #2b4a73;
@@ -833,27 +839,27 @@ body.mp-dashboard--admin .mp-dash-sidebar__menu {
 }
 
 body.mp-dashboard--admin .mp-dash-main {
-  margin-left: 240px;
+  margin-left: 216px;
   background: #07152d;
 }
 
 @media (min-width: 992px) {
   body.mp-dashboard--admin .mp-dash-resizer {
-    left: 234px;
+    left: 210px;
   }
 
   html[data-dash-sidebar="collapsed"] body.mp-dashboard--admin .mp-dash-sidebar {
-    width: 84px;
+    width: 76px;
     padding-right: .7rem;
     padding-left: .7rem;
   }
 
   html[data-dash-sidebar="collapsed"] body.mp-dashboard--admin .mp-dash-main {
-    margin-left: 84px;
+    margin-left: 76px;
   }
 
   html[data-dash-sidebar="collapsed"] body.mp-dashboard--admin .mp-dash-resizer {
-    left: 78px;
+    left: 70px;
   }
 }
 
@@ -863,11 +869,11 @@ body.mp-dashboard--admin .mp-dash-topbar {
 
 @media (min-width: 992px) {
   body.mp-dashboard--admin .mp-dashboard-loading {
-    inset: 42px 0 0 240px;
+    inset: 42px 0 0 216px;
   }
 
   html[data-dash-sidebar="collapsed"] body.mp-dashboard--admin .mp-dashboard-loading {
-    left: 84px;
+    left: 76px;
   }
 }
 
